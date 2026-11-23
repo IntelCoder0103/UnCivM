@@ -1,0 +1,105 @@
+import colorsys
+import unittest
+
+from PIL import Image, ImageDraw
+
+from unitart.imageops import SheetLayoutError, cut_layers, key_magenta, mask_fraction, recolour_neutral, split_units
+
+MAGENTA = (255, 0, 255, 255)
+
+
+def _hsv(px):
+    r, g, b = px[:3]
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return h * 360, s, v
+
+
+class KeyMagentaTest(unittest.TestCase):
+    def test_key_magenta_background_transparent(self):
+        img = Image.new("RGBA", (40, 40), MAGENTA)
+        ImageDraw.Draw(img).rectangle((15, 15, 24, 24), fill=(128, 128, 128, 255))
+        out = key_magenta(img)
+        self.assertEqual(out.getpixel((0, 0))[3], 0)
+        self.assertEqual(out.getpixel((39, 39))[3], 0)
+        self.assertEqual(out.getpixel((20, 20))[3], 255)
+
+    def test_key_magenta_leaves_no_pink_fringe(self):
+        big = Image.new("RGBA", (160, 160), MAGENTA)
+        ImageDraw.Draw(big).ellipse((30, 30, 130, 130), fill=(120, 120, 120, 255))
+        out = key_magenta(big.resize((40, 40), Image.LANCZOS))
+        for r, g, b, a in out.getdata():
+            if a > 0:
+                self.assertLessEqual(min(r, b) - g, 60, (r, g, b, a))
+
+
+class SplitUnitsTest(unittest.TestCase):
+    def _sheet(self, boxes):
+        img = Image.new("RGBA", (400, 100), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for box in boxes:
+            d.rectangle(box, fill=(90, 90, 90, 255))
+        return img
+
+    def test_split_units_four_columns(self):
+        sheet = self._sheet([(30 + 100 * i, 20, 69 + 100 * i, 79) for i in range(4)])
+        units = split_units(sheet)
+        self.assertEqual(len(units), 4)
+        for u in units:
+            self.assertAlmostEqual(u.width, 40, delta=1)
+            self.assertAlmostEqual(u.height, 60, delta=1)
+
+    def test_split_units_handles_off_centre_units(self):
+        # generated sheets do not centre units in equal quarters: split at the empty gaps instead
+        sheet = self._sheet([(10, 20, 49, 79), (90, 20, 189, 79), (230, 20, 269, 79), (330, 20, 389, 79)])
+        self.assertEqual([u.width for u in split_units(sheet)], [40, 100, 40, 60])
+
+    def test_split_units_rejects_touching_columns(self):
+        boxes = [(30, 20, 69, 79), (130, 20, 230, 79), (330, 20, 369, 79)]  # 2nd box crosses into column 3
+        with self.assertRaises(SheetLayoutError):
+            split_units(self._sheet(boxes))
+
+    def test_split_units_rejects_empty_column(self):
+        with self.assertRaises(SheetLayoutError):
+            split_units(self._sheet([(30, 20, 69, 79), (130, 20, 169, 79), (230, 20, 269, 79)]))
+
+
+class LayersTest(unittest.TestCase):
+    def _blocks(self):
+        img = Image.new("RGBA", (40, 10), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle((0, 0, 9, 9), fill=(0x2F, 0x5D, 0xD8, 255))   # team blue
+        d.rectangle((10, 0, 19, 9), fill=(0xF2, 0xC1, 0x4E, 255))  # team gold
+        d.rectangle((20, 0, 29, 9), fill=(0xE8, 0xB4, 0x8A, 255))  # skin
+        d.rectangle((30, 0, 39, 9), fill=(0xB0, 0x7A, 0x3A, 255))  # bronze
+        return img
+
+    def test_cut_layers_routes_team_colours(self):
+        base, inner, outer = cut_layers(self._blocks())
+        a = lambda img, x: img.getpixel((x, 5))[3]
+        self.assertEqual([a(outer, x) for x in (5, 15, 25, 35)], [255, 0, 0, 0])
+        self.assertEqual([a(inner, x) for x in (5, 15, 25, 35)], [0, 255, 0, 0])
+        self.assertEqual([a(base, x) for x in (5, 15, 25, 35)], [0, 0, 255, 255])
+
+    def test_masks_are_greyscale(self):
+        _, inner, outer = cut_layers(self._blocks())
+        r, g, b, _ = outer.getpixel((5, 5))
+        self.assertEqual(r, g)
+        self.assertEqual(g, b)
+        self.assertGreater(r, 200)
+
+    def test_recolour_neutral_removes_team_blue(self):
+        out = recolour_neutral(self._blocks())
+        for px in out.getdata():
+            if px[3] == 0:
+                continue
+            h, s, v = _hsv(px)
+            self.assertFalse(205 <= h <= 250 and s > 0.35, px)
+
+    def test_mask_fraction(self):
+        img = self._blocks()
+        _, _, outer = cut_layers(img)
+        self.assertAlmostEqual(mask_fraction(outer, img), 0.25, places=2)
+
+
+if __name__ == "__main__":
+    unittest.main()
