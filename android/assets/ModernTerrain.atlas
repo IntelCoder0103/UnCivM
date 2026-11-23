@@ -6,203 +6,161 @@ filter: MipMapLinearLinear, MipMapLinearLinear
 repeat: none
 TileSets/Modern/Arrows/Generic
   rotate: false
-  xy: 1488, 2000
+  xy: 4, 1032
   size: 200, 44
   orig: 200, 120
   offset: 0, 38
   index: -1
 TileSets/Modern/Arrows/UnitAttacked
   rotate: false
-  xy: 1696, 2000
+  xy: 566, 1634
   size: 200, 44
   orig: 200, 120
   offset: 0, 38
   index: -1
 TileSets/Modern/Arrows/UnitHasAttacked
   rotate: false
-  xy: 1696, 1968
+  xy: 934, 2020
   size: 200, 24
   orig: 200, 120
   offset: 0, 48
   index: -1
 TileSets/Modern/Arrows/UnitMoved
   rotate: false
-  xy: 1488, 1948
+  xy: 4, 980
   size: 200, 44
   orig: 200, 120
   offset: 0, 38
   index: -1
 TileSets/Modern/Arrows/UnitMoving
   rotate: false
-  xy: 1696, 1936
+  xy: 212, 1052
   size: 200, 24
   orig: 200, 120
   offset: 0, 48
   index: -1
 TileSets/Modern/Arrows/UnitTeleported
   rotate: false
-  xy: 1488, 1892
+  xy: 566, 1578
   size: 200, 48
   orig: 200, 120
   offset: 0, 36
   index: -1
 TileSets/Modern/Arrows/UnitWithdrew
   rotate: false
-  xy: 1696, 1884
+  xy: 934, 1968
   size: 200, 44
   orig: 200, 120
   offset: 0, 38
   index: -1
 TileSets/Modern/Borders/ConcaveConvexInner
   rotate: false
-  xy: 428, 4
+  xy: 1934, 1548
   size: 94, 18
   orig: 162, 30
   offset: 39, 2
   index: -1
-TileSets/Modern/Borders/ConcaveConvexOuter
-  rotate: false
-  xy: 1854, 285
-  size: 86, 6
-  orig: 162, 30
-  offset: 40, 0
-  index: -1
-TileSets/Modern/Borders/ConvexConcaveOuter
-  rotate: false
-  xy: 1854, 285
-  size: 86, 6
-  orig: 162, 30
-  offset: 36, 0
-  index: -1
 TileSets/Modern/Borders/ConcaveInner
   rotate: false
-  xy: 404, 1420
+  xy: 1916, 863
   size: 104, 18
   orig: 162, 30
   offset: 29, 2
   index: -1
 TileSets/Modern/Borders/ConcaveOuter
   rotate: false
-  xy: 1904, 1885
+  xy: 1004, 346
   size: 90, 6
   orig: 162, 30
   offset: 36, 0
   index: -1
 TileSets/Modern/Borders/ConvexConcaveInner
   rotate: false
-  xy: 530, 4
+  xy: 1004, 360
   size: 94, 18
   orig: 162, 30
   offset: 29, 2
   index: -1
-TileSets/Modern/Borders/ConvexInner
-  rotate: false
-  xy: 1574, 4
-  size: 84, 18
-  orig: 162, 30
-  offset: 39, 2
-  index: -1
-TileSets/Modern/Borders/ConvexOuter
-  rotate: false
-  xy: 1170, 246
-  size: 82, 6
-  orig: 162, 30
-  offset: 40, 0
-  index: -1
 TileSets/Modern/Crosshair
   rotate: false
-  xy: 1204, 812
+  xy: 804, 154
   size: 184, 184
   orig: 232, 200
   offset: 24, 8
   index: -1
 TileSets/Modern/CrosshatchHexagon
   rotate: false
-  xy: 566, 1572
+  xy: 4, 1084
   size: 546, 472
   orig: 546, 472
   offset: 0, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-Bottom
   rotate: false
-  xy: 1920, 1634
+  xy: 554, 4
   size: 124, 23
   orig: 192, 168
   offset: 34, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-Bottom
   rotate: false
-  xy: 1920, 1634
+  xy: 554, 4
   size: 124, 23
   orig: 192, 168
   offset: 34, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-Top
   rotate: false
-  xy: 1566, 1324
+  xy: 420, 1052
   size: 125, 24
   orig: 192, 168
   offset: 34, 144
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-Top
   rotate: false
-  xy: 1566, 1324
+  xy: 420, 1052
   size: 125, 24
   orig: 192, 168
   offset: 34, 144
   index: -1
 TileSets/Modern/Edges/Blend-Ocean-Coast-Bottom
   rotate: false
-  xy: 966, 1535
+  xy: 904, 20
   size: 128, 29
   orig: 192, 168
   offset: 32, 0
   index: -1
-TileSets/Modern/Edges/Blend-Ocean-Coast-BottomLeft
-  rotate: false
-  xy: 1960, 316
-  size: 80, 112
-  orig: 192, 168
-  offset: 0, 0
-  index: -1
 TileSets/Modern/Edges/Blend-Ocean-Coast-Top
   rotate: false
-  xy: 1166, 1370
+  xy: 1133, 1078
   size: 130, 30
   orig: 192, 168
   offset: 31, 138
   index: -1
-TileSets/Modern/Edges/Blend-Ocean-Coast-TopLeft
-  rotate: false
-  xy: 1960, 436
-  size: 81, 113
-  orig: 192, 168
-  offset: 0, 55
-  index: -1
 TileSets/Modern/Edges/Foam-Water-Land-Bottom
   rotate: false
-  xy: 1920, 1181
+  xy: 1916, 911
   size: 112, 13
   orig: 192, 168
   offset: 40, 0
   index: -1
 TileSets/Modern/Edges/Foam-Water-Land-Top
   rotate: false
-  xy: 1004, 1193
+  xy: 1916, 889
   size: 112, 14
   orig: 192, 168
   offset: 40, 154
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-Bottom
   rotate: false
-  xy: 966, 1512
+  xy: 686, 4
   size: 115, 15
   orig: 192, 168
   offset: 39, 0
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-Top
   rotate: false
-  xy: 1566, 1180
+  xy: 1916, 932
   size: 116, 16
   orig: 192, 168
   offset: 38, 152
@@ -216,1232 +174,1316 @@ TileSets/Modern/Hexagon
   index: -1
 TileSets/Modern/Highlight
   rotate: false
-  xy: 1120, 1686
+  xy: 566, 1686
   size: 360, 358
   orig: 568, 424
   offset: 104, 66
   index: -1
 TileSets/Modern/Railroad
   rotate: false
-  xy: 804, 1334
+  xy: 1012, 563
   size: 128, 54
   orig: 128, 72
   offset: 0, 9
   index: -1
 TileSets/Modern/Road
   rotate: false
-  xy: 1920, 1390
+  xy: 1040, 4
   size: 120, 45
   orig: 120, 64
   offset: 0, 9
   index: -1
 TileSets/Modern/Tiles/Academy
   rotate: false
-  xy: 4, 47
+  xy: 1942, 1921
   size: 98, 123
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Academy-Pillaged
   rotate: false
-  xy: 110, 47
+  xy: 1942, 1790
   size: 98, 123
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Aluminum
   rotate: false
-  xy: 216, 22
+  xy: 1534, 478
   size: 88, 73
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Ancient ruins
   rotate: false
-  xy: 1566, 1204
+  xy: 1187, 614
   size: 117, 112
   orig: 192, 168
   offset: 37, 33
   index: -1
 TileSets/Modern/Tiles/Atoll
   rotate: false
-  xy: 1004, 1215
+  xy: 1445, 911
   size: 117, 111
   orig: 192, 168
   offset: 37, 33
   index: -1
 TileSets/Modern/Tiles/Bananas
   rotate: false
-  xy: 1354, 445
+  xy: 1953, 769
   size: 88, 86
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Barbarian encampment
   rotate: false
-  xy: 1320, 1558
+  xy: 1822, 1074
   size: 117, 120
   orig: 192, 168
   offset: 37, 33
   index: -1
 TileSets/Modern/Tiles/Barringer Crater
   rotate: false
-  xy: 1004, 693
+  xy: 204, 29
   size: 167, 135
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Camp
   rotate: false
-  xy: 147, 208
+  xy: 1934, 1679
   size: 98, 103
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Camp-Pillaged
   rotate: false
-  xy: 216, 103
+  xy: 1934, 1574
   size: 98, 97
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Cattle
   rotate: false
-  xy: 1291, 356
+  xy: 1534, 389
   size: 88, 81
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Cerro de Potosi
   rotate: false
-  xy: 804, 638
+  xy: 958, 1234
   size: 167, 160
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Citadel
   rotate: false
-  xy: 253, 218
+  xy: 1079, 57
   size: 98, 93
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Citadel-Pillaged
   rotate: false
-  xy: 337, 327
+  xy: 1317, 802
   size: 98, 92
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Citrus
   rotate: false
-  xy: 1672, 536
+  xy: 1630, 355
   size: 88, 103
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/City center
   rotate: false
-  xy: 404, 513
+  xy: 958, 1055
   size: 167, 171
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/City center-Industrial era
   rotate: false
-  xy: 179, 319
+  xy: 1887, 1336
   size: 150, 180
   orig: 192, 192
   offset: 21, 12
   index: -1
 TileSets/Modern/Tiles/City center-Medieval era
   rotate: false
-  xy: 204, 507
+  xy: 1012, 879
   size: 167, 168
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/City center-Modern era
   rotate: false
-  xy: 4, 178
+  xy: 996, 158
   size: 135, 180
   orig: 192, 192
   offset: 29, 12
   index: -1
 TileSets/Modern/Tiles/City ruins
   rotate: false
-  xy: 404, 1446
+  xy: 1791, 956
   size: 117, 110
   orig: 192, 168
   offset: 37, 33
   index: -1
 TileSets/Modern/Tiles/Coal
   rotate: false
-  xy: 1768, 568
+  xy: 1428, 348
   size: 88, 71
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Coast
   rotate: false
-  xy: 1488, 1716
+  xy: 4, 804
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Coast2
   rotate: false
-  xy: 1688, 1708
+  xy: 934, 1792
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Coast3
   rotate: false
-  xy: 1488, 1540
+  xy: 4, 628
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Coast4
   rotate: false
-  xy: 1688, 1532
+  xy: 4, 452
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Copper
   rotate: false
-  xy: 1768, 474
+  xy: 1726, 371
   size: 88, 86
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Cotton
   rotate: false
-  xy: 1672, 428
+  xy: 1822, 357
   size: 88, 100
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Crab
   rotate: false
-  xy: 1566, 449
+  xy: 1457, 272
   size: 88, 68
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Customs house
   rotate: false
-  xy: 443, 313
+  xy: 1316, 688
   size: 98, 106
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Customs house-Pillaged
   rotate: false
-  xy: 322, 108
+  xy: 1312, 578
   size: 98, 102
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Deer
   rotate: false
-  xy: 1566, 327
+  xy: 1918, 343
   size: 88, 114
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Desert
   rotate: false
-  xy: 1120, 1510
+  xy: 4, 276
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Desert2
   rotate: false
-  xy: 1320, 1364
+  xy: 4, 100
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Desert3
   rotate: false
-  xy: 1520, 1356
+  xy: 934, 1616
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Desert4
   rotate: false
-  xy: 1720, 1356
+  xy: 1142, 1876
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Desert5
   rotate: false
-  xy: 1720, 1180
+  xy: 1342, 1876
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Desert6
   rotate: false
-  xy: 566, 1396
+  xy: 1542, 1876
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Dyes
   rotate: false
-  xy: 1387, 325
+  xy: 1726, 282
   size: 88, 81
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/El Dorado
   rotate: false
-  xy: 4, 515
+  xy: 1012, 717
   size: 167, 154
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Fallout
   rotate: false
-  xy: 1888, 1781
+  xy: 1483, 1030
   size: 156, 95
   orig: 192, 168
   offset: 18, 26
   index: -1
 TileSets/Modern/Tiles/Farm
   rotate: false
-  xy: 428, 204
+  xy: 1423, 793
   size: 98, 101
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Farm-Pillaged
   rotate: false
-  xy: 428, 97
+  xy: 1422, 686
   size: 98, 99
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Fish
   rotate: false
-  xy: 1276, 260
+  xy: 1822, 261
   size: 88, 88
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Fishing Boats
   rotate: false
-  xy: 534, 95
+  xy: 1418, 577
   size: 98, 101
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Flood plains
   rotate: false
-  xy: 1746, 647
+  xy: 1791, 867
   size: 117, 81
   orig: 192, 168
   offset: 37, 33
   index: -1
+TileSets/Modern/Tiles/Forest
+  rotate: false
+  xy: 1647, 933
+  size: 136, 145
+  orig: 192, 168
+  offset: 28, 23
+  index: -1
 TileSets/Modern/Tiles/ForestG
   rotate: false
-  xy: 1904, 1899
+  xy: 1647, 933
   size: 136, 145
   orig: 192, 168
   offset: 28, 23
   index: -1
 TileSets/Modern/Tiles/ForestT
   rotate: false
-  xy: 1920, 1443
+  xy: 1187, 734
   size: 121, 145
   orig: 192, 168
   offset: 35, 23
   index: -1
 TileSets/Modern/Tiles/Fort
   rotate: false
-  xy: 549, 259
+  xy: 1529, 788
   size: 98, 115
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Fort-Pillaged
   rotate: false
-  xy: 640, 138
+  xy: 1528, 667
   size: 98, 113
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Fountain of Youth
   rotate: false
-  xy: 4, 366
+  xy: 379, 21
   size: 167, 141
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Furs
   rotate: false
-  xy: 1276, 150
+  xy: 1918, 233
   size: 88, 102
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Gems
   rotate: false
-  xy: 1372, 166
+  xy: 1397, 8
   size: 88, 86
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Gold Ore
   rotate: false
-  xy: 1382, 75
+  xy: 1953, 678
   size: 88, 83
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Grand Mesa
   rotate: false
-  xy: 579, 557
+  xy: 554, 35
   size: 167, 127
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Grassland
   rotate: false
-  xy: 766, 1396
+  xy: 1742, 1876
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Grassland2
   rotate: false
-  xy: 966, 1334
+  xy: 1134, 1700
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Grassland3
   rotate: false
-  xy: 1166, 1188
+  xy: 1334, 1700
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Grassland4
   rotate: false
-  xy: 1366, 1180
+  xy: 1534, 1700
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Grassland5
   rotate: false
-  xy: 4, 1388
+  xy: 1734, 1700
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Grassland6
   rotate: false
-  xy: 204, 1388
+  xy: 1134, 1524
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Great Barrier Reef
   rotate: false
-  xy: 1396, 877
+  xy: 729, 27
   size: 167, 119
   orig: 192, 192
   offset: 13, 12
   index: -1
-TileSets/Modern/Tiles/HillD
+TileSets/Modern/Tiles/Hill
   rotate: false
-  xy: 1571, 912
+  xy: 4, 8
   size: 167, 84
   orig: 192, 168
   offset: 13, 26
   index: -1
 TileSets/Modern/Tiles/HillG
   rotate: false
-  xy: 1571, 820
+  xy: 4, 8
+  size: 167, 84
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/HillD
+  rotate: false
+  xy: 1012, 625
   size: 167, 84
   orig: 192, 168
   offset: 13, 26
   index: -1
 TileSets/Modern/Tiles/HillP
   rotate: false
-  xy: 1396, 780
+  xy: 904, 57
   size: 167, 89
   orig: 192, 168
   offset: 13, 26
   index: -1
 TileSets/Modern/Tiles/HillS
   rotate: false
-  xy: 1179, 696
+  xy: 1187, 1408
   size: 167, 108
   orig: 192, 168
   offset: 13, 26
   index: -1
 TileSets/Modern/Tiles/HillT
   rotate: false
-  xy: 1746, 736
+  xy: 1362, 1432
   size: 167, 84
   orig: 192, 168
   offset: 13, 26
   index: -1
 TileSets/Modern/Tiles/Holy site
   rotate: false
-  xy: 655, 274
+  xy: 1524, 559
   size: 98, 100
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Holy site-Pillaged
   rotate: false
-  xy: 640, 30
+  xy: 1635, 825
   size: 98, 100
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Horses
   rotate: false
-  xy: 1468, 227
+  xy: 1493, 4
   size: 88, 90
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Ice
   rotate: false
-  xy: 1166, 1408
+  xy: 774, 1584
   size: 146, 94
   orig: 192, 168
   offset: 23, 29
   index: -1
 TileSets/Modern/Tiles/Incense
   rotate: false
-  xy: 1478, 91
+  xy: 1952, 542
   size: 88, 128
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Iron
   rotate: false
-  xy: 1478, 6
+  xy: 1553, 270
   size: 88, 77
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Ivory
   rotate: false
-  xy: 1564, 229
+  xy: 1503, 172
   size: 88, 90
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Jewelry
   rotate: false
-  xy: 1864, 475
+  xy: 1599, 188
   size: 88, 74
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Jungle
   rotate: false
-  xy: 1921, 675
+  xy: 1187, 925
   size: 123, 145
   orig: 192, 168
   offset: 35, 23
   index: -1
 TileSets/Modern/Tiles/Krakatoa
   rotate: false
-  xy: 1571, 654
+  xy: 1133, 1242
   size: 167, 158
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Lakes
   rotate: false
-  xy: 404, 1220
+  xy: 1334, 1524
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Lakes2
   rotate: false
-  xy: 604, 1220
+  xy: 1534, 1524
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Lakes3
   rotate: false
-  xy: 804, 1158
+  xy: 1734, 1524
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Lakes4
   rotate: false
-  xy: 1004, 1012
+  xy: 212, 876
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Landmark
   rotate: false
-  xy: 746, 126
+  xy: 966, 1430
   size: 98, 140
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Landmark-Pillaged
   rotate: false
-  xy: 761, 369
+  xy: 1635, 706
   size: 98, 111
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Lumber mill
   rotate: false
-  xy: 852, 256
+  xy: 1741, 754
   size: 98, 105
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Lumber mill-Pillaged
   rotate: false
-  xy: 867, 377
+  xy: 1847, 752
   size: 98, 103
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Manufactory
   rotate: false
-  xy: 852, 127
+  xy: 1634, 577
   size: 98, 121
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Manufactory-Pillaged
   rotate: false
-  xy: 958, 129
+  xy: 1740, 579
   size: 98, 119
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Marble
   rotate: false
-  xy: 1864, 383
+  xy: 1695, 190
   size: 88, 84
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Marsh
   rotate: false
-  xy: 1888, 1665
+  xy: 1658, 1086
   size: 156, 108
   orig: 192, 168
   offset: 18, 23
   index: -1
 TileSets/Modern/Tiles/Mine
   rotate: false
-  xy: 973, 385
+  xy: 1004, 386
   size: 98, 128
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Mine-Pillaged
   rotate: false
-  xy: 1064, 246
+  xy: 1110, 424
   size: 98, 131
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Moai
   rotate: false
-  xy: 1079, 386
+  xy: 1216, 424
   size: 98, 127
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Moai-Pillaged
   rotate: false
-  xy: 1064, 114
+  xy: 1139, 292
   size: 98, 124
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Mount Fuji
   rotate: false
-  xy: 1354, 654
+  xy: 1133, 1116
   size: 167, 118
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Mount Kailash
   rotate: false
-  xy: 1179, 534
+  xy: 1537, 1362
   size: 167, 154
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Mount Sinai
   rotate: false
-  xy: 979, 521
+  xy: 1712, 1352
   size: 167, 164
   orig: 192, 192
   offset: 13, 12
   index: -1
-TileSets/Modern/Tiles/Mountain
+TileSets/Modern/Tiles/MountainGround
   rotate: false
-  xy: 4, 1205
-  size: 192, 175
-  orig: 192, 192
+  xy: 204, 700
+  size: 192, 168
+  orig: 192, 168
   offset: 0, 0
   index: -1
-TileSets/Modern/Tiles/Mountain2
+TileSets/Modern/Tiles/MountainGround2
   rotate: false
-  xy: 204, 1211
-  size: 192, 169
-  orig: 192, 192
+  xy: 204, 524
+  size: 192, 168
+  orig: 192, 168
   offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/MountainGround3
+  rotate: false
+  xy: 204, 348
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/MountainGround4
+  rotate: false
+  xy: 204, 172
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/MountainPeak
+  rotate: false
+  xy: 1362, 1265
+  size: 167, 159
+  orig: 192, 192
+  offset: 13, 16
+  index: -1
+TileSets/Modern/Tiles/MountainPeak2
+  rotate: false
+  xy: 1537, 1219
+  size: 167, 135
+  orig: 192, 192
+  offset: 13, 16
   index: -1
 TileSets/Modern/Tiles/Oasis
   rotate: false
-  xy: 1871, 557
+  xy: 1916, 956
   size: 117, 110
   orig: 192, 168
   offset: 37, 33
   index: -1
 TileSets/Modern/Tiles/Ocean
   rotate: false
-  xy: 404, 1044
+  xy: 566, 1402
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Ocean2
   rotate: false
-  xy: 204, 1035
+  xy: 558, 1226
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Ocean3
   rotate: false
-  xy: 4, 1029
+  xy: 558, 1050
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Ocean4
   rotate: false
-  xy: 604, 1044
+  xy: 412, 874
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Offshore Platform
   rotate: false
-  xy: 1170, 114
+  xy: 1139, 160
   size: 98, 124
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Oil
   rotate: false
-  xy: 1382, 8
+  xy: 1503, 105
   size: 88, 59
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Oil well
   rotate: false
-  xy: 958, 262
+  xy: 1185, 45
   size: 98, 107
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Oil well-Pillaged
   rotate: false
-  xy: 322, 4
+  xy: 1072, 1420
   size: 98, 96
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Old Faithful
   rotate: false
-  xy: 1920, 1202
+  xy: 1318, 902
   size: 119, 180
   orig: 192, 192
   offset: 37, 12
   index: -1
 TileSets/Modern/Tiles/Pasture
   rotate: false
-  xy: 852, 16
+  xy: 1630, 466
   size: 98, 103
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Pasture-Pillaged
   rotate: false
-  xy: 958, 15
+  xy: 1736, 465
   size: 98, 104
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Pearls
   rotate: false
-  xy: 1768, 367
+  xy: 1599, 81
   size: 88, 99
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Plains
   rotate: false
-  xy: 804, 982
+  xy: 404, 698
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plains2
   rotate: false
-  xy: 404, 868
+  xy: 404, 522
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plains3
   rotate: false
-  xy: 204, 859
+  xy: 404, 346
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plains4
   rotate: false
-  xy: 4, 853
+  xy: 404, 170
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plains5
   rotate: false
-  xy: 604, 868
+  xy: 612, 874
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plains6
   rotate: false
-  xy: 1204, 1004
+  xy: 604, 698
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Plantation
   rotate: false
-  xy: 1170, 269
+  xy: 1846, 589
   size: 98, 109
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Plantation-Pillaged
   rotate: false
-  xy: 1185, 420
+  xy: 1842, 465
   size: 98, 106
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Polder
   rotate: false
-  xy: 1064, 5
+  xy: 1245, 183
   size: 98, 101
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Polder-Pillaged
   rotate: false
-  xy: 1170, 8
+  xy: 1291, 77
   size: 98, 98
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Porcelain
   rotate: false
-  xy: 1662, 290
+  xy: 1695, 52
   size: 88, 130
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Quarry
   rotate: false
-  xy: 1354, 539
+  xy: 1322, 444
   size: 98, 107
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Quarry-Pillaged
   rotate: false
-  xy: 1276, 9
+  xy: 1322, 339
   size: 98, 97
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/River-Bottom
   rotate: false
-  xy: 1920, 1596
+  xy: 1187, 887
   size: 122, 30
   orig: 192, 168
   offset: 35, 0
   index: -1
 TileSets/Modern/Tiles/Rock of Gibraltar
   rotate: false
-  xy: 754, 488
+  xy: 1712, 1202
   size: 167, 142
   orig: 192, 192
   offset: 13, 12
   index: -1
 TileSets/Modern/Tiles/Salt
   rotate: false
-  xy: 1864, 299
+  xy: 1791, 177
   size: 88, 76
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Sheep
   rotate: false
-  xy: 1758, 284
+  xy: 1887, 150
   size: 88, 75
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Silk
   rotate: false
-  xy: 1660, 196
+  xy: 1887, 56
   size: 88, 86
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Silver
   rotate: false
-  xy: 1574, 102
+  xy: 1947, 1108
   size: 88, 86
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Snow
   rotate: false
-  xy: 1004, 836
+  xy: 604, 522
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Snow2
   rotate: false
-  xy: 804, 806
+  xy: 604, 346
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Snow3
   rotate: false
-  xy: 404, 692
+  xy: 604, 170
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Snow4
   rotate: false
-  xy: 204, 683
+  xy: 766, 1402
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Spices
   rotate: false
-  xy: 1574, 30
+  xy: 1948, 470
   size: 88, 64
   orig: 192, 168
   offset: 29, 33
   index: -1
 TileSets/Modern/Tiles/Sri Pada
   rotate: false
-  xy: 579, 382
+  xy: 1308, 1090
   size: 167, 167
   orig: 192, 192
   offset: 13, 12
   index: -1
-TileSets/Modern/Tiles/Stone
-  rotate: false
-  xy: 1670, 21
-  size: 88, 73
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
-TileSets/Modern/Tiles/Sugar
-  rotate: false
-  xy: 1756, 166
-  size: 88, 110
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
 TileSets/Modern/Tiles/Terrace farm
   rotate: false
-  xy: 1460, 546
+  xy: 1351, 231
   size: 98, 100
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Trading post
   rotate: false
-  xy: 1566, 525
+  xy: 1397, 102
   size: 98, 121
   orig: 192, 168
   offset: 70, 23
   index: -1
 TileSets/Modern/Tiles/Trading post-Pillaged
   rotate: false
-  xy: 1460, 414
+  xy: 1428, 427
   size: 98, 124
   orig: 192, 168
   offset: 70, 23
   index: -1
-TileSets/Modern/Tiles/Truffles
-  rotate: false
-  xy: 1766, 57
-  size: 88, 101
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
 TileSets/Modern/Tiles/Tundra
   rotate: false
-  xy: 4, 677
+  xy: 758, 1226
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Tundra2
   rotate: false
-  xy: 604, 692
+  xy: 758, 1050
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Tundra3
   rotate: false
-  xy: 1404, 1004
+  xy: 812, 874
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Tundra4
   rotate: false
-  xy: 1604, 1004
+  xy: 812, 698
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Tundra5
   rotate: false
-  xy: 1804, 1004
+  xy: 804, 522
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Tundra6
   rotate: false
-  xy: 1804, 828
+  xy: 804, 346
   size: 192, 168
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/Uluru
   rotate: false
-  xy: 379, 427
+  xy: 1483, 1133
   size: 167, 78
   orig: 192, 192
   offset: 13, 12
   index: -1
-TileSets/Modern/Tiles/Uranium
-  rotate: false
-  xy: 1852, 186
-  size: 88, 90
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
-TileSets/Modern/Tiles/Whales
-  rotate: false
-  xy: 1948, 199
-  size: 88, 92
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
-TileSets/Modern/Tiles/Wheat
-  rotate: false
-  xy: 1948, 109
-  size: 88, 82
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
-TileSets/Modern/Tiles/Wine
-  rotate: false
-  xy: 1862, 7
-  size: 88, 94
-  orig: 192, 168
-  offset: 29, 33
-  index: -1
 
 ModernTerrain2.png
-size: 2048, 128
+size: 2048, 256
 format: RGBA8888
 filter: MipMapLinearLinear, MipMapLinearLinear
 repeat: none
+TileSets/Modern/Borders/ConcaveConvexOuter
+  rotate: false
+  xy: 4, 18
+  size: 86, 6
+  orig: 162, 30
+  offset: 40, 0
+  index: -1
+TileSets/Modern/Borders/ConvexConcaveOuter
+  rotate: false
+  xy: 4, 18
+  size: 86, 6
+  orig: 162, 30
+  offset: 36, 0
+  index: -1
+TileSets/Modern/Borders/ConvexInner
+  rotate: false
+  xy: 580, 205
+  size: 84, 18
+  orig: 162, 30
+  offset: 39, 2
+  index: -1
+TileSets/Modern/Borders/ConvexOuter
+  rotate: false
+  xy: 4, 4
+  size: 82, 6
+  orig: 162, 30
+  offset: 40, 0
+  index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-BottomLeft
   rotate: false
-  xy: 180, 9
+  xy: 933, 116
   size: 74, 107
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-BottomLeft
   rotate: false
-  xy: 180, 9
+  xy: 933, 116
   size: 74, 107
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-BottomRight
   rotate: false
-  xy: 426, 9
+  xy: 1179, 116
   size: 73, 107
   orig: 192, 168
   offset: 119, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-BottomRight
   rotate: false
-  xy: 426, 9
+  xy: 1179, 116
   size: 73, 107
   orig: 192, 168
   offset: 119, 0
   index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-TopLeft
   rotate: false
-  xy: 262, 9
+  xy: 1015, 116
   size: 74, 107
   orig: 192, 168
   offset: 0, 61
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-TopLeft
   rotate: false
-  xy: 262, 9
+  xy: 1015, 116
   size: 74, 107
   orig: 192, 168
   offset: 0, 61
   index: -1
 TileSets/Modern/Edges/Beach-Land-Coast-TopRight
   rotate: false
-  xy: 344, 9
+  xy: 1097, 116
   size: 74, 107
   orig: 192, 168
   offset: 118, 61
   index: -1
 TileSets/Modern/Edges/Beach-Land-Ocean-TopRight
   rotate: false
-  xy: 344, 9
+  xy: 1097, 116
   size: 74, 107
   orig: 192, 168
   offset: 118, 61
   index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-BottomLeft
+  rotate: false
+  xy: 669, 85
+  size: 80, 112
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
 TileSets/Modern/Edges/Blend-Ocean-Coast-BottomRight
   rotate: false
-  xy: 4, 5
+  xy: 757, 112
   size: 80, 111
   orig: 192, 168
   offset: 112, 0
   index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-TopLeft
+  rotate: false
+  xy: 580, 84
+  size: 81, 113
+  orig: 192, 168
+  offset: 0, 55
+  index: -1
 TileSets/Modern/Edges/Blend-Ocean-Coast-TopRight
   rotate: false
-  xy: 92, 4
+  xy: 845, 111
   size: 80, 112
   orig: 192, 168
   offset: 112, 56
   index: -1
 TileSets/Modern/Edges/Foam-Water-Land-BottomLeft
   rotate: false
-  xy: 1097, 19
+  xy: 1850, 126
   size: 61, 97
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Edges/Foam-Water-Land-BottomRight
   rotate: false
-  xy: 1166, 20
+  xy: 1919, 127
   size: 61, 96
   orig: 192, 168
   offset: 131, 0
   index: -1
 TileSets/Modern/Edges/Foam-Water-Land-TopLeft
   rotate: false
-  xy: 957, 19
+  xy: 1710, 126
   size: 62, 97
   orig: 192, 168
   offset: 0, 71
   index: -1
 TileSets/Modern/Edges/Foam-Water-Land-TopRight
   rotate: false
-  xy: 1027, 20
+  xy: 1780, 127
   size: 62, 96
   orig: 192, 168
   offset: 130, 72
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-BottomLeft
   rotate: false
-  xy: 669, 16
+  xy: 1422, 123
   size: 64, 100
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-BottomRight
   rotate: false
-  xy: 741, 17
+  xy: 1494, 124
   size: 64, 99
   orig: 192, 168
   offset: 128, 0
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-TopLeft
   rotate: false
-  xy: 813, 16
+  xy: 1566, 123
   size: 64, 100
   orig: 192, 168
   offset: 0, 68
   index: -1
 TileSets/Modern/Edges/Shore-Land-Lakes-TopRight
   rotate: false
-  xy: 885, 17
+  xy: 1638, 124
   size: 64, 99
   orig: 192, 168
   offset: 128, 69
   index: -1
 TileSets/Modern/Tiles/River-BottomLeft
   rotate: false
-  xy: 507, 10
+  xy: 1260, 117
   size: 73, 106
   orig: 192, 168
   offset: 0, 0
   index: -1
 TileSets/Modern/Tiles/River-BottomRight
   rotate: false
-  xy: 588, 10
+  xy: 1341, 117
   size: 73, 106
   orig: 192, 168
   offset: 119, 0
+  index: -1
+TileSets/Modern/Tiles/Stone
+  rotate: false
+  xy: 4, 150
+  size: 88, 73
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Sugar
+  rotate: false
+  xy: 4, 32
+  size: 88, 110
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Truffles
+  rotate: false
+  xy: 100, 122
+  size: 88, 101
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Uranium
+  rotate: false
+  xy: 196, 133
+  size: 88, 90
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Whales
+  rotate: false
+  xy: 292, 131
+  size: 88, 92
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Wheat
+  rotate: false
+  xy: 388, 141
+  size: 88, 82
+  orig: 192, 168
+  offset: 29, 33
+  index: -1
+TileSets/Modern/Tiles/Wine
+  rotate: false
+  xy: 484, 129
+  size: 88, 94
+  orig: 192, 168
+  offset: 29, 33
   index: -1

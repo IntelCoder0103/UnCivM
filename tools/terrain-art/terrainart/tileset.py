@@ -16,10 +16,20 @@ def rule_variants() -> dict:
             rv[f"{base}+{feature}"] = [base, image]
             rv[f"{base}+Hill+{feature}"] = [base, HILL[base], image]
     rv["Grassland+Marsh"] = ["Grassland", "Marsh"]
+    rv["Mountain"] = ["MountainGround", "MountainPeak"]  # ground first: the engine puts edges after the first layer
     for key, layers in list(rv.items()):  # fallout may cover any of these after a nuclear strike
         rv[f"{key}+Fallout"] = layers + ["Fallout"]
+    for wonder, base in WONDERS.items():
+        rv[f"{base}+{wonder}"] = [GROUND.get(base, base), wonder]
     return rv
 
+
+# natural wonder -> its base terrain after placement (G&K Terrains.json "turnsInto")
+WONDERS = {"Great Barrier Reef": "Coast", "Old Faithful": "Mountain", "El Dorado": "Plains",
+           "Fountain of Youth": "Plains", "Grand Mesa": "Mountain", "Mount Fuji": "Mountain", "Krakatoa": "Mountain",
+           "Rock of Gibraltar": "Mountain", "Cerro de Potosi": "Mountain", "Barringer Crater": "Mountain",
+           "Mount Kailash": "Mountain", "Mount Sinai": "Mountain", "Sri Pada": "Mountain", "Uluru": "Mountain"}
+GROUND = {"Mountain": "MountainGround"}  # base terrains whose ground is a separate image from their object
 
 ALIASES = {"Hill": "HillG", "Forest": "ForestG"}  # plain names catch combinations no rule lists (mods, editor)
 

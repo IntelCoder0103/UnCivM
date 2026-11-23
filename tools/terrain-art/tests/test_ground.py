@@ -30,6 +30,7 @@ class GroundTest(unittest.TestCase):
         for img in files.values():
             self.assertEqual(img.size, TILE)
         self.assertEqual(len(ground_files("Ocean")), 4)  # water stays 4 random, seamless variants
+        self.assertEqual(list(ground_files("Mountain", name="MountainGround"))[:2], ["MountainGround", "MountainGround2"])
 
     def test_land_variant_classes_are_lighter_middle_darker(self):
         def luma(img):

@@ -92,7 +92,7 @@ def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
     return tile
 
 
-def ground_files(terrain: str) -> dict:
+def ground_files(terrain: str, name: str = None) -> dict:
     """{"Grassland": img, "Grassland2": img, ...}: the engine picks one variant per tile from <name>2, <name>3, ...
     Patchwork land terrains get 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
     base = sum(map(ord, terrain))
@@ -104,5 +104,6 @@ def ground_files(terrain: str) -> dict:
             alpha = img.getchannel("A")
             img = ImageEnhance.Brightness(img.convert("RGB")).enhance(CLASS_BRIGHTNESS[i % 3]).convert("RGBA")
             img.putalpha(alpha)
-        files[terrain if i == 0 else f"{terrain}{i + 1}"] = img
+        out = name or terrain
+        files[out if i == 0 else f"{out}{i + 1}"] = img
     return files

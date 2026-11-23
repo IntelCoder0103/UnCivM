@@ -21,22 +21,27 @@ def _magentaish(r: int, g: int, b: int) -> bool:
 
 def key_magenta(img: Image.Image) -> Image.Image:
     """Make the flat #FF00FF background transparent and un-mix anti-aliased magenta fringes.
-    Only magenta connected to the sheet's border (plus a thin fringe next to it) is touched, so purple or mauve
-    parts inside an object (grapes, dye pots) stay opaque."""
+    Only magenta connected to the sheet's border, near-pure #FF00FF anywhere (enclosed gaps), and a thin fringe next
+    to either is touched, so purple or mauve parts inside an object (grapes, dye pots) stay opaque."""
     img = img.convert("RGBA")
     px = img.load()
     w, h = img.size
     candidates = Image.new("L", img.size, 0)
     cp = candidates.load()
+    pure = []  # near-#FF00FF pixels: background even when enclosed by the object (gaps between leaves)
     for y in range(h):
         for x in range(w):
             r, g, b, _ = px[x, y]
             if _magentaish(r, g, b):
                 cp[x, y] = 255
+                if r >= 200 and b >= 200 and g <= 60:
+                    pure.append((x, y))
     for x, y in [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + \
                 [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]:
         if cp[x, y] == 255:
             ImageDraw.floodfill(candidates, (x, y), 128)  # background = magenta reachable from the border
+    for x, y in pure:
+        cp[x, y] = 128
     background = candidates.point(lambda v: 255 if v == 128 else 0)
     zone = background.filter(ImageFilter.MaxFilter(2 * FRINGE + 1)).load()
     for y in range(h):

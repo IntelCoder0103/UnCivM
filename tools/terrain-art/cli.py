@@ -57,6 +57,9 @@ def cmd_build(args):
         n += len(install(edge_files(), "Edges", ATLAS_ROOT))
         n += len(install(river_files(), "Tiles", ATLAS_ROOT))
         n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
+        n += len(install(ground_files("Mountain", name="MountainGround"), "Tiles", ATLAS_ROOT))
+        for stale in ("Mountain", "Mountain2"):  # the old combined ground+peak images, now MountainGround + MountainPeak
+            (ATLAS_ROOT / f"TileSets/Modern/Tiles/{stale}.png").unlink(missing_ok=True)
     if args.phase >= 2:
         from terrainart.objects import approved_object_files
         from terrainart.tileset import alias_files
@@ -76,7 +79,7 @@ def cmd_mock(args):
 
 
 REFERENCE_D = REPO / "tools/unit-art/reference/tabletop-mini.png"
-GROUND_FOR = {"ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland", "Marsh": "Grassland",
+GROUND_FOR = {"MountainPeak": "Mountain", "MountainPeak2": "Mountain", "ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland", "Marsh": "Grassland",
               "HillG": "Grassland", "HillP": "Plains", "HillD": "Desert", "HillT": "Tundra", "HillS": "Snow",
               "Oasis": "Desert", "Flood plains": "Desert", "Ice": "Ocean", "Atoll": "Coast", "Fallout": "Plains"}
 
@@ -99,7 +102,7 @@ def cmd_objects_process(args):
     from PIL import Image
     from terrainart.geometry import TILE
     from terrainart.ground import paint_ground
-    from terrainart.objects import WORK, compose_mountain, place_object, sheets
+    from terrainart.objects import WORK, place_object, sheets
     from unitart.imageops import key_magenta, split_units
     done = []
     for i, group in enumerate(sheets(args.phase), start=1):
@@ -114,7 +117,7 @@ def cmd_objects_process(args):
             continue
         for o, cut in zip(group, cuts):
             cut.save(WORK / f"cut-{o['image']}.png")
-            placed = compose_mountain(cut, len(done) + 1) if o["kind"] == "mountain" else place_object(cut, o["kind"])
+            placed = place_object(cut, o["kind"])
             placed.save(WORK / f"{o['image']}.png")
             done.append((o, placed))
     cell = (TILE[0] + 16, 192 + 40)

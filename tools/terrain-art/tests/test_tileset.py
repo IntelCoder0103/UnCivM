@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from terrainart.tileset import FOREST, HILL, JUNGLE, alias_files, install, rule_variants, write_config
+from terrainart.tileset import FOREST, HILL, JUNGLE, WONDERS, alias_files, install, rule_variants, write_config
 
 
 class TilesetTest(unittest.TestCase):
@@ -23,8 +23,10 @@ class TilesetTest(unittest.TestCase):
             for base in table:
                 self.assertIn(f"{base}+{feature}", rv)
                 self.assertIn(f"{base}+Hill+{feature}", rv)
+        from terrainart.tileset import GROUND
         for key, layers in rv.items():
-            self.assertEqual(layers[0], key.split("+")[0], key)
+            base = key.split("+")[0]
+            self.assertEqual(layers[0], GROUND.get(base, base), key)
 
     def test_rule_variants_cover_fallout_on_features(self):
         # fallout can land on hills and forests after a nuclear strike; it must not drop or pixelate those layers
@@ -32,6 +34,15 @@ class TilesetTest(unittest.TestCase):
         self.assertEqual(rv["Grassland+Hill+Fallout"], ["Grassland", "HillG", "Fallout"])
         self.assertEqual(rv["Tundra+Hill+Forest+Fallout"], ["Tundra", "HillT", "ForestT", "Fallout"])
         self.assertEqual(rv["Plains+Jungle+Fallout"], ["Plains", "Jungle", "Fallout"])
+
+    def test_mountain_and_wonders_put_ground_first_so_edges_go_under_them(self):
+        # the engine draws edges right after the first layer of a rule: ground first, peak/wonder after
+        rv = rule_variants()
+        self.assertEqual(rv["Mountain"], ["MountainGround", "MountainPeak"])
+        self.assertEqual(rv["Mountain+Mount Fuji"], ["MountainGround", "Mount Fuji"])
+        self.assertEqual(rv["Coast+Great Barrier Reef"], ["Coast", "Great Barrier Reef"])
+        self.assertEqual(rv["Plains+El Dorado"], ["Plains", "El Dorado"])
+        self.assertEqual(sum(1 for k in rv if "+" in k and k.split("+")[1] in WONDERS), 14)
 
     def test_alias_files_give_plain_hill_and_forest(self):
         # plain "Hill"/"Forest" images catch any combination no rule lists (mods, map editor)

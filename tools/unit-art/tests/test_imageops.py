@@ -43,6 +43,18 @@ class KeyMagentaTest(unittest.TestCase):
         self.assertEqual(out.getpixel((2, 2))[3], 0)
 
 
+    def test_key_magenta_clears_enclosed_background_holes(self):
+        # a gap of background fully enclosed by the object (between leaves and grapes) is still background
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(110, 110, 110, 255))
+        d.rectangle((30, 30, 37, 37), fill=(252, 4, 250, 255))   # enclosed, near-pure magenta hole
+        d.rectangle((45, 45, 52, 52), fill=(128, 0, 128, 255))   # enclosed purple paint: must stay
+        out = key_magenta(img)
+        self.assertEqual(out.getpixel((33, 33))[3], 0)
+        self.assertEqual(out.getpixel((48, 48)), (128, 0, 128, 255))
+
+
 class SplitUnitsTest(unittest.TestCase):
     def _sheet(self, boxes):
         img = Image.new("RGBA", (400, 100), (0, 0, 0, 0))

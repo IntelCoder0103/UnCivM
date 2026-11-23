@@ -71,6 +71,156 @@
         "Grassland+Marsh": [
             "Grassland",
             "Marsh"
+        ],
+        "Mountain": [
+            "MountainGround",
+            "MountainPeak"
+        ],
+        "Grassland+Hill+Fallout": [
+            "Grassland",
+            "HillG",
+            "Fallout"
+        ],
+        "Plains+Hill+Fallout": [
+            "Plains",
+            "HillP",
+            "Fallout"
+        ],
+        "Desert+Hill+Fallout": [
+            "Desert",
+            "HillD",
+            "Fallout"
+        ],
+        "Tundra+Hill+Fallout": [
+            "Tundra",
+            "HillT",
+            "Fallout"
+        ],
+        "Snow+Hill+Fallout": [
+            "Snow",
+            "HillS",
+            "Fallout"
+        ],
+        "Grassland+Forest+Fallout": [
+            "Grassland",
+            "ForestG",
+            "Fallout"
+        ],
+        "Grassland+Hill+Forest+Fallout": [
+            "Grassland",
+            "HillG",
+            "ForestG",
+            "Fallout"
+        ],
+        "Plains+Forest+Fallout": [
+            "Plains",
+            "ForestG",
+            "Fallout"
+        ],
+        "Plains+Hill+Forest+Fallout": [
+            "Plains",
+            "HillP",
+            "ForestG",
+            "Fallout"
+        ],
+        "Tundra+Forest+Fallout": [
+            "Tundra",
+            "ForestT",
+            "Fallout"
+        ],
+        "Tundra+Hill+Forest+Fallout": [
+            "Tundra",
+            "HillT",
+            "ForestT",
+            "Fallout"
+        ],
+        "Grassland+Jungle+Fallout": [
+            "Grassland",
+            "Jungle",
+            "Fallout"
+        ],
+        "Grassland+Hill+Jungle+Fallout": [
+            "Grassland",
+            "HillG",
+            "Jungle",
+            "Fallout"
+        ],
+        "Plains+Jungle+Fallout": [
+            "Plains",
+            "Jungle",
+            "Fallout"
+        ],
+        "Plains+Hill+Jungle+Fallout": [
+            "Plains",
+            "HillP",
+            "Jungle",
+            "Fallout"
+        ],
+        "Grassland+Marsh+Fallout": [
+            "Grassland",
+            "Marsh",
+            "Fallout"
+        ],
+        "Mountain+Fallout": [
+            "MountainGround",
+            "MountainPeak",
+            "Fallout"
+        ],
+        "Coast+Great Barrier Reef": [
+            "Coast",
+            "Great Barrier Reef"
+        ],
+        "Mountain+Old Faithful": [
+            "MountainGround",
+            "Old Faithful"
+        ],
+        "Plains+El Dorado": [
+            "Plains",
+            "El Dorado"
+        ],
+        "Plains+Fountain of Youth": [
+            "Plains",
+            "Fountain of Youth"
+        ],
+        "Mountain+Grand Mesa": [
+            "MountainGround",
+            "Grand Mesa"
+        ],
+        "Mountain+Mount Fuji": [
+            "MountainGround",
+            "Mount Fuji"
+        ],
+        "Mountain+Krakatoa": [
+            "MountainGround",
+            "Krakatoa"
+        ],
+        "Mountain+Rock of Gibraltar": [
+            "MountainGround",
+            "Rock of Gibraltar"
+        ],
+        "Mountain+Cerro de Potosi": [
+            "MountainGround",
+            "Cerro de Potosi"
+        ],
+        "Mountain+Barringer Crater": [
+            "MountainGround",
+            "Barringer Crater"
+        ],
+        "Mountain+Mount Kailash": [
+            "MountainGround",
+            "Mount Kailash"
+        ],
+        "Mountain+Mount Sinai": [
+            "MountainGround",
+            "Mount Sinai"
+        ],
+        "Mountain+Sri Pada": [
+            "MountainGround",
+            "Sri Pada"
+        ],
+        "Mountain+Uluru": [
+            "MountainGround",
+            "Uluru"
         ]
     }
 }

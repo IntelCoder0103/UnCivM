@@ -5,7 +5,6 @@ from pathlib import Path
 from PIL import Image
 
 from terrainart.geometry import TALL, TILE
-from terrainart.ground import paint_ground
 
 HERE = Path(__file__).resolve().parents[1]
 MANIFEST = HERE / "objects.json"
@@ -65,14 +64,6 @@ def place_object(img: Image.Image, kind: str) -> Image.Image:
     scaled = img.resize((w, h), Image.LANCZOS)
     out = Image.new("RGBA", size, (0, 0, 0, 0))
     out.alpha_composite(scaled, (round(TILE[0] * cx_f - w / 2), bottom - h))
-    return out
-
-
-def compose_mountain(peak: Image.Image, seed: int) -> Image.Image:
-    """One Tiles/Mountain image: rocky painted ground hex in the bottom 168 rows plus the peak rising above it."""
-    out = Image.new("RGBA", TALL, (0, 0, 0, 0))
-    out.alpha_composite(paint_ground("Mountain", seed), (0, TALL[1] - TILE[1]))
-    out.alpha_composite(place_object(peak, "mountain"))
     return out
 
 

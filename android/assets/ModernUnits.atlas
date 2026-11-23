@@ -223,10 +223,10 @@ TileSets/Modern/Units/Bowman
   index: -1
 TileSets/Modern/Units/Bowman-1
   rotate: false
-  xy: 775, 622
-  size: 34, 84
+  xy: 1153, 1740
+  size: 35, 84
   orig: 192, 168
-  offset: 143, 50
+  offset: 142, 50
   index: -1
 TileSets/Modern/Units/Bowman-2
   rotate: false
@@ -1168,7 +1168,7 @@ TileSets/Modern/Units/Jaguar
   index: -1
 TileSets/Modern/Units/Jaguar-1
   rotate: false
-  xy: 817, 630
+  xy: 775, 630
   size: 34, 76
   orig: 192, 168
   offset: 128, 66
@@ -2008,7 +2008,7 @@ TileSets/Modern/Units/SS Engine
   index: -1
 TileSets/Modern/Units/SS Engine-1
   rotate: false
-  xy: 1153, 1773
+  xy: 339, 783
   size: 35, 51
   orig: 192, 168
   offset: 40, 74
@@ -2428,7 +2428,7 @@ TileSets/Modern/Units/Warrior
   index: -1
 TileSets/Modern/Units/Warrior-1
   rotate: false
-  xy: 1153, 1721
+  xy: 340, 842
   size: 33, 44
   orig: 192, 168
   offset: 127, 65

@@ -3,10 +3,10 @@ import unittest
 from PIL import Image
 
 from terrainart.geometry import TALL, TILE
-from terrainart.objects import PLACE, build_object_prompt, compose_mountain, load_objects, padded, place_object
+from terrainart.objects import PLACE, build_object_prompt, load_objects, padded, place_object
 
-PHASE2 = ["ForestG", "ForestT", "Jungle", "Marsh", "HillG", "HillP", "HillD", "HillT", "HillS", "Mountain",
-          "Mountain2", "Oasis", "Flood plains", "Ice", "Atoll", "Fallout"]
+PHASE2 = ["ForestG", "ForestT", "Jungle", "Marsh", "HillG", "HillP", "HillD", "HillT", "HillS", "MountainPeak",
+          "MountainPeak2", "Oasis", "Flood plains", "Ice", "Atoll", "Fallout"]
 
 
 def square(n=300):
@@ -95,13 +95,12 @@ class ObjectsTest(unittest.TestCase):
         self.assertTrue(all(o["kind"] == "wonder" and o["look"] for o in phase5))
         self.assertIn("Mount Fuji", [o["image"] for o in phase5])
 
-    def test_tall_canvas_keeps_hex_in_bottom_rows(self):
-        out = compose_mountain(square(), 1)
+    def test_mountain_peak_is_a_tall_object_without_ground(self):
+        out = place_object(square(), "mountain")
         self.assertEqual(out.size, TALL)
-        self.assertEqual(out.getpixel((1, 1))[3], 0)
-        self.assertEqual(out.getpixel((190, 10))[3], 0)
-        self.assertEqual(out.getpixel((96, 186))[3], 255)
-
+        self.assertEqual(out.getpixel((1, 186))[3], 0)  # no ground in the hex corner: MountainGround is its own layer
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertLess(t, 24)  # rises above the hex
 
 if __name__ == "__main__":
     unittest.main()
