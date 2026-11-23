@@ -89,6 +89,12 @@ class ObjectsTest(unittest.TestCase):
                 self.assertEqual(names[i - 1], n[:-len("-Pillaged")])
                 self.assertEqual(i % 2, 1)
 
+    def test_objects_manifest_phase5_wonders(self):
+        phase5 = [o for o in load_objects() if o["phase"] == 5]
+        self.assertEqual(len(phase5), 14)
+        self.assertTrue(all(o["kind"] == "wonder" and o["look"] for o in phase5))
+        self.assertIn("Mount Fuji", [o["image"] for o in phase5])
+
     def test_tall_canvas_keeps_hex_in_bottom_rows(self):
         out = compose_mountain(square(), 1)
         self.assertEqual(out.size, TALL)
