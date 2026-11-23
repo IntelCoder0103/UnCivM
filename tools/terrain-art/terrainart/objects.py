@@ -16,7 +16,10 @@ STYLE_D_TERRAIN = ("painted tabletop wargame terrain piece: soft 3D render, gent
 # kind -> (width as a fraction of the tile, bottom as a fraction of the hex height, centre x as a fraction)
 PLACE = {"forest": (0.80, 0.86, 0.5), "hill": (0.86, 0.84, 0.5), "small": (0.60, 0.80, 0.5),
          "ice": (0.75, 0.82, 0.5), "fallout": (0.80, 0.84, 0.5), "mountain": (0.86, 0.90, 0.5),
-         "resource": (0.45, 0.80, 0.38)}  # left of centre, so an improvement fits beside it
+         "resource": (0.45, 0.80, 0.38),  # left of centre, so an improvement fits beside it
+         "improvement": (0.50, 0.86, 0.62),  # right of centre, beside a resource
+         "city": (0.86, 0.92, 0.5), "wonder": (0.86, 0.92, 0.5)}
+TALL_KINDS = {"mountain", "city", "wonder"}  # drawn on the 192x192 canvas, rising above the hex
 
 
 def load_objects(path: Path = MANIFEST) -> list:
@@ -50,7 +53,7 @@ Do not create or modify any other files.
 
 def place_object(img: Image.Image, kind: str) -> Image.Image:
     width_f, bottom_f, cx_f = PLACE[kind]
-    size = TALL if kind == "mountain" else TILE
+    size = TALL if kind in TALL_KINDS else TILE
     hex_top = size[1] - TILE[1]  # 24 px on the tall canvas, 0 otherwise
     img = img.convert("RGBA")
     img = img.crop(img.getchannel("A").getbbox())

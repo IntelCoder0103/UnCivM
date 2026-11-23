@@ -78,7 +78,7 @@ GROUND_FOR = {"ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland"
               "Oasis": "Desert", "Flood plains": "Desert", "Ice": "Ocean", "Atoll": "Coast", "Fallout": "Plains"}
 
 
-SEA_RESOURCES = {"Fish", "Whales", "Pearls", "Crab"}
+SEA_RESOURCES = {"Fish", "Whales", "Pearls", "Crab", "Fishing Boats", "Offshore Platform"}
 
 
 def cmd_objects_generate(args):
@@ -122,7 +122,7 @@ def cmd_objects_process(args):
         x, y = 16 + (n % 4) * cell[0], 16 + (n // 4) * cell[1]
         tile = Image.new("RGBA", (TILE[0], 192), (0, 0, 0, 0))
         ground = GROUND_FOR.get(o["image"]) or ("Coast" if o["image"] in SEA_RESOURCES else
-                                                 "Grassland" if o["kind"] == "resource" else None)
+                                                 "Grassland" if o["kind"] in ("resource", "improvement", "small", "city", "wonder") else None)
         if ground:
             tile.alpha_composite(paint_ground(ground, 7), (0, 24))
         tile.alpha_composite(placed, (0, 192 - placed.height))

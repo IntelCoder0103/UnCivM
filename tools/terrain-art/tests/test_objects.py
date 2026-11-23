@@ -66,6 +66,29 @@ class ObjectsTest(unittest.TestCase):
         self.assertTrue(all(o["kind"] == "resource" and o["look"] for o in phase3))
         self.assertIn("Gold Ore", [o["image"] for o in phase3])
 
+    def test_improvement_sits_right_of_centre(self):
+        out = place_object(Image.new("RGBA", (300, 200), (90, 120, 60, 255)), "improvement")
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertAlmostEqual((l + r) / 2, 0.62 * 192, delta=2)
+
+    def test_city_uses_tall_canvas_and_rises_above_the_hex(self):
+        out = place_object(Image.new("RGBA", (300, 300), (90, 120, 60, 255)), "city")
+        self.assertEqual(out.size, TALL)
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertLess(t, 24)  # rises above the hex, which starts at row 24
+
+    def test_objects_manifest_phase4(self):
+        phase4 = [o for o in load_objects() if o["phase"] == 4]
+        names = [o["image"] for o in phase4]
+        self.assertEqual(len(phase4), 46)
+        for era in ("City center", "City center-Medieval era", "City center-Industrial era", "City center-Modern era"):
+            self.assertIn(era, names)
+        # every pillaged image directly follows its improvement, so both are drawn on the same sheet
+        for i, n in enumerate(names):
+            if n.endswith("-Pillaged"):
+                self.assertEqual(names[i - 1], n[:-len("-Pillaged")])
+                self.assertEqual(i % 2, 1)
+
     def test_tall_canvas_keeps_hex_in_bottom_rows(self):
         out = compose_mountain(square(), 1)
         self.assertEqual(out.size, TALL)
