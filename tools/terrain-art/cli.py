@@ -1,0 +1,39 @@
+"""Modern tileset pipeline. Run from tools/terrain-art:  python3 cli.py <command> ..."""
+import argparse
+import sys
+from pathlib import Path
+
+import terrainart  # noqa: F401  (puts tools/unit-art on sys.path)
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+ANDROID = REPO / "android"
+TERRAINS = ["Grassland", "Plains", "Desert", "Tundra", "Snow", "Coast", "Ocean", "Lakes"]
+
+
+def _save(files: dict, out: Path) -> int:
+    for name, img in files.items():
+        path = out / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        img.save(path)
+    return len(files)
+
+
+def cmd_ground(args):
+    from terrainart.ground import ground_files
+    n = sum(_save(ground_files(t), Path(args.out)) for t in TERRAINS)
+    print(f"{n} ground images -> {args.out}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    g = sub.add_parser("ground", help="render painted ground tiles")
+    g.add_argument("--out", default=str(HERE / "work/ground"))
+    g.set_defaults(func=cmd_ground)
+    args = parser.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
