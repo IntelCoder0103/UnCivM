@@ -31,6 +31,15 @@ def cmd_edges(args):
     print(f"{n} edge and river images -> {args.out}")
 
 
+FANTASYHEX = ANDROID / "Images.Tilesets/TileSets/FantasyHex"
+
+
+def cmd_overlays(args):
+    from terrainart.overlays import overlay_files
+    n = _save(overlay_files(FANTASYHEX), Path(args.out))
+    print(f"{n} overlay images -> {args.out}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -40,6 +49,9 @@ def main(argv=None):
     e = sub.add_parser("edges", help="render beaches, shores, foam, blends and rivers")
     e.add_argument("--out", default=str(HERE / "work/edges"))
     e.set_defaults(func=cmd_edges)
+    o = sub.add_parser("overlays", help="render hexagon, fog, highlight, crosshair, roads, borders, arrows")
+    o.add_argument("--out", default=str(HERE / "work/overlays"))
+    o.set_defaults(func=cmd_overlays)
     args = parser.parse_args(argv)
     args.func(args)
 
