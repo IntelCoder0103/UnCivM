@@ -22,10 +22,24 @@ def cmd_manifest(args):
     print(f"{len(fresh)} units -> {MANIFEST}")
 
 
+ABSOLUTE_UNITS = ANDROID / "Images.AbsoluteUnits/TileSets/AbsoluteUnits/Units"
+MODERN_UNITS = ANDROID / "Images.ModernUnits/TileSets/Modern/Units"
+PORTRAITS = ANDROID / "Images.UnitPortraits/UnitPortraits"
+
+
+def cmd_seed(args):
+    from unitart.manifest import load_manifest
+    from unitart.seed import seed_placeholders
+    missing = seed_placeholders(load_manifest(MANIFEST), ABSOLUTE_UNITS, MODERN_UNITS)
+    count = len([p for p in MODERN_UNITS.glob("*.png") if not p.stem.endswith(("-1", "-2"))])
+    print(f"{count} base sprites in {MODERN_UNITS}; no source sprite for: {missing or 'none'}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("manifest", help="(re)build units.json from the Gods & Kings ruleset").set_defaults(func=cmd_manifest)
+    sub.add_parser("seed", help="copy AbsoluteUnits placeholders into the Modern unit set").set_defaults(func=cmd_seed)
     args = parser.parse_args(argv)
     args.func(args)
 
