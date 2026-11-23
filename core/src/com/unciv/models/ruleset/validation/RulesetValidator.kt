@@ -75,6 +75,10 @@ open class RulesetValidator protected constructor(
     private lateinit var textureNamesCache: AtlasPreview
 
     companion object {
+        /** Tilesets shipped with the game (android/assets/jsons/TileSets); kept explicit so that changing
+         *  [Constants.defaultTileset] does not drop one of them from the #13537 workaround. */
+        val builtInTilesets = setOf("FantasyHex", "HexaRealm", "Minimal", "Modern")
+
         fun create(ruleset: Ruleset, tryFixUnknownUniques: Boolean = false): RulesetValidator {
             return if (ruleset.modOptions.isBaseRuleset)
                 BaseRulesetValidator(ruleset, tryFixUnknownUniques)
@@ -820,7 +824,7 @@ open class RulesetValidator protected constructor(
         // but not for Tileset *graphics* as loaded by AtlasPreview, if it sees a non-vanilla base
         // ruleset. Therefore, if we're checking a base or combined ruleset, ignore those configs.
         val vanillaTilesets = if (this is BaseRulesetValidator && ruleset.mods.isNotEmpty())
-                setOf("Minimal", Constants.defaultTileset, Constants.defaultFallbackTileset)
+                builtInTilesets + Constants.defaultTileset + Constants.defaultFallbackTileset
             else emptySet()
         val configOnlyTilesets = configTilesets - atlasTilesets - vanillaTilesets
         if (configOnlyTilesets.isNotEmpty())
