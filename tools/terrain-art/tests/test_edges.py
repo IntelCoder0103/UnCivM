@@ -28,6 +28,14 @@ class EdgesTest(unittest.TestCase):
             self.assertLessEqual(abs(got - want), 30)
         self.assertEqual(img.getpixel((96, 84))[3], 0)
 
+    def test_beach_band_reaches_into_corners(self):
+        # bands must run all the way into the hex corners, or neighbouring beaches leave notches
+        img = self.edges["Beach-Land-Coast-Top"]
+        self.assertGreater(img.getpixel((46, 8))[3], 200)   # just inside the top-left corner
+        self.assertGreater(img.getpixel((146, 8))[3], 200)  # just inside the top-right corner
+        foam = self.edges["Foam-Water-Land-Top"]
+        self.assertGreater(foam.getpixel((46, 3))[3], 150)
+
     def test_river_names(self):
         self.assertEqual(sorted(self.rivers), ["River-Bottom", "River-BottomLeft", "River-BottomRight"])
 

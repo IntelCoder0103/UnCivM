@@ -9,9 +9,15 @@ SHORE = (244, 230, 190)
 FOAM = (220, 244, 250)
 
 
-def _band(direction: str, width: int, color, alpha: int = 255, blur: float = 1.5) -> Image.Image:
-    """A band of `width` px along the inside of one hex edge."""
+def _band(direction: str, width: int, color, alpha: int = 255, blur: float = 1.5, extend: bool = True) -> Image.Image:
+    """A band of `width` px along the inside of one hex edge. With `extend`, the band runs past both corners and
+    is clipped by the hex, so it fills the corners and joins the bands of neighbouring edges and tiles."""
     a, b = edge_corners(direction)
+    if extend:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = (dx * dx + dy * dy) ** 0.5
+        ux, uy, ext = dx / length, dy / length, width * 3
+        a, b = (a[0] - ux * ext, a[1] - uy * ext), (b[0] + ux * ext, b[1] + uy * ext)
     mask = Image.new("L", TILE, 0)
     ImageDraw.Draw(mask).line((a, b), fill=alpha, width=width * 2)
     mask = ImageChops.multiply(mask.filter(ImageFilter.GaussianBlur(blur)), hex_mask())
@@ -50,7 +56,7 @@ def river_files() -> dict:
     light = tuple(min(255, v + 45) for v in water)
     files = {}
     for d in ("Bottom", "BottomLeft", "BottomRight"):
-        img = _band(d, 12, water)
-        img.alpha_composite(_band(d, 4, light, alpha=180, blur=1))
+        img = _band(d, 12, water, extend=False)
+        img.alpha_composite(_band(d, 4, light, alpha=180, blur=1, extend=False))
         files[f"River-{d}"] = img
     return files
