@@ -49,7 +49,10 @@ def run_codex(prompt: str, reference: Path, work_dir: Path, out_name: str, model
     work_dir.mkdir(parents=True, exist_ok=True)
     cmd = ["codex", "exec", "--model", model, "--sandbox", "workspace-write", "--skip-git-repo-check",
            "-C", str(work_dir), "-i", str(reference), "--", prompt]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"codex timed out after {timeout_s}s while generating {work_dir / out_name}") from e
     out = work_dir / out_name
     tail = ((result.stdout or "") + (result.stderr or ""))[-2048:]
     if not out.exists():

@@ -48,6 +48,12 @@ class RunCodexTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run_codex("prompt", Path(d) / "ref.png", Path(d), "C.png")
 
+    def test_run_codex_timeout_raises_runtime_error(self):
+        timeout = subprocess.TimeoutExpired(cmd=["codex"], timeout=1)
+        with tempfile.TemporaryDirectory() as d, mock.patch("unitart.generate.subprocess.run", side_effect=timeout):
+            with self.assertRaisesRegex(RuntimeError, "timed out"):
+                run_codex("prompt", Path(d) / "ref.png", Path(d), "C.png", timeout_s=1)
+
     def test_run_codex_passes_model_image_and_cwd(self):
         done = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
         with tempfile.TemporaryDirectory() as d, \

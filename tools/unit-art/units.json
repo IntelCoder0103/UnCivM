@@ -32,8 +32,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient archer drawing a simple wooden bow, quiver on the back, linen tunic",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Artillery",
@@ -148,7 +148,7 @@
     "kind": "vehicle",
     "side": "military",
     "map_sprite": true,
-    "look": "early modern bronze cannon on a wooden two-wheel carriage",
+    "look": "large early-modern cannon with a long DARK IRON (black-grey, not bronze or gold) barrel on a big two-wheel wooden carriage, seen side-on at an angle, chunky and wide, filling the space; team colour only on a carriage side panel",
     "status_c": "placeholder",
     "status_d": "placeholder"
   },
@@ -194,8 +194,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient wooden torsion catapult with a throwing arm and a stone in the cup",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Cavalry",
@@ -212,8 +212,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "two-horse light war chariot with a driver and an archer",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Chu-Ko-Nu",
@@ -239,8 +239,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "classical archer with a recurved composite bow, leather cuirass",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Conquistador",
@@ -266,8 +266,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "medieval crossbowman aiming a heavy crossbow, kettle helmet, padded jacket",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Destroyer",
@@ -500,8 +500,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient horseman with a spear and a small round shield",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Hussar",
@@ -527,8 +527,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "WWII infantryman with a steel helmet, rifle, webbing and backpack",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Inquisitor",
@@ -598,9 +598,9 @@
     "kind": "mounted",
     "side": "military",
     "map_sprite": true,
-    "look": "medieval knight on an armoured horse, plate armour, lance and heraldic shield",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "look": "medieval knight on an armoured horse, plate armour, heraldic shield, lance lowered and pointing diagonally forward (NOT upright), horse in a strong forward stride",
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Lancer",
@@ -788,8 +788,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "17th-century musketman with a matchlock musket and a broad hat",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Naresuan's Elephant",
@@ -868,9 +868,9 @@
     "kind": "person",
     "side": "military",
     "map_sprite": true,
-    "look": "medieval pikeman with a long pike and a kettle helmet",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "look": "medieval pikeman, kettle helmet, long pike held diagonally forward across the body at about 45 degrees (NOT upright), padded jacket, wide stance",
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Privateer",
@@ -896,8 +896,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "19th-century rifleman with a rifle, peaked cap and coat",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Rocket Artillery",
@@ -959,8 +959,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "light scout with a short spear, cloak and leather boots, crouching to look ahead",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Sea Beggar",
@@ -973,12 +973,12 @@
   },
   {
     "name": "Settler",
-    "kind": "person",
+    "kind": "mounted",
     "side": "civilian",
     "map_sprite": true,
     "look": "settler family member leading a pack mule with bundles and a flag",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Ship of the Line",
@@ -1022,8 +1022,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient spearman with a long spear and a round shield, bronze helmet",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Stealth Bomber",
@@ -1049,8 +1049,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "iron-age swordsman with a short sword, round shield and helmet",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Tank",
@@ -1058,8 +1058,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "WWII-era tank with a round turret and tracks",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Tercio",
@@ -1094,8 +1094,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient galley, one square sail, two banks of oars, bronze ram at the bow",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Turtle Ship",
@@ -1130,8 +1130,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient tribal fighter, wooden club, round hide shield, bare arms",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Work Boats",
@@ -1139,8 +1139,8 @@
     "side": "civilian",
     "map_sprite": true,
     "look": "small wooden fishing boat with a net and a single sail",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Worker",
@@ -1148,8 +1148,8 @@
     "side": "civilian",
     "map_sprite": true,
     "look": "labourer carrying a pickaxe and a shovel, simple work clothes",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Zero",
