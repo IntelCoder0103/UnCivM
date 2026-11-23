@@ -1,2441 +1,2483 @@
 
 ModernUnits.png
-size: 2048, 512
+size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, MipMapLinearLinear
 repeat: none
 TileSets/Modern/Units/African Forest Elephant
   rotate: false
-  xy: 1221, 293
-  size: 49, 69
-  orig: 77, 79
-  offset: 25, 10
+  xy: 1462, 1640
+  size: 63, 89
+  orig: 192, 168
+  offset: 126, 41
   index: -1
 TileSets/Modern/Units/African Forest Elephant-1
   rotate: false
-  xy: 1863, 309
-  size: 30, 34
-  orig: 77, 79
-  offset: 43, 27
+  xy: 980, 1086
+  size: 45, 59
+  orig: 192, 168
+  offset: 131, 59
   index: -1
 TileSets/Modern/Units/African Forest Elephant-2
   rotate: false
-  xy: 1011, 279
-  size: 20, 45
-  orig: 77, 79
-  offset: 52, 33
+  xy: 344, 935
+  size: 42, 69
+  orig: 192, 168
+  offset: 133, 53
   index: -1
 TileSets/Modern/Units/Anti-Aircraft Gun
   rotate: false
-  xy: 1376, 245
-  size: 32, 33
-  orig: 64, 56
-  offset: 32, 13
+  xy: 4, 89
+  size: 89, 89
+  orig: 192, 168
+  offset: 100, 41
   index: -1
 TileSets/Modern/Units/Anti-Aircraft Gun-1
   rotate: false
-  xy: 901, 90
-  size: 6, 7
-  orig: 64, 56
-  offset: 56, 22
+  xy: 1363, 1412
+  size: 61, 46
+  orig: 192, 168
+  offset: 102, 58
   index: -1
 TileSets/Modern/Units/Anti-Aircraft Gun-2
   rotate: false
-  xy: 82, 37
-  size: 10, 7
-  orig: 64, 56
-  offset: 54, 35
+  xy: 1704, 1862
+  size: 85, 85
+  orig: 192, 168
+  offset: 103, 42
   index: -1
 TileSets/Modern/Units/Anti-Tank Gun
   rotate: false
-  xy: 917, 143
-  size: 34, 40
-  orig: 64, 56
-  offset: 30, 13
+  xy: 4, 1955
+  size: 111, 89
+  orig: 192, 168
+  offset: 78, 41
   index: -1
 TileSets/Modern/Units/Anti-Tank Gun-1
   rotate: false
-  xy: 1103, 404
-  size: 7, 6
-  orig: 64, 56
-  offset: 42, 34
+  xy: 4, 1884
+  size: 104, 63
+  orig: 192, 168
+  offset: 80, 50
   index: -1
 TileSets/Modern/Units/Anti-Tank Gun-2
   rotate: false
-  xy: 1593, 254
-  size: 11, 7
-  orig: 64, 56
-  offset: 53, 33
+  xy: 447, 1978
+  size: 94, 66
+  orig: 192, 168
+  offset: 86, 51
   index: -1
 TileSets/Modern/Units/Archer
   rotate: false
-  xy: 1791, 402
+  xy: 808, 1621
   size: 73, 106
   orig: 192, 168
   offset: 116, 41
   index: -1
 TileSets/Modern/Units/Archer-1
   rotate: false
-  xy: 549, 137
+  xy: 726, 635
   size: 41, 73
   orig: 192, 168
   offset: 128, 69
   index: -1
 TileSets/Modern/Units/Archer-2
   rotate: false
-  xy: 488, 218
+  xy: 1533, 1624
   size: 63, 105
   orig: 192, 168
   offset: 116, 41
   index: -1
 TileSets/Modern/Units/Artillery
   rotate: false
-  xy: 506, 99
-  size: 33, 33
-  orig: 64, 56
-  offset: 31, 7
+  xy: 1705, 1955
+  size: 86, 89
+  orig: 192, 168
+  offset: 103, 41
   index: -1
 TileSets/Modern/Units/Artillery-1
   rotate: false
-  xy: 845, 63
-  size: 8, 7
-  orig: 64, 56
-  offset: 56, 26
+  xy: 1987, 1985
+  size: 57, 59
+  orig: 192, 168
+  offset: 118, 64
   index: -1
 TileSets/Modern/Units/Artillery-2
   rotate: false
-  xy: 1665, 350
-  size: 9, 6
-  orig: 64, 56
-  offset: 35, 27
+  xy: 99, 4
+  size: 70, 77
+  orig: 192, 168
+  offset: 103, 51
   index: -1
 TileSets/Modern/Units/Atlatlist
   rotate: false
-  xy: 1901, 290
-  size: 30, 53
-  orig: 95, 81
-  offset: 62, 21
+  xy: 204, 1702
+  size: 81, 91
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Atlatlist-1
   rotate: false
-  xy: 838, 209
-  size: 24, 36
-  orig: 95, 81
-  offset: 64, 27
+  xy: 288, 934
+  size: 48, 70
+  orig: 192, 168
+  offset: 114, 48
   index: -1
 TileSets/Modern/Units/Atlatlist-2
   rotate: false
-  xy: 2031, 403
-  size: 13, 21
-  orig: 95, 81
-  offset: 69, 46
+  xy: 782, 1046
+  size: 58, 87
+  orig: 192, 168
+  offset: 115, 45
   index: -1
 TileSets/Modern/Units/Ballista
   rotate: false
-  xy: 4, 322
+  xy: 4, 1184
   size: 98, 89
   orig: 192, 168
   offset: 91, 41
   index: -1
 TileSets/Modern/Units/Ballista-1
   rotate: false
-  xy: 4, 242
+  xy: 4, 570
   size: 91, 72
   orig: 192, 168
   offset: 95, 53
   index: -1
 TileSets/Modern/Units/Ballista-2
   rotate: false
-  xy: 214, 422
+  xy: 1420, 1958
   size: 87, 86
   orig: 192, 168
   offset: 100, 42
   index: -1
 TileSets/Modern/Units/Battering Ram
   rotate: false
-  xy: 765, 258
-  size: 48, 37
-  orig: 77, 65
-  offset: 29, 14
+  xy: 447, 1881
+  size: 85, 89
+  orig: 192, 168
+  offset: 104, 41
   index: -1
 TileSets/Modern/Units/Battering Ram-1
   rotate: false
-  xy: 695, 153
-  size: 38, 15
-  orig: 77, 65
-  offset: 38, 23
+  xy: 341, 1924
+  size: 84, 31
+  orig: 192, 168
+  offset: 105, 97
   index: -1
 TileSets/Modern/Units/Battering Ram-2
   rotate: false
-  xy: 976, 68
-  size: 12, 8
-  orig: 77, 65
-  offset: 64, 21
+  xy: 1579, 1161
+  size: 63, 74
+  orig: 192, 168
+  offset: 123, 55
   index: -1
 TileSets/Modern/Units/Battleship
   rotate: false
-  xy: 1664, 290
-  size: 32, 52
-  orig: 64, 56
-  offset: 32, 0
+  xy: 1797, 1805
+  size: 83, 98
+  orig: 192, 168
+  offset: 106, 41
   index: -1
 TileSets/Modern/Units/Battleship-1
   rotate: false
-  xy: 695, 274
-  size: 5, 6
-  orig: 64, 56
-  offset: 58, 42
+  xy: 1208, 1470
+  size: 70, 60
+  orig: 192, 168
+  offset: 111, 46
   index: -1
 TileSets/Modern/Units/Battleship-2
   rotate: false
-  xy: 695, 274
-  size: 5, 6
-  orig: 64, 56
-  offset: 51, 45
-  index: -1
-TileSets/Modern/Units/Missile Cruiser-1
-  rotate: false
-  xy: 695, 274
-  size: 5, 6
-  orig: 64, 56
-  offset: 57, 44
+  xy: 201, 1118
+  size: 80, 70
+  orig: 192, 168
+  offset: 109, 41
   index: -1
 TileSets/Modern/Units/Berserker
   rotate: false
-  xy: 831, 138
-  size: 35, 51
-  orig: 95, 81
-  offset: 59, 19
+  xy: 204, 1608
+  size: 81, 86
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Berserker-1
   rotate: false
-  xy: 1011, 257
-  size: 20, 14
-  orig: 95, 81
-  offset: 64, 30
+  xy: 1731, 1062
+  size: 42, 48
+  orig: 192, 168
+  offset: 121, 59
   index: -1
 TileSets/Modern/Units/Berserker-2
   rotate: false
-  xy: 803, 4
-  size: 14, 9
-  orig: 95, 81
-  offset: 67, 40
+  xy: 1788, 1729
+  size: 61, 68
+  orig: 192, 168
+  offset: 109, 43
   index: -1
 TileSets/Modern/Units/Bowman
   rotate: false
-  xy: 1111, 87
-  size: 28, 49
-  orig: 95, 81
-  offset: 61, 20
+  xy: 561, 1730
+  size: 64, 106
+  orig: 192, 168
+  offset: 125, 41
   index: -1
 TileSets/Modern/Units/Bowman-1
   rotate: false
-  xy: 1080, 6
-  size: 15, 10
-  orig: 95, 81
-  offset: 67, 31
+  xy: 775, 622
+  size: 34, 84
+  orig: 192, 168
+  offset: 143, 50
   index: -1
 TileSets/Modern/Units/Bowman-2
   rotate: false
-  xy: 1477, 261
-  size: 18, 28
-  orig: 95, 81
-  offset: 68, 37
+  xy: 1987, 1876
+  size: 57, 101
+  orig: 192, 168
+  offset: 126, 42
   index: -1
 TileSets/Modern/Units/Brute
   rotate: false
-  xy: 1821, 182
-  size: 31, 48
-  orig: 95, 81
-  offset: 56, 20
+  xy: 1258, 1108
+  size: 60, 106
+  orig: 192, 168
+  offset: 129, 41
+  index: -1
+TileSets/Modern/Units/Brute-1
+  rotate: false
+  xy: 599, 1239
+  size: 19, 24
+  orig: 192, 168
+  offset: 150, 60
+  index: -1
+TileSets/Modern/Units/Brute-2
+  rotate: false
+  xy: 1239, 891
+  size: 56, 95
+  orig: 192, 168
+  offset: 129, 46
   index: -1
 TileSets/Modern/Units/Camel Archer
   rotate: false
-  xy: 1900, 213
-  size: 30, 69
-  orig: 77, 80
-  offset: 43, 8
+  xy: 1435, 1239
+  size: 64, 89
+  orig: 192, 168
+  offset: 125, 41
   index: -1
 TileSets/Modern/Units/Camel Archer-1
   rotate: false
-  xy: 1142, 157
-  size: 16, 29
-  orig: 77, 80
-  offset: 54, 36
+  xy: 1109, 827
+  size: 54, 82
+  orig: 192, 168
+  offset: 127, 47
   index: -1
 TileSets/Modern/Units/Camel Archer-2
   rotate: false
-  xy: 1361, 92
-  size: 15, 32
-  orig: 77, 80
-  offset: 56, 30
+  xy: 1783, 686
+  size: 51, 77
+  orig: 192, 168
+  offset: 125, 45
   index: -1
 TileSets/Modern/Units/Cannon
   rotate: false
-  xy: 4, 145
+  xy: 4, 473
   size: 91, 89
   orig: 192, 168
   offset: 98, 41
   index: -1
 TileSets/Modern/Units/Cannon-1
   rotate: false
-  xy: 775, 303
+  xy: 472, 1844
   size: 58, 29
   orig: 192, 168
   offset: 121, 67
   index: -1
 TileSets/Modern/Units/Cannon-2
   rotate: false
-  xy: 4, 52
+  xy: 940, 1959
   size: 88, 85
   orig: 192, 168
   offset: 100, 41
   index: -1
 TileSets/Modern/Units/Caravel
   rotate: false
-  xy: 1661, 226
-  size: 32, 56
-  orig: 64, 56
-  offset: 32, 0
+  xy: 4, 875
+  size: 97, 98
+  orig: 192, 168
+  offset: 92, 41
   index: -1
 TileSets/Modern/Units/Caravel-1
   rotate: false
-  xy: 670, 78
-  size: 17, 15
-  orig: 64, 56
-  offset: 45, 41
+  xy: 1799, 1962
+  size: 86, 82
+  orig: 192, 168
+  offset: 103, 57
   index: -1
 TileSets/Modern/Units/Caravel-2
   rotate: false
-  xy: 1265, 88
-  size: 16, 36
-  orig: 64, 56
-  offset: 40, 13
+  xy: 4, 375
+  size: 91, 90
+  orig: 192, 168
+  offset: 95, 44
   index: -1
 TileSets/Modern/Units/Carolean
   rotate: false
-  xy: 443, 137
-  size: 37, 47
-  orig: 95, 81
-  offset: 51, 20
+  xy: 848, 1027
+  size: 58, 106
+  orig: 192, 168
+  offset: 131, 41
   index: -1
 TileSets/Modern/Units/Carolean-1
   rotate: false
-  xy: 1067, 144
-  size: 17, 42
-  orig: 95, 81
-  offset: 66, 24
+  xy: 676, 636
+  size: 42, 72
+  orig: 192, 168
+  offset: 134, 61
   index: -1
 TileSets/Modern/Units/Carolean-2
   rotate: false
-  xy: 528, 9
-  size: 18, 26
-  orig: 95, 81
-  offset: 66, 40
+  xy: 1987, 1778
+  size: 57, 90
+  orig: 192, 168
+  offset: 131, 47
   index: -1
 TileSets/Modern/Units/Carrier
   rotate: false
-  xy: 748, 197
-  size: 37, 46
-  orig: 64, 56
-  offset: 27, 3
+  xy: 4, 269
+  size: 91, 98
+  orig: 192, 168
+  offset: 98, 41
   index: -1
 TileSets/Modern/Units/Carrier-1
   rotate: false
-  xy: 1939, 337
-  size: 5, 6
-  orig: 64, 56
-  offset: 47, 42
-  index: -1
-TileSets/Modern/Units/Ironclad-1
-  rotate: false
-  xy: 1939, 337
-  size: 5, 6
-  orig: 64, 56
-  offset: 41, 47
-  index: -1
-TileSets/Modern/Units/Ironclad-2
-  rotate: false
-  xy: 1939, 337
-  size: 5, 6
-  orig: 64, 56
-  offset: 54, 50
+  xy: 1462, 1570
+  size: 63, 62
+  orig: 192, 168
+  offset: 108, 46
   index: -1
 TileSets/Modern/Units/Carrier-2
   rotate: false
-  xy: 181, 145
-  size: 16, 7
-  orig: 64, 56
-  offset: 30, 15
+  xy: 294, 1822
+  size: 81, 94
+  orig: 192, 168
+  offset: 107, 41
   index: -1
 TileSets/Modern/Units/Cataphract
   rotate: false
-  xy: 1899, 144
-  size: 30, 61
-  orig: 77, 70
-  offset: 43, 8
+  xy: 581, 1116
+  size: 59, 89
+  orig: 192, 168
+  offset: 130, 41
   index: -1
 TileSets/Modern/Units/Cataphract-1
   rotate: false
-  xy: 1468, 232
-  size: 12, 21
-  orig: 77, 70
-  offset: 50, 36
+  xy: 448, 703
+  size: 49, 72
+  orig: 192, 168
+  offset: 133, 50
   index: -1
 TileSets/Modern/Units/Cataphract-2
   rotate: false
-  xy: 1247, 179
-  size: 15, 25
-  orig: 77, 70
-  offset: 55, 32
+  xy: 1665, 962
+  size: 57, 72
+  orig: 192, 168
+  offset: 131, 49
   index: -1
 TileSets/Modern/Units/Catapult
   rotate: false
-  xy: 110, 322
+  xy: 101, 89
   size: 69, 89
   orig: 192, 168
   offset: 120, 41
   index: -1
 TileSets/Modern/Units/Catapult-1
   rotate: false
-  xy: 547, 74
+  xy: 495, 451
   size: 33, 55
   orig: 192, 168
   offset: 127, 51
   index: -1
 TileSets/Modern/Units/Catapult-2
   rotate: false
-  xy: 187, 350
+  xy: 1286, 1404
   size: 69, 64
   orig: 192, 168
   offset: 120, 51
   index: -1
 TileSets/Modern/Units/Cavalry
   rotate: false
-  xy: 1939, 273
-  size: 30, 54
-  orig: 77, 65
-  offset: 43, 8
+  xy: 914, 1044
+  size: 58, 89
+  orig: 192, 168
+  offset: 131, 41
   index: -1
 TileSets/Modern/Units/Cavalry-1
   rotate: false
-  xy: 1359, 237
-  size: 9, 21
-  orig: 77, 65
-  offset: 57, 40
+  xy: 449, 514
+  size: 43, 49
+  orig: 192, 168
+  offset: 140, 64
   index: -1
 TileSets/Modern/Units/Cavalry-2
   rotate: false
-  xy: 1593, 237
-  size: 11, 9
-  orig: 77, 65
-  offset: 53, 47
+  xy: 1926, 1784
+  size: 53, 74
+  orig: 192, 168
+  offset: 133, 45
   index: -1
 TileSets/Modern/Units/Chariot Archer
   rotate: false
-  xy: 559, 229
+  xy: 1648, 1765
   size: 62, 89
   orig: 192, 168
   offset: 127, 41
   index: -1
 TileSets/Modern/Units/Chariot Archer-1
   rotate: false
-  xy: 1279, 326
+  xy: 448, 619
   size: 49, 76
   orig: 192, 168
   offset: 135, 54
   index: -1
 TileSets/Modern/Units/Chariot Archer-2
   rotate: false
-  xy: 909, 319
+  xy: 914, 953
   size: 57, 83
   orig: 192, 168
   offset: 129, 46
   index: -1
 TileSets/Modern/Units/Chu-Ko-Nu
   rotate: false
-  xy: 296, 86
-  size: 34, 53
-  orig: 95, 81
-  offset: 53, 19
+  xy: 294, 1720
+  size: 81, 94
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Chu-Ko-Nu-1
   rotate: false
-  xy: 1488, 246
-  size: 7, 7
-  orig: 95, 81
-  offset: 72, 64
+  xy: 102, 186
+  size: 68, 75
+  orig: 192, 168
+  offset: 114, 59
   index: -1
 TileSets/Modern/Units/Chu-Ko-Nu-2
   rotate: false
-  xy: 1011, 230
-  size: 20, 19
-  orig: 95, 81
-  offset: 65, 41
+  xy: 1389, 1659
+  size: 65, 93
+  orig: 192, 168
+  offset: 111, 41
   index: -1
 TileSets/Modern/Units/Companion Cavalry
   rotate: false
-  xy: 161, 80
-  size: 38, 57
-  orig: 77, 70
-  offset: 35, 8
+  xy: 1857, 1708
+  size: 61, 89
+  orig: 192, 168
+  offset: 128, 41
   index: -1
 TileSets/Modern/Units/Companion Cavalry-1
   rotate: false
-  xy: 1898, 121
-  size: 12, 15
-  orig: 77, 70
-  offset: 59, 32
+  xy: 489, 1217
+  size: 50, 61
+  orig: 192, 168
+  offset: 129, 58
   index: -1
 TileSets/Modern/Units/Companion Cavalry-2
   rotate: false
-  xy: 554, 4
-  size: 12, 31
-  orig: 77, 70
-  offset: 58, 33
+  xy: 274, 689
+  size: 50, 83
+  orig: 192, 168
+  offset: 130, 44
   index: -1
 TileSets/Modern/Units/Composite Bowman
   rotate: false
-  xy: 1376, 402
+  xy: 560, 1566
   size: 76, 106
   orig: 192, 168
   offset: 113, 41
   index: -1
 TileSets/Modern/Units/Composite Bowman-1
   rotate: false
-  xy: 1278, 263
+  xy: 1462, 1159
   size: 49, 55
   orig: 192, 168
   offset: 116, 62
   index: -1
 TileSets/Modern/Units/Composite Bowman-2
   rotate: false
-  xy: 341, 306
+  xy: 1039, 1289
   size: 68, 96
   orig: 192, 168
   offset: 115, 46
   index: -1
 TileSets/Modern/Units/Conquistador
   rotate: false
-  xy: 1977, 262
-  size: 30, 65
-  orig: 77, 74
-  offset: 43, 8
+  xy: 1718, 1765
+  size: 62, 89
+  orig: 192, 168
+  offset: 127, 41
   index: -1
 TileSets/Modern/Units/Conquistador-1
   rotate: false
-  xy: 1263, 4
-  size: 15, 16
-  orig: 77, 74
-  offset: 52, 41
+  xy: 879, 1255
+  size: 54, 49
+  orig: 192, 168
+  offset: 134, 62
   index: -1
 TileSets/Modern/Units/Conquistador-2
   rotate: false
-  xy: 1270, 198
-  size: 14, 29
-  orig: 77, 74
-  offset: 53, 41
+  xy: 505, 701
+  size: 49, 74
+  orig: 192, 168
+  offset: 133, 47
   index: -1
 TileSets/Modern/Units/Cossack
   rotate: false
-  xy: 1938, 205
-  size: 30, 60
-  orig: 77, 78
-  offset: 43, 8
+  xy: 1326, 1125
+  size: 60, 89
+  orig: 192, 168
+  offset: 129, 41
   index: -1
 TileSets/Modern/Units/Cossack-1
   rotate: false
-  xy: 1503, 244
-  size: 15, 22
-  orig: 77, 78
-  offset: 53, 38
+  xy: 383, 1889
+  size: 41, 27
+  orig: 192, 168
+  offset: 135, 66
   index: -1
 TileSets/Modern/Units/Cossack-2
   rotate: false
-  xy: 2031, 373
-  size: 13, 22
-  orig: 77, 78
-  offset: 55, 39
+  xy: 1926, 1705
+  size: 53, 71
+  orig: 192, 168
+  offset: 130, 49
   index: -1
 TileSets/Modern/Units/Crossbowman
   rotate: false
-  xy: 586, 423
+  xy: 293, 1627
   size: 81, 85
   orig: 192, 168
   offset: 108, 41
   index: -1
 TileSets/Modern/Units/Crossbowman-1
   rotate: false
-  xy: 100, 4
+  xy: 246, 4
   size: 42, 45
   orig: 192, 168
   offset: 117, 65
   index: -1
 TileSets/Modern/Units/Crossbowman-2
   rotate: false
-  xy: 1872, 442
+  xy: 644, 1536
   size: 73, 66
   orig: 192, 168
   offset: 108, 48
   index: -1
 TileSets/Modern/Units/Destroyer
   rotate: false
-  xy: 506, 43
-  size: 33, 48
-  orig: 64, 56
-  offset: 31, 3
+  xy: 4, 1486
+  size: 100, 98
+  orig: 192, 168
+  offset: 89, 41
   index: -1
 TileSets/Modern/Units/Destroyer-1
   rotate: false
-  xy: 1166, 180
-  size: 5, 6
-  orig: 64, 56
-  offset: 58, 39
+  xy: 4, 808
+  size: 94, 59
+  orig: 192, 168
+  offset: 90, 53
   index: -1
 TileSets/Modern/Units/Destroyer-2
   rotate: false
-  xy: 403, 410
-  size: 6, 6
-  orig: 64, 56
-  offset: 48, 44
+  xy: 4, 1387
+  size: 100, 91
+  orig: 192, 168
+  offset: 89, 41
   index: -1
 TileSets/Modern/Units/Dromon
   rotate: false
-  xy: 1701, 221
-  size: 32, 61
-  orig: 64, 64
-  offset: 32, 2
+  xy: 109, 875
+  size: 82, 98
+  orig: 192, 168
+  offset: 107, 41
   index: -1
 TileSets/Modern/Units/Dromon-1
   rotate: false
-  xy: 661, 409
-  size: 6, 6
-  orig: 64, 64
-  offset: 49, 55
+  xy: 114, 1595
+  size: 79, 81
+  orig: 192, 168
+  offset: 110, 57
   index: -1
 TileSets/Modern/Units/Dromon-2
   rotate: false
-  xy: 706, 108
-  size: 27, 37
-  orig: 64, 64
-  offset: 36, 24
+  xy: 383, 1782
+  size: 81, 91
+  orig: 192, 168
+  offset: 108, 45
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Civilian
   rotate: false
-  xy: 1704, 292
-  size: 32, 51
-  orig: 64, 56
-  offset: 0, 5
+  xy: 640, 1346
+  size: 72, 98
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Civilian-1
   rotate: false
-  xy: 1265, 53
-  size: 16, 27
-  orig: 64, 56
-  offset: 10, 28
+  xy: 1281, 1309
+  size: 69, 87
+  orig: 192, 168
+  offset: 5, 52
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Civilian-2
   rotate: false
-  xy: 1293, 241
-  size: 14, 14
-  orig: 64, 56
-  offset: 11, 29
+  xy: 1109, 1100
+  size: 67, 92
+  orig: 192, 168
+  offset: 5, 44
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Military
   rotate: false
-  xy: 1741, 233
-  size: 32, 51
-  orig: 64, 56
-  offset: 32, 5
+  xy: 383, 1680
+  size: 81, 94
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Military-1
   rotate: false
-  xy: 1217, 144
-  size: 16, 27
-  orig: 64, 56
-  offset: 38, 28
+  xy: 468, 1286
+  size: 79, 64
+  orig: 192, 168
+  offset: 109, 53
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Military-2
   rotate: false
-  xy: 1315, 241
-  size: 14, 14
-  orig: 64, 56
-  offset: 39, 29
+  xy: 639, 1252
+  size: 72, 86
+  orig: 192, 168
+  offset: 113, 42
   index: -1
 TileSets/Modern/Units/Foreign Legion
   rotate: false
-  xy: 1744, 295
-  size: 32, 48
-  orig: 95, 81
-  offset: 56, 20
+  xy: 644, 1693
+  size: 74, 106
+  orig: 192, 168
+  offset: 115, 41
   index: -1
 TileSets/Modern/Units/Foreign Legion-1
   rotate: false
-  xy: 1239, 38
-  size: 18, 38
-  orig: 95, 81
-  offset: 66, 29
+  xy: 1987, 1684
+  size: 53, 86
+  orig: 192, 168
+  offset: 120, 60
   index: -1
 TileSets/Modern/Units/Foreign Legion-2
   rotate: false
-  xy: 1029, 12
-  size: 18, 25
-  orig: 95, 81
-  offset: 66, 35
+  xy: 1675, 1657
+  size: 62, 100
+  orig: 192, 168
+  offset: 115, 47
   index: -1
 TileSets/Modern/Units/Frigate
   rotate: false
-  xy: 1781, 232
-  size: 32, 55
-  orig: 64, 56
-  offset: 32, 1
+  xy: 1036, 1946
+  size: 88, 98
+  orig: 192, 168
+  offset: 101, 41
   index: -1
 TileSets/Modern/Units/Frigate-1
   rotate: false
-  xy: 974, 319
-  size: 9, 5
-  orig: 64, 56
-  offset: 42, 4
+  xy: 940, 1871
+  size: 78, 80
+  orig: 192, 168
+  offset: 110, 55
   index: -1
 TileSets/Modern/Units/Frigate-2
   rotate: false
-  xy: 1181, 4
-  size: 6, 6
-  orig: 64, 56
-  offset: 53, 50
+  xy: 1515, 1949
+  size: 87, 95
+  orig: 192, 168
+  offset: 102, 42
   index: -1
 TileSets/Modern/Units/Galleass
   rotate: false
-  xy: 741, 104
-  size: 32, 56
-  orig: 64, 56
-  offset: 32, 0
+  xy: 1893, 1946
+  size: 86, 98
+  orig: 192, 168
+  offset: 103, 41
   index: -1
 TileSets/Modern/Units/Galleass-1
   rotate: false
-  xy: 1526, 238
-  size: 15, 28
-  orig: 64, 56
-  offset: 47, 28
+  xy: 197, 711
+  size: 69, 61
+  orig: 192, 168
+  offset: 104, 75
   index: -1
 TileSets/Modern/Units/Galleass-2
   rotate: false
-  xy: 1217, 179
-  size: 22, 42
-  orig: 64, 56
-  offset: 38, 6
+  xy: 898, 1740
+  size: 77, 93
+  orig: 192, 168
+  offset: 103, 41
   index: -1
 TileSets/Modern/Units/Galley
   rotate: false
-  xy: 309, 410
+  xy: 1610, 1866
   size: 86, 98
   orig: 192, 168
   offset: 103, 41
   index: -1
 TileSets/Modern/Units/Galley-1
   rotate: false
-  xy: 403, 424
+  xy: 549, 1900
   size: 85, 84
   orig: 192, 168
   offset: 103, 55
   index: -1
 TileSets/Modern/Units/Galley-2
   rotate: false
-  xy: 496, 420
+  xy: 114, 1788
   size: 82, 88
   orig: 192, 168
   offset: 107, 43
   index: -1
 TileSets/Modern/Units/Gatling Gun
   rotate: false
-  xy: 1039, 372
-  size: 56, 38
-  orig: 64, 56
-  offset: 8, 10
+  xy: 382, 1569
+  size: 81, 103
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Gatling Gun-1
   rotate: false
-  xy: 1976, 102
-  size: 8, 22
-  orig: 64, 56
-  offset: 54, 20
+  xy: 1367, 912
+  size: 55, 78
+  orig: 192, 168
+  offset: 129, 62
   index: -1
 TileSets/Modern/Units/Gatling Gun-2
   rotate: false
-  xy: 178, 4
-  size: 10, 8
-  orig: 64, 56
-  offset: 51, 29
+  xy: 293, 1516
+  size: 81, 103
+  orig: 192, 168
+  offset: 108, 42
   index: -1
 TileSets/Modern/Units/Giant Death Robot
   rotate: false
-  xy: 1560, 320
-  size: 47, 74
-  orig: 64, 84
-  offset: 9, 0
+  xy: 1115, 1279
+  size: 68, 89
+  orig: 192, 168
+  offset: 121, 41
   index: -1
 TileSets/Modern/Units/Giant Death Robot-1
   rotate: false
-  xy: 870, 266
-  size: 39, 43
-  orig: 64, 84
-  offset: 11, 22
+  xy: 1675, 1575
+  size: 62, 74
+  orig: 192, 168
+  offset: 123, 55
   index: -1
 TileSets/Modern/Units/Giant Death Robot-2
   rotate: false
-  xy: 598, 155
-  size: 41, 59
-  orig: 64, 84
-  offset: 14, 13
+  xy: 1191, 1282
+  size: 68, 81
+  orig: 192, 168
+  offset: 121, 49
   index: -1
 TileSets/Modern/Units/Great Admiral
   rotate: false
-  xy: 917, 255
-  size: 39, 56
-  orig: 96, 96
-  offset: 15, 21
+  xy: 725, 1387
+  size: 72, 98
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Admiral-1
   rotate: false
-  xy: 1314, 185
-  size: 13, 48
-  orig: 96, 96
-  offset: 24, 28
+  xy: 1284, 1759
+  size: 67, 84
+  orig: 192, 168
+  offset: 4, 54
   index: -1
 TileSets/Modern/Units/Great Admiral-2
   rotate: false
-  xy: 1549, 214
-  size: 14, 47
-  orig: 96, 96
-  offset: 23, 28
+  xy: 889, 1565
+  size: 72, 95
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Artist
   rotate: false
-  xy: 1937, 147
-  size: 30, 50
-  orig: 95, 81
-  offset: 3, 20
+  xy: 382, 1455
+  size: 81, 106
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Artist-1
   rotate: false
-  xy: 653, 12
-  size: 9, 32
-  orig: 95, 81
-  offset: 13, 29
+  xy: 1533, 1524
+  size: 63, 92
+  orig: 192, 168
+  offset: 15, 52
   index: -1
 TileSets/Modern/Units/Great Artist-2
   rotate: false
-  xy: 1992, 115
-  size: 8, 9
-  orig: 95, 81
-  offset: 13, 52
+  xy: 556, 1347
+  size: 76, 102
+  orig: 192, 168
+  offset: 8, 45
   index: -1
 TileSets/Modern/Units/Great Engineer
   rotate: false
-  xy: 1976, 206
-  size: 30, 48
-  orig: 95, 81
-  offset: 5, 20
+  xy: 472, 1738
+  size: 81, 98
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Engineer-1
   rotate: false
-  xy: 1239, 4
-  size: 16, 26
-  orig: 95, 81
-  offset: 6, 33
+  xy: 1540, 683
+  size: 52, 48
+  orig: 192, 168
+  offset: 13, 60
   index: -1
 TileSets/Modern/Units/Great Engineer-2
   rotate: false
-  xy: 1571, 236
-  size: 14, 25
-  orig: 95, 81
-  offset: 10, 34
+  xy: 103, 549
+  size: 81, 93
+  orig: 192, 168
+  offset: 3, 45
   index: -1
 TileSets/Modern/Units/Great General
   rotate: false
-  xy: 2014, 162
-  size: 30, 92
-  orig: 77, 100
-  offset: 6, 8
+  xy: 197, 780
+  size: 81, 87
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great General-1
   rotate: false
-  xy: 501, 4
-  size: 19, 31
-  orig: 77, 100
-  offset: 9, 59
+  xy: 1709, 1266
+  size: 45, 54
+  orig: 192, 168
+  offset: 16, 61
   index: -1
 TileSets/Modern/Units/Great General-2
   rotate: false
-  xy: 1213, 84
-  size: 19, 52
-  orig: 77, 100
-  offset: 10, 35
+  xy: 1389, 1564
+  size: 65, 87
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Merchant
   rotate: false
-  xy: 1148, 7
-  size: 25, 55
-  orig: 77, 70
-  offset: 6, 8
+  xy: 1026, 1832
+  size: 78, 106
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Merchant-1
   rotate: false
-  xy: 2031, 340
-  size: 13, 25
-  orig: 77, 70
-  offset: 10, 37
+  xy: 1430, 885
+  size: 55, 91
+  orig: 192, 168
+  offset: 13, 47
   index: -1
 TileSets/Modern/Units/Great Merchant-2
   rotate: false
-  xy: 1288, 132
-  size: 14, 30
-  orig: 77, 70
-  offset: 9, 31
+  xy: 1129, 1494
+  size: 71, 102
+  orig: 192, 168
+  offset: 10, 42
   index: -1
 TileSets/Modern/Units/Great Prophet
   rotate: false
-  xy: 706, 54
-  size: 27, 46
-  orig: 95, 81
-  offset: 6, 20
+  xy: 471, 1571
+  size: 81, 101
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Prophet-1
   rotate: false
-  xy: 1055, 4
-  size: 17, 12
-  orig: 95, 81
-  offset: 8, 43
+  xy: 1324, 1866
+  size: 79, 81
+  orig: 192, 168
+  offset: 4, 48
   index: -1
 TileSets/Modern/Units/Great Prophet-2
   rotate: false
-  xy: 1376, 228
-  size: 11, 9
-  orig: 95, 81
-  offset: 11, 47
+  xy: 983, 1737
+  size: 77, 87
+  orig: 192, 168
+  offset: 3, 48
   index: -1
 TileSets/Modern/Units/Great Scientist
   rotate: false
-  xy: 811, 21
-  size: 26, 49
-  orig: 95, 81
-  offset: 6, 20
+  xy: 1125, 1376
+  size: 70, 106
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Great Scientist-1
   rotate: false
-  xy: 629, 4
-  size: 16, 40
-  orig: 95, 81
-  offset: 9, 28
+  xy: 1577, 1756
+  size: 63, 87
+  orig: 192, 168
+  offset: 10, 48
   index: -1
 TileSets/Modern/Units/Great Scientist-2
   rotate: false
-  xy: 1015, 144
-  size: 18, 42
-  orig: 95, 81
-  offset: 8, 26
+  xy: 192, 610
+  size: 69, 93
+  orig: 192, 168
+  offset: 3, 42
   index: -1
 TileSets/Modern/Units/Great War Infantry
   rotate: false
-  xy: 874, 105
-  size: 33, 46
-  orig: 95, 81
-  offset: 56, 20
+  xy: 1112, 1832
+  size: 78, 106
+  orig: 192, 168
+  offset: 111, 41
   index: -1
 TileSets/Modern/Units/Great War Infantry-1
   rotate: false
-  xy: 1041, 144
-  size: 18, 18
-  orig: 95, 81
-  offset: 67, 28
+  xy: 1331, 1043
+  size: 60, 74
+  orig: 192, 168
+  offset: 115, 54
   index: -1
 TileSets/Modern/Units/Great War Infantry-2
   rotate: false
-  xy: 1147, 194
-  size: 24, 12
-  orig: 95, 81
-  offset: 64, 47
+  xy: 806, 1441
+  size: 71, 81
+  orig: 192, 168
+  offset: 111, 42
   index: -1
 TileSets/Modern/Units/Hakkapeliitta
   rotate: false
-  xy: 1976, 132
-  size: 30, 66
-  orig: 77, 74
-  offset: 43, 8
+  xy: 969, 1526
+  size: 72, 89
+  orig: 192, 168
+  offset: 117, 41
   index: -1
 TileSets/Modern/Units/Hakkapeliitta-1
   rotate: false
-  xy: 1918, 110
-  size: 12, 26
-  orig: 77, 74
-  offset: 59, 35
+  xy: 547, 1215
+  size: 44, 48
+  orig: 192, 168
+  offset: 125, 65
   index: -1
 TileSets/Modern/Units/Hakkapeliitta-2
   rotate: false
-  xy: 1337, 237
-  size: 14, 21
-  orig: 77, 74
-  offset: 53, 38
+  xy: 1190, 1211
+  size: 56, 60
+  orig: 192, 168
+  offset: 124, 54
   index: -1
 TileSets/Modern/Units/Helicopter Gunship
   rotate: false
-  xy: 207, 99
-  size: 38, 53
-  orig: 64, 56
-  offset: 26, 3
+  xy: 649, 1955
+  size: 89, 89
+  orig: 192, 168
+  offset: 100, 41
   index: -1
 TileSets/Modern/Units/Helicopter Gunship-1
   rotate: false
-  xy: 913, 4
-  size: 25, 33
-  orig: 64, 56
-  offset: 34, 19
+  xy: 4, 12
+  size: 87, 69
+  orig: 192, 168
+  offset: 101, 60
   index: -1
 TileSets/Modern/Units/Helicopter Gunship-2
   rotate: false
-  xy: 947, 50
-  size: 21, 25
-  orig: 64, 56
-  offset: 35, 20
+  xy: 1610, 1972
+  size: 87, 72
+  orig: 192, 168
+  offset: 101, 58
   index: -1
 TileSets/Modern/Units/Hoplite
   rotate: false
-  xy: 870, 212
-  size: 39, 46
-  orig: 95, 81
-  offset: 47, 19
+  xy: 1171, 783
+  size: 54, 106
+  orig: 192, 168
+  offset: 135, 41
   index: -1
 TileSets/Modern/Units/Hoplite-1
   rotate: false
-  xy: 825, 5
-  size: 12, 8
-  orig: 95, 81
-  offset: 68, 56
+  xy: 676, 716
+  size: 43, 59
+  orig: 192, 168
+  offset: 143, 60
   index: -1
 TileSets/Modern/Units/Hoplite-2
   rotate: false
-  xy: 1212, 37
-  size: 19, 39
-  orig: 95, 81
-  offset: 63, 24
+  xy: 1723, 748
+  size: 52, 92
+  orig: 192, 168
+  offset: 137, 41
   index: -1
 TileSets/Modern/Units/Horse Archer
   rotate: false
-  xy: 2014, 94
-  size: 30, 60
-  orig: 77, 70
-  offset: 43, 8
+  xy: 1604, 1659
+  size: 63, 89
+  orig: 192, 168
+  offset: 126, 41
   index: -1
 TileSets/Modern/Units/Horse Archer-1
   rotate: false
-  xy: 1938, 124
-  size: 12, 15
-  orig: 77, 70
-  offset: 60, 33
+  xy: 286, 842
+  size: 46, 84
+  orig: 192, 168
+  offset: 132, 46
   index: -1
 TileSets/Modern/Units/Horse Archer-2
   rotate: false
-  xy: 2034, 494
-  size: 10, 14
-  orig: 77, 70
-  offset: 57, 42
+  xy: 1233, 815
+  size: 54, 68
+  orig: 192, 168
+  offset: 134, 46
   index: -1
 TileSets/Modern/Units/Horseman
   rotate: false
-  xy: 708, 305
+  xy: 648, 1155
   size: 59, 89
   orig: 192, 168
   offset: 130, 41
   index: -1
 TileSets/Modern/Units/Horseman-1
   rotate: false
-  xy: 1336, 338
+  xy: 445, 1050
   size: 48, 56
   orig: 192, 168
   offset: 141, 63
   index: -1
 TileSets/Modern/Units/Horseman-2
   rotate: false
-  xy: 1162, 330
+  xy: 430, 1214
   size: 51, 64
   orig: 192, 168
   offset: 132, 56
   index: -1
 TileSets/Modern/Units/Hussar
   rotate: false
-  xy: 997, 68
-  size: 30, 68
-  orig: 77, 78
-  offset: 43, 8
+  xy: 979, 947
+  size: 57, 89
+  orig: 192, 168
+  offset: 132, 41
   index: -1
 TileSets/Modern/Units/Hussar-1
   rotate: false
-  xy: 1846, 137
-  size: 18, 34
-  orig: 77, 78
-  offset: 53, 36
+  xy: 1910, 1571
+  size: 38, 55
+  orig: 192, 168
+  offset: 132, 66
   index: -1
 TileSets/Modern/Units/Hussar-2
   rotate: false
-  xy: 988, 144
-  size: 19, 42
-  orig: 77, 78
-  offset: 53, 33
+  xy: 1572, 1450
+  size: 51, 66
+  orig: 192, 168
+  offset: 132, 46
   index: -1
 TileSets/Modern/Units/Hwach'a
   rotate: false
-  xy: 1558, 269
-  size: 46, 43
-  orig: 77, 65
-  offset: 30, 11
+  xy: 1198, 1849
+  size: 78, 89
+  orig: 192, 168
+  offset: 111, 41
   index: -1
 TileSets/Modern/Units/Hwach'a-1
   rotate: false
-  xy: 1938, 109
-  size: 12, 7
-  orig: 77, 65
-  offset: 63, 31
+  xy: 715, 1162
+  size: 59, 43
+  orig: 192, 168
+  offset: 127, 78
   index: -1
 TileSets/Modern/Units/Hwach'a-2
   rotate: false
-  xy: 640, 402
-  size: 13, 13
-  orig: 77, 65
-  offset: 60, 28
+  xy: 555, 1271
+  size: 76, 68
+  orig: 192, 168
+  offset: 111, 42
   index: -1
 TileSets/Modern/Units/Infantry
   rotate: false
-  xy: 675, 402
+  xy: 471, 1457
   size: 81, 106
   orig: 192, 168
   offset: 108, 41
   index: -1
 TileSets/Modern/Units/Infantry-1
   rotate: false
-  xy: 1392, 340
+  xy: 1267, 1247
   size: 48, 54
   orig: 192, 168
   offset: 114, 76
   index: -1
 TileSets/Modern/Units/Infantry-2
   rotate: false
-  xy: 181, 160
+  xy: 269, 508
   size: 66, 94
   orig: 192, 168
   offset: 109, 41
   index: -1
 TileSets/Modern/Units/Inquisitor
   rotate: false
-  xy: 781, 79
-  size: 32, 47
-  orig: 95, 81
-  offset: 5, 20
+  xy: 1745, 1543
+  size: 61, 106
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Inquisitor-1
   rotate: false
-  xy: 764, 408
-  size: 3, 4
-  orig: 95, 81
-  offset: 18, 49
+  xy: 1233, 714
+  size: 54, 93
+  orig: 192, 168
+  offset: 3, 50
   index: -1
 TileSets/Modern/Units/Inquisitor-2
   rotate: false
-  xy: 471, 312
-  size: 9, 16
-  orig: 95, 81
-  offset: 15, 33
+  xy: 1394, 1135
+  size: 60, 96
+  orig: 192, 168
+  offset: 3, 51
   index: -1
 TileSets/Modern/Units/Ironclad
   rotate: false
-  xy: 338, 84
-  size: 34, 55
-  orig: 64, 56
-  offset: 30, 1
+  xy: 4, 1281
+  size: 100, 98
+  orig: 192, 168
+  offset: 89, 41
+  index: -1
+TileSets/Modern/Units/Ironclad-1
+  rotate: false
+  xy: 725, 1493
+  size: 73, 83
+  orig: 192, 168
+  offset: 110, 49
+  index: -1
+TileSets/Modern/Units/Ironclad-2
+  rotate: false
+  xy: 116, 1888
+  size: 100, 59
+  orig: 192, 168
+  offset: 89, 42
   index: -1
 TileSets/Modern/Units/Jaguar
   rotate: false
-  xy: 915, 83
-  size: 33, 52
-  orig: 95, 81
-  offset: 57, 20
+  xy: 1507, 1222
+  size: 64, 106
+  orig: 192, 168
+  offset: 125, 41
   index: -1
 TileSets/Modern/Units/Jaguar-1
   rotate: false
-  xy: 1289, 87
-  size: 16, 37
-  orig: 95, 81
-  offset: 73, 34
+  xy: 817, 630
+  size: 34, 76
+  orig: 192, 168
+  offset: 128, 66
   index: -1
 TileSets/Modern/Units/Jaguar-2
   rotate: false
-  xy: 1240, 91
-  size: 17, 33
-  orig: 95, 81
-  offset: 71, 35
+  xy: 1467, 1050
+  size: 58, 98
+  orig: 192, 168
+  offset: 130, 48
   index: -1
 TileSets/Modern/Units/Janissary
   rotate: false
-  xy: 1860, 179
-  size: 31, 51
-  orig: 95, 81
-  offset: 57, 20
+  xy: 1493, 856
+  size: 55, 106
+  orig: 192, 168
+  offset: 134, 41
   index: -1
 TileSets/Modern/Units/Janissary-1
   rotate: false
-  xy: 1872, 151
-  size: 18, 20
-  orig: 95, 81
-  offset: 66, 50
+  xy: 332, 694
+  size: 50, 81
+  orig: 192, 168
+  offset: 137, 58
   index: -1
 TileSets/Modern/Units/Janissary-2
   rotate: false
-  xy: 1265, 133
-  size: 15, 38
-  orig: 95, 81
-  offset: 68, 29
+  xy: 1556, 853
+  size: 55, 93
+  orig: 192, 168
+  offset: 134, 54
   index: -1
 TileSets/Modern/Units/Keshik
   rotate: false
-  xy: 1709, 351
-  size: 30, 60
-  orig: 77, 70
-  offset: 43, 8
+  xy: 253, 66
+  size: 66, 89
+  orig: 192, 168
+  offset: 123, 41
   index: -1
 TileSets/Modern/Units/Keshik-1
   rotate: false
-  xy: 1395, 229
-  size: 11, 8
-  orig: 77, 70
-  offset: 50, 36
+  xy: 1357, 818
+  size: 53, 75
+  orig: 192, 168
+  offset: 132, 51
   index: -1
 TileSets/Modern/Units/Keshik-2
   rotate: false
-  xy: 2034, 458
-  size: 10, 28
-  orig: 77, 70
-  offset: 60, 34
+  xy: 1418, 799
+  size: 53, 78
+  orig: 192, 168
+  offset: 131, 52
   index: -1
 TileSets/Modern/Units/Khan
   rotate: false
-  xy: 1035, 45
-  size: 30, 91
-  orig: 77, 100
-  offset: 6, 8
+  xy: 1581, 1353
+  size: 51, 89
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Khan-1
   rotate: false
-  xy: 959, 151
-  size: 21, 32
-  orig: 77, 100
-  offset: 9, 60
+  xy: 1842, 679
+  size: 51, 84
+  orig: 192, 168
+  offset: 3, 46
   index: -1
 TileSets/Modern/Units/Khan-2
   rotate: false
-  xy: 741, 32
-  size: 27, 64
-  orig: 77, 100
-  offset: 7, 29
+  xy: 1323, 1223
+  size: 48, 78
+  orig: 192, 168
+  offset: 6, 43
   index: -1
 TileSets/Modern/Units/Knight
   rotate: false
-  xy: 1952, 335
+  xy: 805, 1344
   size: 71, 89
   orig: 192, 168
   offset: 118, 41
   index: -1
 TileSets/Modern/Units/Knight-1
   rotate: false
-  xy: 647, 154
+  xy: 447, 446
   size: 40, 60
   orig: 192, 168
   offset: 129, 56
   index: -1
 TileSets/Modern/Units/Knight-2
   rotate: false
-  xy: 569, 326
+  xy: 1604, 1565
   size: 63, 86
   orig: 192, 168
   offset: 123, 44
   index: -1
 TileSets/Modern/Units/Lancer
   rotate: false
-  xy: 956, 84
-  size: 33, 51
-  orig: 77, 65
-  offset: 38, 8
+  xy: 1303, 901
+  size: 56, 89
+  orig: 192, 168
+  offset: 133, 41
   index: -1
 TileSets/Modern/Units/Lancer-1
   rotate: false
-  xy: 1337, 65
-  size: 12, 17
-  orig: 77, 65
-  offset: 55, 35
+  xy: 1719, 1199
+  size: 45, 59
+  orig: 192, 168
+  offset: 142, 62
   index: -1
 TileSets/Modern/Units/Lancer-2
   rotate: false
-  xy: 1417, 288
-  size: 23, 44
-  orig: 77, 65
-  offset: 46, 14
+  xy: 562, 697
+  size: 49, 78
+  orig: 192, 168
+  offset: 137, 41
   index: -1
 TileSets/Modern/Units/Landship
   rotate: false
-  xy: 1448, 364
-  size: 48, 30
-  orig: 77, 65
-  offset: 29, 13
+  xy: 233, 1955
+  size: 100, 89
+  orig: 192, 168
+  offset: 89, 41
   index: -1
 TileSets/Modern/Units/Landship-1
   rotate: false
-  xy: 874, 185
-  size: 35, 19
-  orig: 77, 65
-  offset: 36, 23
+  xy: 642, 1886
+  size: 85, 61
+  orig: 192, 168
+  offset: 101, 55
   index: -1
 TileSets/Modern/Units/Landship-2
   rotate: false
-  xy: 196, 4
-  size: 18, 24
-  orig: 77, 65
-  offset: 56, 16
+  xy: 746, 1957
+  size: 89, 87
+  orig: 192, 168
+  offset: 100, 43
   index: -1
 TileSets/Modern/Units/Landsknecht
   rotate: false
-  xy: 1335, 266
-  size: 33, 52
-  orig: 95, 95
-  offset: 57, 20
+  xy: 1814, 1570
+  size: 40, 106
+  orig: 192, 168
+  offset: 149, 41
   index: -1
 TileSets/Modern/Units/Landsknecht-1
   rotate: false
-  xy: 1958, 102
-  size: 10, 37
-  orig: 95, 95
-  offset: 75, 32
+  xy: 1585, 1924
+  size: 17, 17
+  orig: 192, 168
+  offset: 166, 95
   index: -1
 TileSets/Modern/Units/Landsknecht-2
   rotate: false
-  xy: 1313, 82
-  size: 16, 42
-  orig: 95, 95
-  offset: 67, 29
+  xy: 1862, 1608
+  size: 40, 92
+  orig: 192, 168
+  offset: 149, 41
   index: -1
 TileSets/Modern/Units/Legion
   rotate: false
-  xy: 380, 88
-  size: 34, 50
-  orig: 95, 81
-  offset: 59, 20
+  xy: 112, 1482
+  size: 81, 102
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Legion-1
   rotate: false
-  xy: 975, 4
-  size: 19, 33
-  orig: 95, 81
-  offset: 60, 34
+  xy: 1109, 1014
+  size: 66, 78
+  orig: 192, 168
+  offset: 119, 54
   index: -1
 TileSets/Modern/Units/Legion-2
   rotate: false
-  xy: 1181, 45
-  size: 23, 34
-  orig: 95, 81
-  offset: 60, 35
+  xy: 112, 1390
+  size: 81, 84
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Longbowman
   rotate: false
-  xy: 670, 4
-  size: 28, 66
-  orig: 95, 95
-  offset: 59, 20
+  xy: 1184, 1097
+  size: 66, 106
+  orig: 192, 168
+  offset: 123, 41
   index: -1
 TileSets/Modern/Units/Longbowman-1
   rotate: false
-  xy: 1503, 229
-  size: 6, 7
-  orig: 95, 95
-  offset: 73, 53
+  xy: 1731, 1118
+  size: 43, 73
+  orig: 192, 168
+  offset: 131, 63
   index: -1
 TileSets/Modern/Units/Longbowman-2
   rotate: false
-  xy: 1818, 147
-  size: 20, 25
-  orig: 95, 95
-  offset: 66, 37
+  xy: 1533, 1075
+  size: 58, 78
+  orig: 192, 168
+  offset: 124, 50
   index: -1
 TileSets/Modern/Units/Longswordsman
   rotate: false
-  xy: 2015, 262
-  size: 29, 65
-  orig: 95, 95
-  offset: 58, 20
+  xy: 982, 1623
+  size: 75, 106
+  orig: 192, 168
+  offset: 114, 41
   index: -1
 TileSets/Modern/Units/Longswordsman-1
   rotate: false
-  xy: 1414, 225
-  size: 8, 11
-  orig: 95, 95
-  offset: 69, 60
+  xy: 1479, 779
+  size: 53, 69
+  orig: 192, 168
+  offset: 118, 58
   index: -1
 TileSets/Modern/Units/Longswordsman-2
   rotate: false
-  xy: 1002, 14
-  size: 19, 46
-  orig: 95, 95
-  offset: 59, 28
+  xy: 1364, 1466
+  size: 65, 90
+  orig: 192, 168
+  offset: 114, 47
   index: -1
 TileSets/Modern/Units/Machine Gun
   rotate: false
-  xy: 1784, 295
-  size: 32, 32
-  orig: 64, 56
-  offset: 30, 12
+  xy: 112, 1315
+  size: 81, 67
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Machine Gun-1
   rotate: false
-  xy: 1055, 27
-  size: 10, 10
-  orig: 64, 56
-  offset: 48, 21
+  xy: 1331, 998
+  size: 60, 37
+  orig: 192, 168
+  offset: 121, 56
   index: -1
 TileSets/Modern/Units/Machine Gun-2
   rotate: false
-  xy: 82, 20
-  size: 10, 9
-  orig: 64, 56
-  offset: 49, 30
+  xy: 898, 1668
+  size: 76, 64
+  orig: 192, 168
+  offset: 113, 42
   index: -1
 TileSets/Modern/Units/Mandekalu Cavalry
   rotate: false
-  xy: 422, 63
-  size: 34, 66
-  orig: 77, 74
-  offset: 43, 8
+  xy: 1295, 794
+  size: 54, 89
+  orig: 192, 168
+  offset: 135, 41
   index: -1
 TileSets/Modern/Units/Mandekalu Cavalry-1
   rotate: false
-  xy: 964, 191
-  size: 12, 13
-  orig: 77, 74
-  offset: 55, 37
+  xy: 1314, 1538
+  size: 40, 35
+  orig: 192, 168
+  offset: 141, 56
   index: -1
 TileSets/Modern/Units/Mandekalu Cavalry-2
   rotate: false
-  xy: 1337, 90
-  size: 16, 34
-  orig: 77, 74
-  offset: 51, 39
+  xy: 233, 1888
+  size: 50, 59
+  orig: 192, 168
+  offset: 135, 45
   index: -1
 TileSets/Modern/Units/Maori Warrior
   rotate: false
-  xy: 1101, 210
-  size: 31, 51
-  orig: 95, 81
-  offset: 55, 20
+  xy: 1540, 739
+  size: 53, 106
+  orig: 192, 168
+  offset: 136, 41
   index: -1
 TileSets/Modern/Units/Maori Warrior-1
   rotate: false
-  xy: 1247, 220
-  size: 15, 45
-  orig: 95, 81
-  offset: 67, 25
+  xy: 918, 1841
+  size: 20, 22
+  orig: 192, 168
+  offset: 166, 83
   index: -1
 TileSets/Modern/Units/Maori Warrior-2
   rotate: false
-  xy: 1356, 197
-  size: 12, 32
-  orig: 95, 81
-  offset: 69, 36
+  xy: 1640, 1380
+  size: 50, 105
+  orig: 192, 168
+  offset: 139, 41
   index: -1
 TileSets/Modern/Units/Marauder
   rotate: false
-  xy: 776, 22
-  size: 27, 49
-  orig: 95, 81
-  offset: 58, 20
+  xy: 1049, 1490
+  size: 72, 106
+  orig: 192, 168
+  offset: 117, 41
+  index: -1
+TileSets/Modern/Units/Marauder-1
+  rotate: false
+  xy: 1510, 1475
+  size: 54, 41
+  orig: 192, 168
+  offset: 134, 63
+  index: -1
+TileSets/Modern/Units/Marauder-2
+  rotate: false
+  xy: 1314, 1672
+  size: 67, 79
+  orig: 192, 168
+  offset: 119, 43
   index: -1
 TileSets/Modern/Units/Marine
   rotate: false
-  xy: 588, 47
-  size: 33, 46
-  orig: 95, 81
-  offset: 57, 20
+  xy: 201, 1495
+  size: 81, 105
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Marine-1
   rotate: false
-  xy: 1117, 151
-  size: 16, 15
-  orig: 95, 81
-  offset: 69, 29
+  xy: 1619, 860
+  size: 55, 86
+  orig: 192, 168
+  offset: 112, 59
   index: -1
 TileSets/Modern/Units/Marine-2
   rotate: false
-  xy: 1103, 377
-  size: 24, 17
-  orig: 95, 81
-  offset: 65, 42
+  xy: 800, 1255
+  size: 71, 81
+  orig: 192, 168
+  offset: 111, 41
   index: -1
 TileSets/Modern/Units/Mechanized Infantry
   rotate: false
-  xy: 329, 147
-  size: 49, 37
-  orig: 77, 65
-  offset: 28, 13
+  xy: 4, 711
+  size: 94, 89
+  orig: 192, 168
+  offset: 95, 41
   index: -1
 TileSets/Modern/Units/Mechanized Infantry-1
   rotate: false
-  xy: 1615, 350
-  size: 42, 10
-  orig: 77, 65
-  offset: 31, 26
+  xy: 549, 1992
+  size: 92, 52
+  orig: 192, 168
+  offset: 96, 61
   index: -1
 TileSets/Modern/Units/Mechanized Infantry-2
   rotate: false
-  xy: 1571, 218
-  size: 13, 10
-  orig: 77, 65
-  offset: 63, 33
+  xy: 4, 186
+  size: 90, 75
+  orig: 192, 168
+  offset: 98, 52
   index: -1
 TileSets/Modern/Units/Mehal Sefari
   rotate: false
-  xy: 821, 78
-  size: 32, 48
-  orig: 95, 81
-  offset: 56, 20
+  xy: 192, 496
+  size: 69, 106
+  orig: 192, 168
+  offset: 120, 41
   index: -1
 TileSets/Modern/Units/Mehal Sefari-1
   rotate: false
-  xy: 1270, 179
-  size: 14, 11
-  orig: 95, 81
-  offset: 66, 54
+  xy: 1910, 1634
+  size: 40, 63
+  orig: 192, 168
+  offset: 136, 63
   index: -1
 TileSets/Modern/Units/Mehal Sefari-2
   rotate: false
-  xy: 1092, 145
-  size: 17, 41
-  orig: 95, 81
-  offset: 66, 25
+  xy: 1601, 745
+  size: 53, 100
+  orig: 192, 168
+  offset: 122, 41
   index: -1
 TileSets/Modern/Units/Minuteman
   rotate: false
-  xy: 1140, 214
-  size: 31, 47
-  orig: 95, 81
-  offset: 57, 20
+  xy: 799, 1141
+  size: 71, 106
+  orig: 192, 168
+  offset: 118, 41
   index: -1
 TileSets/Modern/Units/Minuteman-1
   rotate: false
-  xy: 1416, 244
-  size: 18, 34
-  orig: 95, 81
-  offset: 66, 32
+  xy: 1709, 1328
+  size: 46, 98
+  orig: 192, 168
+  offset: 126, 48
   index: -1
 TileSets/Modern/Units/Minuteman-2
   rotate: false
-  xy: 1335, 202
-  size: 13, 27
-  orig: 95, 81
-  offset: 69, 39
+  xy: 962, 1241
+  size: 68, 82
+  orig: 192, 168
+  offset: 118, 62
   index: -1
 TileSets/Modern/Units/Missile Cruiser
   rotate: false
-  xy: 793, 197
-  size: 37, 48
-  orig: 64, 56
-  offset: 27, 5
+  xy: 201, 1012
+  size: 80, 98
+  orig: 192, 168
+  offset: 109, 41
+  index: -1
+TileSets/Modern/Units/Missile Cruiser-1
+  rotate: false
+  xy: 199, 875
+  size: 78, 51
+  orig: 192, 168
+  offset: 110, 58
   index: -1
 TileSets/Modern/Units/Missile Cruiser-2
   rotate: false
-  xy: 1179, 229
-  size: 31, 36
-  orig: 64, 56
-  offset: 33, 7
+  xy: 200, 934
+  size: 80, 70
+  orig: 192, 168
+  offset: 109, 41
   index: -1
 TileSets/Modern/Units/Missionary
   rotate: false
-  xy: 845, 5
-  size: 26, 48
-  orig: 95, 81
-  offset: 4, 20
+  xy: 1437, 1450
+  size: 65, 106
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/Missionary-1
   rotate: false
-  xy: 1679, 397
-  size: 21, 11
-  orig: 95, 81
-  offset: 5, 42
+  xy: 980, 1064
+  size: 45, 14
+  orig: 192, 168
+  offset: 6, 100
   index: -1
 TileSets/Modern/Units/Missionary-2
   rotate: false
-  xy: 1488, 226
-  size: 7, 12
-  orig: 95, 81
-  offset: 13, 38
+  xy: 1044, 972
+  size: 57, 106
+  orig: 192, 168
+  offset: 6, 41
   index: -1
 TileSets/Modern/Units/Mobile SAM
   rotate: false
-  xy: 1448, 297
-  size: 47, 59
-  orig: 77, 65
-  offset: 30, 6
+  xy: 726, 1681
+  size: 74, 89
+  orig: 192, 168
+  offset: 115, 41
   index: -1
 TileSets/Modern/Units/Mobile SAM-1
   rotate: false
-  xy: 264, 410
-  size: 27, 4
-  orig: 77, 65
-  offset: 39, 51
+  xy: 112, 1286
+  size: 71, 21
+  orig: 192, 168
+  offset: 117, 65
   index: -1
 TileSets/Modern/Units/Mobile SAM-2
   rotate: false
-  xy: 296, 147
-  size: 25, 8
-  orig: 77, 65
-  offset: 39, 51
+  xy: 1579, 1243
+  size: 64, 85
+  orig: 192, 168
+  offset: 123, 42
   index: -1
 TileSets/Modern/Units/Modern Armor
   rotate: false
-  xy: 1221, 370
-  size: 50, 32
-  orig: 77, 65
-  offset: 27, 13
+  xy: 468, 1358
+  size: 80, 89
+  orig: 192, 168
+  offset: 109, 41
   index: -1
 TileSets/Modern/Units/Modern Armor-1
   rotate: false
-  xy: 161, 49
-  size: 38, 23
-  orig: 77, 65
-  offset: 38, 20
+  xy: 177, 21
+  size: 61, 28
+  orig: 192, 168
+  offset: 125, 84
   index: -1
 TileSets/Modern/Units/Modern Armor-2
   rotate: false
-  xy: 1615, 368
-  size: 43, 21
-  orig: 77, 65
-  offset: 34, 22
+  xy: 1604, 1526
+  size: 63, 31
+  orig: 192, 168
+  offset: 126, 79
   index: -1
 TileSets/Modern/Units/Mohawk Warrior
   rotate: false
-  xy: 1821, 238
-  size: 32, 49
-  orig: 95, 81
-  offset: 59, 20
+  xy: 1435, 1336
+  size: 65, 106
+  orig: 192, 168
+  offset: 124, 41
   index: -1
 TileSets/Modern/Units/Mohawk Warrior-1
   rotate: false
-  xy: 706, 16
-  size: 27, 30
-  orig: 95, 81
-  offset: 60, 38
+  xy: 727, 716
+  size: 31, 59
+  orig: 192, 168
+  offset: 149, 59
   index: -1
 TileSets/Modern/Units/Mohawk Warrior-2
   rotate: false
-  xy: 879, 24
-  size: 26, 29
-  orig: 95, 81
-  offset: 60, 39
+  xy: 1599, 1061
+  size: 58, 87
+  orig: 192, 168
+  offset: 124, 49
   index: -1
 TileSets/Modern/Units/Musketeer
   rotate: false
-  xy: 1824, 295
-  size: 31, 48
-  orig: 95, 81
-  offset: 57, 20
+  xy: 1665, 1042
+  size: 58, 106
+  orig: 192, 168
+  offset: 131, 41
   index: -1
 TileSets/Modern/Units/Musketeer-1
   rotate: false
-  xy: 1376, 199
-  size: 9, 21
-  orig: 95, 81
-  offset: 71, 46
+  xy: 1862, 1554
+  size: 40, 46
+  orig: 192, 168
+  offset: 146, 65
   index: -1
 TileSets/Modern/Units/Musketeer-2
   rotate: false
-  xy: 1335, 168
-  size: 13, 26
-  orig: 95, 81
-  offset: 69, 40
+  xy: 1533, 970
+  size: 58, 97
+  orig: 192, 168
+  offset: 131, 46
   index: -1
 TileSets/Modern/Units/Musketman
   rotate: false
-  xy: 764, 420
+  xy: 201, 1399
   size: 81, 88
   orig: 192, 168
   offset: 108, 41
   index: -1
 TileSets/Modern/Units/Musketman-1
   rotate: false
-  xy: 464, 35
+  xy: 983, 1832
   size: 29, 31
   orig: 192, 168
   offset: 123, 63
   index: -1
 TileSets/Modern/Units/Musketman-2
   rotate: false
-  xy: 187, 262
+  xy: 1358, 1316
   size: 69, 80
   orig: 192, 168
   offset: 110, 49
   index: -1
 TileSets/Modern/Units/Naresuan's Elephant
   rotate: false
-  xy: 1504, 338
-  size: 48, 56
-  orig: 77, 75
-  offset: 25, 10
+  xy: 1109, 917
+  size: 57, 89
+  orig: 192, 168
+  offset: 132, 41
   index: -1
 TileSets/Modern/Units/Naresuan's Elephant-1
   rotate: false
-  xy: 874, 159
-  size: 35, 18
-  orig: 77, 75
-  offset: 33, 47
+  xy: 397, 483
+  size: 42, 48
+  orig: 192, 168
+  offset: 137, 68
   index: -1
 TileSets/Modern/Units/Naresuan's Elephant-2
   rotate: false
-  xy: 172, 435
-  size: 33, 12
-  orig: 77, 75
-  offset: 33, 48
+  xy: 1379, 1251
+  size: 48, 57
+  orig: 192, 168
+  offset: 136, 52
   index: -1
 TileSets/Modern/Units/Norwegian Ski Infantry
   rotate: false
-  xy: 253, 86
-  size: 35, 66
-  orig: 95, 81
-  offset: 56, 15
+  xy: 878, 1141
+  size: 71, 106
+  orig: 192, 168
+  offset: 118, 41
   index: -1
 TileSets/Modern/Units/Norwegian Ski Infantry-1
   rotate: false
-  xy: 1292, 187
-  size: 14, 40
-  orig: 95, 81
-  offset: 69, 33
+  xy: 1357, 732
+  size: 53, 78
+  orig: 192, 168
+  offset: 127, 42
   index: -1
 TileSets/Modern/Units/Norwegian Ski Infantry-2
   rotate: false
-  xy: 222, 7
-  size: 18, 21
-  orig: 95, 81
-  offset: 66, 47
+  xy: 888, 1455
+  size: 71, 102
+  orig: 192, 168
+  offset: 118, 41
   index: -1
 TileSets/Modern/Units/Nuclear Submarine
   rotate: false
-  xy: 861, 61
-  size: 32, 36
-  orig: 64, 56
-  offset: 32, 14
+  xy: 4, 1780
+  size: 102, 96
+  orig: 192, 168
+  offset: 87, 41
   index: -1
 TileSets/Modern/Units/Nuclear Submarine-1
   rotate: false
-  xy: 1781, 144
-  size: 29, 28
-  orig: 64, 56
-  offset: 34, 15
+  xy: 540, 1844
+  size: 85, 48
+  orig: 192, 168
+  offset: 93, 64
   index: -1
 TileSets/Modern/Units/Nuclear Submarine-2
   rotate: false
-  xy: 1666, 364
-  size: 25, 25
-  orig: 64, 56
-  offset: 37, 15
+  xy: 341, 1963
+  size: 98, 81
+  orig: 192, 168
+  offset: 87, 50
   index: -1
 TileSets/Modern/Units/Panzer
   rotate: false
-  xy: 386, 146
-  size: 49, 38
-  orig: 77, 65
-  offset: 28, 12
+  xy: 4, 1087
+  size: 98, 89
+  orig: 192, 168
+  offset: 91, 41
   index: -1
 TileSets/Modern/Units/Panzer-1
   rotate: false
-  xy: 743, 168
-  size: 36, 21
-  orig: 77, 65
-  offset: 36, 25
+  xy: 1418, 653
+  size: 52, 24
+  orig: 192, 168
+  offset: 119, 92
   index: -1
 TileSets/Modern/Units/Panzer-2
   rotate: false
-  xy: 417, 306
-  size: 46, 22
-  orig: 77, 65
-  offset: 29, 25
+  xy: 644, 1610
+  size: 74, 75
+  orig: 192, 168
+  offset: 100, 41
   index: -1
 TileSets/Modern/Units/Paratrooper
   rotate: false
-  xy: 1179, 176
-  size: 30, 45
-  orig: 95, 81
-  offset: 62, 20
+  xy: 290, 1413
+  size: 81, 95
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Paratrooper-1
   rotate: false
-  xy: 1682, 350
-  size: 8, 6
-  orig: 95, 81
-  offset: 76, 58
+  xy: 1650, 1156
+  size: 61, 79
+  orig: 192, 168
+  offset: 109, 56
   index: -1
 TileSets/Modern/Units/Paratrooper-2
   rotate: false
-  xy: 1218, 235
-  size: 21, 30
-  orig: 95, 81
-  offset: 70, 29
+  xy: 1183, 994
+  size: 66, 95
+  orig: 192, 168
+  offset: 116, 41
   index: -1
 TileSets/Modern/Units/Persian Immortal
   rotate: false
-  xy: 708, 251
-  size: 49, 46
-  orig: 95, 81
-  offset: 46, 20
+  xy: 1418, 685
+  size: 53, 106
+  orig: 192, 168
+  offset: 136, 41
   index: -1
 TileSets/Modern/Units/Persian Immortal-1
   rotate: false
-  xy: 776, 4
-  size: 19, 10
-  orig: 95, 81
-  offset: 67, 25
+  xy: 619, 698
+  size: 49, 77
+  orig: 192, 168
+  offset: 136, 51
   index: -1
 TileSets/Modern/Units/Persian Immortal-2
   rotate: false
-  xy: 1135, 380
-  size: 19, 14
-  orig: 95, 81
-  offset: 68, 29
+  xy: 1479, 693
+  size: 53, 78
+  orig: 192, 168
+  offset: 136, 52
   index: -1
 TileSets/Modern/Units/Pictish Warrior
   rotate: false
-  xy: 917, 191
-  size: 39, 56
-  orig: 95, 81
-  offset: 56, 20
+  xy: 1399, 1021
+  size: 60, 106
+  orig: 192, 168
+  offset: 129, 41
   index: -1
 TileSets/Modern/Units/Pictish Warrior-1
   rotate: false
-  xy: 913, 45
-  size: 26, 30
-  orig: 95, 81
-  offset: 65, 27
+  xy: 1730, 962
+  size: 54, 72
+  orig: 192, 168
+  offset: 134, 55
   index: -1
 TileSets/Modern/Units/Pictish Warrior-2
   rotate: false
-  xy: 1211, 13
-  size: 19, 16
-  orig: 95, 81
-  offset: 65, 29
+  xy: 1682, 869
+  size: 55, 85
+  orig: 192, 168
+  offset: 132, 48
   index: -1
 TileSets/Modern/Units/Pikeman
   rotate: false
-  xy: 853, 418
+  xy: 201, 1301
   size: 81, 90
   orig: 192, 168
   offset: 108, 41
   index: -1
 TileSets/Modern/Units/Pikeman-1
   rotate: false
-  xy: 695, 209
+  xy: 1519, 1180
   size: 45, 34
   orig: 192, 168
   offset: 114, 65
   index: -1
 TileSets/Modern/Units/Pikeman-2
   rotate: false
-  xy: 1953, 432
+  xy: 644, 1452
   size: 73, 76
   orig: 192, 168
   offset: 108, 43
   index: -1
 TileSets/Modern/Units/Privateer
   rotate: false
-  xy: 1741, 170
-  size: 32, 55
-  orig: 64, 56
-  offset: 32, 1
+  xy: 289, 1090
+  size: 80, 98
+  orig: 192, 168
+  offset: 109, 41
   index: -1
 TileSets/Modern/Units/Privateer-1
   rotate: false
-  xy: 1195, 4
-  size: 6, 6
-  orig: 64, 56
-  offset: 53, 50
+  xy: 1314, 1581
+  size: 67, 83
+  orig: 192, 168
+  offset: 121, 55
   index: -1
 TileSets/Modern/Units/Privateer-2
   rotate: false
-  xy: 991, 319
-  size: 9, 5
-  orig: 64, 56
-  offset: 42, 4
+  xy: 1203, 1371
+  size: 70, 91
+  orig: 192, 168
+  offset: 119, 47
   index: -1
 TileSets/Modern/Units/Quinquereme
   rotate: false
-  xy: 787, 134
-  size: 36, 55
-  orig: 64, 64
-  offset: 28, 7
+  xy: 1132, 1946
+  size: 88, 98
+  orig: 192, 168
+  offset: 101, 41
   index: -1
 TileSets/Modern/Units/Quinquereme-1
   rotate: false
-  xy: 1992, 101
-  size: 6, 6
-  orig: 64, 64
-  offset: 49, 55
+  xy: 114, 1684
+  size: 82, 96
+  orig: 192, 168
+  offset: 103, 42
   index: -1
 TileSets/Modern/Units/Quinquereme-2
   rotate: false
-  xy: 976, 45
-  size: 17, 15
-  orig: 64, 64
-  offset: 41, 36
+  xy: 1228, 1950
+  size: 88, 94
+  orig: 192, 168
+  offset: 101, 41
   index: -1
 TileSets/Modern/Units/Rifleman
   rotate: false
-  xy: 1460, 402
+  xy: 1065, 1604
   size: 75, 106
   orig: 192, 168
   offset: 114, 41
   index: -1
 TileSets/Modern/Units/Rifleman-1
   rotate: false
-  xy: 100, 57
+  xy: 369, 1213
   size: 53, 80
   orig: 192, 168
   offset: 117, 66
   index: -1
 TileSets/Modern/Units/Rifleman-2
   rotate: false
-  xy: 640, 288
+  xy: 377, 1099
   size: 60, 106
   orig: 192, 168
   offset: 114, 41
   index: -1
 TileSets/Modern/Units/Rocket Artillery
   rotate: false
-  xy: 1503, 274
-  size: 47, 56
-  orig: 77, 65
-  offset: 30, 6
+  xy: 106, 778
+  size: 83, 89
+  orig: 192, 168
+  offset: 106, 41
   index: -1
 TileSets/Modern/Units/Rocket Artillery-1
   rotate: false
-  xy: 1626, 397
-  size: 45, 11
-  orig: 77, 65
-  offset: 31, 20
+  xy: 110, 987
+  size: 82, 28
+  orig: 192, 168
+  offset: 106, 63
   index: -1
 TileSets/Modern/Units/Rocket Artillery-2
   rotate: false
-  xy: 1863, 295
-  size: 20, 6
-  orig: 77, 65
-  offset: 52, 47
+  xy: 808, 1530
+  size: 72, 83
+  orig: 192, 168
+  offset: 115, 42
   index: -1
 TileSets/Modern/Units/SS Booster
   rotate: false
-  xy: 1615, 294
-  size: 41, 48
-  orig: 78, 65
-  offset: 0, 14
+  xy: 1324, 1955
+  size: 88, 89
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/SS Booster-1
   rotate: false
-  xy: 2034, 441
-  size: 9, 9
-  orig: 78, 65
-  offset: 3, 33
+  xy: 1286, 1476
+  size: 70, 54
+  orig: 192, 168
+  offset: 19, 76
   index: -1
 TileSets/Modern/Units/SS Booster-2
   rotate: false
-  xy: 1442, 239
-  size: 18, 20
-  orig: 78, 65
-  offset: 3, 39
+  xy: 633, 1807
+  size: 85, 71
+  orig: 192, 168
+  offset: 3, 57
   index: -1
 TileSets/Modern/Units/SS Cockpit
   rotate: false
-  xy: 1612, 251
-  size: 41, 35
-  orig: 78, 65
-  offset: 0, 14
+  xy: 1198, 1752
+  size: 78, 89
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/SS Cockpit-1
   rotate: false
-  xy: 1872, 135
-  size: 18, 8
-  orig: 78, 65
-  offset: 4, 31
+  xy: 1958, 1645
+  size: 21, 52
+  orig: 192, 168
+  offset: 35, 59
   index: -1
 TileSets/Modern/Units/SS Cockpit-2
   rotate: false
-  xy: 150, 4
-  size: 20, 8
-  orig: 78, 65
-  offset: 5, 35
+  xy: 290, 1196
+  size: 71, 67
+  orig: 192, 168
+  offset: 4, 53
   index: -1
 TileSets/Modern/Units/SS Engine
   rotate: false
-  xy: 598, 101
-  size: 41, 46
-  orig: 78, 65
-  offset: 0, 14
+  xy: 110, 1184
+  size: 83, 89
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/SS Engine-1
   rotate: false
-  xy: 741, 9
-  size: 27, 15
-  orig: 78, 65
-  offset: 1, 33
+  xy: 1153, 1773
+  size: 35, 51
+  orig: 192, 168
+  offset: 40, 74
   index: -1
 TileSets/Modern/Units/SS Engine-2
   rotate: false
-  xy: 1448, 267
-  size: 21, 22
-  orig: 78, 65
-  offset: 8, 37
+  xy: 1411, 1862
+  size: 79, 85
+  orig: 192, 168
+  offset: 7, 45
   index: -1
 TileSets/Modern/Units/SS Stasis Chamber
   rotate: false
-  xy: 821, 253
-  size: 41, 42
-  orig: 78, 65
-  offset: 0, 14
+  xy: 290, 1316
+  size: 81, 89
+  orig: 192, 168
+  offset: 3, 41
   index: -1
 TileSets/Modern/Units/SS Stasis Chamber-1
   rotate: false
-  xy: 1265, 28
-  size: 16, 17
-  orig: 78, 65
-  offset: 7, 34
+  xy: 1698, 1434
+  size: 50, 51
+  orig: 192, 168
+  offset: 20, 59
   index: -1
 TileSets/Modern/Units/SS Stasis Chamber-2
   rotate: false
-  xy: 1181, 18
-  size: 22, 19
-  orig: 78, 65
-  offset: 2, 36
+  xy: 746, 1884
+  size: 78, 65
+  orig: 192, 168
+  offset: 5, 61
   index: -1
 TileSets/Modern/Units/Samurai
   rotate: false
-  xy: 1147, 70
-  size: 26, 66
-  orig: 95, 95
-  offset: 61, 20
+  xy: 1068, 1718
+  size: 77, 106
+  orig: 192, 168
+  offset: 112, 41
   index: -1
 TileSets/Modern/Units/Samurai-1
   rotate: false
-  xy: 1241, 132
-  size: 16, 39
-  orig: 95, 95
-  offset: 64, 44
+  xy: 1599, 954
+  size: 58, 99
+  orig: 192, 168
+  offset: 117, 48
   index: -1
 TileSets/Modern/Units/Samurai-2
   rotate: false
-  xy: 946, 4
-  size: 21, 33
-  orig: 95, 95
-  offset: 63, 45
+  xy: 1508, 1336
+  size: 65, 106
+  orig: 192, 168
+  offset: 117, 41
   index: -1
 TileSets/Modern/Units/Scout
   rotate: false
-  xy: 942, 410
+  xy: 379, 1349
   size: 81, 98
   orig: 192, 168
   offset: 108, 41
   index: -1
 TileSets/Modern/Units/Scout-1
   rotate: false
-  xy: 4, 16
+  xy: 885, 1419
   size: 70, 28
   orig: 192, 168
   offset: 111, 69
   index: -1
 TileSets/Modern/Units/Scout-2
   rotate: false
-  xy: 1031, 418
+  xy: 1498, 1851
   size: 79, 90
   orig: 192, 168
   offset: 109, 41
   index: -1
 TileSets/Modern/Units/Sea Beggar
   rotate: false
-  xy: 207, 36
-  size: 38, 55
-  orig: 64, 56
-  offset: 26, 1
+  xy: 1148, 1612
+  size: 75, 98
+  orig: 192, 168
+  offset: 114, 41
   index: -1
 TileSets/Modern/Units/Sea Beggar-1
   rotate: false
-  xy: 172, 421
-  size: 6, 6
-  orig: 64, 56
-  offset: 50, 50
+  xy: 720, 1304
+  size: 72, 75
+  orig: 192, 168
+  offset: 116, 64
   index: -1
 TileSets/Modern/Units/Sea Beggar-2
   rotate: false
-  xy: 172, 421
-  size: 6, 6
-  orig: 64, 56
-  offset: 43, 39
-  index: -1
-TileSets/Modern/Units/Ship of the Line-1
-  rotate: false
-  xy: 172, 421
-  size: 6, 6
-  orig: 64, 56
-  offset: 45, 48
-  index: -1
-TileSets/Modern/Units/Turtle Ship-1
-  rotate: false
-  xy: 172, 421
-  size: 6, 6
-  orig: 64, 60
-  offset: 46, 51
+  xy: 967, 1421
+  size: 71, 97
+  orig: 192, 168
+  offset: 118, 42
   index: -1
 TileSets/Modern/Units/Settler
   rotate: false
-  xy: 1709, 419
+  xy: 726, 1584
   size: 74, 89
   orig: 192, 168
   offset: 3, 41
   index: -1
 TileSets/Modern/Units/Settler-1
   rotate: false
-  xy: 974, 332
+  xy: 1044, 894
   size: 57, 70
   orig: 192, 168
   offset: 14, 59
   index: -1
 TileSets/Modern/Units/Settler-2
   rotate: false
-  xy: 417, 336
+  xy: 957, 1153
   size: 68, 80
   orig: 192, 168
   offset: 3, 50
   index: -1
 TileSets/Modern/Units/Ship of the Line
   rotate: false
-  xy: 464, 74
-  size: 34, 55
-  orig: 64, 56
-  offset: 30, 1
+  xy: 178, 163
+  size: 67, 98
+  orig: 192, 168
+  offset: 122, 41
+  index: -1
+TileSets/Modern/Units/Ship of the Line-1
+  rotate: false
+  xy: 1257, 999
+  size: 66, 90
+  orig: 192, 168
+  offset: 122, 49
   index: -1
 TileSets/Modern/Units/Ship of the Line-2
   rotate: false
-  xy: 1409, 211
-  size: 6, 6
-  orig: 64, 56
-  offset: 51, 50
-  index: -1
-TileSets/Modern/Units/Turtle Ship-2
-  rotate: false
-  xy: 1409, 211
-  size: 6, 6
-  orig: 64, 60
-  offset: 51, 53
+  xy: 178, 57
+  size: 67, 98
+  orig: 192, 168
+  offset: 122, 41
   index: -1
 TileSets/Modern/Units/Sipahi
   rotate: false
-  xy: 1073, 70
-  size: 30, 66
-  orig: 77, 74
-  offset: 43, 8
+  xy: 1174, 897
+  size: 57, 89
+  orig: 192, 168
+  offset: 132, 41
   index: -1
 TileSets/Modern/Units/Sipahi-1
   rotate: false
-  xy: 272, 4
-  size: 6, 23
-  orig: 77, 74
-  offset: 56, 49
+  xy: 1783, 771
+  size: 52, 69
+  orig: 192, 168
+  offset: 135, 52
   index: -1
 TileSets/Modern/Units/Sipahi-2
   rotate: false
-  xy: 248, 4
-  size: 16, 24
-  orig: 77, 74
-  offset: 51, 37
+  xy: 397, 539
+  size: 44, 72
+  orig: 192, 168
+  offset: 142, 48
   index: -1
 TileSets/Modern/Units/Skirmisher
   rotate: false
-  xy: 1181, 87
-  size: 24, 49
-  orig: 95, 81
-  offset: 61, 20
+  xy: 201, 1196
+  size: 81, 97
+  orig: 192, 168
+  offset: 108, 41
+  index: -1
+TileSets/Modern/Units/Skirmisher-1
+  rotate: false
+  xy: 274, 610
+  size: 50, 71
+  orig: 192, 168
+  offset: 128, 63
+  index: -1
+TileSets/Modern/Units/Skirmisher-2
+  rotate: false
+  xy: 445, 1114
+  size: 60, 91
+  orig: 192, 168
+  offset: 108, 41
   index: -1
 TileSets/Modern/Units/Slinger
   rotate: false
-  xy: 1118, 402
+  xy: 832, 1841
   size: 78, 106
   orig: 192, 168
   offset: 111, 41
   index: -1
 TileSets/Modern/Units/Slinger-1
   rotate: false
-  xy: 103, 215
+  xy: 884, 1312
   size: 70, 99
   orig: 192, 168
   offset: 111, 46
   index: -1
 TileSets/Modern/Units/Slinger-2
   rotate: false
-  xy: 255, 163
+  xy: 1359, 1760
   size: 66, 83
   orig: 192, 168
   offset: 123, 60
   index: -1
 TileSets/Modern/Units/Spearman
   rotate: false
-  xy: 1039, 258
+  xy: 1745, 848
   size: 54, 106
   orig: 192, 168
   offset: 135, 41
   index: -1
 TileSets/Modern/Units/Spearman-1
   rotate: false
-  xy: 1073, 24
+  xy: 1888, 1820
   size: 30, 38
   orig: 192, 168
   offset: 135, 63
   index: -1
 TileSets/Modern/Units/Spearman-2
   rotate: false
-  xy: 488, 140
+  xy: 1357, 654
   size: 53, 70
   orig: 192, 168
   offset: 136, 59
   index: -1
 TileSets/Modern/Units/Submarine
   rotate: false
-  xy: 629, 52
-  size: 33, 41
-  orig: 64, 56
-  offset: 31, 10
+  xy: 4, 1682
+  size: 102, 90
+  orig: 192, 168
+  offset: 87, 41
   index: -1
 TileSets/Modern/Units/Submarine-1
   rotate: false
-  xy: 695, 261
-  size: 5, 5
-  orig: 64, 56
-  offset: 58, 44
+  xy: 1799, 1911
+  size: 84, 43
+  orig: 192, 168
+  offset: 93, 64
   index: -1
 TileSets/Modern/Units/Submarine-2
   rotate: false
-  xy: 695, 261
-  size: 5, 5
-  orig: 64, 56
-  offset: 58, 45
+  xy: 4, 1592
+  size: 101, 82
+  orig: 192, 168
+  offset: 87, 46
   index: -1
 TileSets/Modern/Units/Swordsman
   rotate: false
-  xy: 1543, 402
+  xy: 1231, 1638
   size: 75, 106
   orig: 192, 168
   offset: 114, 41
   index: -1
 TileSets/Modern/Units/Swordsman-1
   rotate: false
-  xy: 775, 340
+  xy: 648, 1075
   size: 59, 72
   orig: 192, 168
   offset: 126, 74
   index: -1
 TileSets/Modern/Units/Swordsman-2
   rotate: false
-  xy: 493, 331
+  xy: 1038, 1200
   size: 68, 81
   orig: 192, 168
   offset: 118, 48
   index: -1
 TileSets/Modern/Units/Tank
   rotate: false
-  xy: 4, 419
+  xy: 123, 1955
   size: 102, 89
   orig: 192, 168
   offset: 87, 41
   index: -1
 TileSets/Modern/Units/Tank-1
   rotate: false
-  xy: 114, 423
+  xy: 332, 662
   size: 50, 24
   orig: 192, 168
   offset: 119, 94
   index: -1
 TileSets/Modern/Units/Tank-2
   rotate: false
-  xy: 114, 455
+  xy: 4, 650
   size: 92, 53
   orig: 192, 168
   offset: 97, 62
   index: -1
 TileSets/Modern/Units/Tercio
   rotate: false
-  xy: 1861, 238
-  size: 31, 49
-  orig: 95, 81
-  offset: 57, 20
+  xy: 1651, 1266
+  size: 50, 106
+  orig: 192, 168
+  offset: 139, 41
   index: -1
 TileSets/Modern/Units/Tercio-1
   rotate: false
-  xy: 1011, 194
-  size: 18, 28
-  orig: 95, 81
-  offset: 66, 32
+  xy: 449, 571
+  size: 44, 40
+  orig: 192, 168
+  offset: 142, 63
   index: -1
 TileSets/Modern/Units/Tercio-2
   rotate: false
-  xy: 1117, 174
-  size: 17, 28
-  orig: 95, 81
-  offset: 66, 32
+  xy: 343, 523
+  size: 46, 88
+  orig: 192, 168
+  offset: 143, 41
   index: -1
 TileSets/Modern/Units/Trebuchet
   rotate: false
-  xy: 1781, 180
-  size: 32, 44
-  orig: 64, 56
-  offset: 32, 8
+  xy: 110, 1087
+  size: 83, 89
+  orig: 192, 168
+  offset: 106, 41
   index: -1
 TileSets/Modern/Units/Trebuchet-1
   rotate: false
-  xy: 841, 303
-  size: 16, 6
-  orig: 64, 56
-  offset: 41, 39
+  xy: 390, 703
+  size: 50, 72
+  orig: 192, 168
+  offset: 139, 57
   index: -1
 TileSets/Modern/Units/Trebuchet-2
   rotate: false
-  xy: 1111, 70
-  size: 21, 9
-  orig: 64, 56
-  offset: 39, 27
+  xy: 204, 1801
+  size: 82, 79
+  orig: 192, 168
+  offset: 107, 50
   index: -1
 TileSets/Modern/Units/Trireme
   rotate: false
-  xy: 1204, 410
+  xy: 726, 1778
   size: 78, 98
   orig: 192, 168
   offset: 111, 41
   index: -1
 TileSets/Modern/Units/Trireme-1
   rotate: false
-  xy: 1626, 416
+  xy: 1231, 1538
   size: 75, 92
   orig: 192, 168
   offset: 112, 42
   index: -1
 TileSets/Modern/Units/Trireme-2
   rotate: false
-  xy: 264, 322
+  xy: 962, 1331
   size: 69, 80
   orig: 192, 168
   offset: 118, 53
   index: -1
 TileSets/Modern/Units/Turtle Ship
   rotate: false
-  xy: 1111, 4
-  size: 29, 58
-  orig: 64, 60
-  offset: 35, 2
+  xy: 4, 981
+  size: 98, 98
+  orig: 192, 168
+  offset: 91, 41
+  index: -1
+TileSets/Modern/Units/Turtle Ship-1
+  rotate: false
+  xy: 110, 1023
+  size: 83, 56
+  orig: 192, 168
+  offset: 96, 63
+  index: -1
+TileSets/Modern/Units/Turtle Ship-2
+  rotate: false
+  xy: 843, 1955
+  size: 89, 89
+  orig: 192, 168
+  offset: 92, 42
   index: -1
 TileSets/Modern/Units/War Chariot
   rotate: false
-  xy: 1162, 273
-  size: 51, 49
-  orig: 77, 70
-  offset: 26, 9
+  xy: 1046, 1393
+  size: 71, 89
+  orig: 192, 168
+  offset: 118, 41
   index: -1
 TileSets/Modern/Units/War Chariot-1
   rotate: false
-  xy: 150, 20
-  size: 38, 21
-  orig: 77, 70
-  offset: 28, 35
+  xy: 1433, 1762
+  size: 64, 81
+  orig: 192, 168
+  offset: 123, 48
   index: -1
 TileSets/Modern/Units/War Chariot-2
   rotate: false
-  xy: 695, 176
-  size: 40, 25
-  orig: 77, 70
-  offset: 29, 31
+  xy: 1675, 1493
+  size: 62, 74
+  orig: 192, 168
+  offset: 123, 52
   index: -1
 TileSets/Modern/Units/War Elephant
   rotate: false
-  xy: 964, 246
-  size: 39, 65
-  orig: 77, 75
-  offset: 34, 10
+  xy: 513, 1116
+  size: 60, 89
+  orig: 192, 168
+  offset: 129, 41
   index: -1
 TileSets/Modern/Units/War Elephant-1
   rotate: false
-  xy: 1270, 235
-  size: 15, 20
-  orig: 77, 75
-  offset: 56, 33
+  xy: 286, 791
+  size: 45, 43
+  orig: 192, 168
+  offset: 139, 62
   index: -1
 TileSets/Modern/Units/War Elephant-2
   rotate: false
-  xy: 1393, 200
-  size: 8, 20
-  orig: 77, 75
-  offset: 63, 29
+  xy: 390, 634
+  size: 50, 61
+  orig: 192, 168
+  offset: 132, 61
   index: -1
 TileSets/Modern/Units/Warrior
   rotate: false
-  xy: 416, 192
+  xy: 1505, 1737
   size: 64, 106
   orig: 192, 168
   offset: 125, 41
   index: -1
 TileSets/Modern/Units/Warrior-1
   rotate: false
-  xy: 1376, 286
+  xy: 1153, 1721
   size: 33, 44
   orig: 192, 168
   offset: 127, 65
   index: -1
 TileSets/Modern/Units/Warrior-2
   rotate: false
-  xy: 842, 317
+  xy: 715, 1061
   size: 59, 93
   orig: 192, 168
   offset: 129, 47
   index: -1
 TileSets/Modern/Units/Work Boats
   rotate: false
-  xy: 1290, 410
+  xy: 812, 1735
   size: 78, 98
   orig: 192, 168
   offset: 3, 41
   index: -1
 TileSets/Modern/Units/Work Boats-1
   rotate: false
-  xy: 264, 254
+  xy: 1114, 1211
   size: 68, 60
   orig: 192, 168
   offset: 9, 73
   index: -1
 TileSets/Modern/Units/Work Boats-2
   rotate: false
-  xy: 1872, 351
+  xy: 719, 1213
   size: 72, 83
   orig: 192, 168
   offset: 3, 53
   index: -1
 TileSets/Modern/Units/Worker
   rotate: false
-  xy: 340, 192
+  xy: 1033, 1086
   size: 68, 106
   orig: 192, 168
   offset: 3, 41
   index: -1
 TileSets/Modern/Units/Worker-1
   rotate: false
-  xy: 629, 222
+  xy: 1467, 984
   size: 58, 58
   orig: 192, 168
   offset: 12, 73
   index: -1
 TileSets/Modern/Units/Worker-2
   rotate: false
-  xy: 1101, 269
+  xy: 1662, 757
   size: 53, 95
   orig: 192, 168
   offset: 13, 50
