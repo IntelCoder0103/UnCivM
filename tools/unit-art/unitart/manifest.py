@@ -15,7 +15,7 @@ KIND_BY_UNIT_TYPE = {
 }
 KIND_OVERRIDES = {
     "Chariot Archer": "mounted", "War Chariot": "mounted", "Camel Archer": "mounted", "Horse Archer": "mounted",
-    "Keshik": "mounted", "War Elephant": "mounted", "Khan": "mounted",
+    "Keshik": "mounted", "War Elephant": "mounted", "Khan": "mounted", "Settler": "mounted",
     "Battering Ram": "vehicle", "Siege Tower": "vehicle",
     "Anti-Tank Gun": "vehicle", "Anti-Aircraft Gun": "vehicle", "Mechanized Infantry": "vehicle", "Mobile SAM": "vehicle",
     "SS Booster": "vehicle", "SS Cockpit": "vehicle", "SS Engine": "vehicle", "SS Stasis Chamber": "vehicle",

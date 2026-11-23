@@ -34,6 +34,7 @@ def key_magenta(img: Image.Image) -> Image.Image:
 
 
 BIG_SHARE = 0.10  # a connected shape is a unit if it has >= 10 % of the largest shape's pixels
+ATTACH_SHARE = 0.02  # small detached bits join a unit only within 2 % of the sheet width (arrow tips, oar ends)
 
 
 def _components(solid: Image.Image) -> list:
@@ -85,9 +86,12 @@ def split_units(sheet: Image.Image, count: int = 4) -> list:
     if len(big) != count:
         raise SheetLayoutError(f"found {len(big)} separate units, expected {count} (units touching, overlapping or missing)")
     groups = [[s] for s in big]
+    attach_gap = max(8, round(ATTACH_SHARE * sheet.width))
     for s in shapes:
         if len(s[0]) < BIG_SHARE * largest:
-            min(groups, key=lambda g: _box_gap(g[0][1], s[1])).append(s)
+            nearest = min(groups, key=lambda g: _box_gap(g[0][1], s[1]))
+            if _box_gap(nearest[0][1], s[1]) <= attach_gap:  # farther bits are generator specks: dropped
+                nearest.append(s)
     groups.sort(key=lambda g: (g[0][1][0] + g[0][1][2]) / 2)
     src, w = sheet.load(), sheet.width
     units = []

@@ -65,6 +65,12 @@ class SplitUnitsTest(unittest.TestCase):
         self.assertEqual(len(units), 4)
         self.assertEqual(units[1].width, 47)
 
+    def test_split_units_drops_far_away_specks(self):
+        # a 1-pixel generator speck far below a unit must not stretch that unit's box
+        sheet = self._sheet([(10, 10, 49, 49), (110, 10, 149, 49), (210, 10, 249, 49), (310, 10, 349, 49)])
+        sheet.putpixel((120, 99), (90, 90, 90, 255))
+        self.assertEqual([u.size for u in split_units(sheet)], [(40, 40)] * 4)
+
     def test_split_units_rejects_touching_columns(self):
         boxes = [(30, 20, 69, 79), (130, 20, 230, 79), (330, 20, 369, 79)]  # 2nd box crosses into column 3
         with self.assertRaises(SheetLayoutError):

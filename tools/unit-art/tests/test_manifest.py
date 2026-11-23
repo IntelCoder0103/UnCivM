@@ -23,7 +23,7 @@ class ManifestTest(unittest.TestCase):
     def test_kind_and_side_rules(self):
         expect = {
             "Warrior": ("person", "military"),
-            "Settler": ("person", "civilian"),
+            "Settler": ("mounted", "civilian"),  # leads a pack mule: wide, sized like a rider
             "Work Boats": ("ship", "civilian"),
             "Knight": ("mounted", "military"),
             "Chariot Archer": ("mounted", "military"),
