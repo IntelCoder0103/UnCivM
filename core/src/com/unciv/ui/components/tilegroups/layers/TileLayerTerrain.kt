@@ -16,6 +16,13 @@ import kotlin.random.Random
 
 class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
 
+    companion object {
+        /** Edge images (beaches, coasts) go right after the base ground, so features, resources and
+         *  improvements are drawn over them instead of under them. */
+        fun insertEdgesAfterBase(layers: List<String>, edges: List<String>): List<String> =
+            layers.take(1) + edges + layers.drop(1)
+    }
+
     val tileBaseImages: ArrayList<Image> = ArrayList()
     private var tileImageIdentifiers = listOf<String>()
     private var bottomRightRiverImage: Image? = null
@@ -89,13 +96,12 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         val baseHexagon: ArrayList<String> = if (strings.tileSetConfig.useColorAsBaseTerrain)
             ArrayList<String>().apply { add(strings.hexagon) }
         else ArrayList()
-        // If the tilesetconfig *explicitly* lists the terrains+improvements etc, we can't know where in that list to place the edges
-        //   So we default to placing them over everything else.
-        // If there is no explicit list, then we can know to place them between the terrain and the improvement
+        // Edges go right after the base terrain (the first layer), under features, resources and improvements.
+        // A single whole-tile image (allTogether, natural wonder backup) still gets them on top.
         return when {
             strings.tileSetConfig.ruleVariants[allTogether] != null -> baseHexagon.apply {
-                addAll(strings.tileSetConfig.ruleVariants[allTogether]!!.map { strings.getTile(it) })
-                addAll(edgeImages)
+                addAll(insertEdgesAfterBase(
+                    strings.tileSetConfig.ruleVariants[allTogether]!!.map { strings.getTile(it) }, edgeImages.toList()))
             }
             ImageGetter.imageExists(allTogetherLocation) -> baseHexagon.apply {
                 add(allTogetherLocation)
@@ -103,8 +109,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             }
             tileView.naturalWonder != null -> getNaturalWonderBackupImage(baseHexagon) + edgeImages
             else -> baseHexagon.apply {
-                addAll(getTerrainImageLocations(terrainImages))
-                addAll(edgeImages)
+                addAll(insertEdgesAfterBase(getTerrainImageLocations(terrainImages), edgeImages.toList()))
                 if (resourceAndImprovementSequence.any())
                     addAll(getImprovementAndResourceImages(resourceAndImprovementSequence))
             }
