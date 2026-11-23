@@ -149,8 +149,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "large early-modern cannon with a long DARK IRON (black-grey, not bronze or gold) barrel on a big two-wheel wooden carriage, seen side-on at an angle, chunky and wide, filling the space; team colour only on a carriage side panel",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Caravel",
