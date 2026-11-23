@@ -51,12 +51,55 @@ def edge_files() -> dict:
     return files
 
 
+RIVER_WATER = (52, 128, 170)
+RIVER_LIGHT = (120, 190, 225)
+RIVER_BANK = (110, 132, 70)
+RIVER_WIDTH = 13      # water width at the corners, where neighbouring segments join
+RIVER_WAVE = 8        # extra width at the meander peaks (zero at both corners)
+RIVER_BANK_WIDTH = 5
+
+
+def _river_shape(direction: str, width_at, extra: float = 0) -> Image.Image:
+    """Mask of the area between the hex edge and a wavy inner line `width_at(t) + extra` px inside it.
+    t runs 0..1 between the edge's corners and beyond (the shape continues past the corners, clipped by the hex)."""
+    a, b = edge_corners(direction)
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length = (dx * dx + dy * dy) ** 0.5
+    ux, uy = dx / length, dy / length
+    cx, cy = TILE[0] / 2, TILE[1] / 2
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    nx, ny = cx - mx, cy - my  # inward normal
+    nl = (nx * nx + ny * ny) ** 0.5
+    nx, ny = nx / nl, ny / nl
+    steps = [i / 40 for i in range(-12, 53)]  # t from -0.3 to 1.3
+    outer = [(a[0] + ux * length * t - nx * 6, a[1] + uy * length * t - ny * 6) for t in steps]
+    inner = [(a[0] + ux * length * t + nx * (width_at(t) + extra), a[1] + uy * length * t + ny * (width_at(t) + extra))
+             for t in reversed(steps)]
+    mask = Image.new("L", TILE, 0)
+    ImageDraw.Draw(mask).polygon(outer + inner, fill=255)
+    return ImageChops.multiply(mask.filter(ImageFilter.GaussianBlur(1.2)), hex_mask())
+
+
+def _river(direction: str) -> Image.Image:
+    import math
+
+    def width_at(t: float) -> float:
+        if t <= 0 or t >= 1:
+            return RIVER_WIDTH
+        return RIVER_WIDTH + RIVER_WAVE * math.sin(math.pi * t) * (0.5 + 0.5 * math.sin(4 * math.pi * t))
+
+    img = Image.new("RGBA", TILE, (0, 0, 0, 0))
+    for colour, extra, alpha in ((RIVER_BANK, RIVER_BANK_WIDTH, 170), (RIVER_WATER, 0, 255)):
+        layer = Image.new("RGBA", TILE, colour + (0,))
+        layer.putalpha(_river_shape(direction, width_at, extra).point(lambda v: v * alpha // 255))
+        img.alpha_composite(layer)
+    highlight = Image.new("RGBA", TILE, RIVER_LIGHT + (0,))
+    centre = ImageChops.subtract(_river_shape(direction, lambda t: width_at(t) * 0.62),
+                                 _river_shape(direction, lambda t: width_at(t) * 0.38))
+    highlight.putalpha(centre.filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: v * 150 // 255))
+    img.alpha_composite(highlight)
+    return img
+
+
 def river_files() -> dict:
-    water = COLORS["Lakes"]
-    light = tuple(min(255, v + 45) for v in water)
-    files = {}
-    for d in ("Bottom", "BottomLeft", "BottomRight"):
-        img = _band(d, 12, water, extend=False)
-        img.alpha_composite(_band(d, 4, light, alpha=180, blur=1, extend=False))
-        files[f"River-{d}"] = img
-    return files
+    return {f"River-{d}": _river(d) for d in ("Bottom", "BottomLeft", "BottomRight")}

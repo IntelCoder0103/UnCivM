@@ -41,9 +41,29 @@ class EdgesTest(unittest.TestCase):
 
     def test_river_bottom_on_bottom_edge(self):
         l, t, r, b = self.rivers["River-Bottom"].getchannel("A").getbbox()
-        self.assertGreaterEqual(t, 140)
-        self.assertGreaterEqual(l, 40)
-        self.assertLessEqual(r, 152)
+        self.assertGreaterEqual(t, 136)
+        self.assertGreaterEqual(l, 30)
+        self.assertLessEqual(r, 162)
+
+    def test_river_reaches_into_corners(self):
+        # like the beaches: river segments must join at hex corners
+        self.assertGreater(self.rivers["River-Bottom"].getpixel((47, 165))[3], 150)
+        self.assertGreater(self.rivers["River-Bottom"].getpixel((145, 165))[3], 150)
+
+    def test_river_has_banks(self):
+        img = self.rivers["River-Bottom"]
+        column = [img.getpixel((96, y)) for y in range(167, 120, -1)]
+        water = [p for p in column if p[3] > 200 and p[2] > p[1]]
+        banks = [p for p in column if p[3] > 60 and p[1] > p[2]]
+        self.assertTrue(water, "no water at the edge")
+        self.assertTrue(banks, "no greener bank on the land side")
+
+    def test_river_inner_edge_is_wavy(self):
+        img = self.rivers["River-Bottom"]
+        def depth(x):
+            return sum(1 for y in range(168) if img.getpixel((x, y))[3] > 60)
+        depths = [depth(x) for x in (60, 72, 84, 96, 108, 120, 132)]
+        self.assertGreaterEqual(max(depths) - min(depths), 3, depths)
 
 
 if __name__ == "__main__":
