@@ -14,6 +14,9 @@ class TileSetConfig {
     var tileScale: Float = 1f
     var tileScales: HashMap<String, Float> = HashMap()
     var ruleVariants: HashMap<String, Array<String>> = HashMap()
+    /** When a terrain image has a multiple of 3 variants, pick the variant's class (index % 3) from the tile's
+     *  position so that neighbouring tiles always differ (e.g. lighter / middle / darker shades). */
+    var variantColoring = false
 
     fun clone(): TileSetConfig {
         val toReturn = TileSetConfig()
@@ -24,6 +27,7 @@ class TileSetConfig {
         toReturn.tileScale = tileScale
         toReturn.tileScales.putAll(tileScales)
         toReturn.ruleVariants.putAll(ruleVariants.map { Pair(it.key, it.value.clone()) })
+        toReturn.variantColoring = variantColoring
         return toReturn
     }
 
@@ -33,6 +37,7 @@ class TileSetConfig {
         fogOfWarColor = other.fogOfWarColor
         fallbackTileSet = other.fallbackTileSet
         tileScale = other.tileScale
+        variantColoring = other.variantColoring
         for ((tileString, scale) in other.tileScales) {
             tileScales[tileString] = scale
         }

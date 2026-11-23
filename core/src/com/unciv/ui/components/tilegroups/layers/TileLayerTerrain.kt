@@ -21,6 +21,16 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
          *  improvements are drawn over them instead of under them. */
         fun insertEdgesAfterBase(layers: List<String>, edges: List<String>): List<String> =
             layers.take(1) + edges + layers.drop(1)
+
+        /** Index of the image variant to show on the tile at ([x], [y]). Normally a seeded random pick. With
+         *  [coloring] and a multiple of 3 variants, the class (index % 3) is (x + y) mod 3, which differs for every
+         *  pair of neighbouring hexes; the variant within that class is still picked at random. */
+        fun pickVariantIndex(count: Int, x: Int, y: Int, seed: Int, coloring: Boolean): Int {
+            val random = Random(seed)
+            if (!coloring || count < 3 || count % 3 != 0) return (0 until count).toList().random(random)
+            val colorClass = ((x + y) % 3 + 3) % 3
+            return (colorClass until count step 3).toList().random(random)
+        }
     }
 
     val tileBaseImages: ArrayList<Image> = ArrayList()
@@ -216,8 +226,9 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 else break
                 i += 1
             }
-            val finalLocation = existingImages.random(
-                Random(tileGroup.tileView.position().hashCode() + locationToCheck.hashCode()))
+            val position = tileGroup.tileView.position()
+            val finalLocation = existingImages[pickVariantIndex(existingImages.size, position.x, position.y,
+                position.hashCode() + locationToCheck.hashCode(), strings.tileSetConfig.variantColoring)]
             val image = ImageGetter.getImage(finalLocation)
             image.name = finalLocation // for debug mode reveal
 
