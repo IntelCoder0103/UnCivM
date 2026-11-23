@@ -35,27 +35,46 @@ def _calm(n: Image.Image, inner: Image.Image) -> Image.Image:
     return Image.composite(n, Image.new("L", n.size, 128), inner)
 
 
-def _marks(tile: Image.Image, terrain: str, seed: int, inner: Image.Image) -> None:
-    d = ImageDraw.Draw(tile)
+SUPER = 4  # marks are drawn 4x larger and scaled down, so they get soft anti-aliased edges
+
+
+def _tuft(d, x, y, rnd, dark, light, k):
+    """A few curved grass blades of random height and lean (coordinates already supersampled)."""
+    for i in range(rnd.randint(3, 5)):
+        lean = rnd.uniform(-0.6, 0.6)
+        h = rnd.uniform(6, 11) * k
+        bx = x + rnd.uniform(-4, 4) * k
+        pts = [(bx + lean * h * t * t, y - h * t) for t in (0, 0.35, 0.7, 1.0)]
+        d.line(pts, fill=(light if i % 3 == 0 else dark) + (rnd.randint(150, 215),), width=round(1.3 * SUPER), joint="curve")
+
+
+def marks_layer(terrain: str, seed: int, inner: Image.Image, size=TILE) -> Image.Image:
+    """Painted marks (grass tufts, sand ripples, water arcs, speckles) on a transparent layer."""
+    big = Image.new("RGBA", (size[0] * SUPER, size[1] * SUPER), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
     rnd = random.Random(seed * 7919 + 1)
     c = COLORS[terrain]
     dark, light = tuple(max(0, v - 34) for v in c), tuple(min(255, v + 30) for v in c)
-    s = SCALE
+    k = SCALE * SUPER
     placed = 0
-    while placed < 26:
-        x, y = rnd.randint(0, tile.width - 1), rnd.randint(0, tile.height - 1)
+    count = 30 if terrain in ("Grassland", "Plains") else 26
+    while placed < count:
+        x, y = rnd.randint(0, size[0] - 1), rnd.randint(0, size[1] - 1)
         if inner.getpixel((x, y)) < 250:
             continue
         placed += 1
+        X, Y = x * SUPER, y * SUPER
+        w = rnd.uniform(0.8, 1.25)
         if terrain in WATER:
-            d.arc((x - 9 * s, y - 4 * s, x + 9 * s, y + 4 * s), 200, 340, fill=light, width=2)
+            d.arc((X - 9 * k * w, Y - 4 * k, X + 9 * k * w, Y + 4 * k), 200, 340, fill=light + (190,), width=round(1.4 * SUPER))
         elif terrain == "Desert":
-            d.arc((x - 12 * s, y - 3 * s, x + 12 * s, y + 5 * s), 190, 350, fill=dark, width=2)
+            d.arc((X - 12 * k * w, Y - 3 * k, X + 12 * k * w, Y + 5 * k), 190, 350, fill=dark + (150,), width=round(1.4 * SUPER))
         elif terrain in ("Tundra", "Snow", "Mountain"):
-            d.ellipse((x - 1.5 * s, y - 1.5 * s, x + 1.5 * s, y + 1.5 * s), fill=dark if terrain != "Snow" else (200, 210, 220))
+            r = rnd.uniform(1.0, 2.0) * k
+            d.ellipse((X - r, Y - r, X + r, Y + r), fill=(dark if terrain != "Snow" else (200, 210, 220)) + (200,))
         else:
-            for dx in (-3, 0, 3):
-                d.line((x + dx * s, y, x + dx * 1.6 * s, y - 6 * s), fill=dark if dx else light, width=2)
+            _tuft(d, X, Y, rnd, dark, light, k)
+    return big.resize(size, Image.LANCZOS)
 
 
 def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
@@ -63,7 +82,7 @@ def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
     inner = hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(6))
     tile = _shade(tile, _calm(_noise(size, seed, 30, 14), inner))
     tile = _shade(tile, _noise(size, seed + 7, 6, 8))
-    _marks(tile, terrain, seed, hex_mask(size, inset=10))
+    tile.alpha_composite(marks_layer(terrain, seed, hex_mask(size, inset=10), size))
     tile.putalpha(hex_mask(size))
     return tile
 

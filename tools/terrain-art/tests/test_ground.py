@@ -37,6 +37,22 @@ class GroundTest(unittest.TestCase):
         files = ground_files("Grassland")
         self.assertNotEqual(files["Grassland"].tobytes(), files["Grassland2"].tobytes())
 
+    def test_marks_are_antialiased_not_pixel_strokes(self):
+        # pixel-art strokes are fully opaque or fully empty; smooth painted marks have soft edges
+        from terrainart.geometry import hex_mask as mask
+        from terrainart.ground import marks_layer
+        for terrain in ("Grassland", "Plains", "Desert"):
+            alpha = [a for a in marks_layer(terrain, 3, mask(inset=10)).getchannel("A").getdata() if a > 0]
+            soft = sum(1 for a in alpha if a < 230) / len(alpha)
+            self.assertGreater(soft, 0.4, terrain)
+
+    def test_grass_tufts_vary(self):
+        from terrainart.geometry import hex_mask as mask
+        from terrainart.ground import marks_layer
+        a = marks_layer("Grassland", 3, mask(inset=10))
+        b = marks_layer("Grassland", 4, mask(inset=10))
+        self.assertNotEqual(a.tobytes(), b.tobytes())
+
     def test_variants_share_edge_ring_colour(self):
         for terrain in TERRAINS:
             files = list(ground_files(terrain).values())
