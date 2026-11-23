@@ -33,32 +33,74 @@ def key_magenta(img: Image.Image) -> Image.Image:
     return img
 
 
-MIN_GAP = 12  # empty pixel columns needed between two units; narrower gaps are inside one unit
+BIG_SHARE = 0.10  # a connected shape is a unit if it has >= 10 % of the largest shape's pixels
+
+
+def _components(solid: Image.Image) -> list:
+    """8-connected shapes of a 0/255 mask: list of (pixel_indices, bbox)."""
+    w, h = solid.size
+    data = bytearray(solid.tobytes())
+    shapes = []
+    for start in range(w * h):
+        if data[start] != 255:
+            continue
+        data[start] = 1
+        stack, pixels = [start], []
+        x0, y0, x1, y1 = w, h, 0, 0
+        while stack:
+            i = stack.pop()
+            pixels.append(i)
+            x, y = i % w, i // w
+            x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+            for dy in (-1, 0, 1):
+                ny = y + dy
+                if 0 <= ny < h:
+                    for dx in (-1, 0, 1):
+                        nx = x + dx
+                        if 0 <= nx < w:
+                            j = ny * w + nx
+                            if data[j] == 255:
+                                data[j] = 1
+                                stack.append(j)
+        shapes.append((pixels, (x0, y0, x1 + 1, y1 + 1)))
+    return shapes
+
+
+def _box_gap(a, b) -> int:
+    dx = max(a[0] - b[2], b[0] - a[2], 0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0)
+    return max(dx, dy)
 
 
 def split_units(sheet: Image.Image, count: int = 4) -> list:
-    """Cut a keyed sheet into its `count` units, left to right, splitting at empty vertical gaps."""
+    """Cut a keyed sheet into its `count` units, left to right. Each unit is one large connected shape;
+    small detached bits (arrow tips, oar ends) join the nearest unit."""
     sheet = sheet.convert("RGBA")
     solid = sheet.getchannel("A").point(lambda v: 255 if v > 24 else 0)
-    occupied = [solid.crop((x, 0, x + 1, sheet.height)).getbbox() is not None for x in range(sheet.width)]
-    runs, start, last = [], None, None
-    for x, filled in enumerate(occupied):
-        if not filled:
-            continue
-        if start is None:
-            start = x
-        elif x - last - 1 >= MIN_GAP:
-            runs.append((start, last + 1))
-            start = x
-        last = x
-    if start is not None:
-        runs.append((start, last + 1))
-    if len(runs) != count:
-        raise SheetLayoutError(f"found {len(runs)} separate units, expected {count} (units touching, overlapping or missing)")
+    shapes = _components(solid)
+    if not shapes:
+        raise SheetLayoutError(f"found 0 separate units, expected {count}")
+    largest = max(len(p) for p, _ in shapes)
+    big = [s for s in shapes if len(s[0]) >= BIG_SHARE * largest]
+    if len(big) != count:
+        raise SheetLayoutError(f"found {len(big)} separate units, expected {count} (units touching, overlapping or missing)")
+    groups = [[s] for s in big]
+    for s in shapes:
+        if len(s[0]) < BIG_SHARE * largest:
+            min(groups, key=lambda g: _box_gap(g[0][1], s[1])).append(s)
+    groups.sort(key=lambda g: (g[0][1][0] + g[0][1][2]) / 2)
+    src, w = sheet.load(), sheet.width
     units = []
-    for x0, x1 in runs:
-        part = sheet.crop((x0, 0, x1, sheet.height))
-        units.append(part.crop(part.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()))
+    for g in groups:
+        x0 = min(b[0] for _, b in g); y0 = min(b[1] for _, b in g)
+        x1 = max(b[2] for _, b in g); y1 = max(b[3] for _, b in g)
+        out = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+        dst = out.load()
+        for pixels, _ in g:
+            for i in pixels:
+                x, y = i % w, i // w
+                dst[x - x0, y - y0] = src[x, y]
+        units.append(out)
     return units
 
 

@@ -53,6 +53,18 @@ class SplitUnitsTest(unittest.TestCase):
         sheet = self._sheet([(10, 20, 49, 79), (90, 20, 189, 79), (230, 20, 269, 79), (330, 20, 389, 79)])
         self.assertEqual([u.width for u in split_units(sheet)], [40, 100, 40, 60])
 
+    def test_split_units_separates_units_overlapping_in_x(self):
+        # an arrow reaching over the next unit's ram: x-ranges overlap, shapes do not touch
+        sheet = self._sheet([(10, 20, 49, 79), (90, 20, 189, 40), (170, 50, 249, 79), (300, 20, 359, 79)])
+        self.assertEqual([u.size for u in split_units(sheet)], [(40, 60), (100, 21), (80, 30), (60, 60)])
+
+    def test_split_units_keeps_small_detached_piece_with_nearest_unit(self):
+        boxes = [(10, 20, 49, 79), (110, 20, 149, 79), (153, 40, 156, 43),  # a 4x4 arrow tip next to unit 2
+                 (210, 20, 249, 79), (310, 20, 349, 79)]
+        units = split_units(self._sheet(boxes))
+        self.assertEqual(len(units), 4)
+        self.assertEqual(units[1].width, 47)
+
     def test_split_units_rejects_touching_columns(self):
         boxes = [(30, 20, 69, 79), (130, 20, 230, 79), (330, 20, 369, 79)]  # 2nd box crosses into column 3
         with self.assertRaises(SheetLayoutError):

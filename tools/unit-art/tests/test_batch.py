@@ -1,0 +1,124 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from unitart.batch import approve, process_batch
+from unitart.manifest import ManifestUnit, load_manifest, save_manifest
+
+MAGENTA = (255, 0, 255, 255)
+GREY = (90, 90, 90, 255)
+BLUE = (0x2F, 0x5D, 0xD8, 255)
+
+
+def unit(name, kind="person", side="military", map_sprite=True):
+    return ManifestUnit(name, kind, side, map_sprite, "", "placeholder", "placeholder")
+
+
+def sheet(blue_share):
+    """400x120 magenta sheet with 4 grey figures; figure i is `blue_share[i]` covered in team blue (top part)."""
+    img = Image.new("RGBA", (400, 120), MAGENTA)
+    d = ImageDraw.Draw(img)
+    for i, share in enumerate(blue_share):
+        x0 = 30 + 100 * i
+        d.rectangle((x0, 20, x0 + 39, 99), fill=GREY)
+        if share:
+            d.rectangle((x0, 20, x0 + 39, 20 + round(80 * share) - 1), fill=BLUE)
+    return img
+
+
+UNITS = [unit("Alpha"), unit("Beta"), unit("Gamma", "ship", "civilian"), unit("Delta")]
+
+
+class BatchTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.batch = self.root / "batch-01"
+        self.batch.mkdir()
+        self.android = self.root / "android"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_process_batch_writes_map_and_portrait_files(self):
+        sheet([0.3, 0.3, 0.3, 0.3]).save(self.batch / "C.png")
+        sheet([0.3, 0.3, 0.3, 0.3]).save(self.batch / "D.png")
+        process_batch(self.batch, UNITS)
+        for u in UNITS:
+            for name in (f"{u.name}.png", f"{u.name}-1.png", f"{u.name}-2.png"):
+                self.assertTrue((self.batch / "map" / name).exists(), name)
+            portrait = Image.open(self.batch / "portrait" / f"{u.name}.png")
+            self.assertEqual(portrait.size, (160, 160))
+        self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (96, 84))
+
+    def test_process_batch_skips_map_sprite_for_air_unit(self):
+        units = UNITS[:3] + [unit("Fighter", "air", map_sprite=False)]
+        sheet([0.3] * 4).save(self.batch / "C.png")
+        sheet([0.3] * 4).save(self.batch / "D.png")
+        process_batch(self.batch, units)
+        self.assertFalse((self.batch / "map" / "Fighter.png").exists())
+        self.assertTrue((self.batch / "portrait" / "Fighter.png").exists())
+
+    def test_mask_warnings(self):
+        sheet([0.8, 0.3, 0.3, 0.0]).save(self.batch / "C.png")
+        sheet([0.3] * 4).save(self.batch / "D.png")
+        warnings = process_batch(self.batch, UNITS)
+        self.assertEqual(len(warnings["Alpha"]), 1)
+        self.assertRegex(warnings["Alpha"][0], r"^outer mask covers \d+% of the unit$")
+        self.assertEqual(warnings["Delta"], ["no team blue found"])
+        self.assertEqual(warnings["Beta"], [])
+
+    def _approved_setup(self):
+        sheet([0.3, 0.3, 0.3, 0.0]).save(self.batch / "C.png")
+        sheet([0.3] * 4).save(self.batch / "D.png")
+        process_batch(self.batch, UNITS)
+        manifest = self.root / "units.json"
+        save_manifest(UNITS, manifest)
+        return manifest
+
+    def test_approve_copies_and_updates_manifest(self):
+        manifest = self._approved_setup()
+        approve(self.batch, ["Beta"], manifest, self.android)
+        modern = self.android / "Images.ModernUnits/TileSets/Modern/Units"
+        portraits = self.android / "Images.UnitPortraits/UnitPortraits"
+        self.assertEqual(sorted(p.name for p in modern.iterdir()), ["Beta-1.png", "Beta-2.png", "Beta.png"])
+        self.assertEqual([p.name for p in portraits.iterdir()], ["Beta.png"])
+        status = {m.name: (m.status_c, m.status_d) for m in load_manifest(manifest)}
+        self.assertEqual(status["Beta"], ("approved", "approved"))
+        self.assertEqual(status["Alpha"], ("placeholder", "placeholder"))
+
+    def test_approve_removes_stale_layers(self):
+        manifest = self._approved_setup()
+        modern = self.android / "Images.ModernUnits/TileSets/Modern/Units"
+        modern.mkdir(parents=True)
+        for stale in ("Delta-1.png", "Delta-2.png"):
+            Image.new("RGBA", (4, 4)).save(modern / stale)
+        approve(self.batch, ["Delta"], manifest, self.android)  # Delta has no team colour
+        self.assertEqual(sorted(p.name for p in modern.iterdir()), ["Delta.png"])
+
+
+class ContactSheetTest(unittest.TestCase):
+    def test_contact_sheet_one_row_per_unit_plus_shared_tile(self):
+        from unitart.review import ROW_H, contact_sheet
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            batch = root / "batch-01"
+            batch.mkdir()
+            tiles = root / "android/Images.Tilesets/TileSets/HexaRealm/Tiles"
+            tiles.mkdir(parents=True)
+            for t in ("Grassland", "Coast"):
+                Image.new("RGBA", (64, 56), (80, 140, 60, 255)).save(tiles / f"{t}.png")
+            sheet([0.3] * 4).save(batch / "C.png")
+            sheet([0.3] * 4).save(batch / "D.png")
+            warnings = process_batch(batch, UNITS)
+            out = contact_sheet(batch, UNITS, root / "android", warnings)
+            img = Image.open(out)
+            self.assertEqual(out, batch / "review.png")
+            # header + shared military/civilian tile row + one row per unit
+            self.assertGreaterEqual(img.height, ROW_H * (len(UNITS) + 1))
+
+
+if __name__ == "__main__":
+    unittest.main()
