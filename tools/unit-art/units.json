@@ -1,0 +1,1163 @@
+[
+  {
+    "name": "African Forest Elephant",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "war elephant with a small wooden howdah and a spear-armed rider, Punic era",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Anti-Aircraft Gun",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII towed twin-barrel anti-aircraft gun pointing up, two-man crew",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Anti-Tank Gun",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII towed anti-tank gun with gun shield, long barrel, kneeling gunner",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Archer",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient archer drawing a simple wooden bow, quiver on the back, linen tunic",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Artillery",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWI field artillery howitzer on two spoked wheels, long barrel raised",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Atlatlist",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Maya atlatl warrior throwing a dart with a spear-thrower, feathered headdress, quilted cotton armour",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Atomic Bomb",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "1940s rounded atomic bomb casing with tail fins",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "B17",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "four-engine WWII heavy bomber, silver fuselage, seen from above at an angle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Ballista",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Roman bolt-throwing ballista on a wooden frame with torsion arms",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Battering Ram",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "covered wooden battering ram on wheels with an iron ram head",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Battleship",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII battleship with three big gun turrets and a tall superstructure",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Berserker",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Norse berserker with a two-handed axe, bear-fur cloak, horned-free iron helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Bomber",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "WWII twin-engine medium bomber",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Bowman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Babylonian composite bowman, conical helmet, long robe, drawn bow",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Brute",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "barbarian brute with a heavy wooden club and animal-hide clothing",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Camel Archer",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "archer riding a camel, curved bow, desert robes and headwrap",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Cannon",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "early modern bronze cannon on a wooden two-wheel carriage",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Caravel",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Renaissance caravel, two masts with lateen sails, high stern",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Carolean",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "18th-century Swedish line infantryman, tricorn hat, musket with bayonet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Carrier",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern aircraft carrier with a flat flight deck and island tower, a few small jets on deck",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Cataphract",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Byzantine armoured horse and rider, lamellar armour, long lance",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Catapult",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient wooden torsion catapult with a throwing arm and a stone in the cup",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Cavalry",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "19th-century cavalry trooper on horseback, sabre raised, peaked cap",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Chariot Archer",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "two-horse light war chariot with a driver and an archer",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Chu-Ko-Nu",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Chinese soldier firing a repeating crossbow, lamellar vest, conical hat",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Companion Cavalry",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Macedonian heavy cavalryman, bronze helmet with crest, long lance, cloak",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Composite Bowman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "classical archer with a recurved composite bow, leather cuirass",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Conquistador",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Spanish conquistador on horseback, morion helmet, breastplate, sword",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Cossack",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Cossack horseman, tall fur hat, long coat, curved sabre",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Crossbowman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "medieval crossbowman aiming a heavy crossbow, kettle helmet, padded jacket",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Destroyer",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII destroyer, sleek hull, two gun turrets, single funnel",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Dromon",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Byzantine war galley with oars, one lateen sail and a fire-siphon at the bow",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "EmbarkedUnit-Civilian",
+    "kind": "ship",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "small wooden transport boat with a single sail and cargo bundles",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "EmbarkedUnit-Military",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "wooden troop transport boat with soldiers' spears and shields along the side",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Fighter",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "WWII single-engine propeller fighter plane",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Foreign Legion",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWI-era French legionnaire, kepi with neck cloth, rifle, long coat",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Frigate",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "18th-century three-masted frigate with square sails and a row of gun ports",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Galleass",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Renaissance galleass, large galley with oars, lateen sails and bow cannons",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Galley",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient single-mast galley with a row of oars",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Gatling Gun",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "19th-century Gatling gun on a two-wheel carriage with a soldier cranking it",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Giant Death Robot",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "huge futuristic bipedal combat robot with shoulder cannons",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Admiral",
+    "kind": "ship",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "naval admiral in a long coat and bicorne hat holding a spyglass",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Artist",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "Renaissance painter holding a palette and brush, beret",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Engineer",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "engineer holding blueprints and a compass, leather apron",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great General",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "general in plumed helmet and cape pointing forward with a sword",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Merchant",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "wealthy merchant in rich robes with a coin purse and a scroll",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Prophet",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "robed prophet holding a staff, long beard, hood",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great Scientist",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "scholar in a robe holding a book and a glass flask",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great War Bomber",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "WWI biplane bomber",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Great War Infantry",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWI infantryman with a brodie helmet, bolt-action rifle, puttees",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Guided Missile",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "modern cruise missile with small wings",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Hakkapeliitta",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Finnish 17th-century light cavalryman, lobster-tail helmet, pistol and sword",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Helicopter Gunship",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern attack helicopter with rotor blades and rocket pods",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Hoplite",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Greek hoplite, crested bronze helmet, large round shield, long spear",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Horse Archer",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "mounted archer on a steppe horse shooting a short bow",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Horseman",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient horseman with a spear and a small round shield",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Hussar",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Napoleonic hussar on horseback, braided jacket, tall shako, sabre",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Hwach'a",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Korean hwacha cart, a wooden two-wheeled rack of many rocket arrows",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Infantry",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII infantryman with a steel helmet, rifle, webbing and backpack",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Inquisitor",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "stern robed inquisitor with a hood and a holy book",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Ironclad",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "19th-century armoured steam warship with a low hull and one gun turret",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Jaguar",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Aztec jaguar warrior in jaguar-skin costume with a macuahuitl club",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Janissary",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Ottoman janissary, tall white felt hat, long coat, matchlock musket",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Jet Fighter",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "modern jet fighter with swept wings",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Keshik",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Mongol keshik horse archer, fur-trimmed helmet, small horse, short bow",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Khan",
+    "kind": "mounted",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "Mongol khan on horseback with a fur-trimmed helmet, banner and sabre",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Knight",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "medieval knight on an armoured horse, plate armour, lance and heraldic shield",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Lancer",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "19th-century lancer on horseback, long lance with pennant",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Landship",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWI rhomboid tank with tracks running around the hull",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Landsknecht",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "German landsknecht with slashed puffy clothing, feathered hat, long pike",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Legion",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Roman legionary, segmented armour, large rectangular shield, short sword",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Longbowman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "English longbowman drawing a tall longbow, padded jacket, open helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Longswordsman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "medieval soldier with a longsword, chainmail, great helm",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Machine Gun",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWI machine-gun crew, water-cooled machine gun on a tripod",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Mandekalu Cavalry",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "West African heavy cavalryman with quilted armour and a lance",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Maori Warrior",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Maori warrior with a carved wooden taiaha staff, tattooed face, flax skirt",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Marauder",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "barbarian marauder with an axe and round shield, rough furs",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Marine",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII marine with helmet, rifle and combat gear",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Mechanized Infantry",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern armoured infantry fighting vehicle on tracks with a small turret",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Mehal Sefari",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Ethiopian 19th-century soldier with a rifle, white tunic and shamma",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Minuteman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "American colonial militiaman, tricorn hat, musket",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Missile Cruiser",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern guided-missile cruiser with angular superstructure and missile launchers",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Missionary",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "missionary in a plain robe holding a book and a walking staff",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Mobile SAM",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern truck-mounted surface-to-air missile launcher",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Modern Armor",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern main battle tank, angular turret, long gun",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Mohawk Warrior",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Mohawk warrior with a war club, feathers, deerskin clothing",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Musketeer",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "French 17th-century musketeer, wide feathered hat, tabard, musket",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Musketman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "17th-century musketman with a matchlock musket and a broad hat",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Naresuan's Elephant",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Siamese war elephant with an armoured headpiece and a rider with a long glaive",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Norwegian Ski Infantry",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ski soldier in a white winter coat on skis with a rifle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Nuclear Missile",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "large modern ballistic missile",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Nuclear Submarine",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern nuclear submarine with a conning tower, surfaced",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Panzer",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII German medium tank with a boxy turret",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Paratrooper",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII paratrooper with helmet, rifle and a parachute pack",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Persian Immortal",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Persian immortal with a wicker shield, spear and embroidered robe",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Pictish Warrior",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Pictish warrior with a spear, small shield and blue-painted skin markings",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Pikeman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "medieval pikeman with a long pike and a kettle helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Privateer",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "17th-century privateer ship with two masts and plain sails",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Quinquereme",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "large Roman-era war galley with several banks of oars and a square sail",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Rifleman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "19th-century rifleman with a rifle, peaked cap and coat",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Rocket Artillery",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "modern truck-mounted multiple rocket launcher",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "SS Booster",
+    "kind": "vehicle",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "spaceship booster rocket segment on a transport cradle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "SS Cockpit",
+    "kind": "vehicle",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "spaceship cockpit capsule on a transport cradle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "SS Engine",
+    "kind": "vehicle",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "spaceship engine with large nozzle on a transport cradle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "SS Stasis Chamber",
+    "kind": "vehicle",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "spaceship stasis chamber pod on a transport cradle",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Samurai",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "samurai in lacquered armour with a katana and a horned kabuto helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Scout",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "light scout with a short spear, cloak and leather boots, crouching to look ahead",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Sea Beggar",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Dutch 16th-century warship with three masts",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Settler",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "settler family member leading a pack mule with bundles and a flag",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Ship of the Line",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "18th-century three-deck ship of the line with many gun ports and square sails",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Sipahi",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Ottoman sipahi lancer on horseback with a pennant lance and turban helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Skirmisher",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "light skirmisher throwing a sling or javelin, minimal armour",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Slinger",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient slinger swinging a leather sling, simple tunic",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Spearman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient spearman with a long spear and a round shield, bronze helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Stealth Bomber",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "modern flying-wing stealth bomber",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Submarine",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII submarine, surfaced, with a conning tower and deck gun",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Swordsman",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "iron-age swordsman with a short sword, round shield and helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Tank",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "WWII-era tank with a round turret and tracks",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Tercio",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Spanish tercio soldier with a pike and morion helmet",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Trebuchet",
+    "kind": "vehicle",
+    "side": "military",
+    "map_sprite": true,
+    "look": "medieval counterweight trebuchet on a wooden frame",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Triplane",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "WWI triplane fighter",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Trireme",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient galley, one square sail, two banks of oars, bronze ram at the bow",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Turtle Ship",
+    "kind": "ship",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Korean turtle ship with a spiked armoured roof and dragon head",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "War Chariot",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Egyptian two-horse war chariot with driver and archer",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "War Elephant",
+    "kind": "mounted",
+    "side": "military",
+    "map_sprite": true,
+    "look": "Indian war elephant with a howdah and spear-armed riders",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Warrior",
+    "kind": "person",
+    "side": "military",
+    "map_sprite": true,
+    "look": "ancient tribal fighter, wooden club, round hide shield, bare arms",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Work Boats",
+    "kind": "ship",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "small wooden fishing boat with a net and a single sail",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Worker",
+    "kind": "person",
+    "side": "civilian",
+    "map_sprite": true,
+    "look": "labourer carrying a pickaxe and a shovel, simple work clothes",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  },
+  {
+    "name": "Zero",
+    "kind": "air",
+    "side": "military",
+    "map_sprite": false,
+    "look": "WWII single-engine fighter plane with rounded wingtips",
+    "status_c": "placeholder",
+    "status_d": "placeholder"
+  }
+]
