@@ -24,10 +24,23 @@ class GroundTest(unittest.TestCase):
         self.assertEqual(set(TERRAINS) <= set(COLORS), True)
 
     def test_ground_files_names(self):
+        # land terrains: 6 variants = 3 brightness classes (index % 3) x 2 textures, for variantColoring
         files = ground_files("Grassland")
-        self.assertEqual(list(files), ["Grassland", "Grassland2", "Grassland3", "Grassland4"])
+        self.assertEqual(list(files), ["Grassland"] + [f"Grassland{i}" for i in range(2, 7)])
         for img in files.values():
             self.assertEqual(img.size, TILE)
+        self.assertEqual(len(ground_files("Ocean")), 4)  # water stays 4 random, seamless variants
+
+    def test_land_variant_classes_are_lighter_middle_darker(self):
+        def luma(img):
+            px = [p for p in img.getdata() if p[3] == 255]
+            return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
+        for terrain in ("Grassland", "Plains", "Desert", "Tundra"):
+            files = list(ground_files(terrain).values())
+            light, mid, dark = \
+                [(luma(files[i]) + luma(files[i + 3])) / 2 for i in range(3)]
+            self.assertGreater(light, mid * 1.03, terrain)
+            self.assertGreater(mid, dark * 1.03, terrain)
 
     def test_ground_outside_hex_transparent(self):
         img = paint_ground("Plains", 1)
@@ -38,15 +51,13 @@ class GroundTest(unittest.TestCase):
         files = ground_files("Grassland")
         self.assertNotEqual(files["Grassland"].tobytes(), files["Grassland2"].tobytes())
 
-    def test_tiles_are_bevelled_light_top_dark_bottom(self):
-        # a soft highlight along the upper edges and a shadow along the lower ones make each hex read as a raised tile
+    def test_no_bevel_edges(self):
+        # the owner preferred no bevel: top and bottom edges of a tile are no lighter/darker than its centre
         img = paint_ground("Grassland", 1)
         def mean_luma(box):
             px = [img.getpixel((x, y)) for x in range(box[0], box[2]) for y in range(box[1], box[3])]
             return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
-        top, bottom, centre = mean_luma((80, 2, 112, 6)), mean_luma((80, 162, 112, 166)), mean_luma((80, 80, 112, 88))
-        self.assertGreater(top, centre + 8)
-        self.assertLess(bottom, centre - 8)
+        self.assertLess(mean_luma((80, 2, 112, 6)) - mean_luma((80, 162, 112, 166)), 8)
 
     def test_marks_are_antialiased_not_pixel_strokes(self):
         # pixel-art strokes are fully opaque or fully empty; smooth painted marks have soft edges
@@ -67,7 +78,8 @@ class GroundTest(unittest.TestCase):
     def test_variants_share_edge_ring_colour(self):
         for terrain in TERRAINS:
             files = list(ground_files(terrain).values())
-            a, b = ring_mean(files[0]), ring_mean(files[1])
+            same_class = 3 if len(files) == 6 else 1  # with brightness classes, compare two textures of one class
+            a, b = ring_mean(files[0]), ring_mean(files[same_class])
             for i in range(3):
                 self.assertLessEqual(abs(a[i] - b[i]), 3, (terrain, a, b))
 

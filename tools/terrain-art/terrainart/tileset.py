@@ -20,7 +20,8 @@ def rule_variants() -> dict:
 
 
 def write_config(path: Path) -> None:
-    config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": "HexaRealm", "ruleVariants": rule_variants()}
+    config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": "HexaRealm", "variantColoring": True,
+              "ruleVariants": rule_variants()}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(config, indent=4) + "\n", encoding="utf-8")

@@ -1,6 +1,7 @@
 {
     "useColorAsBaseTerrain": "false",
     "fallbackTileSet": "HexaRealm",
+    "variantColoring": true,
     "ruleVariants": {
         "Grassland+Hill": [
             "Grassland",

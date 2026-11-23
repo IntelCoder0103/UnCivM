@@ -69,11 +69,20 @@ def _edges(root: Path, q: int, r: int, terrain: str) -> list:
     return names
 
 
+def variant_for(q: int, r: int, count: int) -> int:
+    """Variant index like the engine: with 6 variants (variantColoring) the class is (q - r) mod 3, which differs
+    for every pair of neighbours in this axial layout; otherwise a fixed pseudo-random pick."""
+    if count % 3 == 0:
+        return ((q - r) % 3) + 3 * ((q * 31 + r * 17) % (count // 3))
+    return (q * 31 + r * 17) % count
+
+
 def _layers(root: Path, q: int, r: int) -> list:
     terrain, feats, rivers, _ = MAP[(q, r)]
     key = "+".join([terrain] + feats)
     layers = rule_variants().get(key, [terrain] + feats)
-    variant = (q * 31 + r * 17) % 4
+    count = sum(1 for i in range(1, 10) if (root / f"Tiles/{layers[0] if i == 1 else layers[0] + str(i)}.png").exists())
+    variant = variant_for(q, r, max(count, 1))
     base = layers[0] if variant == 0 else f"{layers[0]}{variant + 1}"
     if not (root / f"Tiles/{base}.png").exists():
         base = layers[0]

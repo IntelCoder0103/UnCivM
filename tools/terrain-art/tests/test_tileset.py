@@ -33,6 +33,7 @@ class TilesetTest(unittest.TestCase):
             data = json.loads(path.read_text())
             self.assertEqual(data["fallbackTileSet"], "HexaRealm")
             self.assertEqual(data["useColorAsBaseTerrain"], "false")
+            self.assertIs(data["variantColoring"], True)
             self.assertEqual(data["ruleVariants"], rule_variants())
 
     def test_install_paths(self):
@@ -46,6 +47,14 @@ class TilesetTest(unittest.TestCase):
 
 
 class MockMapTest(unittest.TestCase):
+    def test_variant_for_keeps_neighbours_in_different_classes(self):
+        from terrainart.mockmap import NEIGHBOUR, variant_for
+        for q in range(-3, 4):
+            for r in range(-3, 4):
+                for dq, dr in NEIGHBOUR.values():
+                    self.assertNotEqual(variant_for(q, r, 6) % 3, variant_for(q + dq, r + dr, 6) % 3)
+        self.assertIn(variant_for(1, 2, 4), range(4))
+
     def test_render_mock_from_installed_files(self):
         from terrainart.ground import ground_files
         from terrainart.mockmap import MAP, render_mock
