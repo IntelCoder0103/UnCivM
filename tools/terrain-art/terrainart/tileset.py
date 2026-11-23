@@ -16,7 +16,16 @@ def rule_variants() -> dict:
             rv[f"{base}+{feature}"] = [base, image]
             rv[f"{base}+Hill+{feature}"] = [base, HILL[base], image]
     rv["Grassland+Marsh"] = ["Grassland", "Marsh"]
+    for key, layers in list(rv.items()):  # fallout may cover any of these after a nuclear strike
+        rv[f"{key}+Fallout"] = layers + ["Fallout"]
     return rv
+
+
+ALIASES = {"Hill": "HillG", "Forest": "ForestG"}  # plain names catch combinations no rule lists (mods, editor)
+
+
+def alias_files(objects: dict) -> dict:
+    return {alias: objects[source] for alias, source in ALIASES.items() if source in objects}
 
 
 def write_config(path: Path) -> None:

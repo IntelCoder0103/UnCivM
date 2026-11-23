@@ -59,7 +59,10 @@ def cmd_build(args):
         n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
     if args.phase >= 2:
         from terrainart.objects import approved_object_files
-        n += len(install(approved_object_files(), "Tiles", ATLAS_ROOT))
+        from terrainart.tileset import alias_files
+        objects = approved_object_files()
+        n += len(install(objects, "Tiles", ATLAS_ROOT))
+        n += len(install(alias_files(objects), "Tiles", ATLAS_ROOT))
     write_config(CONFIG)
     print(f"{n} images -> {ATLAS_ROOT}; config -> {CONFIG}")
 

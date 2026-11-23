@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from terrainart.tileset import FOREST, HILL, JUNGLE, install, rule_variants, write_config
+from terrainart.tileset import FOREST, HILL, JUNGLE, alias_files, install, rule_variants, write_config
 
 
 class TilesetTest(unittest.TestCase):
@@ -25,6 +25,18 @@ class TilesetTest(unittest.TestCase):
                 self.assertIn(f"{base}+Hill+{feature}", rv)
         for key, layers in rv.items():
             self.assertEqual(layers[0], key.split("+")[0], key)
+
+    def test_rule_variants_cover_fallout_on_features(self):
+        # fallout can land on hills and forests after a nuclear strike; it must not drop or pixelate those layers
+        rv = rule_variants()
+        self.assertEqual(rv["Grassland+Hill+Fallout"], ["Grassland", "HillG", "Fallout"])
+        self.assertEqual(rv["Tundra+Hill+Forest+Fallout"], ["Tundra", "HillT", "ForestT", "Fallout"])
+        self.assertEqual(rv["Plains+Jungle+Fallout"], ["Plains", "Jungle", "Fallout"])
+
+    def test_alias_files_give_plain_hill_and_forest(self):
+        # plain "Hill"/"Forest" images catch any combination no rule lists (mods, map editor)
+        objs = {"HillG": "hill-image", "ForestG": "forest-image", "Jungle": "j"}
+        self.assertEqual(alias_files(objs), {"Hill": "hill-image", "Forest": "forest-image"})
 
     def test_write_config(self):
         with tempfile.TemporaryDirectory() as d:
