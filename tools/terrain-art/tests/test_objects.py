@@ -1,0 +1,61 @@
+import unittest
+
+from PIL import Image
+
+from terrainart.geometry import TALL, TILE
+from terrainart.objects import PLACE, build_object_prompt, compose_mountain, load_objects, place_object
+
+PHASE2 = ["ForestG", "ForestT", "Jungle", "Marsh", "HillG", "HillP", "HillD", "HillT", "HillS", "Mountain",
+          "Mountain2", "Oasis", "Flood plains", "Ice", "Atoll", "Fallout"]
+
+
+def square(n=300):
+    return Image.new("RGBA", (n, n), (90, 120, 60, 255))
+
+
+class ObjectsTest(unittest.TestCase):
+    def test_objects_manifest_phase2(self):
+        phase2 = [o for o in load_objects() if o["phase"] == 2]
+        self.assertEqual([o["image"] for o in phase2], PHASE2)
+        self.assertTrue(all(o["status"] == "placeholder" for o in phase2))
+        self.assertTrue(all(o["look"] for o in phase2))
+        self.assertTrue(all(o["kind"] in PLACE for o in phase2))
+
+    def test_build_object_prompt(self):
+        items = [("FOREST", "trees"), ("JUNGLE", "palms"), ("HILL", "a hill"), ("MARSH", "reeds")]
+        p = build_object_prompt(items, "sheet.png")
+        positions = [p.index(label) for label, _ in items]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("#FF00FF", p)
+        self.assertIn("match the attached reference image's style", p)
+        self.assertNotIn("#2F5DD8", p)
+        self.assertIn("sheet.png", p)
+        self.assertIn("NO black outlines", p)
+        self.assertIn("NO base", p)
+        with self.assertRaises(ValueError):
+            build_object_prompt(items[:3], "sheet.png")
+
+    def test_place_object_forest(self):
+        out = place_object(Image.new("RGBA", (300, 200), (90, 120, 60, 255)), "forest")
+        self.assertEqual(out.size, TILE)
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertAlmostEqual(r - l, 0.80 * 192, delta=2)
+        self.assertAlmostEqual(b, 0.86 * 168, delta=2)
+        self.assertAlmostEqual((l + r) / 2, 96, delta=2)
+
+    def test_too_tall_object_shrinks_to_keep_its_bottom(self):
+        out = place_object(Image.new("RGBA", (100, 400), (90, 120, 60, 255)), "forest")
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertAlmostEqual(b, 0.86 * 168, delta=2)
+        self.assertGreaterEqual(t, 0)
+
+    def test_tall_canvas_keeps_hex_in_bottom_rows(self):
+        out = compose_mountain(square(), 1)
+        self.assertEqual(out.size, TALL)
+        self.assertEqual(out.getpixel((1, 1))[3], 0)
+        self.assertEqual(out.getpixel((190, 10))[3], 0)
+        self.assertEqual(out.getpixel((96, 186))[3], 255)
+
+
+if __name__ == "__main__":
+    unittest.main()

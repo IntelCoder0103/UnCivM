@@ -19,13 +19,15 @@ def _cutouts(sheet_path: Path) -> list:
 
 
 def process_batch(batch_dir: Path, units: list) -> dict:
-    """Write map/<name>*.png (style C) and portrait/<name>.png (style D) for the 4 units of a batch.
+    """Write map/<name>*.png (from N.png, style D without bases, else C.png) and portrait/<name>.png (D.png)
+    for the 4 units of a batch.
     Returns a list of review warnings per unit name."""
     batch_dir = Path(batch_dir)
     warnings = {u.name: [] for u in units}
     (batch_dir / "cutout").mkdir(exist_ok=True)
     if any(u.map_sprite for u in units):
-        for u, cut in zip(units, _cutouts(batch_dir / "C.png")):
+        map_sheet = batch_dir / "N.png" if (batch_dir / "N.png").exists() else batch_dir / "C.png"
+        for u, cut in zip(units, _cutouts(map_sheet)):
             cut.save(batch_dir / "cutout" / f"C-{u.name}.png")
             if not u.map_sprite:
                 continue

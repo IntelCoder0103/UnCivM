@@ -36,6 +36,12 @@ class BuildPromptTest(unittest.TestCase):
         self.assertIn("dark slate base", p)
         self.assertNotIn("blue rim", p)
 
+    def test_build_prompt_style_n_has_no_base(self):
+        p = build_prompt("N", UNITS, "N.png")
+        self.assertIn("NO base", p)
+        self.assertNotIn("round dark slate base", p)
+        self.assertIn("#2F5DD8", p)  # team colour kept for civ tinting
+
     def test_build_prompt_rejects_unknown_style(self):
         with self.assertRaises(ValueError):
             build_prompt("X", UNITS, "X.png")

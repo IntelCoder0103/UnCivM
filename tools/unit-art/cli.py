@@ -36,7 +36,8 @@ def cmd_seed(args):
 
 
 WORK = HERE / "work"
-REFERENCES = {"C": HERE / "reference/cel-cartoon.png", "D": HERE / "reference/tabletop-mini.png"}
+REFERENCES = {"C": HERE / "reference/cel-cartoon.png", "D": HERE / "reference/tabletop-mini.png",
+              "N": HERE / "reference/tabletop-mini.png"}
 
 
 def batch_dir(batch: str) -> Path:
@@ -102,7 +103,7 @@ def main(argv=None):
     g = sub.add_parser("generate", help="generate the C and D sheets for one batch of 4 units with Codex")
     g.add_argument("--batch", required=True)
     g.add_argument("--units", required=True, help='comma-separated, e.g. "Warrior,Scout,Archer,Spearman"')
-    g.add_argument("--styles", default="CD", help="C, D or CD (default)")
+    g.add_argument("--styles", default="ND", help="letters of C (cartoon map), N (style D map, no base), D (portrait); default ND")
     g.set_defaults(func=cmd_generate)
     for name, func, text in (("process", cmd_process, "cut out, place and make portraits for a batch"),
                              ("review", cmd_review, "write the batch's review.png contact sheet")):

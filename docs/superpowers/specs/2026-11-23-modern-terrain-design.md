@@ -181,3 +181,10 @@ wonders come from the HexaRealm fallback (plain single images, which do fall bac
 3. Ground at 128×112, everything else at 96×84.
 4. Forest variants per base terrain; hills coloured per base terrain; city centres in 4 eras.
 5. Tooling in `tools/terrain-art/`, reusing `tools/unit-art/` modules.
+
+## Revision (2026-11-23, owner decision): objects in style D
+
+From a three-way comparison (bold-outline C, softened C, style D) the owner chose **style D** for all terrain objects:
+painted tabletop terrain pieces, soft 3D shading, no black outlines, no bases (reference
+`tools/unit-art/reference/tabletop-mini.png`). Snow and desert hills get stronger shading and darker rocks for
+contrast against their ground. Applies to Phases 2–5.

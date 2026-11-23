@@ -72,6 +72,69 @@ def cmd_mock(args):
     print(out)
 
 
+REFERENCE_D = REPO / "tools/unit-art/reference/tabletop-mini.png"
+GROUND_FOR = {"ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland", "Marsh": "Grassland",
+              "HillG": "Grassland", "HillP": "Plains", "HillD": "Desert", "HillT": "Tundra", "HillS": "Snow",
+              "Oasis": "Desert", "Flood plains": "Desert", "Ice": "Ocean", "Atoll": "Coast", "Fallout": "Plains"}
+
+
+def cmd_objects_generate(args):
+    from terrainart.objects import WORK, build_object_prompt, sheets
+    from unitart.generate import run_codex
+    for i, group in enumerate(sheets(args.phase), start=1):
+        name = f"sheet-{args.phase}-{i}.png"
+        if args.only and i not in args.only:
+            continue
+        prompt = build_object_prompt([(o["label"], o["look"]) for o in group], name)
+        print("->", run_codex(prompt, REFERENCE_D, WORK, name), flush=True)
+
+
+def cmd_objects_process(args):
+    from PIL import Image
+    from terrainart.geometry import TILE
+    from terrainart.ground import paint_ground
+    from terrainart.objects import WORK, compose_mountain, place_object, sheets
+    from unitart.imageops import key_magenta, split_units
+    done = []
+    for i, group in enumerate(sheets(args.phase), start=1):
+        sheet = WORK / f"sheet-{args.phase}-{i}.png"
+        if not sheet.exists():
+            print("missing", sheet)
+            continue
+        for o, cut in zip(group, split_units(key_magenta(Image.open(sheet)))):
+            cut.save(WORK / f"cut-{o['image']}.png")
+            placed = compose_mountain(cut, len(done) + 1) if o["kind"] == "mountain" else place_object(cut, o["kind"])
+            placed.save(WORK / f"{o['image']}.png")
+            done.append((o, placed))
+    cell = (TILE[0] + 16, 192 + 40)
+    review = Image.new("RGBA", (cell[0] * 4 + 16, cell[1] * ((len(done) + 3) // 4) + 16), (238, 235, 228, 255))
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(review)
+    for n, (o, placed) in enumerate(done):
+        x, y = 16 + (n % 4) * cell[0], 16 + (n // 4) * cell[1]
+        tile = Image.new("RGBA", (TILE[0], 192), (0, 0, 0, 0))
+        if o["image"] in GROUND_FOR:
+            tile.alpha_composite(paint_ground(GROUND_FOR[o["image"]], 7), (0, 24))
+        tile.alpha_composite(placed, (0, 192 - placed.height))
+        review.alpha_composite(tile, (x, y))
+        d.text((x, y + 196), f"{o['image']} ({o['status']})", fill=(31, 29, 26, 255))
+    out = WORK / f"review-phase{args.phase}.png"
+    review.save(out)
+    print(len(done), "objects ->", out)
+
+
+def cmd_objects_approve(args):
+    from terrainart.objects import load_objects, save_objects
+    objs = load_objects()
+    names = [o["image"] for o in objs if o["phase"] == args.phase] if args.images == "all" \
+        else [n.strip() for n in args.images.split(",")]
+    for o in objs:
+        if o["image"] in names:
+            o["status"] = "approved"
+    save_objects(objs)
+    print("approved:", ", ".join(names))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -90,6 +153,17 @@ def main(argv=None):
     m = sub.add_parser("mock", help="render a review map from the installed Modern tileset")
     m.add_argument("--out", default=str(HERE / "work/mock.png"))
     m.set_defaults(func=cmd_mock)
+    og = sub.add_parser("objects-generate", help="generate the Codex object sheets of one phase")
+    og.add_argument("--phase", type=int, required=True)
+    og.add_argument("--only", type=lambda s: [int(x) for x in s.split(",")], default=None, help="sheet numbers, e.g. 2,4")
+    og.set_defaults(func=cmd_objects_generate)
+    op = sub.add_parser("objects-process", help="cut out and place a phase's objects, write the review sheet")
+    op.add_argument("--phase", type=int, required=True)
+    op.set_defaults(func=cmd_objects_process)
+    oa = sub.add_parser("objects-approve", help="mark objects approved in objects.json")
+    oa.add_argument("--phase", type=int, required=True)
+    oa.add_argument("--images", required=True, help='comma-separated image names, or "all"')
+    oa.set_defaults(func=cmd_objects_approve)
     args = parser.parse_args(argv)
     args.func(args)
 

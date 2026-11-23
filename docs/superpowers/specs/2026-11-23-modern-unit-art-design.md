@@ -201,3 +201,11 @@ zoomed-in hex. Changes:
 - Engine change: `TrimmedRegionDrawable` (core/src/com/unciv/ui/images/) draws trimmed atlas regions at their
   original size and offset; `ImageGetter` uses it for any trimmed region. Untrimmed atlases are unaffected.
 - Portraits stay 160x160.
+
+## Revision 2 (2026-11-23, owner decision): map units in style D without bases
+
+After seeing style-D terrain, the owner chose style D for the map units too, **without figurine bases**
+(board "Units on style-D terrain"). Map sprites come from a new sheet style `N` (D look, no base, team blue/gold kept
+for civ tinting), reference `reference/tabletop-mini.png`; `process_batch` uses `N.png` when present. Placement,
+canvas (192x168), masks and trimming are unchanged. Portraits stay style D with their round bases. All map units,
+including the 24 already approved in style C, are regenerated in N and reviewed again.

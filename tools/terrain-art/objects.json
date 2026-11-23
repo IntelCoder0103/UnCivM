@@ -1,0 +1,18 @@
+[
+  {"label": "DECIDUOUS FOREST", "image": "ForestG", "phase": 2, "kind": "forest", "status": "placeholder", "look": "a cluster of 5 leafy deciduous trees of different heights, round green crowns, brown trunks"},
+  {"label": "CONIFER FOREST", "image": "ForestT", "phase": 2, "kind": "forest", "status": "placeholder", "look": "a cluster of 5 dark-green conifer trees of different heights, snow-free, cool northern look"},
+  {"label": "JUNGLE", "image": "Jungle", "phase": 2, "kind": "forest", "status": "placeholder", "look": "a dense clump of tropical palms and big broad-leaf plants, deep saturated greens"},
+  {"label": "MARSH", "image": "Marsh", "phase": 2, "kind": "forest", "status": "placeholder", "look": "a wet marsh patch: shallow dark-teal pools between tufts of tall reeds and cattails"},
+  {"label": "GRASSY HILL", "image": "HillG", "phase": 2, "kind": "hill", "status": "placeholder", "look": "one low rounded hill covered in fresh green grass (RGB about 118,172,72), two small grey rocks, wide and flat"},
+  {"label": "DRY GRASS HILL", "image": "HillP", "phase": 2, "kind": "hill", "status": "placeholder", "look": "one low rounded hill covered in dry yellow-olive grass (RGB about 190,178,92), a few small rocks, wide and flat"},
+  {"label": "DESERT HILL", "image": "HillD", "phase": 2, "kind": "hill", "status": "placeholder", "look": "one low rounded sandy hill (RGB about 230,206,140) with wind ripples and a few sandstone rocks, wide and flat; clear warm-brown shading on the shadow side and darker sandstone rocks so it stands out clearly against pale sand ground"},
+  {"label": "TUNDRA HILL", "image": "HillT", "phase": 2, "kind": "hill", "status": "placeholder", "look": "one low rounded hill with sparse grey-green tundra grass (RGB about 150,164,132) and lichen-covered rocks"},
+  {"label": "SNOW HILL", "image": "HillS", "phase": 2, "kind": "hill", "status": "placeholder", "look": "one low rounded hill covered in white snow (RGB about 232,238,242) with a few dark rocks showing through; strong blue-grey shading on the shadow side and several dark rocks so it stands out clearly against white snow ground"},
+  {"label": "MOUNTAIN", "image": "Mountain", "phase": 2, "kind": "mountain", "status": "placeholder", "look": "one tall rocky grey-brown mountain peak with a white snow cap, wide base"},
+  {"label": "MOUNTAIN RIDGE", "image": "Mountain2", "phase": 2, "kind": "mountain", "status": "placeholder", "look": "two rocky grey-brown mountain peaks side by side, the left one taller with a snow cap, wide base"},
+  {"label": "OASIS", "image": "Oasis", "phase": 2, "kind": "small", "status": "placeholder", "look": "a small blue pond surrounded by three palm trees and green grass on sand"},
+  {"label": "FLOOD PLAINS", "image": "Flood plains", "phase": 2, "kind": "small", "status": "placeholder", "look": "a patch of lush green fields and reeds beside a thin winding blue stream, flat"},
+  {"label": "ICE", "image": "Ice", "phase": 2, "kind": "ice", "status": "placeholder", "look": "a few flat white-blue ice floes with cracked edges, floating flat"},
+  {"label": "ATOLL", "image": "Atoll", "phase": 2, "kind": "small", "status": "placeholder", "look": "a small ring-shaped sandy island with two palm trees and a turquoise lagoon"},
+  {"label": "FALLOUT", "image": "Fallout", "phase": 2, "kind": "fallout", "status": "placeholder", "look": "a low patch of sickly yellow-green toxic dust and rubble with a faint glow, flat"}
+]

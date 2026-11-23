@@ -77,8 +77,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "Roman bolt-throwing ballista on a wooden frame with torsion arms",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Battering Ram",
@@ -347,8 +347,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient single-mast galley with a row of oars",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Gatling Gun",
@@ -1013,8 +1013,8 @@
     "side": "military",
     "map_sprite": true,
     "look": "ancient slinger swinging a leather sling, simple tunic",
-    "status_c": "placeholder",
-    "status_d": "placeholder"
+    "status_c": "approved",
+    "status_d": "approved"
   },
   {
     "name": "Spearman",

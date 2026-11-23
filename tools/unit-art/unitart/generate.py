@@ -8,7 +8,10 @@ STYLE_C_TEXT = ("bold-outline cel-shaded cartoon: thick dark outlines, slightly 
                 "(bigger heads and hands), two-tone cel shading with a small highlight, saturated colours")
 STYLE_D_TEXT = ("painted tabletop board-game miniature figurine: each unit is a sculpted figure standing on a round "
                 "dark slate base with a dark slate rim, soft 3D render, gentle ambient occlusion, satin painted finish")
-STYLES = {"C": STYLE_C_TEXT, "D": STYLE_D_TEXT}
+STYLE_N_TEXT = ("painted tabletop board-game miniature figure with NO base, plinth or stand: it stands directly on "
+                "the background (a small soft contact shadow is fine), soft 3D render, gentle ambient occlusion, "
+                "satin painted finish, no black outlines")
+STYLES = {"C": STYLE_C_TEXT, "D": STYLE_D_TEXT, "N": STYLE_N_TEXT}  # N = map sprites in style D without bases
 DEFAULT_MODEL = "gpt-6.1-sol"  # the config default gpt-6.2-sol is not available on this account
 
 
@@ -40,7 +43,7 @@ You must match the attached reference image's style exactly (outline weight, pro
 but draw the units listed above, not the ones in the reference.
 Must stay readable when shrunk to about 64 px wide: strong silhouettes, chunky shapes, no tiny detail noise.
 This is not pixel art. Original designs; do not imitate any specific existing game's characters or art.
-"""
+""" + ("Ignore the round bases in the reference image: these figures have no base.\n" if style == "N" else "")
 
 
 def run_codex(prompt: str, reference: Path, work_dir: Path, out_name: str, model: str = DEFAULT_MODEL,

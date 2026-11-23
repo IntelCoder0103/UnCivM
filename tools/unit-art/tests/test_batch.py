@@ -53,6 +53,13 @@ class BatchTest(unittest.TestCase):
             self.assertEqual(portrait.size, (160, 160))
         self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (192, 168))
 
+    def test_process_batch_prefers_n_sheet_for_map_sprites(self):
+        sheet([0.3] * 4).save(self.batch / "C.png")
+        sheet([0.0] * 4).save(self.batch / "N.png")  # no team blue: map sprites must come from N
+        sheet([0.3] * 4).save(self.batch / "D.png")
+        warnings = process_batch(self.batch, UNITS)
+        self.assertEqual(warnings["Alpha"], ["no team blue found"])
+
     def test_process_batch_skips_map_sprite_for_air_unit(self):
         units = UNITS[:3] + [unit("Fighter", "air", map_sprite=False)]
         sheet([0.3] * 4).save(self.batch / "C.png")
