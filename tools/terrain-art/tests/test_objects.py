@@ -3,7 +3,7 @@ import unittest
 from PIL import Image
 
 from terrainart.geometry import TALL, TILE
-from terrainart.objects import PLACE, build_object_prompt, compose_mountain, load_objects, place_object
+from terrainart.objects import PLACE, build_object_prompt, compose_mountain, load_objects, padded, place_object
 
 PHASE2 = ["ForestG", "ForestT", "Jungle", "Marsh", "HillG", "HillP", "HillD", "HillT", "HillS", "Mountain",
           "Mountain2", "Oasis", "Flood plains", "Ice", "Atoll", "Fallout"]
@@ -48,6 +48,23 @@ class ObjectsTest(unittest.TestCase):
         l, t, r, b = out.getchannel("A").getbbox()
         self.assertAlmostEqual(b, 0.86 * 168, delta=2)
         self.assertGreaterEqual(t, 0)
+
+    def test_resource_sits_left_of_centre(self):
+        out = place_object(Image.new("RGBA", (300, 200), (90, 120, 60, 255)), "resource")
+        l, t, r, b = out.getchannel("A").getbbox()
+        self.assertAlmostEqual((l + r) / 2, 0.38 * 192, delta=2)
+        self.assertAlmostEqual(r - l, 0.45 * 192, delta=2)
+
+    def test_padded_fills_a_short_sheet_to_four(self):
+        group = [{"image": "A"}, {"image": "B"}, {"image": "C"}]
+        self.assertEqual([o["image"] for o in padded(group)], ["A", "B", "C", "A"])
+        self.assertEqual(len(padded(group[:4])), 4)
+
+    def test_objects_manifest_phase3_resources(self):
+        phase3 = [o for o in load_objects() if o["phase"] == 3]
+        self.assertEqual(len(phase3), 35)
+        self.assertTrue(all(o["kind"] == "resource" and o["look"] for o in phase3))
+        self.assertIn("Gold Ore", [o["image"] for o in phase3])
 
     def test_tall_canvas_keeps_hex_in_bottom_rows(self):
         out = compose_mountain(square(), 1)

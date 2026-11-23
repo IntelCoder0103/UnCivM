@@ -78,14 +78,17 @@ GROUND_FOR = {"ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland"
               "Oasis": "Desert", "Flood plains": "Desert", "Ice": "Ocean", "Atoll": "Coast", "Fallout": "Plains"}
 
 
+SEA_RESOURCES = {"Fish", "Whales", "Pearls", "Crab"}
+
+
 def cmd_objects_generate(args):
-    from terrainart.objects import WORK, build_object_prompt, sheets
+    from terrainart.objects import WORK, build_object_prompt, padded, sheets
     from unitart.generate import run_codex
     for i, group in enumerate(sheets(args.phase), start=1):
         name = f"sheet-{args.phase}-{i}.png"
         if args.only and i not in args.only:
             continue
-        prompt = build_object_prompt([(o["label"], o["look"]) for o in group], name)
+        prompt = build_object_prompt([(o["label"], o["look"]) for o in padded(group)], name)
         print("->", run_codex(prompt, REFERENCE_D, WORK, name), flush=True)
 
 
@@ -113,8 +116,10 @@ def cmd_objects_process(args):
     for n, (o, placed) in enumerate(done):
         x, y = 16 + (n % 4) * cell[0], 16 + (n // 4) * cell[1]
         tile = Image.new("RGBA", (TILE[0], 192), (0, 0, 0, 0))
-        if o["image"] in GROUND_FOR:
-            tile.alpha_composite(paint_ground(GROUND_FOR[o["image"]], 7), (0, 24))
+        ground = GROUND_FOR.get(o["image"]) or ("Coast" if o["image"] in SEA_RESOURCES else
+                                                 "Grassland" if o["kind"] == "resource" else None)
+        if ground:
+            tile.alpha_composite(paint_ground(ground, 7), (0, 24))
         tile.alpha_composite(placed, (0, 192 - placed.height))
         review.alpha_composite(tile, (x, y))
         d.text((x, y + 196), f"{o['image']} ({o['status']})", fill=(31, 29, 26, 255))

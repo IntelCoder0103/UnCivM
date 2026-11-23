@@ -15,7 +15,8 @@ STYLE_D_TERRAIN = ("painted tabletop wargame terrain piece: soft 3D render, gent
                    "with NO base, plinth or stand under it")
 # kind -> (width as a fraction of the tile, bottom as a fraction of the hex height, centre x as a fraction)
 PLACE = {"forest": (0.80, 0.86, 0.5), "hill": (0.86, 0.84, 0.5), "small": (0.60, 0.80, 0.5),
-         "ice": (0.75, 0.82, 0.5), "fallout": (0.80, 0.84, 0.5), "mountain": (0.86, 0.90, 0.5)}
+         "ice": (0.75, 0.82, 0.5), "fallout": (0.80, 0.84, 0.5), "mountain": (0.86, 0.90, 0.5),
+         "resource": (0.45, 0.80, 0.38)}  # left of centre, so an improvement fits beside it
 
 
 def load_objects(path: Path = MANIFEST) -> list:
@@ -75,6 +76,11 @@ def compose_mountain(peak: Image.Image, seed: int) -> Image.Image:
 def sheets(phase: int) -> list:
     objs = [o for o in load_objects() if o["phase"] == phase]
     return [objs[i:i + 4] for i in range(0, len(objs), 4)]
+
+
+def padded(group: list) -> list:
+    """A sheet always holds 4 objects; repeat the first ones to fill a short last sheet (extras are ignored)."""
+    return (group + group * 4)[:4]
 
 
 def approved_object_files() -> dict:
