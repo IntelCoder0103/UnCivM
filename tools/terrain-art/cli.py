@@ -104,7 +104,12 @@ def cmd_objects_process(args):
         if not sheet.exists():
             print("missing", sheet)
             continue
-        for o, cut in zip(group, split_units(key_magenta(Image.open(sheet)))):
+        try:
+            cuts = split_units(key_magenta(Image.open(sheet)))
+        except Exception as e:  # one bad sheet must not stop the others; regenerate it with --only
+            print(f"sheet {i} ({', '.join(o['image'] for o in group)}): {e}")
+            continue
+        for o, cut in zip(group, cuts):
             cut.save(WORK / f"cut-{o['image']}.png")
             placed = compose_mountain(cut, len(done) + 1) if o["kind"] == "mountain" else place_object(cut, o["kind"])
             placed.save(WORK / f"{o['image']}.png")
