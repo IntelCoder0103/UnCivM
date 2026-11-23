@@ -35,11 +35,84 @@ def cmd_seed(args):
     print(f"{count} base sprites in {MODERN_UNITS}; no source sprite for: {missing or 'none'}")
 
 
+WORK = HERE / "work"
+REFERENCES = {"C": HERE / "reference/cel-cartoon.png", "D": HERE / "reference/tabletop-mini.png"}
+
+
+def batch_dir(batch: str) -> Path:
+    return WORK / f"batch-{batch}"
+
+
+def units_by_name(names: str) -> list:
+    from unitart.manifest import load_manifest
+    manifest = {m.name: m for m in load_manifest(MANIFEST)}
+    wanted = [n.strip() for n in names.split(",") if n.strip()]
+    unknown = [n for n in wanted if n not in manifest]
+    if unknown:
+        raise SystemExit(f"not in units.json: {unknown}")
+    return [manifest[n] for n in wanted]
+
+
+def cmd_generate(args):
+    from unitart.generate import build_prompt, run_codex
+    units = units_by_name(args.units)
+    out_dir = batch_dir(args.batch)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "units.txt").write_text(",".join(u.name for u in units) + "\n", encoding="utf-8")
+    for style in args.styles:
+        name = f"{style}.png"
+        print(f"generating {out_dir / name} ...", flush=True)
+        print("  ->", run_codex(build_prompt(style, units, name), REFERENCES[style], out_dir, name))
+
+
+def batch_units(batch: str) -> list:
+    return units_by_name((batch_dir(batch) / "units.txt").read_text(encoding="utf-8"))
+
+
+def cmd_process(args):
+    import json
+    from unitart.batch import process_batch
+    warnings = process_batch(batch_dir(args.batch), batch_units(args.batch))
+    (batch_dir(args.batch) / "warnings.json").write_text(json.dumps(warnings, indent=2), encoding="utf-8")
+    for name, ws in warnings.items():
+        print(f"{name}: {'; '.join(ws) or 'ok'}")
+
+
+def cmd_review(args):
+    import json
+    from unitart.review import contact_sheet
+    wfile = batch_dir(args.batch) / "warnings.json"
+    warnings = json.loads(wfile.read_text(encoding="utf-8")) if wfile.exists() else {}
+    print(contact_sheet(batch_dir(args.batch), batch_units(args.batch), ANDROID, warnings))
+
+
+def cmd_approve(args):
+    from unitart.batch import approve
+    units = batch_units(args.batch)
+    names = [u.name for u in units] if args.units == "all" else [u.name for u in units_by_name(args.units)]
+    approve(batch_dir(args.batch), names, MANIFEST, ANDROID)
+    print("approved:", ", ".join(names))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("manifest", help="(re)build units.json from the Gods & Kings ruleset").set_defaults(func=cmd_manifest)
     sub.add_parser("seed", help="copy AbsoluteUnits placeholders into the Modern unit set").set_defaults(func=cmd_seed)
+    g = sub.add_parser("generate", help="generate the C and D sheets for one batch of 4 units with Codex")
+    g.add_argument("--batch", required=True)
+    g.add_argument("--units", required=True, help='comma-separated, e.g. "Warrior,Scout,Archer,Spearman"')
+    g.add_argument("--styles", default="CD", help="C, D or CD (default)")
+    g.set_defaults(func=cmd_generate)
+    for name, func, text in (("process", cmd_process, "cut out, place and make portraits for a batch"),
+                             ("review", cmd_review, "write the batch's review.png contact sheet")):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--batch", required=True)
+        p.set_defaults(func=func)
+    a = sub.add_parser("approve", help="install approved units into the game folders")
+    a.add_argument("--batch", required=True)
+    a.add_argument("--units", required=True, help='comma-separated names, or "all"')
+    a.set_defaults(func=cmd_approve)
     args = parser.parse_args(argv)
     args.func(args)
 

@@ -1,0 +1,60 @@
+"""Build Codex prompts for 4-unit sheets and run `codex exec` to generate them."""
+import subprocess
+from pathlib import Path
+
+from PIL import Image
+
+STYLE_C_TEXT = ("bold-outline cel-shaded cartoon: thick dark outlines, slightly chunky/heroic proportions "
+                "(bigger heads and hands), two-tone cel shading with a small highlight, saturated colours")
+STYLE_D_TEXT = ("painted tabletop board-game miniature figurine: each unit is a sculpted figure standing on a round "
+                "dark slate base with a dark slate rim, soft 3D render, gentle ambient occlusion, satin painted finish")
+STYLES = {"C": STYLE_C_TEXT, "D": STYLE_D_TEXT}
+DEFAULT_MODEL = "gpt-6.1-sol"  # the config default gpt-6.2-sol is not available on this account
+
+
+def build_prompt(style: str, units: list, out_name: str) -> str:
+    if style not in STYLES:
+        raise ValueError(f"unknown style {style!r}")
+    if len(units) != 4:
+        raise ValueError(f"a sheet holds exactly 4 units, got {len(units)}")
+    unit_lines = "\n".join(f"  ({i + 1}) {u.name}: {u.look}" for i, u in enumerate(units))
+    return f"""Use your image generation tool to create ONE image of game unit art for a hex-map strategy game.
+Save the generated image in the current working directory as {out_name} (copy it there if your tool saves elsewhere).
+Do not create or modify any other files.
+
+Layout (must be followed exactly):
+- Landscape, 1536x1024 if possible.
+- Exactly 4 units in ONE horizontal row, evenly spaced, left to right:
+{unit_lines}
+- Leave clear empty background between units; units must not touch each other or the image edges.
+- Camera: 3/4 top-down view (looking down about 35-45 degrees), feet/hull of all units on the same baseline.
+- Background: perfectly flat solid magenta #FF00FF everywhere. No floor, scenery, shadows on the background,
+  hex tiles, text, labels or borders. Avoid magenta or pink anywhere in the units.
+
+Team colour: every unit shows its civilization colour on large clear areas (tunic, shield face, sail, flag,
+vehicle stripe): royal blue #2F5DD8 with small gold #F2C14E trim. Use that blue and gold ONLY for team areas;
+everything else in natural materials (skin, wood, bronze, iron, steel, cloth, olive or grey paint).
+
+Style: {STYLES[style]}.
+You must match the attached reference image's style exactly (outline weight, proportions, lighting, palette),
+but draw the units listed above, not the ones in the reference.
+Must stay readable when shrunk to about 64 px wide: strong silhouettes, chunky shapes, no tiny detail noise.
+This is not pixel art. Original designs; do not imitate any specific existing game's characters or art.
+"""
+
+
+def run_codex(prompt: str, reference: Path, work_dir: Path, out_name: str, model: str = DEFAULT_MODEL,
+              timeout_s: int = 1200) -> Path:
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    cmd = ["codex", "exec", "--model", model, "--sandbox", "workspace-write", "--skip-git-repo-check",
+           "-C", str(work_dir), "-i", str(reference), "--", prompt]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+    out = work_dir / out_name
+    tail = ((result.stdout or "") + (result.stderr or ""))[-2048:]
+    if not out.exists():
+        raise RuntimeError(f"codex did not produce {out} (exit {result.returncode}):\n{tail}")
+    with Image.open(out) as img:
+        if img.width <= img.height:
+            raise RuntimeError(f"{out} is {img.width}x{img.height}, expected a landscape sheet:\n{tail}")
+    return out
