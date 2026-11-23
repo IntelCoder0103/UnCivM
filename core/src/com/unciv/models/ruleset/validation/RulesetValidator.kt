@@ -831,8 +831,9 @@ open class RulesetValidator protected constructor(
         if (atlasOnlyTilesets.isNotEmpty())
             lines.add("Mod has no configuration for tileset graphics: ${atlasOnlyTilesets.joinToString()}", RulesetErrorSeverity.Warning, sourceObject = null)
 
-        // All fallbacks should exist (default added because TileSetCache is not loaded when running as unit test)
-        val unknownFallbacks = allFallbacks - TileSetCache.keys - Constants.defaultFallbackTileset
+        // All fallbacks should exist (default added because TileSetCache is not loaded when running as unit test;
+        // a fallback whose config is in the same folder is valid too, e.g. Modern -> HexaRealm)
+        val unknownFallbacks = allFallbacks - TileSetCache.keys - Constants.defaultFallbackTileset - configTilesets
         if (unknownFallbacks.isNotEmpty())
             lines.add("Fallback tileset invalid: ${unknownFallbacks.joinToString()}", RulesetErrorSeverity.Warning, sourceObject = null)
     }
