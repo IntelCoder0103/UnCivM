@@ -59,5 +59,25 @@ class MockMapTest(unittest.TestCase):
             self.assertEqual(img.getpixel((img.width // 2, img.height // 2))[3], 255)
 
 
+    def test_units_are_drawn_above_all_terrain(self):
+        # like the game, units sit in a layer above every tile's ground: a lower neighbour must not cover them
+        from terrainart.geometry import TILE
+        from terrainart.ground import ground_files
+        from terrainart.mockmap import MAP, render_mock
+        W, H = TILE
+        with tempfile.TemporaryDirectory() as d:
+            root, units = Path(d) / "atlas", Path(d) / "units"
+            for terrain in {t for t, *_ in MAP.values()} - {"Mountain"}:
+                install(ground_files(terrain), "Tiles", root)
+            units.mkdir()
+            Image.new("RGBA", TILE, (255, 0, 0, 255)).save(units / "Warrior.png")  # Warrior stands on (0, -1)
+            img = render_mock(root / "TileSets/Modern", units_dir=units)
+            minx = min(q * 0.75 * W for q, r in MAP)
+            miny = min((r + q / 2) * H for q, r in MAP)
+            x = int(0 - minx + 60) + 180  # inside the bottom-right neighbour's hex
+            y = int(-H - miny + 60) + 150
+            self.assertEqual(img.getpixel((x, y))[:3], (255, 0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

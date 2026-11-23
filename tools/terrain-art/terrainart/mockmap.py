@@ -89,20 +89,22 @@ def render_mock(tileset_root: Path, units_dir: Path = None) -> Image.Image:
     canvas = Image.new("RGBA", (int(max(x for x, _ in pos.values()) - minx + W + 2 * pad),
                                 int(max(y for _, y in pos.values()) - miny + H + 2 * pad)), (36, 40, 44, 255))
     order = sorted(MAP, key=lambda k: (pos[k][1], k[0]))  # back (top) to front (bottom)
-    for k in order:
-        x0, y0 = int(pos[k][0] - minx + pad), int(pos[k][1] - miny + pad)
+    origin = {k: (int(pos[k][0] - minx + pad), int(pos[k][1] - miny + pad)) for k in MAP}
+    for k in order:  # terrain of every tile first ...
+        x0, y0 = origin[k]
         for rel in _layers(root, *k):
             img = _load(root, rel)
             if img is None:
                 continue  # like the engine: missing images are skipped
             img = img.resize((W, round(img.height * W / img.width)), Image.LANCZOS)
             canvas.alpha_composite(img, (x0, y0 + H - img.height))  # anchored at the bottom, like setHexagonSize
-        if units_dir:
-            for name, civ in MAP[k][3]:
-                load = lambda stem: _load(Path(units_dir), stem) or Image.new("RGBA", TILE)
-                sprite = composite(load(name), load(f"{name}-1"), load(f"{name}-2"), civ[0], civ[1])
-                canvas.alpha_composite(sprite.resize(TILE, Image.LANCZOS), (x0, y0))
     _draw_road_and_border(canvas, root, pos, minx, miny, pad)
+    if units_dir:  # ... then units in their own layer on top, as the game's TileMapLayer groups do
+        load = lambda stem: _load(Path(units_dir), stem) or Image.new("RGBA", TILE)
+        for k in order:
+            for name, civ in MAP[k][3]:
+                sprite = composite(load(name), load(f"{name}-1"), load(f"{name}-2"), civ[0], civ[1])
+                canvas.alpha_composite(sprite.resize(TILE, Image.LANCZOS), origin[k])
     return canvas
 
 
