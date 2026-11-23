@@ -73,6 +73,29 @@ def _box_gap(a, b) -> int:
     return max(dx, dy)
 
 
+def _union(group) -> tuple:
+    boxes = [b for _, b in group]
+    return min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)
+
+
+def _group_by_row_gaps(shapes: list, count: int) -> list:
+    """Objects stand in one row: when there are more large shapes than objects (an object drawn as separate
+    pieces, e.g. a tent and a campfire), split the row at the count-1 widest horizontal gaps."""
+    ordered = sorted(shapes, key=lambda s: s[1][0])
+    if len(ordered) == count:
+        return [[s] for s in ordered]
+    reach, gaps = ordered[0][1][2], []
+    for i in range(1, len(ordered)):
+        gaps.append((ordered[i][1][0] - reach, i))
+        reach = max(reach, ordered[i][1][2])
+    cuts = sorted(i for _, i in sorted(gaps, reverse=True)[:count - 1])
+    groups, start = [], 0
+    for cut in cuts + [len(ordered)]:
+        groups.append(ordered[start:cut])
+        start = cut
+    return groups
+
+
 def split_units(sheet: Image.Image, count: int = 4) -> list:
     """Cut a keyed sheet into its `count` units, left to right. Each unit is one large connected shape;
     small detached bits (arrow tips, oar ends) join the nearest unit."""
@@ -83,16 +106,16 @@ def split_units(sheet: Image.Image, count: int = 4) -> list:
         raise SheetLayoutError(f"found 0 separate units, expected {count}")
     largest = max(len(p) for p, _ in shapes)
     big = [s for s in shapes if len(s[0]) >= BIG_SHARE * largest]
-    if len(big) != count:
+    if len(big) < count:
         raise SheetLayoutError(f"found {len(big)} separate units, expected {count} (units touching, overlapping or missing)")
-    groups = [[s] for s in big]
+    groups = _group_by_row_gaps(big, count)
     attach_gap = max(8, round(ATTACH_SHARE * sheet.width))
     for s in shapes:
         if len(s[0]) < BIG_SHARE * largest:
-            nearest = min(groups, key=lambda g: _box_gap(g[0][1], s[1]))
-            if _box_gap(nearest[0][1], s[1]) <= attach_gap:  # farther bits are generator specks: dropped
+            nearest = min(groups, key=lambda g: _box_gap(_union(g), s[1]))
+            if _box_gap(_union(nearest), s[1]) <= attach_gap:  # farther bits are generator specks: dropped
                 nearest.append(s)
-    groups.sort(key=lambda g: (g[0][1][0] + g[0][1][2]) / 2)
+    groups.sort(key=lambda g: (_union(g)[0] + _union(g)[2]) / 2)
     src, w = sheet.load(), sheet.width
     units = []
     for g in groups:

@@ -71,6 +71,13 @@ class SplitUnitsTest(unittest.TestCase):
         sheet.putpixel((120, 99), (90, 90, 90, 255))
         self.assertEqual([u.size for u in split_units(sheet)], [(40, 40)] * 4)
 
+    def test_split_units_groups_a_unit_made_of_separate_pieces(self):
+        # a camp = tent + campfire: two large shapes close together, far from the next object
+        boxes = [(10, 20, 49, 79), (110, 20, 139, 79), (146, 40, 169, 79), (230, 20, 269, 79), (330, 20, 369, 79)]
+        units = split_units(self._sheet(boxes))
+        self.assertEqual(len(units), 4)
+        self.assertEqual(units[1].width, 60)
+
     def test_split_units_rejects_touching_columns(self):
         boxes = [(30, 20, 69, 79), (130, 20, 230, 79), (330, 20, 369, 79)]  # 2nd box crosses into column 3
         with self.assertRaises(SheetLayoutError):
