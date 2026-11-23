@@ -1,0 +1,720 @@
+
+ModernTerrain.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Modern/Arrows/Generic
+  rotate: false
+  xy: 4, 1032
+  size: 200, 44
+  orig: 200, 120
+  offset: 0, 38
+  index: -1
+TileSets/Modern/Arrows/UnitAttacked
+  rotate: false
+  xy: 566, 1634
+  size: 200, 44
+  orig: 200, 120
+  offset: 0, 38
+  index: -1
+TileSets/Modern/Arrows/UnitHasAttacked
+  rotate: false
+  xy: 934, 2020
+  size: 200, 24
+  orig: 200, 120
+  offset: 0, 48
+  index: -1
+TileSets/Modern/Arrows/UnitMoved
+  rotate: false
+  xy: 4, 980
+  size: 200, 44
+  orig: 200, 120
+  offset: 0, 38
+  index: -1
+TileSets/Modern/Arrows/UnitMoving
+  rotate: false
+  xy: 212, 1052
+  size: 200, 24
+  orig: 200, 120
+  offset: 0, 48
+  index: -1
+TileSets/Modern/Arrows/UnitTeleported
+  rotate: false
+  xy: 566, 1578
+  size: 200, 48
+  orig: 200, 120
+  offset: 0, 36
+  index: -1
+TileSets/Modern/Arrows/UnitWithdrew
+  rotate: false
+  xy: 934, 1968
+  size: 200, 44
+  orig: 200, 120
+  offset: 0, 38
+  index: -1
+TileSets/Modern/Borders/ConcaveConvexInner
+  rotate: false
+  xy: 1942, 2026
+  size: 94, 18
+  orig: 162, 30
+  offset: 39, 2
+  index: -1
+TileSets/Modern/Borders/ConcaveConvexOuter
+  rotate: false
+  xy: 277, 4
+  size: 86, 6
+  orig: 162, 30
+  offset: 40, 0
+  index: -1
+TileSets/Modern/Borders/ConvexConcaveOuter
+  rotate: false
+  xy: 277, 4
+  size: 86, 6
+  orig: 162, 30
+  offset: 36, 0
+  index: -1
+TileSets/Modern/Borders/ConcaveInner
+  rotate: false
+  xy: 812, 777
+  size: 104, 18
+  orig: 162, 30
+  offset: 29, 2
+  index: -1
+TileSets/Modern/Borders/ConcaveOuter
+  rotate: false
+  xy: 179, 4
+  size: 90, 6
+  orig: 162, 30
+  offset: 36, 0
+  index: -1
+TileSets/Modern/Borders/ConvexConcaveInner
+  rotate: false
+  xy: 1942, 2000
+  size: 94, 18
+  orig: 162, 30
+  offset: 29, 2
+  index: -1
+TileSets/Modern/Borders/ConvexInner
+  rotate: false
+  xy: 1942, 1974
+  size: 84, 18
+  orig: 162, 30
+  offset: 39, 2
+  index: -1
+TileSets/Modern/Borders/ConvexOuter
+  rotate: false
+  xy: 1942, 1960
+  size: 82, 6
+  orig: 162, 30
+  offset: 40, 0
+  index: -1
+TileSets/Modern/Crosshair
+  rotate: false
+  xy: 604, 506
+  size: 184, 184
+  orig: 232, 200
+  offset: 24, 8
+  index: -1
+TileSets/Modern/CrosshatchHexagon
+  rotate: false
+  xy: 4, 1084
+  size: 546, 472
+  orig: 546, 472
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-Bottom
+  rotate: false
+  xy: 420, 1053
+  size: 107, 23
+  orig: 192, 168
+  offset: 43, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-Bottom
+  rotate: false
+  xy: 420, 1053
+  size: 107, 23
+  orig: 192, 168
+  offset: 43, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-BottomLeft
+  rotate: false
+  xy: 768, 96
+  size: 68, 97
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-BottomLeft
+  rotate: false
+  xy: 768, 96
+  size: 68, 97
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-BottomRight
+  rotate: false
+  xy: 883, 1091
+  size: 67, 97
+  orig: 192, 168
+  offset: 125, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-BottomRight
+  rotate: false
+  xy: 883, 1091
+  size: 67, 97
+  orig: 192, 168
+  offset: 125, 0
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-Top
+  rotate: false
+  xy: 1768, 1492
+  size: 107, 24
+  orig: 192, 168
+  offset: 43, 144
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-Top
+  rotate: false
+  xy: 1768, 1492
+  size: 107, 24
+  orig: 192, 168
+  offset: 43, 144
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-TopLeft
+  rotate: false
+  xy: 796, 592
+  size: 68, 98
+  orig: 192, 168
+  offset: 0, 70
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-TopLeft
+  rotate: false
+  xy: 796, 592
+  size: 68, 98
+  orig: 192, 168
+  offset: 0, 70
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Coast-TopRight
+  rotate: false
+  xy: 937, 985
+  size: 67, 98
+  orig: 192, 168
+  offset: 125, 70
+  index: -1
+TileSets/Modern/Edges/Beach-Land-Ocean-TopRight
+  rotate: false
+  xy: 937, 985
+  size: 67, 98
+  orig: 192, 168
+  offset: 125, 70
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-Bottom
+  rotate: false
+  xy: 1534, 1486
+  size: 109, 29
+  orig: 192, 168
+  offset: 42, 0
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-BottomLeft
+  rotate: false
+  xy: 1942, 1852
+  size: 73, 100
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-BottomRight
+  rotate: false
+  xy: 1934, 1635
+  size: 72, 100
+  orig: 192, 168
+  offset: 120, 0
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-Top
+  rotate: false
+  xy: 1651, 1485
+  size: 109, 30
+  orig: 192, 168
+  offset: 42, 138
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-TopLeft
+  rotate: false
+  xy: 1934, 1743
+  size: 73, 101
+  orig: 192, 168
+  offset: 0, 67
+  index: -1
+TileSets/Modern/Edges/Blend-Ocean-Coast-TopRight
+  rotate: false
+  xy: 1934, 1526
+  size: 72, 101
+  orig: 192, 168
+  offset: 120, 67
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-Bottom
+  rotate: false
+  xy: 812, 825
+  size: 106, 13
+  orig: 192, 168
+  offset: 43, 0
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-BottomLeft
+  rotate: false
+  xy: 897, 1376
+  size: 59, 92
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-BottomRight
+  rotate: false
+  xy: 954, 1276
+  size: 58, 92
+  orig: 192, 168
+  offset: 134, 0
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-Top
+  rotate: false
+  xy: 812, 803
+  size: 106, 14
+  orig: 192, 168
+  offset: 43, 154
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-TopLeft
+  rotate: false
+  xy: 887, 1275
+  size: 59, 93
+  orig: 192, 168
+  offset: 0, 75
+  index: -1
+TileSets/Modern/Edges/Foam-Water-Land-TopRight
+  rotate: false
+  xy: 912, 100
+  size: 58, 93
+  orig: 192, 168
+  offset: 134, 75
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-Bottom
+  rotate: false
+  xy: 766, 1402
+  size: 107, 15
+  orig: 192, 168
+  offset: 43, 0
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-BottomLeft
+  rotate: false
+  xy: 1953, 1425
+  size: 61, 93
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-BottomRight
+  rotate: false
+  xy: 844, 100
+  size: 60, 93
+  orig: 192, 168
+  offset: 132, 0
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-Top
+  rotate: false
+  xy: 812, 846
+  size: 107, 16
+  orig: 192, 168
+  offset: 43, 152
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-TopLeft
+  rotate: false
+  xy: 1008, 883
+  size: 61, 94
+  orig: 192, 168
+  offset: 0, 74
+  index: -1
+TileSets/Modern/Edges/Shore-Land-Lakes-TopRight
+  rotate: false
+  xy: 897, 1476
+  size: 60, 94
+  orig: 192, 168
+  offset: 132, 74
+  index: -1
+TileSets/Modern/Hexagon
+  rotate: false
+  xy: 4, 1564
+  size: 554, 480
+  orig: 554, 480
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Highlight
+  rotate: false
+  xy: 566, 1686
+  size: 360, 358
+  orig: 568, 424
+  offset: 104, 66
+  index: -1
+TileSets/Modern/Railroad
+  rotate: false
+  xy: 179, 18
+  size: 128, 54
+  orig: 128, 72
+  offset: 0, 9
+  index: -1
+TileSets/Modern/Road
+  rotate: false
+  xy: 758, 1196
+  size: 120, 45
+  orig: 120, 64
+  offset: 0, 9
+  index: -1
+TileSets/Modern/Tiles/Atoll
+  rotate: false
+  xy: 758, 1077
+  size: 117, 111
+  orig: 192, 168
+  offset: 37, 33
+  index: -1
+TileSets/Modern/Tiles/Coast
+  rotate: false
+  xy: 4, 804
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Coast2
+  rotate: false
+  xy: 934, 1792
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Coast3
+  rotate: false
+  xy: 4, 628
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Coast4
+  rotate: false
+  xy: 4, 452
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Desert
+  rotate: false
+  xy: 4, 276
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Desert2
+  rotate: false
+  xy: 4, 100
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Desert3
+  rotate: false
+  xy: 934, 1616
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Desert4
+  rotate: false
+  xy: 1142, 1876
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Fallout
+  rotate: false
+  xy: 379, 67
+  size: 156, 95
+  orig: 192, 168
+  offset: 18, 26
+  index: -1
+TileSets/Modern/Tiles/Flood plains
+  rotate: false
+  xy: 812, 988
+  size: 117, 81
+  orig: 192, 168
+  offset: 37, 33
+  index: -1
+TileSets/Modern/Tiles/ForestG
+  rotate: false
+  xy: 779, 353
+  size: 136, 145
+  orig: 192, 168
+  offset: 28, 23
+  index: -1
+TileSets/Modern/Tiles/ForestT
+  rotate: false
+  xy: 758, 1249
+  size: 121, 145
+  orig: 192, 168
+  offset: 35, 23
+  index: -1
+TileSets/Modern/Tiles/Grassland
+  rotate: false
+  xy: 1342, 1876
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Grassland2
+  rotate: false
+  xy: 1542, 1876
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Grassland3
+  rotate: false
+  xy: 1742, 1876
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Grassland4
+  rotate: false
+  xy: 1134, 1700
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/HillD
+  rotate: false
+  xy: 4, 8
+  size: 167, 84
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/HillG
+  rotate: false
+  xy: 604, 414
+  size: 167, 84
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/HillP
+  rotate: false
+  xy: 604, 317
+  size: 167, 89
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/HillS
+  rotate: false
+  xy: 604, 201
+  size: 167, 108
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/HillT
+  rotate: false
+  xy: 204, 80
+  size: 167, 84
+  orig: 192, 168
+  offset: 13, 26
+  index: -1
+TileSets/Modern/Tiles/Ice
+  rotate: false
+  xy: 774, 1584
+  size: 146, 94
+  orig: 192, 168
+  offset: 23, 29
+  index: -1
+TileSets/Modern/Tiles/Jungle
+  rotate: false
+  xy: 766, 1425
+  size: 123, 145
+  orig: 192, 168
+  offset: 35, 23
+  index: -1
+TileSets/Modern/Tiles/Lakes
+  rotate: false
+  xy: 1334, 1700
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Lakes2
+  rotate: false
+  xy: 1534, 1700
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Lakes3
+  rotate: false
+  xy: 1734, 1700
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Lakes4
+  rotate: false
+  xy: 1134, 1524
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Marsh
+  rotate: false
+  xy: 604, 85
+  size: 156, 108
+  orig: 192, 168
+  offset: 18, 23
+  index: -1
+TileSets/Modern/Tiles/Mountain
+  rotate: false
+  xy: 1334, 1517
+  size: 192, 175
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Mountain2
+  rotate: false
+  xy: 1534, 1523
+  size: 192, 169
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Oasis
+  rotate: false
+  xy: 812, 870
+  size: 117, 110
+  orig: 192, 168
+  offset: 37, 33
+  index: -1
+TileSets/Modern/Tiles/Ocean
+  rotate: false
+  xy: 1734, 1524
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Ocean2
+  rotate: false
+  xy: 212, 876
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Ocean3
+  rotate: false
+  xy: 204, 700
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Ocean4
+  rotate: false
+  xy: 204, 524
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Plains
+  rotate: false
+  xy: 204, 348
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Plains2
+  rotate: false
+  xy: 204, 172
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Plains3
+  rotate: false
+  xy: 566, 1402
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Plains4
+  rotate: false
+  xy: 558, 1226
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/River-Bottom
+  rotate: false
+  xy: 1768, 1467
+  size: 107, 17
+  orig: 192, 168
+  offset: 43, 0
+  index: -1
+TileSets/Modern/Tiles/River-BottomLeft
+  rotate: false
+  xy: 937, 883
+  size: 63, 94
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/River-BottomRight
+  rotate: false
+  xy: 1883, 1422
+  size: 62, 94
+  orig: 192, 168
+  offset: 130, 0
+  index: -1
+TileSets/Modern/Tiles/Snow
+  rotate: false
+  xy: 558, 1050
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Snow2
+  rotate: false
+  xy: 412, 874
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Snow3
+  rotate: false
+  xy: 404, 698
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Snow4
+  rotate: false
+  xy: 404, 522
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Tundra
+  rotate: false
+  xy: 404, 346
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Tundra2
+  rotate: false
+  xy: 404, 170
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Tundra3
+  rotate: false
+  xy: 612, 874
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Modern/Tiles/Tundra4
+  rotate: false
+  xy: 604, 698
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1

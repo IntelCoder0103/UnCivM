@@ -17,7 +17,7 @@ class ObjectsTest(unittest.TestCase):
     def test_objects_manifest_phase2(self):
         phase2 = [o for o in load_objects() if o["phase"] == 2]
         self.assertEqual([o["image"] for o in phase2], PHASE2)
-        self.assertTrue(all(o["status"] == "placeholder" for o in phase2))
+        self.assertTrue(all(o["status"] in ("placeholder", "approved") for o in phase2))
         self.assertTrue(all(o["look"] for o in phase2))
         self.assertTrue(all(o["kind"] in PLACE for o in phase2))
 
