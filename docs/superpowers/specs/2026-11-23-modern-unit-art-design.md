@@ -189,3 +189,15 @@ Per batch of 4 units:
 3. Portraits recoloured to slate and bronze, dark slate base rim.
 4. Tooling in Python under `tools/unit-art/`, outside the Gradle build.
 5. Batch 1 unit list (above).
+
+## Revision (2026-11-23, owner decision after play-test)
+
+Units looked soft when zoomed in: a 96x84 canvas left the Warrior only 39x51 real pixels, stretched ~2.2x on a
+zoomed-in hex. Changes:
+
+- Map-sprite canvas is now **192x168** (feet y = 126, military right edge x = 188, civilian left edge x = 4).
+- `android/Images.ModernUnits/TexturePacker.settings` turns on `stripWhitespaceX/Y` (and keeps blank mask files with
+  `ignoreBlankImages: false`), so the atlas stores only visible pixels; still one 2048 page.
+- Engine change: `TrimmedRegionDrawable` (core/src/com/unciv/ui/images/) draws trimmed atlas regions at their
+  original size and offset; `ImageGetter` uses it for any trimmed region. Untrimmed atlases are unaffected.
+- Portraits stay 160x160.

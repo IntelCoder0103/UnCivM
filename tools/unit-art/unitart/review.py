@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from unitart.imageops import composite
+from unitart.place import CANVAS
 
 ROW_H = 200
 TILE_W = 192  # a hex at medium zoom on a phone (3x the 64 px source tile)
@@ -14,7 +15,7 @@ BG, INK, WARN = (238, 235, 228, 255), (31, 29, 26, 255), (180, 40, 20, 255)
 
 def _layers(map_dir: Path, name: str):
     load = lambda stem: Image.open(map_dir / f"{stem}.png").convert("RGBA") if (map_dir / f"{stem}.png").exists() \
-        else Image.new("RGBA", (96, 84), (0, 0, 0, 0))
+        else Image.new("RGBA", CANVAS, (0, 0, 0, 0))
     return load(name), load(f"{name}-1"), load(f"{name}-2")
 
 

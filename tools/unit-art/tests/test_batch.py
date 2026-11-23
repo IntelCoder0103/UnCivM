@@ -51,7 +51,7 @@ class BatchTest(unittest.TestCase):
                 self.assertTrue((self.batch / "map" / name).exists(), name)
             portrait = Image.open(self.batch / "portrait" / f"{u.name}.png")
             self.assertEqual(portrait.size, (160, 160))
-        self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (96, 84))
+        self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (192, 168))
 
     def test_process_batch_skips_map_sprite_for_air_unit(self):
         units = UNITS[:3] + [unit("Fighter", "air", map_sprite=False)]

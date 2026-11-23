@@ -130,7 +130,8 @@ object ImageGetter {
                     val ninePatch = tempAtlas.createPatch(region.name)
                     ninePatchDrawables[region.name] = NinePatchDrawable(ninePatch)
                 } else {
-                    val drawable = TextureRegionDrawable(region)
+                    val drawable = if (TrimmedRegionDrawable.isTrimmed(region)) TrimmedRegionDrawable(region)
+                        else TextureRegionDrawable(region)
                     textureRegionDrawables[region.name] = drawable
                 }
             }

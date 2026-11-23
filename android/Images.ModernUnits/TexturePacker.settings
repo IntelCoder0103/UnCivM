@@ -1,0 +1,15 @@
+{
+    "maxWidth":2048,
+    "maxHeight":2048,
+    "combineSubdirectories":true,
+    "pot":true,
+    "fast":true,
+    "paddingX":8,
+    "paddingY":8,
+    "duplicatePadding":true,
+    "filterMin":"MipMapLinearLinear",
+    "filterMag":"MipMapLinearLinear",
+    "stripWhitespaceX":true,
+    "stripWhitespaceY":true,
+    "ignoreBlankImages":false
+}

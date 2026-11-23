@@ -1,14 +1,14 @@
-"""Place a cut-out unit on the 96x84 map-sprite canvas the way the game expects, and write its layer files."""
+"""Place a cut-out unit on the 192x168 map-sprite canvas the way the game expects, and write its layer files."""
 from pathlib import Path
 
 from PIL import Image
 
 from unitart.imageops import cut_layers
 
-CANVAS = (96, 84)
-FOOT_Y = 63    # bottom of the unit's content
-RIGHT_X = 94   # military units: right edge
-LEFT_X = 2     # civilian units: left edge
+CANVAS = (192, 168)  # 2x HexaRealm; mostly empty, trimmed by the packer (TexturePacker.settings)
+FOOT_Y = 126   # bottom of the unit's content
+RIGHT_X = 188  # military units: right edge
+LEFT_X = 4     # civilian units: left edge
 LIMITS = {"person": (0.62, 0.41), "ship": (0.57, 0.52), "vehicle": (0.52, 0.61), "mounted": (0.52, 0.61)}
 
 
