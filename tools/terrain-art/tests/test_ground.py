@@ -17,7 +17,8 @@ def ring_mean(img):
 
 class GroundTest(unittest.TestCase):
     def test_palette(self):
-        self.assertEqual(COLORS["Grassland"], (118, 172, 72))
+        self.assertEqual(COLORS["Grassland"], (98, 178, 52))
+        self.assertEqual(COLORS["Plains"], (206, 184, 64))
         self.assertEqual(COLORS["Snow"], (232, 238, 242))
         self.assertEqual(COLORS["Lakes"], (70, 160, 200))
         self.assertEqual(set(TERRAINS) <= set(COLORS), True)
@@ -36,6 +37,16 @@ class GroundTest(unittest.TestCase):
     def test_variants_differ(self):
         files = ground_files("Grassland")
         self.assertNotEqual(files["Grassland"].tobytes(), files["Grassland2"].tobytes())
+
+    def test_tiles_are_bevelled_light_top_dark_bottom(self):
+        # a soft highlight along the upper edges and a shadow along the lower ones make each hex read as a raised tile
+        img = paint_ground("Grassland", 1)
+        def mean_luma(box):
+            px = [img.getpixel((x, y)) for x in range(box[0], box[2]) for y in range(box[1], box[3])]
+            return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
+        top, bottom, centre = mean_luma((80, 2, 112, 6)), mean_luma((80, 162, 112, 166)), mean_luma((80, 80, 112, 88))
+        self.assertGreater(top, centre + 8)
+        self.assertLess(bottom, centre - 8)
 
     def test_marks_are_antialiased_not_pixel_strokes(self):
         # pixel-art strokes are fully opaque or fully empty; smooth painted marks have soft edges

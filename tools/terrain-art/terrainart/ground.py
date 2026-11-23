@@ -5,7 +5,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from terrainart.geometry import TILE, hex_mask
 
-COLORS = {"Grassland": (118, 172, 72), "Plains": (190, 178, 92), "Desert": (230, 206, 140),
+COLORS = {"Grassland": (98, 178, 52), "Plains": (206, 184, 64), "Desert": (230, 206, 140),
           "Tundra": (150, 164, 132), "Snow": (232, 238, 242), "Coast": (92, 190, 212), "Ocean": (44, 128, 178),
           "Lakes": (70, 160, 200), "Mountain": (128, 118, 104)}
 WATER = {"Coast", "Ocean", "Lakes"}
@@ -77,12 +77,31 @@ def marks_layer(terrain: str, seed: int, inner: Image.Image, size=TILE) -> Image
     return big.resize(size, Image.LANCZOS)
 
 
+BEVEL = 9              # px width of the soft raised-tile edge
+BEVEL_LIGHT, BEVEL_DARK = 0.30, 0.32
+
+
+def _bevel(tile: Image.Image, size) -> Image.Image:
+    """Soft highlight along the upper edges and shadow along the lower ones (light from the top-left, like the
+    objects), so neighbouring tiles of the same terrain show their hex border as a gentle ridge."""
+    w, h = size
+    ring = ImageChops.subtract(hex_mask(size), hex_mask(size, inset=BEVEL)).filter(ImageFilter.GaussianBlur(2))
+    grad = Image.new("L", size)
+    grad.putdata([max(0, min(255, round(128 + 127 * (0.85 * (h / 2 - y) / (h / 2) + 0.15 * (w / 2 - x) / (w / 2)))))
+                  for y in range(h) for x in range(w)])
+    light = ImageChops.multiply(ring, grad.point(lambda v: max(0, v - 128) * 2)).point(lambda v: round(v * BEVEL_LIGHT))
+    dark = ImageChops.multiply(ring, grad.point(lambda v: max(0, 128 - v) * 2)).point(lambda v: round(v * BEVEL_DARK))
+    tile = Image.composite(Image.new("RGBA", size, (255, 255, 240, 255)), tile, light)
+    return Image.composite(Image.new("RGBA", size, (20, 24, 16, 255)), tile, dark)
+
+
 def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
     tile = Image.new("RGBA", size, COLORS[terrain] + (255,))
     inner = hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(6))
     tile = _shade(tile, _calm(_noise(size, seed, 30, 14), inner))
     tile = _shade(tile, _noise(size, seed + 7, 6, 8))
     tile.alpha_composite(marks_layer(terrain, seed, hex_mask(size, inset=10), size))
+    tile = _bevel(tile, size)
     tile.putalpha(hex_mask(size))
     return tile
 
