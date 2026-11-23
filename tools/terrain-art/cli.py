@@ -25,12 +25,21 @@ def cmd_ground(args):
     print(f"{n} ground images -> {args.out}")
 
 
+def cmd_edges(args):
+    from terrainart.edges import edge_files, river_files
+    n = _save(edge_files(), Path(args.out) / "Edges") + _save(river_files(), Path(args.out) / "Tiles")
+    print(f"{n} edge and river images -> {args.out}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     g = sub.add_parser("ground", help="render painted ground tiles")
     g.add_argument("--out", default=str(HERE / "work/ground"))
     g.set_defaults(func=cmd_ground)
+    e = sub.add_parser("edges", help="render beaches, shores, foam, blends and rivers")
+    e.add_argument("--out", default=str(HERE / "work/edges"))
+    e.set_defaults(func=cmd_edges)
     args = parser.parse_args(argv)
     args.func(args)
 
