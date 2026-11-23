@@ -1,0 +1,38 @@
+"""Assemble the Modern tileset: layering rules, config file, and file placement in the atlas folder."""
+import json
+from pathlib import Path
+
+HILL = {"Grassland": "HillG", "Plains": "HillP", "Desert": "HillD", "Tundra": "HillT", "Snow": "HillS"}
+FOREST = {"Grassland": "ForestG", "Plains": "ForestG", "Tundra": "ForestT"}
+JUNGLE = {"Grassland": "Jungle", "Plains": "Jungle"}
+ATLAS_DIR = Path("Images.ModernTerrain")  # relative to android/
+
+
+def rule_variants() -> dict:
+    """Terrain-only layer lists; the engine looks these up for "<base>+<features>" and adds resources/improvements."""
+    rv = {f"{base}+Hill": [base, hill] for base, hill in HILL.items()}
+    for feature, table in (("Forest", FOREST), ("Jungle", JUNGLE)):
+        for base, image in table.items():
+            rv[f"{base}+{feature}"] = [base, image]
+            rv[f"{base}+Hill+{feature}"] = [base, HILL[base], image]
+    rv["Grassland+Marsh"] = ["Grassland", "Marsh"]
+    return rv
+
+
+def write_config(path: Path) -> None:
+    config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": "HexaRealm", "ruleVariants": rule_variants()}
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(config, indent=4) + "\n", encoding="utf-8")
+
+
+def install(files: dict, subdir: str, root: Path) -> list:
+    """Write images to <root>/TileSets/Modern/<subdir>/<name>.png (names may contain a sub-folder, e.g. Arrows/X)."""
+    base = Path(root) / "TileSets/Modern" / subdir
+    written = []
+    for name, img in files.items():
+        path = base / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        img.save(path)
+        written.append(path)
+    return written

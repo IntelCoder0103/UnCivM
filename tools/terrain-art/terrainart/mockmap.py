@@ -1,0 +1,122 @@
+"""Review map rendered from the real Modern tileset files, drawn in the engine's layer order."""
+import math
+from pathlib import Path
+
+from PIL import Image
+
+from terrainart.geometry import DIRECTIONS, TILE
+from terrainart.ground import WATER
+from terrainart.tileset import rule_variants
+from unitart.imageops import composite
+
+W, H = TILE
+NEIGHBOUR = {"Top": (0, -1), "TopRight": (1, -1), "BottomRight": (1, 0),
+             "Bottom": (0, 1), "BottomLeft": (-1, 1), "TopLeft": (-1, 0)}
+ROME = ((70, 0, 118), (240, 199, 0))
+
+
+def _terrain(q: int, r: int) -> str:
+    if q == -3 or (q == -2 and r <= 0):
+        return "Ocean"
+    if q == -2 or (q == -1 and r >= 2):
+        return "Coast"
+    if (q, r) == (1, 0):
+        return "Lakes"
+    if r <= -2 and q >= 1:
+        return "Mountain" if (q, r) == (2, -2) else ("Snow" if r == -3 else "Tundra")
+    s = q + r
+    return "Desert" if s >= 2 else ("Plains" if s >= 0 else "Grassland")
+
+
+# (q, r) -> (terrain, features, rivers, units); features use the Modern rule variants
+MAP = {}
+for q in range(-3, 4):
+    for r in range(-3, 4):
+        if abs(q + r) <= 3:
+            MAP[(q, r)] = (_terrain(q, r), [], [], [])
+for key, feats in {(0, -2): ["Forest"], (1, -1): ["Hill", "Forest"], (-1, 0): ["Hill"], (0, 2): ["Jungle"],
+                   (-1, 1): ["Marsh"], (3, -3): ["Hill"], (2, 1): ["Hill"]}.items():
+    MAP[key][1].extend(feats)
+MAP[(0, 0)][2].append("River-Bottom")
+MAP[(0, 1)][2].append("River-BottomRight")
+MAP[(0, -1)][3].append(("Warrior", ROME))
+MAP[(-1, 2)][3].append(("Work Boats", ROME))
+MAP[(1, 1)][3].extend([("Settler", ROME), ("Spearman", ROME)])
+
+
+def _load(root: Path, rel: str):
+    path = root / f"{rel}.png"
+    return Image.open(path).convert("RGBA") if path.exists() else None
+
+
+def _edges(root: Path, q: int, r: int, terrain: str) -> list:
+    names = []
+    for d in DIRECTIONS:
+        dq, dr = NEIGHBOUR[d]
+        nb = MAP.get((q + dq, r + dr))
+        if not nb:
+            continue
+        other = nb[0]
+        if terrain not in WATER and other in WATER:
+            names.append({"Coast": "Beach-Land-Coast", "Ocean": "Beach-Land-Ocean", "Lakes": "Shore-Land-Lakes"}[other])
+        elif terrain in WATER and other not in WATER:
+            names.append("Foam-Water-Land")
+        elif terrain == "Ocean" and other == "Coast":
+            names.append("Blend-Ocean-Coast")
+        else:
+            continue
+        names[-1] = f"Edges/{names[-1]}-{d}"
+    return names
+
+
+def _layers(root: Path, q: int, r: int) -> list:
+    terrain, feats, rivers, _ = MAP[(q, r)]
+    key = "+".join([terrain] + feats)
+    layers = rule_variants().get(key, [terrain] + feats)
+    variant = (q * 31 + r * 17) % 4
+    base = layers[0] if variant == 0 else f"{layers[0]}{variant + 1}"
+    if not (root / f"Tiles/{base}.png").exists():
+        base = layers[0]
+    tiles = [f"Tiles/{base}"] + _edges(root, q, r, terrain) + [f"Tiles/{n}" for n in layers[1:]]
+    return tiles + [f"Tiles/{n}" for n in rivers]
+
+
+def render_mock(tileset_root: Path, units_dir: Path = None) -> Image.Image:
+    root = Path(tileset_root)
+    pos = {k: (k[0] * 0.75 * W, (k[1] + k[0] / 2) * H) for k in MAP}
+    pad = 60
+    minx, miny = min(x for x, _ in pos.values()), min(y for _, y in pos.values())
+    canvas = Image.new("RGBA", (int(max(x for x, _ in pos.values()) - minx + W + 2 * pad),
+                                int(max(y for _, y in pos.values()) - miny + H + 2 * pad)), (36, 40, 44, 255))
+    order = sorted(MAP, key=lambda k: (pos[k][1], k[0]))  # back (top) to front (bottom)
+    for k in order:
+        x0, y0 = int(pos[k][0] - minx + pad), int(pos[k][1] - miny + pad)
+        for rel in _layers(root, *k):
+            img = _load(root, rel)
+            if img is None:
+                continue  # like the engine: missing images are skipped
+            img = img.resize((W, round(img.height * W / img.width)), Image.LANCZOS)
+            canvas.alpha_composite(img, (x0, y0 + H - img.height))  # anchored at the bottom, like setHexagonSize
+        if units_dir:
+            for name, civ in MAP[k][3]:
+                load = lambda stem: _load(Path(units_dir), stem) or Image.new("RGBA", TILE)
+                sprite = composite(load(name), load(f"{name}-1"), load(f"{name}-2"), civ[0], civ[1])
+                canvas.alpha_composite(sprite.resize(TILE, Image.LANCZOS), (x0, y0))
+    _draw_road_and_border(canvas, root, pos, minx, miny, pad)
+    return canvas
+
+
+def _draw_road_and_border(canvas, root, pos, minx, miny, pad):
+    road = _load(root, "Road")
+    if road:
+        (ax, ay), (bx, by) = pos[(0, -1)], pos[(1, -1)]
+        ax, ay, bx, by = ax - minx + pad + W / 2, ay - miny + pad + H / 2, bx - minx + pad + W / 2, by - miny + pad + H / 2
+        length, angle = math.hypot(bx - ax, by - ay), math.degrees(math.atan2(-(by - ay), bx - ax))
+        r = road.resize((round(length), round(H * 0.09)), Image.LANCZOS).rotate(angle, expand=True, resample=Image.BICUBIC)
+        canvas.alpha_composite(r, (int((ax + bx) / 2 - r.width / 2), int((ay + by) / 2 - r.height / 2)))
+    border = _load(root, "Borders/ConvexOuter")
+    if border:
+        x0, y0 = pos[(1, 1)][0] - minx + pad, pos[(1, 1)][1] - miny + pad
+        b = border.resize((round(W / 2), round(W / 2 * border.height / border.width)), Image.LANCZOS)
+        tinted = composite(Image.new("RGBA", b.size), Image.new("RGBA", b.size), b, ROME[0], ROME[1])
+        canvas.alpha_composite(tinted, (int(x0 + W / 4), int(y0 + H - tinted.height)))

@@ -40,6 +40,38 @@ def cmd_overlays(args):
     print(f"{n} overlay images -> {args.out}")
 
 
+ATLAS_ROOT = ANDROID / "Images.ModernTerrain"
+CONFIG = ANDROID / "assets/jsons/TileSets/Modern.json"
+MODERN_UNITS = ANDROID / "Images.ModernUnits/TileSets/Modern/Units"
+
+
+def cmd_build(args):
+    from terrainart.edges import edge_files, river_files
+    from terrainart.ground import ground_files
+    from terrainart.overlays import overlay_files
+    from terrainart.tileset import install, write_config
+    n = 0
+    if args.phase >= 1:
+        for t in TERRAINS:
+            n += len(install(ground_files(t), "Tiles", ATLAS_ROOT))
+        n += len(install(edge_files(), "Edges", ATLAS_ROOT))
+        n += len(install(river_files(), "Tiles", ATLAS_ROOT))
+        n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
+    if args.phase >= 2:
+        from terrainart.objects import approved_object_files
+        n += len(install(approved_object_files(), "Tiles", ATLAS_ROOT))
+    write_config(CONFIG)
+    print(f"{n} images -> {ATLAS_ROOT}; config -> {CONFIG}")
+
+
+def cmd_mock(args):
+    from terrainart.mockmap import render_mock
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    render_mock(ATLAS_ROOT / "TileSets/Modern", MODERN_UNITS).save(out)
+    print(out)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -52,6 +84,12 @@ def main(argv=None):
     o = sub.add_parser("overlays", help="render hexagon, fog, highlight, crosshair, roads, borders, arrows")
     o.add_argument("--out", default=str(HERE / "work/overlays"))
     o.set_defaults(func=cmd_overlays)
+    b = sub.add_parser("build", help="write the Modern tileset images and config for phases up to --phase")
+    b.add_argument("--phase", type=int, default=1)
+    b.set_defaults(func=cmd_build)
+    m = sub.add_parser("mock", help="render a review map from the installed Modern tileset")
+    m.add_argument("--out", default=str(HERE / "work/mock.png"))
+    m.set_defaults(func=cmd_mock)
     args = parser.parse_args(argv)
     args.func(args)
 

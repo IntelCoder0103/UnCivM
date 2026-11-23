@@ -1,0 +1,75 @@
+{
+    "useColorAsBaseTerrain": "false",
+    "fallbackTileSet": "HexaRealm",
+    "ruleVariants": {
+        "Grassland+Hill": [
+            "Grassland",
+            "HillG"
+        ],
+        "Plains+Hill": [
+            "Plains",
+            "HillP"
+        ],
+        "Desert+Hill": [
+            "Desert",
+            "HillD"
+        ],
+        "Tundra+Hill": [
+            "Tundra",
+            "HillT"
+        ],
+        "Snow+Hill": [
+            "Snow",
+            "HillS"
+        ],
+        "Grassland+Forest": [
+            "Grassland",
+            "ForestG"
+        ],
+        "Grassland+Hill+Forest": [
+            "Grassland",
+            "HillG",
+            "ForestG"
+        ],
+        "Plains+Forest": [
+            "Plains",
+            "ForestG"
+        ],
+        "Plains+Hill+Forest": [
+            "Plains",
+            "HillP",
+            "ForestG"
+        ],
+        "Tundra+Forest": [
+            "Tundra",
+            "ForestT"
+        ],
+        "Tundra+Hill+Forest": [
+            "Tundra",
+            "HillT",
+            "ForestT"
+        ],
+        "Grassland+Jungle": [
+            "Grassland",
+            "Jungle"
+        ],
+        "Grassland+Hill+Jungle": [
+            "Grassland",
+            "HillG",
+            "Jungle"
+        ],
+        "Plains+Jungle": [
+            "Plains",
+            "Jungle"
+        ],
+        "Plains+Hill+Jungle": [
+            "Plains",
+            "HillP",
+            "Jungle"
+        ],
+        "Grassland+Marsh": [
+            "Grassland",
+            "Marsh"
+        ]
+    }
+}
