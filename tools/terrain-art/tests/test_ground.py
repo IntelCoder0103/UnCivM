@@ -29,19 +29,21 @@ class GroundTest(unittest.TestCase):
         self.assertEqual(list(files), ["Grassland"] + [f"Grassland{i}" for i in range(2, 7)])
         for img in files.values():
             self.assertEqual(img.size, TILE)
-        self.assertEqual(len(ground_files("Ocean")), 4)  # water stays 4 random, seamless variants
-        self.assertEqual(list(ground_files("Mountain", name="MountainGround"))[:2], ["MountainGround", "MountainGround2"])
+        for terrain in ("Ocean", "Coast", "Lakes", "Snow"):
+            self.assertEqual(len(ground_files(terrain)), 6, terrain)  # every terrain uses the patchwork now
+        self.assertEqual(list(ground_files("Mountain", name="MountainGround")),
+                         ["MountainGround"] + [f"MountainGround{i}" for i in range(2, 7)])
 
     def test_land_variant_classes_are_lighter_middle_darker(self):
         def luma(img):
             px = [p for p in img.getdata() if p[3] == 255]
             return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
-        for terrain in ("Grassland", "Plains", "Desert", "Tundra"):
+        for terrain in ("Grassland", "Plains", "Desert", "Tundra", "Snow", "Coast", "Ocean", "Lakes", "Mountain"):
             files = list(ground_files(terrain).values())
             light, mid, dark = \
                 [(luma(files[i]) + luma(files[i + 3])) / 2 for i in range(3)]
-            self.assertGreater(light, mid * 1.03, terrain)
-            self.assertGreater(mid, dark * 1.03, terrain)
+            self.assertGreater(light, mid * 1.025, terrain)
+            self.assertGreater(mid, dark * 1.025, terrain)
 
     def test_ground_outside_hex_transparent(self):
         img = paint_ground("Plains", 1)

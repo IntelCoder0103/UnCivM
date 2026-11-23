@@ -9,7 +9,6 @@ COLORS = {"Grassland": (98, 178, 52), "Plains": (206, 184, 64), "Desert": (230, 
           "Tundra": (150, 164, 132), "Snow": (232, 238, 242), "Coast": (92, 190, 212), "Ocean": (44, 128, 178),
           "Lakes": (70, 160, 200), "Mountain": (128, 118, 104)}
 WATER = {"Coast", "Ocean", "Lakes"}
-VARIANTS = 4
 EDGE_CALM = 14  # px from the hex edge where large-scale variation fades out, so variants join seamlessly
 SCALE = TILE[0] / 160  # the spike was drawn on 160-px tiles
 
@@ -77,14 +76,18 @@ def marks_layer(terrain: str, seed: int, inner: Image.Image, size=TILE) -> Image
     return big.resize(size, Image.LANCZOS)
 
 
-PATCHWORK = {"Grassland", "Plains", "Desert", "Tundra"}  # land terrains shown as a soft lighter/darker patchwork
-CLASS_BRIGHTNESS = [1.06, 1.0, 0.94]  # variant class = index % 3; the engine's variantColoring keeps neighbours apart
+LUSH = {"Grassland", "Plains", "Desert", "Tundra"}  # land terrains with bigger, richer painted patches
+# Every terrain is shown as a soft lighter/middle/darker patchwork: variant class = index % 3, and the engine's
+# variantColoring keeps neighbouring hexes in different classes.
+CLASS_BRIGHTNESS = [1.06, 1.0, 0.94]
+CLASS_BRIGHTNESS_BY_TERRAIN = {"Snow": [1.0, 0.955, 0.91],  # brightening white would only clip to flat white
+                               "Coast": [1.05, 1.0, 0.95], "Ocean": [1.05, 1.0, 0.95], "Lakes": [1.05, 1.0, 0.95]}
 
 
 def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
     tile = Image.new("RGBA", size, COLORS[terrain] + (255,))
     inner = hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(6))
-    patch_amp = 22 if terrain in PATCHWORK else 14  # bigger, richer painted light/dark patches on land
+    patch_amp = 22 if terrain in LUSH else 14  # bigger, richer painted light/dark patches on land
     tile = _shade(tile, _calm(_noise(size, seed, 30, patch_amp), inner))
     tile = _shade(tile, _noise(size, seed + 7, 6, 8))
     tile.alpha_composite(marks_layer(terrain, seed, hex_mask(size, inset=10), size))
@@ -94,16 +97,15 @@ def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
 
 def ground_files(terrain: str, name: str = None) -> dict:
     """{"Grassland": img, "Grassland2": img, ...}: the engine picks one variant per tile from <name>2, <name>3, ...
-    Patchwork land terrains get 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
+    Every terrain gets 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
     base = sum(map(ord, terrain))
-    count = 6 if terrain in PATCHWORK else VARIANTS
+    steps = CLASS_BRIGHTNESS_BY_TERRAIN.get(terrain, CLASS_BRIGHTNESS)
     files = {}
-    for i in range(count):
+    for i in range(6):
         img = paint_ground(terrain, base * 100 + i + 1)
-        if terrain in PATCHWORK:
-            alpha = img.getchannel("A")
-            img = ImageEnhance.Brightness(img.convert("RGB")).enhance(CLASS_BRIGHTNESS[i % 3]).convert("RGBA")
-            img.putalpha(alpha)
+        alpha = img.getchannel("A")
+        img = ImageEnhance.Brightness(img.convert("RGB")).enhance(steps[i % 3]).convert("RGBA")
+        img.putalpha(alpha)
         out = name or terrain
         files[out if i == 0 else f"{out}{i + 1}"] = img
     return files
