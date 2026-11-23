@@ -1,7 +1,7 @@
 """Pixel operations: background keying, sheet splitting, civ-colour masks, neutral recolouring."""
 import colorsys
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 SLATE = (96, 104, 116)
 BRONZE = (196, 160, 92)
@@ -12,15 +12,38 @@ class SheetLayoutError(ValueError):
     """A generated sheet does not contain the expected separable units."""
 
 
+FRINGE = 3  # px next to the background where anti-aliased magenta blends are un-mixed
+
+
+def _magentaish(r: int, g: int, b: int) -> bool:
+    return min(r, b) - g > 20 and abs(r - b) <= 90  # both red and blue well above green
+
+
 def key_magenta(img: Image.Image) -> Image.Image:
-    """Make the flat #FF00FF background transparent and un-mix anti-aliased magenta fringes."""
+    """Make the flat #FF00FF background transparent and un-mix anti-aliased magenta fringes.
+    Only magenta connected to the sheet's border (plus a thin fringe next to it) is touched, so purple or mauve
+    parts inside an object (grapes, dye pots) stay opaque."""
     img = img.convert("RGBA")
     px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
+    w, h = img.size
+    candidates = Image.new("L", img.size, 0)
+    cp = candidates.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, _ = px[x, y]
+            if _magentaish(r, g, b):
+                cp[x, y] = 255
+    for x, y in [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + \
+                [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]:
+        if cp[x, y] == 255:
+            ImageDraw.floodfill(candidates, (x, y), 128)  # background = magenta reachable from the border
+    background = candidates.point(lambda v: 255 if v == 128 else 0)
+    zone = background.filter(ImageFilter.MaxFilter(2 * FRINGE + 1)).load()
+    for y in range(h):
+        for x in range(w):
             r, g, b, a = px[x, y]
-            m = min(r, b) - g  # "magenta-ness": both red and blue well above green
-            if m <= 20 or abs(r - b) > 90:
+            m = min(r, b) - g
+            if not zone[x, y] or not _magentaish(r, g, b):
                 continue
             t = 1 - m / 255  # estimated foreground coverage
             if t < 0.22:

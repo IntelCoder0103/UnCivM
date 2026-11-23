@@ -32,6 +32,17 @@ class KeyMagentaTest(unittest.TestCase):
                 self.assertLessEqual(min(r, b) - g, 60, (r, g, b, a))
 
 
+    def test_key_magenta_keeps_purple_inside_objects(self):
+        # purple grapes or an indigo pot inside an object are not background and must stay opaque
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(110, 110, 110, 255))
+        d.rectangle((30, 30, 49, 49), fill=(128, 0, 128, 255))
+        out = key_magenta(img)
+        self.assertEqual(out.getpixel((40, 40)), (128, 0, 128, 255))
+        self.assertEqual(out.getpixel((2, 2))[3], 0)
+
+
 class SplitUnitsTest(unittest.TestCase):
     def _sheet(self, boxes):
         img = Image.new("RGBA", (400, 100), (0, 0, 0, 0))
