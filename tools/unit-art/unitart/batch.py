@@ -2,12 +2,12 @@
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from unitart.imageops import cut_layers, key_magenta, mask_fraction, split_units
 from unitart.manifest import load_manifest, save_manifest
 from unitart.place import place_sprite, write_sprite_layers
-from unitart.portrait import make_portrait
+from unitart.portrait import make_background, make_portrait
 
 MODERN_SUBDIR = Path("Images.ModernUnits/TileSets/Modern/Units")
 PORTRAIT_SUBDIR = Path("Images.UnitPortraits/UnitPortraits")
@@ -19,8 +19,8 @@ def _cutouts(sheet_path: Path) -> list:
 
 
 def process_batch(batch_dir: Path, units: list) -> dict:
-    """Write map/<name>*.png (from N.png, style D without bases, else C.png) and portrait/<name>.png (D.png)
-    for the 4 units of a batch.
+    """Write map/<name>*.png (from N.png, style D without bases, else C.png) and portrait/<name>.png (from N.png too,
+    so portraits show the map figure without a base; D.png only for batches without N.png) for the 4 units of a batch.
     Returns a list of review warnings per unit name."""
     batch_dir = Path(batch_dir)
     warnings = {u.name: [] for u in units}
@@ -39,8 +39,9 @@ def process_batch(batch_dir: Path, units: list) -> dict:
             elif share == 0:
                 warnings[u.name].append("no team blue found")
     (batch_dir / "portrait").mkdir(exist_ok=True)
-    for u, cut in zip(units, _cutouts(batch_dir / "D.png")):
-        cut.save(batch_dir / "cutout" / f"D-{u.name}.png")
+    portrait_sheet = batch_dir / "N.png" if (batch_dir / "N.png").exists() else batch_dir / "D.png"
+    for u, cut in zip(units, _cutouts(portrait_sheet)):
+        cut.save(batch_dir / "cutout" / f"{'C' if portrait_sheet.name == 'N.png' else 'D'}-{u.name}.png")
         make_portrait(cut).save(batch_dir / "portrait" / f"{u.name}.png")
     return warnings
 
@@ -66,3 +67,41 @@ def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path
         shutil.copy2(batch_dir / "portrait" / f"{name}.png", portraits / f"{name}.png")
         unit.status_d = "approved"
     save_manifest(manifest, manifest_path)
+
+
+def _sprite_alpha(modern: Path, name: str):
+    alpha = None
+    for stem in (name, f"{name}-1", f"{name}-2"):
+        path = modern / f"{stem}.png"
+        if path.exists():
+            a = Image.open(path).convert("RGBA").getchannel("A")
+            alpha = a if alpha is None else ImageChops.lighter(alpha, a)
+    return alpha
+
+
+def _mismatch(a, b) -> int:
+    return sum(1 for v in ImageChops.difference(a, b).point(lambda v: 255 if v > 40 else 0).getdata() if v)
+
+
+def rebuild_portraits(work_dir: Path, units: list, android_dir: Path) -> list:
+    """Remake installed portraits from the base-less N-sheet cutouts: for each unit, the cutout (across all batches)
+    that reproduces its installed map sprite. Writes the shared Background.png. Returns the units left untouched
+    (no base-less cutout, e.g. air units)."""
+    work_dir, android_dir = Path(work_dir), Path(android_dir)
+    modern, portraits = android_dir / MODERN_SUBDIR, android_dir / PORTRAIT_SUBDIR
+    portraits.mkdir(parents=True, exist_ok=True)
+    make_background().save(portraits / "Background.png")
+    cutouts = {}
+    for batch in sorted(work_dir.glob("batch-*")):
+        if (batch / "N.png").exists():
+            for path in (batch / "cutout").glob("C-*.png"):
+                cutouts.setdefault(path.stem[2:], []).append(path)
+    kept = []
+    for u in units:
+        installed = _sprite_alpha(modern, u.name) if u.map_sprite else None
+        if installed is None or u.name not in cutouts:
+            kept.append(u.name)
+            continue
+        best = min(cutouts[u.name], key=lambda p: _mismatch(place_sprite(Image.open(p), u.kind, u.side).getchannel("A"), installed))
+        make_portrait(Image.open(best)).save(portraits / f"{u.name}.png")
+    return kept

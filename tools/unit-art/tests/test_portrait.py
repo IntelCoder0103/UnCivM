@@ -3,7 +3,7 @@ import unittest
 
 from PIL import Image, ImageDraw
 
-from unitart.portrait import PORTRAIT_SIZE, make_portrait
+from unitart.portrait import PORTRAIT_SIZE, make_background, make_portrait
 
 
 class PortraitTest(unittest.TestCase):
@@ -28,6 +28,19 @@ class PortraitTest(unittest.TestCase):
         l, t, r, b = out.getchannel("A").getbbox()
         self.assertAlmostEqual((l + r) / 2, 80, delta=1)
         self.assertAlmostEqual((t + b) / 2, 80, delta=1)
+
+    def test_make_background_is_a_framed_cream_disc(self):
+        # UnitPortraits/Background makes the game draw portraits at full size inside our own frame
+        bg = make_background()
+        self.assertEqual(bg.size, (PORTRAIT_SIZE, PORTRAIT_SIZE))
+        self.assertEqual(bg.getpixel((0, 0))[3], 0)  # outside the disc
+        self.assertEqual(bg.getpixel((PORTRAIT_SIZE - 1, PORTRAIT_SIZE - 1))[3], 0)
+        r, g, b, a = bg.getpixel((80, 80))
+        self.assertEqual(a, 255)
+        self.assertTrue(r > g > b and r > 230, (r, g, b))  # cream
+        r, g, b, a = bg.getpixel((80, 1))
+        self.assertGreater(a, 200)
+        self.assertLess(max(r, g, b), 90)  # dark outer rim
 
 
 if __name__ == "__main__":

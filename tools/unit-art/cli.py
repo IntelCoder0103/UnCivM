@@ -95,6 +95,13 @@ def cmd_approve(args):
     print("approved:", ", ".join(names))
 
 
+def cmd_portraits(args):
+    from unitart.batch import rebuild_portraits
+    from unitart.manifest import load_manifest
+    kept = rebuild_portraits(WORK, load_manifest(MANIFEST), ANDROID)
+    print(f"portraits rebuilt from base-less figures; unchanged: {', '.join(kept) or 'none'}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -114,6 +121,8 @@ def main(argv=None):
     a.add_argument("--batch", required=True)
     a.add_argument("--units", required=True, help='comma-separated names, or "all"')
     a.set_defaults(func=cmd_approve)
+    sub.add_parser("portraits", help="remake installed portraits from the base-less map figures, plus their frame"
+                   ).set_defaults(func=cmd_portraits)
     args = parser.parse_args(argv)
     args.func(args)
 

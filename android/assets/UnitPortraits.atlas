@@ -60,849 +60,856 @@ UnitPortraits/B17
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Ballista
+UnitPortraits/Background
   rotate: false
   xy: 340, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Battering Ram
+UnitPortraits/Ballista
   rotate: false
   xy: 508, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Battleship
+UnitPortraits/Battering Ram
   rotate: false
   xy: 4, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Berserker
+UnitPortraits/Battleship
   rotate: false
   xy: 172, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Bomber
+UnitPortraits/Berserker
   rotate: false
   xy: 340, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Bowman
+UnitPortraits/Bomber
   rotate: false
   xy: 508, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Brute
+UnitPortraits/Bowman
   rotate: false
   xy: 676, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Camel Archer
+UnitPortraits/Brute
   rotate: false
   xy: 4, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Cannon
+UnitPortraits/Camel Archer
   rotate: false
   xy: 172, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Caravel
+UnitPortraits/Cannon
   rotate: false
   xy: 340, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Carolean
+UnitPortraits/Caravel
   rotate: false
   xy: 508, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Carrier
+UnitPortraits/Carolean
   rotate: false
   xy: 676, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Cataphract
+UnitPortraits/Carrier
   rotate: false
   xy: 844, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Catapult
+UnitPortraits/Cataphract
   rotate: false
   xy: 4, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Cavalry
+UnitPortraits/Catapult
   rotate: false
   xy: 172, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Chariot Archer
+UnitPortraits/Cavalry
   rotate: false
   xy: 340, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Chu-Ko-Nu
+UnitPortraits/Chariot Archer
   rotate: false
   xy: 508, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Companion Cavalry
+UnitPortraits/Chu-Ko-Nu
   rotate: false
   xy: 676, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Composite Bowman
+UnitPortraits/Companion Cavalry
   rotate: false
   xy: 844, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Conquistador
+UnitPortraits/Composite Bowman
   rotate: false
   xy: 1012, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Cossack
+UnitPortraits/Conquistador
   rotate: false
   xy: 4, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Crossbowman
+UnitPortraits/Cossack
   rotate: false
   xy: 172, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Destroyer
+UnitPortraits/Crossbowman
   rotate: false
   xy: 340, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Dromon
+UnitPortraits/Destroyer
   rotate: false
   xy: 508, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/EmbarkedUnit-Civilian
+UnitPortraits/Dromon
   rotate: false
   xy: 676, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/EmbarkedUnit-Military
+UnitPortraits/EmbarkedUnit-Civilian
   rotate: false
   xy: 844, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Fighter
+UnitPortraits/EmbarkedUnit-Military
   rotate: false
   xy: 1012, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Foreign Legion
+UnitPortraits/Fighter
   rotate: false
   xy: 1180, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Frigate
+UnitPortraits/Foreign Legion
   rotate: false
   xy: 4, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Galleass
+UnitPortraits/Frigate
   rotate: false
   xy: 172, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Galley
+UnitPortraits/Galleass
   rotate: false
   xy: 340, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Gatling Gun
+UnitPortraits/Galley
   rotate: false
   xy: 508, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Giant Death Robot
+UnitPortraits/Gatling Gun
   rotate: false
   xy: 676, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Admiral
+UnitPortraits/Giant Death Robot
   rotate: false
   xy: 844, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Artist
+UnitPortraits/Great Admiral
   rotate: false
   xy: 1012, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Engineer
+UnitPortraits/Great Artist
   rotate: false
   xy: 1180, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great General
+UnitPortraits/Great Engineer
   rotate: false
   xy: 1348, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Merchant
+UnitPortraits/Great General
   rotate: false
   xy: 4, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Prophet
+UnitPortraits/Great Merchant
   rotate: false
   xy: 172, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great Scientist
+UnitPortraits/Great Prophet
   rotate: false
   xy: 340, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great War Bomber
+UnitPortraits/Great Scientist
   rotate: false
   xy: 508, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Great War Infantry
+UnitPortraits/Great War Bomber
   rotate: false
   xy: 676, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Guided Missile
+UnitPortraits/Great War Infantry
   rotate: false
   xy: 844, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Hakkapeliitta
+UnitPortraits/Guided Missile
   rotate: false
   xy: 1012, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Helicopter Gunship
+UnitPortraits/Hakkapeliitta
   rotate: false
   xy: 1180, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Hoplite
+UnitPortraits/Helicopter Gunship
   rotate: false
   xy: 1348, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Horse Archer
+UnitPortraits/Hoplite
   rotate: false
   xy: 1516, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Horseman
+UnitPortraits/Horse Archer
   rotate: false
   xy: 4, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Hussar
+UnitPortraits/Horseman
   rotate: false
   xy: 172, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Hwach'a
+UnitPortraits/Hussar
   rotate: false
   xy: 340, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Infantry
+UnitPortraits/Hwach'a
   rotate: false
   xy: 508, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Inquisitor
+UnitPortraits/Infantry
   rotate: false
   xy: 676, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Ironclad
+UnitPortraits/Inquisitor
   rotate: false
   xy: 844, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Jaguar
+UnitPortraits/Ironclad
   rotate: false
   xy: 1012, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Janissary
+UnitPortraits/Jaguar
   rotate: false
   xy: 1180, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Jet Fighter
+UnitPortraits/Janissary
   rotate: false
   xy: 1348, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Keshik
+UnitPortraits/Jet Fighter
   rotate: false
   xy: 1516, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Khan
+UnitPortraits/Keshik
   rotate: false
   xy: 1684, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Knight
+UnitPortraits/Khan
   rotate: false
   xy: 4, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Lancer
+UnitPortraits/Knight
   rotate: false
   xy: 172, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Landship
+UnitPortraits/Lancer
   rotate: false
   xy: 340, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Landsknecht
+UnitPortraits/Landship
   rotate: false
   xy: 508, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Legion
+UnitPortraits/Landsknecht
   rotate: false
   xy: 676, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Longbowman
+UnitPortraits/Legion
   rotate: false
   xy: 844, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Longswordsman
+UnitPortraits/Longbowman
   rotate: false
   xy: 1012, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Machine Gun
+UnitPortraits/Longswordsman
   rotate: false
   xy: 1180, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Mandekalu Cavalry
+UnitPortraits/Machine Gun
   rotate: false
   xy: 1348, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Maori Warrior
+UnitPortraits/Mandekalu Cavalry
   rotate: false
   xy: 1516, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Marauder
+UnitPortraits/Maori Warrior
   rotate: false
   xy: 1684, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Marine
+UnitPortraits/Marauder
   rotate: false
   xy: 1852, 1852
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Mechanized Infantry
+UnitPortraits/Marine
   rotate: false
   xy: 172, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Mehal Sefari
+UnitPortraits/Mechanized Infantry
   rotate: false
   xy: 340, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Minuteman
+UnitPortraits/Mehal Sefari
   rotate: false
   xy: 508, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Missile Cruiser
+UnitPortraits/Minuteman
   rotate: false
   xy: 676, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Missionary
+UnitPortraits/Missile Cruiser
   rotate: false
   xy: 844, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Mobile SAM
+UnitPortraits/Missionary
   rotate: false
   xy: 1012, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Modern Armor
+UnitPortraits/Mobile SAM
   rotate: false
   xy: 1180, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Mohawk Warrior
+UnitPortraits/Modern Armor
   rotate: false
   xy: 1348, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Musketeer
+UnitPortraits/Mohawk Warrior
   rotate: false
   xy: 1516, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Musketman
+UnitPortraits/Musketeer
   rotate: false
   xy: 1684, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Naresuan's Elephant
+UnitPortraits/Musketman
   rotate: false
   xy: 1852, 1684
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Norwegian Ski Infantry
+UnitPortraits/Naresuan's Elephant
   rotate: false
   xy: 340, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Nuclear Missile
+UnitPortraits/Norwegian Ski Infantry
   rotate: false
   xy: 508, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Nuclear Submarine
+UnitPortraits/Nuclear Missile
   rotate: false
   xy: 676, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Panzer
+UnitPortraits/Nuclear Submarine
   rotate: false
   xy: 844, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Paratrooper
+UnitPortraits/Panzer
   rotate: false
   xy: 1012, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Persian Immortal
+UnitPortraits/Paratrooper
   rotate: false
   xy: 1180, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Pictish Warrior
+UnitPortraits/Persian Immortal
   rotate: false
   xy: 1348, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Pikeman
+UnitPortraits/Pictish Warrior
   rotate: false
   xy: 1516, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Privateer
+UnitPortraits/Pikeman
   rotate: false
   xy: 1684, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Quinquereme
+UnitPortraits/Privateer
   rotate: false
   xy: 1852, 1516
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Rifleman
+UnitPortraits/Quinquereme
   rotate: false
   xy: 508, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Rocket Artillery
+UnitPortraits/Rifleman
   rotate: false
   xy: 676, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/SS Booster
+UnitPortraits/Rocket Artillery
   rotate: false
   xy: 844, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/SS Cockpit
+UnitPortraits/SS Booster
   rotate: false
   xy: 1012, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/SS Engine
+UnitPortraits/SS Cockpit
   rotate: false
   xy: 1180, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/SS Stasis Chamber
+UnitPortraits/SS Engine
   rotate: false
   xy: 1348, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Samurai
+UnitPortraits/SS Stasis Chamber
   rotate: false
   xy: 1516, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Scout
+UnitPortraits/Samurai
   rotate: false
   xy: 1684, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Sea Beggar
+UnitPortraits/Scout
   rotate: false
   xy: 1852, 1348
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Settler
+UnitPortraits/Sea Beggar
   rotate: false
   xy: 676, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Ship of the Line
+UnitPortraits/Settler
   rotate: false
   xy: 844, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Sipahi
+UnitPortraits/Ship of the Line
   rotate: false
   xy: 1012, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Skirmisher
+UnitPortraits/Sipahi
   rotate: false
   xy: 1180, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Slinger
+UnitPortraits/Skirmisher
   rotate: false
   xy: 1348, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Spearman
+UnitPortraits/Slinger
   rotate: false
   xy: 1516, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Stealth Bomber
+UnitPortraits/Spearman
   rotate: false
   xy: 1684, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Submarine
+UnitPortraits/Stealth Bomber
   rotate: false
   xy: 1852, 1180
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Swordsman
+UnitPortraits/Submarine
   rotate: false
   xy: 844, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Tank
+UnitPortraits/Swordsman
   rotate: false
   xy: 1012, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Tercio
+UnitPortraits/Tank
   rotate: false
   xy: 1180, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Trebuchet
+UnitPortraits/Tercio
   rotate: false
   xy: 1348, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Triplane
+UnitPortraits/Trebuchet
   rotate: false
   xy: 1516, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Trireme
+UnitPortraits/Triplane
   rotate: false
   xy: 1684, 844
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Turtle Ship
+UnitPortraits/Trireme
   rotate: false
   xy: 1852, 1012
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/War Chariot
+UnitPortraits/Turtle Ship
   rotate: false
   xy: 1012, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/War Elephant
+UnitPortraits/War Chariot
   rotate: false
   xy: 1180, 172
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Warrior
+UnitPortraits/War Elephant
   rotate: false
   xy: 1348, 340
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Work Boats
+UnitPortraits/Warrior
   rotate: false
   xy: 1516, 508
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Worker
+UnitPortraits/Work Boats
   rotate: false
   xy: 1684, 676
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
   index: -1
-UnitPortraits/Zero
+UnitPortraits/Worker
   rotate: false
   xy: 1852, 844
+  size: 160, 160
+  orig: 160, 160
+  offset: 0, 0
+  index: -1
+UnitPortraits/Zero
+  rotate: false
+  xy: 1180, 4
   size: 160, 160
   orig: 160, 160
   offset: 0, 0

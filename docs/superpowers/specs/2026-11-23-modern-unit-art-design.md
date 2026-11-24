@@ -209,3 +209,12 @@ After seeing style-D terrain, the owner chose style D for the map units too, **w
 for civ tinting), reference `reference/tabletop-mini.png`; `process_batch` uses `N.png` when present. Placement,
 canvas (192x168), masks and trimming are unchanged. Portraits stay style D with their round bases. All map units,
 including the 24 already approved in style C, are regenerated in N and reviewed again.
+
+## Revision 3 (2026-11-24, owner decision): portraits without bases, in a cream frame
+
+In the Civilopedia the portraits looked too small: the game draws a portrait at 75 % of a plain white circle, and the
+dark figurine base took more room. Portraits now show the **base-less map figure** (the `N` cutout that reproduces the
+installed map sprite, recoloured neutral), and `UnitPortraits/Background.png` (a cream disc with a gold and dark rim)
+makes the game draw each portrait at full icon size over that frame (`Portrait.getMainBackground`). No engine change.
+`process_batch` makes portraits from `N.png` when present; `cli.py portraits` rebuilds the installed ones. The 11
+portrait-only air units have no base-less art and keep their display stand.

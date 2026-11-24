@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from unitart.batch import approve, process_batch
+from unitart.batch import approve, process_batch, rebuild_portraits
 from unitart.manifest import ManifestUnit, load_manifest, save_manifest
 
 MAGENTA = (255, 0, 255, 255)
@@ -14,6 +14,20 @@ BLUE = (0x2F, 0x5D, 0xD8, 255)
 
 def unit(name, kind="person", side="military", map_sprite=True):
     return ManifestUnit(name, kind, side, map_sprite, "", "placeholder", "placeholder")
+
+
+def wide_sheet():
+    """Magenta sheet with 4 wide, flat figures (60x20), unlike the tall figures of sheet()."""
+    img = Image.new("RGBA", (400, 120), MAGENTA)
+    d = ImageDraw.Draw(img)
+    for i in range(4):
+        d.rectangle((20 + 100 * i, 50, 79 + 100 * i, 69), fill=GREY)
+    return img
+
+
+def aspect(img):
+    l, t, r, b = img.getchannel("A").getbbox()
+    return (r - l) / (b - t)
 
 
 def sheet(blue_share):
@@ -60,6 +74,12 @@ class BatchTest(unittest.TestCase):
         warnings = process_batch(self.batch, UNITS)
         self.assertEqual(warnings["Alpha"], ["no team blue found"])
 
+    def test_process_batch_takes_portraits_from_n_sheet_without_bases(self):
+        wide_sheet().save(self.batch / "N.png")
+        sheet([0.3] * 4).save(self.batch / "D.png")  # tall figures: must not be used
+        process_batch(self.batch, UNITS)
+        self.assertGreater(aspect(Image.open(self.batch / "portrait" / "Alpha.png")), 2)
+
     def test_process_batch_skips_map_sprite_for_air_unit(self):
         units = UNITS[:3] + [unit("Fighter", "air", map_sprite=False)]
         sheet([0.3] * 4).save(self.batch / "C.png")
@@ -104,6 +124,36 @@ class BatchTest(unittest.TestCase):
             Image.new("RGBA", (4, 4)).save(modern / stale)
         approve(self.batch, ["Delta"], manifest, self.android)  # Delta has no team colour
         self.assertEqual(sorted(p.name for p in modern.iterdir()), ["Delta.png"])
+
+
+class RebuildPortraitsTest(unittest.TestCase):
+    def test_rebuild_uses_the_cutout_matching_the_installed_map_sprite(self):
+        from unitart.place import place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            work, android = root / "work", root / "android"
+            old, new, air = work / "batch-01", work / "batch-02", work / "batch-03"
+            for b in (old, new, air):
+                (b / "cutout").mkdir(parents=True)
+            tall = Image.new("RGBA", (20, 60), GREY)
+            flat = Image.new("RGBA", (60, 20), GREY)
+            sheet([0.3] * 4).save(old / "N.png")
+            sheet([0.3] * 4).save(new / "N.png")
+            tall.save(old / "cutout" / "C-Alpha.png")   # superseded attempt
+            flat.save(new / "cutout" / "C-Alpha.png")   # the approved one
+            flat.save(air / "cutout" / "C-Fighter.png")  # no N.png in batch-03: not a base-less cutout
+            modern = android / "Images.ModernUnits/TileSets/Modern/Units"
+            write_sprite_layers(place_sprite(flat, "person", "military"), modern, "Alpha")
+            portraits = android / "Images.UnitPortraits/UnitPortraits"
+            portraits.mkdir(parents=True)
+            Image.new("RGBA", (160, 160), GREY).save(portraits / "Fighter.png")
+
+            kept = rebuild_portraits(work, [unit("Alpha"), unit("Fighter", "air", map_sprite=False)], android)
+
+            self.assertEqual(kept, ["Fighter"])
+            self.assertGreater(aspect(Image.open(portraits / "Alpha.png")), 2)
+            self.assertEqual(Image.open(portraits / "Fighter.png").getpixel((0, 0)), GREY)  # untouched
+            self.assertEqual(Image.open(portraits / "Background.png").size, (160, 160))
 
 
 class ContactSheetTest(unittest.TestCase):
