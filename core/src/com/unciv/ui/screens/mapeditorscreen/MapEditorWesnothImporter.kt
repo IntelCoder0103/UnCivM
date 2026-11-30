@@ -12,8 +12,7 @@ import com.unciv.logic.map.MapSize
 import com.unciv.logic.map.MapType
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.tile.Tile
-import com.unciv.models.metadata.BaseRuleset
-import com.unciv.models.ruleset.RulesetCache
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.tile.Terrain
 import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.tile.TileImprovement
@@ -36,7 +35,7 @@ class MapEditorWesnothImporter(private val editorScreen: MapEditorScreen) : Disp
         var lastFileFolder: FileHandle? = null
     }
 
-    private val ruleset by lazy { RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!! }
+    private val ruleset by lazy { PinnedRuleset.defaultRuleset() }
 
     private var importJob: Job? = null
 

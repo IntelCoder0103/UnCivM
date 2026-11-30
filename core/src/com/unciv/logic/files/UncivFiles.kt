@@ -13,6 +13,7 @@ import com.unciv.json.json
 import com.unciv.logic.BackwardCompatibility.migrateCivID
 import com.unciv.logic.GameInfo
 import com.unciv.logic.GameInfoPreview
+import com.unciv.logic.RulesetNotAvailableException
 import com.unciv.logic.UncivShowableException
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.doMigrations
@@ -592,13 +593,16 @@ class Autosaves(val files: UncivFiles) {
     fun loadLatestAutosave(): GameInfo {
         return try {
             files.loadGameByName(AUTOSAVE_FILE_NAME)
-        } catch (_: Exception) {
+        } catch (ex: RulesetNotAvailableException) {
+            throw ex // the file is fine - opening an older game instead would only confuse
+        } catch (ex: Exception) {
             // silent fail if we can't read the autosave for any reason - try to load the last autosave by timestamp first
             val autosaves = files.getSaves().filter {
                 it.name() != AUTOSAVE_FILE_NAME &&
                 it.name().startsWith(AUTOSAVE_FILE_NAME)
             }
-            files.loadGameFromFile(autosaves.maxBy { it.lastModified() })
+            val latest = autosaves.maxByOrNull { it.lastModified() } ?: throw ex
+            files.loadGameFromFile(latest)
         }
     }
 

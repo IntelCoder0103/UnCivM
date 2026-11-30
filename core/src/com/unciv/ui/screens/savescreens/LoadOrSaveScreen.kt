@@ -17,6 +17,7 @@ import com.unciv.logic.github.Github
 import com.unciv.logic.github.Github.folderNameToRepoName
 import com.unciv.logic.github.GithubAPI
 import com.unciv.logic.github.GithubAPI.downloadAndExtract
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.UncivDateFormat.formatDate
@@ -172,10 +173,12 @@ abstract class LoadOrSaveScreen(
                 val mods = if (game.gameParameters.mods.isEmpty()) ""
                     else "\n{Mods:} " + game.gameParameters.mods.joinToString()
 
+                val rules = if (PinnedRuleset.active) ""  // there is only one
+                    else "\n{Base ruleset:} ${game.gameParameters.baseRuleset}$mods"
+
                 // Format result for textToSet
                 "${saveGameFile.name()}\n{Saved at}: ${savedAt.formatDate()}\n" +
-                "$playerCivNames, ${game.difficulty.tr()}, ${Fonts.turn}${game.turns}\n" +
-                "{Base ruleset:} ${game.gameParameters.baseRuleset}$mods"
+                "$playerCivNames, ${game.difficulty.tr()}, ${Fonts.turn}${game.turns}$rules"
             } catch (_: Exception) {
                 "Could not load game!"
             }

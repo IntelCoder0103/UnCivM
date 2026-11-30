@@ -32,4 +32,8 @@ class MissingModsException(
     }
 }
 
+/** A saved game needs rules this version does not offer, see [com.unciv.models.metadata.PinnedRuleset] */
+class RulesetNotAvailableException :
+    UncivShowableException("This game was made with rules that are not available in this version.")
+
 class MissingNationException(errorText:String, val modNames: LinkedHashSet<String>): UncivShowableException(errorText)

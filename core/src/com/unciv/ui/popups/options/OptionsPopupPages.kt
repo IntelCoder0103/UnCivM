@@ -3,6 +3,7 @@ package com.unciv.ui.popups.options
 import com.badlogic.gdx.Gdx
 import com.unciv.GUI
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.ui.components.extensions.areSecretKeysPressed
 import com.unciv.ui.images.ImageGetter
@@ -28,7 +29,7 @@ enum class OptionsPopupPages(
     },
     Advanced("Advanced", "OtherIcons/Settings", { AdvancedTab(this) }),
     ModCheck("Locate mod errors", "OtherIcons/Mods", { ModCheckTab(this) }) {
-        override fun visible(withDebug: Boolean) = RulesetCache.size > BaseRuleset.entries.size
+        override fun visible(withDebug: Boolean) = !PinnedRuleset.active && RulesetCache.size > BaseRuleset.entries.size
     },
     Debug("Debug", "OtherIcons/SecretOptions", { DebugTab(this) }) {
         override fun visible(withDebug: Boolean) = withDebug || Gdx.input.areSecretKeysPressed()

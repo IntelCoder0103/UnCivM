@@ -10,6 +10,7 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.models.metadata.GameParameters
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
@@ -155,7 +156,7 @@ class GameOptionsTable(
         }
         add(expander).pad(10f).row()
 
-        if (!isPortrait)
+        if (!isPortrait && !PinnedRuleset.active)
             add(modCheckboxes).padTop(0f).row()
 
         pack()
@@ -419,6 +420,8 @@ class GameOptionsTable(
     }
 
     private fun Table.addBaseRulesetSelectBox() {
+        if (PinnedRuleset.active) return
+
         fun onBaseRulesetSelected(newBaseRuleset: String): String? {
             val previousSelection = gameParameters.baseRuleset
             if (newBaseRuleset == previousSelection) return null

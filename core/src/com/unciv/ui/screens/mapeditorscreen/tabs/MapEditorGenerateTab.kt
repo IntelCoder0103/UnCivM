@@ -12,6 +12,7 @@ import com.unciv.logic.map.MapParameters
 import com.unciv.logic.map.MapType
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.mapgenerator.MapGenerator
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
@@ -214,6 +215,7 @@ class MapEditorGenerateTab(
                     editorScreen.newMapParameters,
                     JsonReader().parse(Gdx.app.clipboard.contents.trim())
                 )
+                PinnedRuleset.enforce(editorScreen.newMapParameters)
                 updateParameterControls()
                 // Resource painting reads this setting from the active map's parameters
                 editorScreen.tileMap.mapParameters.mapResources = editorScreen.newMapParameters.mapResources

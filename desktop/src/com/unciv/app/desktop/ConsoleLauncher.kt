@@ -11,6 +11,7 @@ import com.unciv.logic.map.MapSize
 import com.unciv.logic.map.MirroringType
 import com.unciv.logic.simulation.Simulation
 import com.unciv.models.metadata.*
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.Speed
 import com.unciv.models.ruleset.nation.Nation
@@ -44,7 +45,7 @@ internal object ConsoleLauncher {
 
     @ExperimentalTime
     private fun runSimulation() {
-        val ruleset = RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+        val ruleset = PinnedRuleset.defaultRuleset()
 
         val simulationNation1 = Nation().apply { name = simulationCiv1 }
         ruleset.nations[simulationCiv1] = simulationNation1

@@ -5,6 +5,7 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.multiplayer.Multiplayer
 import com.unciv.logic.multiplayer.MultiplayerGamePreview
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.formatShort
 import com.unciv.ui.components.extensions.toCheckBox
@@ -103,8 +104,9 @@ object MultiplayerHelpers {
             if (timeUntilOurTurnText != null)
                 descriptionText.appendLine(timeUntilOurTurnText.tr())
 
-            descriptionText.appendLine("{Base ruleset:} ${preview.gameParameters.baseRuleset}".tr())
-            if (preview.gameParameters.mods.isNotEmpty())
+            if (!PinnedRuleset.active)
+                descriptionText.appendLine("{Base ruleset:} ${preview.gameParameters.baseRuleset}".tr())
+            if (!PinnedRuleset.active && preview.gameParameters.mods.isNotEmpty())
                 descriptionText.appendLine(("{Mods:} " + preview.gameParameters.mods.joinToString()).tr())
 
         }

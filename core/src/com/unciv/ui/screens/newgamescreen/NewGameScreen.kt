@@ -16,8 +16,8 @@ import com.unciv.logic.files.MapSaver
 import com.unciv.logic.map.MapGeneratedMainType
 import com.unciv.logic.multiplayer.Multiplayer
 import com.unciv.logic.multiplayer.storage.FileStorageRateLimitReached
-import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameSetupInfo
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
@@ -63,6 +63,8 @@ class NewGameScreen(
 
     init {
         val isPortrait = isNarrowerThan4to3()
+
+        PinnedRuleset.enforce(gameSetupInfo)  // e.g. after "Reset to defaults"
 
         // The mods loaded here may come from the last-started game (see GameSetupInfo.fromSettings) -
         // if that combination is now broken (e.g. a mod was updated/removed), silently fall back to
@@ -272,8 +274,10 @@ class NewGameScreen(
         }).expandX().fillX().row()
         topTable.addSeparator(Color.DARK_GRAY, height = 1f)
 
-        topTable.add(newGameOptionsTable.modCheckboxes).expandX().fillX().row()
-        topTable.addSeparator(Color.DARK_GRAY, height = 1f)
+        if (!PinnedRuleset.active) {
+            topTable.add(newGameOptionsTable.modCheckboxes).expandX().fillX().row()
+            topTable.addSeparator(Color.DARK_GRAY, height = 1f)
+        }
 
         topTable.add(ExpanderTab("Map Options") {
             it.add(mapOptionsTable).row()
@@ -417,7 +421,7 @@ class NewGameScreen(
         val (_, errors) = RulesetCache.checkCombinedModLinks(gameParameters.mods, gameParameters.baseRuleset)
         if (!errors.isError()) return
         gameParameters.mods.clear()
-        gameParameters.baseRuleset = BaseRuleset.Civ_V_GnK.fullName
+        gameParameters.baseRuleset = PinnedRuleset.defaultName()
     }
 
     /** Updates our local [ruleset] from [gameSetupInfo], guarding against exceptions.
@@ -433,8 +437,8 @@ class NewGameScreen(
             success = false
             ToastPopup(message, this, 5000)
             gameSetupInfo.gameParameters.mods.clear()
-            gameSetupInfo.gameParameters.baseRuleset = BaseRuleset.Civ_V_GnK.fullName
-            return RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+            gameSetupInfo.gameParameters.baseRuleset = PinnedRuleset.defaultName()
+            return PinnedRuleset.defaultRuleset()
         }
 
         val newRuleset = try {

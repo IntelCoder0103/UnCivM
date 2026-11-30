@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.mapeditorscreen
 
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.ui.components.widgets.TabbedPager
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.images.ImageGetter
@@ -46,9 +47,10 @@ class MapEditorMainTabs(
         addPage("Save", save,
             ImageGetter.getImage("OtherIcons/Checkmark"), 25f,
             shortcutKey = KeyCharAndCode.ctrl('s'))
-        addPage("Mods", mods,
-            ImageGetter.getImage("OtherIcons/Mods"), 25f,
-            shortcutKey = KeyCharAndCode.ctrl('d'))
+        if (!PinnedRuleset.active)
+            addPage("Mods", mods,
+                ImageGetter.getImage("OtherIcons/Mods"), 25f,
+                shortcutKey = KeyCharAndCode.ctrl('d'))
         addPage("Options", options,
             ImageGetter.getImage("OtherIcons/Settings"), 25f,
             shortcutKey = KeyCharAndCode.ctrl('o'))
