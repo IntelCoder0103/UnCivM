@@ -1,4 +1,4 @@
-# Offline mode and global settings: Vanilla only, no religion (short design, waiting for approval)
+# Offline mode and global settings: Vanilla only, no religion (approved and built 2026-11-30)
 
 ## Intent
 Requested by the owner on 2026-11-30: remove religion and god-related content from offline mode and the settings, and
@@ -53,8 +53,7 @@ Saint Etienne), ordinary words (spirit, miracle, soul).
   protection against tampering.
 
 ## Costs
-Saves from Gods & Kings do not open (clear message). Vanilla saves holding a renamed item are tested first: they either
-load with the new name or are refused with the same message; they never crash. New names show in English in other
+Saves from Gods & Kings do not open (clear message). Vanilla saves with old names are converted once when loaded. New names show in English in other
 languages until translated. Games no longer match official Unciv's multiplayer. Upstream updates to Vanilla need merging.
 
 ## Steps, each shown to the owner before the next
@@ -63,3 +62,12 @@ languages until translated. Games no longer match official Unciv's multiplayer. 
 3. Technology, buildings, wonders, policies, difficulty: names and icons.
 4. Text: leader lines and quotes, with the before/after table.
 5. A test that fails if any listed religious name or word returns to Vanilla, and a play check on desktop.
+
+## What was built differently
+- **Text:** 81 replacements instead of about 51, because reading found what word searches missed. All are in
+  2026-11-30-vanilla-text-changes.md. Wonders and technologies that got a new name also got a fitting quote.
+- **Icons:** nine new ones were drawn instead of reusing existing ones, so no two policies look alike.
+- **Espionage** is hidden too: only Gods & Kings eras grant spies, so it did nothing in Vanilla.
+- **Embassies and Espionage tutorials** are hidden, and the World Screen help picture is retouched.
+- Nine visible tutorials mentioned religion or Gods & Kings besides the five that hide themselves.
+- "Prayaga" (a city), "Fountain of Youth" and ordinary words such as "spirit" are kept.
