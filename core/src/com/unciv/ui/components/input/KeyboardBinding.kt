@@ -2,6 +2,7 @@ package com.unciv.ui.components.input
 
 import com.badlogic.gdx.Input
 import com.unciv.Constants
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.stats.Stat
 
 
@@ -256,7 +257,7 @@ enum class KeyboardBinding(
 
     val label: String
     val defaultKey: KeyCharAndCode
-    val hidden: Boolean get() = category == Category.None
+    val hidden: Boolean get() = category == Category.None || PinnedRuleset.active && this in unusedWhenPinned
 
     init {
         this.label = label ?: unCamelCase(name)
@@ -272,6 +273,11 @@ enum class KeyboardBinding(
     //endregion
 
     companion object {
+        /** Bindings for features the [pinned ruleset][PinnedRuleset] does not have */
+        private val unusedWhenPinned by lazy { setOf(
+            FoundReligion, SpreadReligion, RemoveHeresy, EnhanceReligion, ReligionDetail, FaithFocus, PediaBeliefs, ModManager
+        ) }
+
         fun getTranslationEntries() = (
                 Category.entries.asSequence().map { it.label }
                 + entries.asSequence().map { it.label }.filterNot { it.contains('[') }

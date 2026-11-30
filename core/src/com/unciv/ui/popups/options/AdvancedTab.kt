@@ -16,6 +16,7 @@ import com.unciv.logic.map.HexCoord
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.GameSettings.ScreenSize
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.TranslationFileWriter
 import com.unciv.models.translations.tr
@@ -80,7 +81,8 @@ internal class AdvancedTab(
         addSeparator()
 
         addMaxZoomSlider()
-        addCheckbox("Enable Easter Eggs", settings::enableEasterEggs)
+        if (!PinnedRuleset.active)  // they celebrate religious holidays
+            addCheckbox("Enable Easter Eggs", settings::enableEasterEggs)
         addCheckbox("Enlarge selected notifications", settings::enlargeSelectedNotification)
         addCheckbox("Enable experimental A* pathing", settings::useAStarPathfinding)
 

@@ -11,6 +11,7 @@ import com.unciv.logic.files.MapSaver
 import com.unciv.logic.files.UncivFiles
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.ModCategories
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.translations.tr
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.tile.ResourceType
@@ -41,7 +42,7 @@ internal class DebugTab(
         addCheckbox("Show FPS", DebugUtils::SHOW_FPS, updateWorld = true)
 
         val curGameInfo = game.gameInfo
-        if (curGameInfo != null) {
+        if (curGameInfo != null && !PinnedRuleset.active) {
             addCheckbox("God mode (current game)", curGameInfo.gameParameters::godMode)
         }
 

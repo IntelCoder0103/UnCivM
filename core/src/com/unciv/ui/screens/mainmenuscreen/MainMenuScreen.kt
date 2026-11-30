@@ -133,7 +133,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         val baseRuleset = RulesetCache.getVanillaRuleset()
         ImageGetter.setNewRuleset(baseRuleset)
 
-        if (game.settings.enableEasterEggs) {
+        if (game.settings.enableEasterEggs && !PinnedRuleset.active) {
             val holiday = HolidayDates.getHolidayByDate()
             if (holiday != null)
                 EasterEggFloatingArt(stage, holiday.name)
