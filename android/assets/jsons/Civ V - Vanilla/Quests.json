@@ -20,8 +20,7 @@
             "Cultured": 3,
             "Maritime": 3,
             "Mercantile": 3,
-            "Militaristic": 9,
-            "Religious": 3
+            "Militaristic": 9
         }
     },
     {
@@ -83,8 +82,7 @@
             "Cultured": 3,
             "Maritime": 3,
             "Mercantile": 3.5,
-            "Militaristic": 2,
-            "Religious": 3
+            "Militaristic": 2
         }
     },
     {
@@ -96,8 +94,7 @@
             "Cultured": 3.5,
             "Maritime": 3,
             "Mercantile": 3,
-            "Militaristic": 2,
-            "Religious": 3
+            "Militaristic": 2
         }
     },
     {
@@ -110,22 +107,7 @@
             "Cultured": 2,
             "Maritime": 0.5,
             "Mercantile": 0.5,
-            "Militaristic": 0.5,
-            "Religious": 0.5
-        }
-    },
-    {
-        "name": "Contest Faith",
-        "description": "The civilization with the largest Faith growth will gain a reward.",
-        "type": "Global",
-        "duration": 30,
-        "minimumCivs": 3,
-        "weightForCityStateType": {
-            "Cultured": 0.5,
-            "Maritime": 0.5,
-            "Mercantile": 0.5,
-            "Militaristic": 0.5,
-            "Religious": 2
+            "Militaristic": 0.5
         }
     },
     {
@@ -135,7 +117,6 @@
         "duration": 30,
         "minimumCivs": 3,
         "weightForCityStateType": {
-            "Religious": 0.5
         }
     },
     {
@@ -167,15 +148,7 @@
             "Cultured": 1.5,
             "Maritime": 2,
             "Mercantile": 1.5,
-            "Militaristic": 1.5,
-            "Religious": 2.5
-        }
-    },
-    {
-        "name": "Spread Religion",
-        "description": "We have heard the tenets of [religionName] and are most curious. Will you send missionaries to teach us about your religion?",
-        "weightForCityStateType": {
-            "Religious": 3
+            "Militaristic": 1.5
         }
     }
     /* BNW */

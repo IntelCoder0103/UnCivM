@@ -37,6 +37,8 @@ object PinnedRuleset {
                 player.chosenCiv = Constants.random
         parameters.randomNationsPool.removeAll { it !in ruleset.nations }
         parameters.victoryTypes.removeAll { it !in ruleset.victories }
+        parameters.difficulty = RenamedObjects.newName(parameters.difficulty)
+        parameters.espionageEnabled = false  // Vanilla has no spies, only empty screens for them
         if (parameters.difficulty !in ruleset.difficulties) parameters.difficulty = GameParameters().difficulty
         if (parameters.speed !in ruleset.speeds) parameters.speed = GameParameters().speed
         if (parameters.startingEra !in ruleset.eras) parameters.startingEra = ruleset.eras.keys.first()

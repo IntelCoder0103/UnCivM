@@ -14,6 +14,7 @@ import com.unciv.logic.map.tile.Tile
 import com.unciv.models.metadata.GameSetupInfo
 import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.metadata.Player
+import com.unciv.models.metadata.RenamedObjects
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.unique.GameContext
@@ -69,6 +70,7 @@ class GameStarter private constructor(
             gameSetupInfo.gameParameters.baseRuleset = RulesetCache.getVanillaRuleset().name
 
         gameInfo.gameParameters = gameSetupInfo.gameParameters
+        if (PinnedRuleset.active) gameInfo.contentVersion = RenamedObjects.CONTENT_VERSION
         ruleset = RulesetCache.getComplexRuleset(gameInfo.gameParameters)
         val mapGen = MapGenerator(ruleset)
 

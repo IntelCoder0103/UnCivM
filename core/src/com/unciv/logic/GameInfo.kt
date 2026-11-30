@@ -25,6 +25,7 @@ import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Religion
 import com.unciv.models.metadata.GameParameters
 import com.unciv.models.metadata.PinnedRuleset
+import com.unciv.models.metadata.RenamedObjects
 import com.unciv.models.ruleset.GlobalUniques
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
@@ -116,6 +117,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     var currentTurnStartTime = Clock.System.now().toEpochMilliseconds()
     var gameId = randomGameId()
     var checksum = ""
+
+    /** Which names of ruleset objects this game uses, see [RenamedObjects] */
+    var contentVersion = 0
     private var lastUnitId = 0
 
     var victoryData: VictoryData? = null
@@ -219,6 +223,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.historyStartTurn = historyStartTurn
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
+        toReturn.contentVersion = contentVersion
 
         return toReturn
     }
@@ -338,7 +343,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         return true
     }
 
-    @Readonly fun isEspionageEnabled(): Boolean = gameParameters.espionageEnabled
+    @Readonly fun isEspionageEnabled(): Boolean = gameParameters.espionageEnabled && !PinnedRuleset.active  // Vanilla has no spies
 
     @Readonly
     private fun getEquivalentTurn(): Int {

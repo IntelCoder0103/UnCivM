@@ -2,6 +2,7 @@ package com.unciv.models.metadata
 
 import com.unciv.UncivGame
 import com.unciv.models.ruleset.RulesetCache
+import com.unciv.models.ruleset.Tutorial
 import com.unciv.testing.GdxTestRunner
 import com.unciv.ui.components.input.KeyboardBinding
 import org.junit.After
@@ -44,6 +45,25 @@ class NoReligionTest {
                 .filter { words.containsMatchIn(it) }
                 .map { "${tutorial.name}: ${it.take(100)}" }
         }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    @Test
+    fun rulesDoNotMentionReligion() {
+        val ruleset = PinnedRuleset.defaultRuleset()
+        val found = ruleset.allRulesetObjects().toList()
+            .filterNot { it is Tutorial }
+            .flatMap { listOf(it.name) + it.uniques.orEmpty() + it.civilopediaText.map { line -> line.text } }
+            .filter { words.containsMatchIn(it) }
+            .distinct()
+        assertEquals(listOf("Old Faithful", "Disable religion").filter { it in found }, found)
+    }
+
+    @Test
+    fun difficultiesQuestsAndCityStatesDoNotMentionReligion() {
+        val ruleset = PinnedRuleset.defaultRuleset()
+        val found = (ruleset.difficulties.keys + ruleset.cityStateTypes.keys + ruleset.quests.keys +
+            ruleset.quests.values.map { it.description }).filter { words.containsMatchIn(it) }
         assertEquals(emptyList<String>(), found)
     }
 

@@ -33,7 +33,7 @@
 		"requiredTech": "Pottery"
 	},
 	{
-		"name": "Temple of Artemis",
+		"name": "Petra",
 		"culture": 1,
 		"isWonder": true,
 		"greatPersonPoints": {"Great Engineer": 1},
@@ -184,7 +184,7 @@
 		"requiredTech": "Bronze Working"
 	},
 	{
-		"name": "Statue of Zeus",
+		"name": "Terracotta Army",
 		"culture": 1,
 		"isWonder": true,
 		"uniques": ["[+15]% Strength <for [All] units> <vs cities> <when attacking>"],
@@ -261,7 +261,7 @@
 	},
 	// Column 4
 	{
-		"name": "Temple",
+		"name": "Amphitheater",
 		"culture": 3,
 		"requiredBuilding": "Monument",
 		"maintenance": 2,
@@ -272,7 +272,7 @@
 	},
 	{
 		"name": "Burial Tomb",
-		"replaces": "Temple",
+		"replaces": "Amphitheater",
 		"uniqueTo": "Egypt",
 		"maintenance": 0,
 		"uniques": ["[+100]% Gold given to enemy if city is captured <in this city>"],
@@ -283,8 +283,8 @@
 		"requiredTech": "Philosophy"
 	},
 	{
-		"name": "Mud Pyramid Mosque",
-		"replaces": "Temple",
+		"name": "Mudbrick Hall",
+		"replaces": "Amphitheater",
 		"uniqueTo": "Songhai",
 		"maintenance": 0,
 		"hurryCostModifier": 25,
@@ -385,17 +385,17 @@
 		"uniques": ["[+25]% Great Person generation [in this city]", "Must be next to [Fresh water]"],
 		"hurryCostModifier": 25,
 		"maintenance": 1,
-		"requiredTech": "Theology"
+		"requiredTech": "Drama and Poetry"
 	},
 	{
-		"name": "Monastery",
+		"name": "Guildhall",
 		"cost": 120,
 		"culture": 2,
 		"uniques": ["[+2 Culture] from [Wine] tiles [in this city]",
             "[+2 Culture] from [Incense] tiles [in this city]",
             "Destroyed when the city is captured"],
 		"requiredNearbyImprovedResources": ["Incense", "Wine"],
-		"requiredTech": "Theology"
+		"requiredTech": "Drama and Poetry"
 	},
 	{
 		"name": "Hagia Sophia",
@@ -403,7 +403,7 @@
 		"greatPersonPoints": {"Great Artist": 1},
 		"isWonder": true,
 		"uniques": ["[+25]% Great Person generation [in all cities]", "Free Great Person"],
-		"requiredTech": "Theology",
+		"requiredTech": "Drama and Poetry",
 		"quote": "'For it soars to a height to match the sky, and as if surging up from among the other buildings it stands on high and looks down upon the remainder of the city, adorning it, because it is a part of it, but glorying in its own beauty' - Procopius, De Aedificis"
 	},
 	{
@@ -412,7 +412,7 @@
 		"greatPersonPoints": {"Great Engineer": 1},
 		"isWonder": true,
 		"uniques": ["[-25]% Culture cost of natural border growth [in all cities]","[-25]% Gold cost of acquiring tiles [in all cities]"],
-		"requiredTech": "Theology",
+		"requiredTech": "Drama and Poetry",
 		"quote": "'The temple is like no other building in the world. It has towers and decoration and all the refinements which the human genius can conceive of.' - Antonio da Magdalena"
 	},
 	{
@@ -592,13 +592,13 @@
 		"culture": 4,
 		"specialistSlots": {"Artist": 1},
 		"hurryCostModifier": 10,
-		"requiredBuilding": "Temple",
+		"requiredBuilding": "Amphitheater",
 		"maintenance": 2,
 		"requiredTech": "Acoustics",
 		"uniques": ["Destroyed when the city is captured"]
 	},
 	{
-		"name": "Sistine Chapel",
+		"name": "Alhambra",
 		"culture": 1,
 		"isWonder": true,
 		"greatPersonPoints": {"Great Artist": 2},
@@ -842,7 +842,7 @@
 		"uniques": ["Destroyed when the city is captured"]
 	},
 	{
-		"name": "Cristo Redentor",
+		"name": "CN Tower",
 		"culture": 4,
 		"isWonder": true,
 		"greatPersonPoints": {"Great Artist": 2},

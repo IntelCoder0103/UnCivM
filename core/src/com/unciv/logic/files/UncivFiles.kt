@@ -16,6 +16,7 @@ import com.unciv.logic.GameInfoPreview
 import com.unciv.logic.RulesetNotAvailableException
 import com.unciv.logic.UncivShowableException
 import com.unciv.models.metadata.GameSettings
+import com.unciv.models.metadata.RenamedObjects
 import com.unciv.models.metadata.doMigrations
 import com.unciv.models.metadata.isMigrationNecessary
 import com.unciv.models.ruleset.RulesetCache
@@ -266,8 +267,7 @@ class UncivFiles(
             // this means there wasn't an immediate error while serializing, but this version will cause other errors later down the line
             throw IncompatibleGameInfoVersionException(gameInfo.version)
         }
-        gameInfo.setTransients()
-        return gameInfo
+        return RenamedObjects.convert(gameInfo).apply { setTransients() }
     }
 
     fun loadGamePreviewFromFile(gameFile: FileHandle): GameInfoPreview {
@@ -452,8 +452,7 @@ class UncivFiles(
                 // this means there wasn't an immediate error while serializing, but this version will cause other errors later down the line
                 throw IncompatibleGameInfoVersionException(gameInfo.version)
             }
-            gameInfo.setTransients()
-            return gameInfo
+            return RenamedObjects.convert(gameInfo).apply { setTransients() }
         }
 
         /**
@@ -479,8 +478,7 @@ class UncivFiles(
                 // this means there wasn't an immediate error while serializing, but this version will cause other errors later down the line
                 throw IncompatibleGameInfoVersionException(gameInfo.version)
             }
-            gameInfo.setTransients()
-            return gameInfo
+            return RenamedObjects.convert(gameInfo).apply { setTransients() }
         }
 
         /** Returns gzipped serialization of [game], optionally gzipped ([forceZip] overrides [saveZipped]) */

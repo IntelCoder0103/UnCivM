@@ -156,7 +156,7 @@
 		"wonderCost": 300,
 		"techs": [
 			{
-				"name": "Theology",
+				"name": "Drama and Poetry",
 				"row": 2,
 				"prerequisites": ["Calendar", "Philosophy"],
 				"quote": "'Three things are necessary for the salvation of man: to know what he ought to believe; to know what he ought to desire; and to know what he ought to do' - St. Thomas Aquinas"
@@ -206,7 +206,7 @@
 			{
 				"name": "Education",
 				"row": 3,
-				"prerequisites": ["Theology","Civil Service"],
+				"prerequisites": ["Drama and Poetry","Civil Service"],
 				"uniques": ["Enables conversion of city production to [Science]"],
 				"quote": "'Education is the best provision for old age.' - Aristotle"
 			},
