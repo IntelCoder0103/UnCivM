@@ -84,4 +84,4 @@ MainMenuScreen.kt:192, GameParameters.kt `godMode`
 - [ ] Build the desktop jar. Run it in an empty folder that also holds a `jsons/Civ V - Gods & Kings` folder with an
   altered Warrior and a `mods` folder with one extension; confirm from the log and Civilopedia data that neither loads.
 - [ ] Owner checks: main menu has no Mods; New Game has no ruleset or mods choice; a Gods & Kings save loads; a
-  Vanilla save shows the message. Build the APK and report which checks were done and by whom.
+  Vanilla save shows the message. No APK build (owner, 2026-11-30). Report which checks were done and by whom.
