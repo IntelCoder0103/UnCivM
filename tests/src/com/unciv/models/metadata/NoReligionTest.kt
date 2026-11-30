@@ -59,6 +59,47 @@ class NoReligionTest {
         assertEquals(listOf("Old Faithful", "Disable religion").filter { it in found }, found)
     }
 
+    /** Reads every text of every nation, building and technology, whatever the field is called */
+    @Test
+    fun speechesAndQuotesDoNotMentionReligion() {
+        val more = Regex(
+            """\b(sacred|devils?|demons?|bless\w*|caliph\w*|muslim\w*|christian\w*|hindu\w*|buddh\w*|jain\w*|islam\w*|bible|biblical""" +
+                """|testament|saints?|st\.|salvation|paradise|zeus|amun|ra|yama|ganesha|surya|kanaloa|loki|einherjar|inanna|olympos|kronos""" +
+                """|pontifex|judgement|granth|infidels?|muhammad|abominations?|godlike|psalms|isaiah|deuteronomy|romans, 13)\b""",
+            RegexOption.IGNORE_CASE
+        )
+        val ruleset = PinnedRuleset.defaultRuleset()
+        val texts = (ruleset.nations.values + ruleset.buildings.values + ruleset.technologies.values + ruleset.policies.values +
+            ruleset.terrains.values + ruleset.units.values + ruleset.quests.values + ruleset.ruinRewards.values + ruleset.eras.values)
+            .flatMap { obj -> allTexts(obj).map { obj.name to it } }
+        assertTrue("Only ${texts.size} texts found", texts.size > 1500)
+        val found = texts
+            .filter { (_, text) -> words.containsMatchIn(text) || more.containsMatchIn(text) }
+            .filterNot { (_, text) -> text in kept }
+            .map { (name, text) -> "$name: ${text.take(110)}" }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    /** Names the owner chose to keep: real places and people */
+    private val kept = setOf("Old Faithful", "Saint Etienne", "Saint Petersburg", "St. Petersburg", "Saint-Etienne", "Prayaga")
+
+    private fun allTexts(obj: Any): List<String> {
+        val result = ArrayList<String>()
+        var type: Class<*>? = obj.javaClass
+        while (type != null && type != Any::class.java) {
+            for (field in type.declaredFields) {
+                if (java.lang.reflect.Modifier.isStatic(field.modifiers) || java.lang.reflect.Modifier.isTransient(field.modifiers)) continue
+                if (!field.trySetAccessible()) continue
+                when (val value = field.get(obj)) {
+                    is String -> result += value
+                    is Collection<*> -> result += value.filterIsInstance<String>()
+                }
+            }
+            type = type.superclass
+        }
+        return result
+    }
+
     @Test
     fun difficultiesQuestsAndCityStatesDoNotMentionReligion() {
         val ruleset = PinnedRuleset.defaultRuleset()
