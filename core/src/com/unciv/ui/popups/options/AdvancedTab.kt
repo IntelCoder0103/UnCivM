@@ -16,7 +16,6 @@ import com.unciv.logic.map.HexCoord
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.GameSettings.ScreenSize
-import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.TranslationFileWriter
 import com.unciv.models.translations.tr
@@ -80,9 +79,6 @@ internal class AdvancedTab(
 
         addSeparator()
 
-        addMaxZoomSlider()
-        if (!PinnedRuleset.active)  // they celebrate religious holidays
-            addCheckbox("Enable Easter Eggs", settings::enableEasterEggs)
         addCheckbox("Enlarge selected notifications", settings::enlargeSelectedNotification)
         addCheckbox("Enable experimental A* pathing", settings::useAStarPathfinding)
 
@@ -209,13 +205,6 @@ internal class AdvancedTab(
         onActivation(ActivationTypes.Doubletap, "Double-click")
         onActivation(ActivationTypes.Longpress, "Long press")
         add(testButton).minWidth(240f).colspan(2).center().row()
-    }
-
-    private fun addMaxZoomSlider() {
-        addSlider("Max zoom out", settings::maxWorldZoomOut, 2f, 6f, 1f) {
-            if (GUI.isWorldLoaded())
-                GUI.getMap().reloadMaxZoom()
-        }.padTop(20f)
     }
 
     private fun addTranslationGeneration() {

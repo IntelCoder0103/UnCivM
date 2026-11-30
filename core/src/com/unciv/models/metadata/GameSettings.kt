@@ -73,7 +73,7 @@ class GameSettings {
             fun of(bool: Boolean) = if (bool) On else Off
         }
     }
-    var showLongPressIndicators = LongPressIndicatorSetting.Default
+    var showLongPressIndicators = LongPressIndicatorSetting.Off
 
     var showZoomButtons = false
     var forbidPopupClickBehindToClose = false
@@ -169,8 +169,8 @@ class GameSettings {
     var multiTapInterval = 0.25f
 
     /** Maximum zoom-out of the map - performance heavy */
-    var maxWorldZoomOut = 2f
-    var enableEasterEggs = true
+    var maxWorldZoomOut = 6f
+    var enableEasterEggs = false
     /** If on, selected notifications are drawn enlarged with wider padding */
     var enlargeSelectedNotification = true
     var useAStarPathfinding = false
@@ -230,6 +230,21 @@ class GameSettings {
      *  TL;DR the Mali-G68 GPU gives horrendous results with TextureArrayBatch, all other GPUs should default to false. */
     fun isAlternativeRenderingEnabled() =
         alternativeRendering ?: (Gdx.graphics?.glVersion?.rendererString == "Mali-G68")
+
+    /** Sets everything players can no longer change in the options, overriding choices saved by earlier versions. */
+    fun applyFixedValues() {
+        showLongPressIndicators = LongPressIndicatorSetting.Off
+        showZoomButtons = false
+        useCirclesToIndicateMovableTiles = false
+        pediaUnitArtSize = 0f
+        continuousRendering = false
+        // Not `false`: that would force the renderer that does not work on the GPU named in isAlternativeRenderingEnabled
+        alternativeRendering = null
+        unitMovementButtonAnimation = false
+        unitActionsTableAnimation = false
+        enableEasterEggs = false
+        maxWorldZoomOut = 6f
+    }
 
     fun save() {
         if (Gdx.app == null) return // Simulation mode from ConsoleLauncher

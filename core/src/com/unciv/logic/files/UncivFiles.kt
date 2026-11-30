@@ -338,7 +338,9 @@ class UncivFiles(
             }
         }
 
-        return settings ?: GameSettings().apply { isFreshlyCreated = true }
+        val result = settings ?: GameSettings().apply { isFreshlyCreated = true }
+        result.applyFixedValues()
+        return result
     }
 
     fun setGeneralSettings(gameSettings: GameSettings) {
