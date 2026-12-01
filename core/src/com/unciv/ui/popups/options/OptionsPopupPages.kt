@@ -27,7 +27,9 @@ enum class OptionsPopupPages(
     Keys("Keys", "OtherIcons/Keyboard", { KeyBindingsTab(this, tabMinWidth - 40f) }) {   // 40 = padding
         override fun visible(withDebug: Boolean) = GUI.keyboardAvailable
     },
-    Advanced("Advanced", "OtherIcons/Settings", { AdvancedTab(this) }),
+    Advanced("Advanced", "OtherIcons/Settings", { AdvancedTab(this) }) {
+        override fun visible(withDebug: Boolean) = AdvancedTab.hasContent()
+    },
     ModCheck("Locate mod errors", "OtherIcons/Mods", { ModCheckTab(this) }) {
         override fun visible(withDebug: Boolean) = !PinnedRuleset.active && RulesetCache.size > BaseRuleset.entries.size
     },

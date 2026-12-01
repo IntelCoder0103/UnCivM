@@ -244,6 +244,20 @@ class GameSettings {
         unitActionsTableAnimation = false
         enableEasterEggs = false
         maxWorldZoomOut = 6f
+        checkForDueUnitsCycles = false
+        smallUnitButton = true
+        autoUnitCycle = true
+        alternateUnitCycleOrder = false
+        longTapMove = true
+        notificationsLogMaxTurns = 5
+        maxAutosavesStored = 10
+        turnsBetweenAutosaves = 1
+        fontFamilyData = FontFamilyData.default
+        fontSizeMultiplier = 1f
+        longPressDelay = 1.1f
+        multiTapInterval = 0.25f
+        enlargeSelectedNotification = true
+        useAStarPathfinding = false
     }
 
     fun save() {
