@@ -44,7 +44,10 @@ def edge_files() -> dict:
     """Wavy borders between all land grounds and between coast and ocean, the wavy coast with surf, and lake
     shores, all with the grid. The old straight Beach-*, Foam-Water-Land and Blend-Ocean-Coast pieces are gone."""
     from terrainart.painted import painted_edge_files
-    return painted_edge_files()  # the straight Blend-Ocean-Coast gradient is replaced by wavy Depth-* pieces
+    from terrainart.relief import tree_fill_files
+    files = painted_edge_files()  # the straight Blend-Ocean-Coast gradient is replaced by wavy Depth-* pieces
+    files.update(tree_fill_files())  # trees joining neighbouring forest hexes into one wood
+    return files
 
 
 RIVER_WATER = (52, 128, 170)

@@ -16,9 +16,19 @@ class EdgesTest(unittest.TestCase):
         cls.rivers = river_files()
 
     def test_edge_file_names(self):
-        self.assertEqual(sorted(self.edges), sorted(f"{g}-{d}" for g in GROUPS for d in DIRECTIONS))
-        for img in self.edges.values():
-            self.assertEqual(img.size, TILE)
+        # every border in EDGE_VARIANTS shapes (Name, Name2, Name3: the engine picks one per shared edge), plus the
+        # trees that fill the gap between two forest hexes, drawn by the lower tile on its upper edges
+        from terrainart.painted import EDGE_VARIANTS
+        shapes = [""] + [str(i) for i in range(2, EDGE_VARIANTS + 1)]
+        borders = {f"{g}-{d}{v}" for g in GROUPS for d in DIRECTIONS for v in shapes}
+        trees = {f"Trees-{k}-{k}-{d}" for k in ("Forest", "Jungle") for d in ("Top", "TopLeft", "TopRight")}
+        self.assertEqual(sorted(self.edges), sorted(borders | trees))
+        for name, img in self.edges.items():
+            if name.startswith("Trees-"):
+                from terrainart.relief import FOREST_SIZE
+                self.assertEqual(img.size, FOREST_SIZE, name)  # trees may rise above the hex
+            else:
+                self.assertEqual(img.size, TILE, name)
 
     def test_edge_names_never_use_generic_water_destination(self):
         # "Water" would also match lakes, which get their own shore

@@ -2,7 +2,7 @@
 import unittest
 
 from terrainart.geometry import TILE
-from terrainart.painted import blend, coastline_land, coastline_water, grid_layer
+from terrainart.painted import EDGE_VARIANTS, blend, coastline_land, coastline_water, grid_layer
 
 W, H = TILE
 # A tile's Top neighbour sits directly above it: A's Top edge is the row y=0 of A, B's Bottom edge the row y=H-1 of B.
@@ -51,6 +51,44 @@ class PaintedTest(unittest.TestCase):
         spits = sum(1 for x in range(56, 136) if sea.getpixel((x, H - 3))[0] > sea.getpixel((x, H - 3))[2] + 30)
         self.assertGreater(bays, 5)
         self.assertGreater(spits, 5)
+
+
+    def test_every_border_shape_is_split_between_the_two_tiles(self):
+        # the engine picks one shape per shared edge, the same on both tiles; each shape's halves must meet
+        for v in range(EDGE_VARIANTS):
+            below = blend("Top", "Plains", "Grassland", variant=v)
+            above = blend("Bottom", "Grassland", "Plains", variant=v)
+            a = [column_depth(below, x, True) for x in range(52, 140)]
+            b = [column_depth(above, x, False) for x in range(52, 140)]
+            self.assertTrue(any(d > 8 for d in a) or any(d > 8 for d in b), v)
+            self.assertFalse([x for x, (p, q) in enumerate(zip(a, b)) if p > 4 and q > 4], f"lobes overlap, shape {v}")
+
+    def test_border_shapes_differ(self):
+        profiles = [tuple(column_depth(blend("Top", "Plains", "Grassland", variant=v), x, True) for x in range(52, 140, 4))
+                    for v in range(EDGE_VARIANTS)]
+        self.assertEqual(len(set(profiles)), EDGE_VARIANTS)
+        self.assertGreaterEqual(EDGE_VARIANTS, 3)
+
+    def test_bulges_push_the_whole_edge_one_way(self):
+        # shapes 1 and 2 bend the whole edge into one tile or the other, which hides the hex outline
+        sides = []
+        for v in (1, 2):
+            below = blend("Top", "Plains", "Grassland", variant=v)
+            above = blend("Bottom", "Grassland", "Plains", variant=v)
+            sides.append((sum(column_depth(below, x, True) for x in range(60, 132)),
+                          sum(column_depth(above, x, False) for x in range(60, 132))))
+        (b1, a1), (b2, a2) = sides
+        self.assertTrue((b1 > 300 and a1 < 60) or (a1 > 300 and b1 < 60), sides)
+        self.assertTrue((b2 > 300 and a2 < 60) or (a2 > 300 and b2 < 60), sides)
+        self.assertNotEqual(b1 > a1, b2 > a2, "the two bulges go opposite ways")
+
+    def test_every_coast_shape_has_halves_that_agree(self):
+        for v in range(EDGE_VARIANTS):
+            land, sea = coastline_land("Top", "Coast", variant=v), coastline_water("Bottom", variant=v)
+            for x in range(56, 136):
+                r, g, b, a = land.getpixel((x, 2))
+                r2, g2, b2, a2 = sea.getpixel((x, H - 3))
+                self.assertFalse(a > 200 and b > r and a2 > 200 and r2 > b2 + 30, (v, x))
 
 
 if __name__ == "__main__":

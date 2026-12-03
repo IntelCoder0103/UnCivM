@@ -3,7 +3,7 @@ import unittest
 from PIL import ImageChops
 
 from terrainart.geometry import TILE, hex_mask
-from terrainart.ground import COLORS, ground_files, paint_ground
+from terrainart.ground import COLORS, PALETTE, ground_files, paint_ground
 
 TERRAINS = ["Grassland", "Plains", "Desert", "Tundra", "Snow", "Coast", "Ocean", "Lakes"]
 
@@ -17,11 +17,29 @@ def ring_mean(img):
 
 class GroundTest(unittest.TestCase):
     def test_palette(self):
-        self.assertEqual(COLORS["Grassland"], (98, 178, 52))
-        self.assertEqual(COLORS["Plains"], (206, 184, 64))  # kept: a paler gold was too close to desert in play
-        self.assertEqual(COLORS["Snow"], (232, 238, 242))
-        self.assertEqual(COLORS["Lakes"], (70, 160, 200))
+        # the design's three tones; COLORS is the middle one
+        self.assertEqual(PALETTE["Grassland"], ((72, 138, 40), (112, 176, 54), (162, 208, 84)))  # the design's own
+        self.assertEqual(PALETTE["Plains"], ((184, 168, 82), (214, 198, 112), (240, 226, 160)))  # the design's own
+        self.assertEqual(COLORS["Lakes"], PALETTE["Lakes"][1])
         self.assertEqual(set(TERRAINS) <= set(COLORS), True)
+        for terrain, (deep, mid, light) in PALETTE.items():
+            self.assertTrue(sum(deep) < sum(mid) < sum(light), terrain)
+
+    def test_plains_and_desert_stay_apart(self):
+        # pale plains were once too close to desert in play: they now differ by hue (olive-yellow vs peach-orange)
+        for i in range(3):
+            plains, desert = PALETTE["Plains"][i], PALETTE["Desert"][i]
+            self.assertGreater((desert[0] - desert[1]) - (plains[0] - plains[1]), 20, i)  # desert is more orange
+            self.assertGreater(desert[2] - plains[2], 12, i)                              # plains more olive
+
+    def test_ground_is_painted_from_its_palette(self):
+        for terrain in TERRAINS:
+            img = paint_ground(terrain, 3, grid=False)
+            inner = hex_mask(inset=20)
+            px = [p[:3] for p, m in zip(img.getdata(), inner.getdata()) if m == 255]
+            mean = [sum(p[i] for p in px) / len(px) for i in range(3)]
+            for i in range(3):
+                self.assertLess(abs(mean[i] - PALETTE[terrain][1][i]), 16, (terrain, mean))
 
     def test_ground_files_names(self):
         # land terrains: 6 variants = 3 brightness classes (index % 3) x 2 textures, for variantColoring
@@ -68,21 +86,34 @@ class GroundTest(unittest.TestCase):
             return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
         self.assertLess(mean_luma((80, 2, 112, 6)) - mean_luma((80, 162, 112, 166)), 8)
 
-    def test_marks_are_antialiased_not_pixel_strokes(self):
-        # pixel-art strokes are fully opaque or fully empty; smooth painted marks have soft edges
+    def test_details_are_antialiased_not_pixel_strokes(self):
+        # pixel-art strokes are fully opaque or fully empty; smooth painted details have soft edges
         from terrainart.geometry import hex_mask as mask
-        from terrainart.ground import marks_layer
-        for terrain in ("Grassland", "Plains", "Desert"):
-            alpha = [a for a in marks_layer(terrain, 3, mask(inset=10)).getchannel("A").getdata() if a > 0]
+        from terrainart.ground import details_layer
+        for terrain in ("Grassland", "Plains", "Desert", "Coast"):
+            alpha = [a for a in details_layer(terrain, 3, mask(inset=10)).getchannel("A").getdata() if a > 0]
             soft = sum(1 for a in alpha if a < 230) / len(alpha)
             self.assertGreater(soft, 0.4, terrain)
 
-    def test_grass_tufts_vary(self):
+    def test_details_stay_inside_the_hex(self):
+        # tiles below are drawn later: a tuft across the lower edges would be cut off in a straight line
         from terrainart.geometry import hex_mask as mask
-        from terrainart.ground import marks_layer
-        a = marks_layer("Grassland", 3, mask(inset=10))
-        b = marks_layer("Grassland", 4, mask(inset=10))
-        self.assertNotEqual(a.tobytes(), b.tobytes())
+        from terrainart.ground import details_layer
+        outside = mask(inset=2).point(lambda v: 255 if v < 128 else 0)
+        for terrain in TERRAINS + ["Mountain"]:
+            alpha = details_layer(terrain, 5, mask(inset=10)).getchannel("A")
+            self.assertLess(max(a for a, o in zip(alpha.getdata(), outside.getdata()) if o), 8, terrain)
+
+    def test_grassland_has_many_tufts_and_some_flowers(self):
+        from terrainart.geometry import hex_mask as mask
+        from terrainart.ground import details_layer
+        a = details_layer("Grassland", 3, mask(inset=10))
+        self.assertNotEqual(a.tobytes(), details_layer("Grassland", 4, mask(inset=10)).tobytes())
+        rgba = list(a.getdata())
+        dark_tufts = sum(1 for r, g, b, al in rgba if al > 60 and g > r + 40 and g < 140)  # (58, 112, 30) strokes
+        flowers = sum(1 for r, g, b, al in rgba if al > 200 and (r > 230 and b > 150 or b > 230))
+        self.assertGreater(dark_tufts, 150)
+        self.assertGreater(flowers, 3)
 
     def test_variants_share_edge_ring_colour(self):
         for terrain in TERRAINS:

@@ -11,7 +11,9 @@ from terrainart.tileset import FOREST, HILL, JUNGLE, WONDERS, alias_files, insta
 class TilesetTest(unittest.TestCase):
     def test_rule_variants_examples(self):
         rv = rule_variants()
-        self.assertEqual(rv["Tundra+Hill+Forest"], ["Tundra", "HillT", "ForestT"])
+        self.assertEqual(rv["Tundra+Hill+Forest"], ["Tundra", "HillT", "ForestTH"])  # sparser trees on the dome
+        self.assertEqual(rv["Plains+Hill+Jungle"], ["Plains", "HillP", "JungleH"])
+        self.assertEqual(rv["Grassland+Forest"], ["Grassland", "ForestG"])
         self.assertEqual(rv["Desert+Hill"], ["Desert", "HillD"])
         self.assertEqual(rv["Grassland+Marsh"], ["Grassland", "Marsh"])
 
@@ -32,7 +34,7 @@ class TilesetTest(unittest.TestCase):
         # fallout can land on hills and forests after a nuclear strike; it must not drop or pixelate those layers
         rv = rule_variants()
         self.assertEqual(rv["Grassland+Hill+Fallout"], ["Grassland", "HillG", "Fallout"])
-        self.assertEqual(rv["Tundra+Hill+Forest+Fallout"], ["Tundra", "HillT", "ForestT", "Fallout"])
+        self.assertEqual(rv["Tundra+Hill+Forest+Fallout"], ["Tundra", "HillT", "ForestTH", "Fallout"])
         self.assertEqual(rv["Plains+Jungle+Fallout"], ["Plains", "Jungle", "Fallout"])
 
     def test_mountain_and_wonders_put_ground_first_so_edges_go_under_them(self):
@@ -46,8 +48,8 @@ class TilesetTest(unittest.TestCase):
 
     def test_alias_files_give_plain_hill_and_forest(self):
         # plain "Hill"/"Forest" images catch any combination no rule lists (mods, map editor)
-        objs = {"HillG": "hill-image", "ForestG": "forest-image", "Jungle": "j"}
-        self.assertEqual(alias_files(objs), {"Hill": "hill-image", "Forest": "forest-image"})
+        objs = {"HillG": "hill-image", "ForestG": "forest-image", "ForestG2": "f2", "ForestG3": "f3", "Jungle": "j"}
+        self.assertEqual(alias_files(objs), {"Hill": "hill-image", "Forest": "forest-image", "Forest2": "f2", "Forest3": "f3"})
 
     def test_write_config(self):
         with tempfile.TemporaryDirectory() as d:
@@ -57,6 +59,8 @@ class TilesetTest(unittest.TestCase):
             self.assertEqual(data["fallbackTileSet"], "HexaRealm")
             self.assertEqual(data["useColorAsBaseTerrain"], "false")
             self.assertIs(data["variantColoring"], True)
+            from terrainart.light import PERIOD
+            self.assertEqual(data["landscapeLight"], PERIOD)
             self.assertEqual(data["ruleVariants"], rule_variants())
 
     def test_install_paths(self):

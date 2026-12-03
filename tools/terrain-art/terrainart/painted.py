@@ -15,11 +15,12 @@ from PIL import Image
 
 from terrainart.geometry import SUPERSAMPLE, TILE, edge_corners, hex_mask
 
-GRID_LAND = (48, 48, 48, 56)       # dark gray, see-through (owner: dashed, dark gray, "a bit more transparent")
-GRID_WATER = (36, 44, 52, 50)
-GRID_HALF = 2.9                    # px of the 5.8-px line on each side of the edge
+GRID_LAND = (48, 48, 48, 38)       # dark gray, see-through (owner: dashed, dark gray; 2026-12-03 "thicker but more transparent")
+GRID_WATER = (36, 44, 52, 34)
+GRID_HALF = 4.3                    # px of the 8.6-px line on each side of the edge (was 5.8 px)
 DASHES = 4                         # dashes per edge, each centred in its quarter
 DASH_FILL = 0.68
+LAND_SOFT = 16.0                   # px over which one land fades into the next (the design's soft borders; was 5)
 
 SAND = (236, 216, 160)
 WET_SAND = (248, 236, 198)
@@ -53,18 +54,29 @@ def _env(s):
     return np.where(inside, np.maximum(np.sin(np.pi * np.clip(s, 0, 1)), 0) ** 0.7, 0.0)
 
 
-def border_wave(s, direction: str, amp: float = 22.0):
+EDGE_VARIANTS = 3  # border shapes per edge (Name, Name2, Name3); the engine picks one per shared edge, the same
+                   # on both tiles, so borders stop repeating one wave on every hex edge and the hexes stop showing
+
+
+def _shape(s, p, variant: int):
+    """Border shape along an edge, about -1..1: 0 = an S-wave, 1 and 2 = the whole edge bulging one way or the other."""
+    if variant == 0:
+        return (np.sin(2 * np.pi * s + p) + 0.3 * np.sin(4 * np.pi * s + 2 * p + 0.6)) / 1.15
+    bulge = (np.maximum(np.sin(np.pi * np.clip(s, 0, 1)), 0) + 0.25 * np.sin(3 * np.pi * s + p)) / 1.1
+    return bulge if variant == 1 else -bulge
+
+
+def border_wave(s, direction: str, amp: float = 22.0, variant: int = 0):
     """Signed offset of a terrain border from the hex edge (px). Positive = into the second tile of the pair."""
-    p = PHASE[direction]
-    w = np.sin(2 * np.pi * s + p) + 0.3 * np.sin(4 * np.pi * s + 2 * p + 0.6)
-    return amp * _env(s) * w / 1.15
+    return amp * _env(s) * _shape(s, PHASE[direction], variant)
 
 
-def coast_wave(s, direction: str, amp: float = 20.0):
+def coast_wave(s, direction: str, amp: float = 20.0, variant: int = 0):
     """Offset of the coastline into the land tile (px); negative = the beach bulges into the water tile."""
     p = PHASE[direction] + 1.1
-    w = np.sin(2 * np.pi * s + p) + 0.45 * np.sin(4 * np.pi * s + p)
-    return amp * _env(s) * w / 1.3
+    if variant == 0:
+        return amp * _env(s) * (np.sin(2 * np.pi * s + p) + 0.45 * np.sin(4 * np.pi * s + p)) / 1.3
+    return amp * _env(s) * _shape(s, p, variant)
 
 
 def _ramp(x, width=1.2):
@@ -123,14 +135,14 @@ def _with_grid(rgb, alpha, direction: str, water: bool, size=TILE):
     return rgb, alpha
 
 
-def blend(direction: str, here: str, there: str, seed: int = 7, water: bool = False) -> Image.Image:
+def blend(direction: str, here: str, there: str, seed: int = 7, water: bool = False, variant: int = 0) -> Image.Image:
     """Lobes of `there` terrain painted into a `here` tile along the edge to a `there` neighbour.
     Between coast and ocean the lobes are wider and much softer, so the water just gets deeper."""
     s, v = edge_frame(direction)
     sign = 1 if here > there else -1                   # the alphabetically later terrain gets the positive lobes
     # A continuous cross-fade: where the wave crosses the edge both tiles show 50 %, so nothing has a hard edge.
-    depth = sign * border_wave(s, direction, amp=14 if water else 22)
-    alpha = _ramp(depth - v, 26.0 if water else 5.0) * (v > -2)
+    depth = sign * border_wave(s, direction, amp=14 if water else 22, variant=variant)
+    alpha = _ramp(depth - v, 26.0 if water else LAND_SOFT) * (v > -2)
     rgb, alpha = _with_grid(_texture(there, seed), alpha, direction, water=water)
     return _to_image(rgb, alpha)
 
@@ -151,12 +163,13 @@ def _band_width(s, c, direction, base: float = 15):
     return np.maximum(b, -c + 6)
 
 
-def coastline_land(direction: str, water: str, amp: float = 20, beach: float = 15, ring: bool = True) -> Image.Image:
+def coastline_land(direction: str, water: str, amp: float = 20, beach: float = 15, ring: bool = True,
+                   variant: int = 0) -> Image.Image:
     """On a land tile next to `water` (Coast or Ocean): water bays where the coast bends inland, a sand beach
     along the wavy waterline, surf on the water side, and the grid."""
     from terrainart.ground import COLORS
     s, v = edge_frame(direction)
-    c = coast_wave(s, direction, amp)
+    c = coast_wave(s, direction, amp, variant)
     band = _band_width(s, c, direction, beach)
     water_a = _ramp(c - v, 1.4) * (c > 0.3)
     sand_a = _ramp(c + band - v, 2.4) * (1 - water_a)
@@ -172,10 +185,10 @@ def coastline_land(direction: str, water: str, amp: float = 20, beach: float = 1
     return _to_image(rgb, alpha)
 
 
-def coastline_water(direction: str, amp: float = 20, ring: bool = True) -> Image.Image:
+def coastline_water(direction: str, amp: float = 20, ring: bool = True, variant: int = 0) -> Image.Image:
     """On a water tile next to land: the beach where it bulges into the water, then surf, and the grid."""
     s, v = edge_frame(direction)
-    c = coast_wave(s, direction, amp)
+    c = coast_wave(s, direction, amp, variant)
     into_land = -v                                     # this tile's pixels, measured into the land tile
     sand_a = _ramp(into_land - c, 1.4) * (c < -0.3)
     wet = _ramp(c + 3.5 - into_land, 1.5) * sand_a
@@ -213,14 +226,16 @@ def painted_edge_files() -> dict:
     from terrainart.geometry import DIRECTIONS
     files = {}
     for d in DIRECTIONS:
-        for a, b in BLEND_PAIRS:
-            files[f"Blend-{a}-{b}-{d}"] = blend(d, a, b)
-            files[f"Blend-{b}-{a}-{d}"] = blend(d, b, a)
-        files[f"Depth-Coast-Ocean-{d}"] = blend(d, "Coast", "Ocean", water=True)
-        files[f"Depth-Ocean-Coast-{d}"] = blend(d, "Ocean", "Coast", water=True)
-        for w in ("Coast", "Ocean"):
-            files[f"Coastline-Land-{w}-{d}"] = coastline_land(d, w)
-            files[f"Coastline-{w}-Land-{d}"] = coastline_water(d)
-        files[f"Coastline-Land-Lakes-{d}"] = coastline_land(d, "Lakes", amp=14, beach=8, ring=False)  # calmer shore
-        files[f"Coastline-Lakes-Land-{d}"] = coastline_water(d, amp=14, ring=False)
+        for v in range(EDGE_VARIANTS):
+            x = f"{d}{'' if v == 0 else v + 1}"  # Name, Name2, Name3: the engine picks one per shared edge
+            for a, b in BLEND_PAIRS:
+                files[f"Blend-{a}-{b}-{x}"] = blend(d, a, b, variant=v)
+                files[f"Blend-{b}-{a}-{x}"] = blend(d, b, a, variant=v)
+            files[f"Depth-Coast-Ocean-{x}"] = blend(d, "Coast", "Ocean", water=True, variant=v)
+            files[f"Depth-Ocean-Coast-{x}"] = blend(d, "Ocean", "Coast", water=True, variant=v)
+            for w in ("Coast", "Ocean"):
+                files[f"Coastline-Land-{w}-{x}"] = coastline_land(d, w, variant=v)
+                files[f"Coastline-{w}-Land-{x}"] = coastline_water(d, variant=v)
+            files[f"Coastline-Land-Lakes-{x}"] = coastline_land(d, "Lakes", amp=14, beach=8, ring=False, variant=v)
+            files[f"Coastline-Lakes-Land-{x}"] = coastline_water(d, amp=14, ring=False, variant=v)
     return files

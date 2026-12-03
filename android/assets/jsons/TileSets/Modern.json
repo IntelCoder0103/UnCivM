@@ -2,6 +2,7 @@
     "useColorAsBaseTerrain": "false",
     "fallbackTileSet": "HexaRealm",
     "variantColoring": true,
+    "landscapeLight": 8,
     "ruleVariants": {
         "Grassland+Hill": [
             "Grassland",
@@ -30,7 +31,7 @@
         "Grassland+Hill+Forest": [
             "Grassland",
             "HillG",
-            "ForestG"
+            "ForestGH"
         ],
         "Plains+Forest": [
             "Plains",
@@ -39,7 +40,7 @@
         "Plains+Hill+Forest": [
             "Plains",
             "HillP",
-            "ForestG"
+            "ForestGH"
         ],
         "Tundra+Forest": [
             "Tundra",
@@ -48,7 +49,7 @@
         "Tundra+Hill+Forest": [
             "Tundra",
             "HillT",
-            "ForestT"
+            "ForestTH"
         ],
         "Grassland+Jungle": [
             "Grassland",
@@ -57,7 +58,7 @@
         "Grassland+Hill+Jungle": [
             "Grassland",
             "HillG",
-            "Jungle"
+            "JungleH"
         ],
         "Plains+Jungle": [
             "Plains",
@@ -66,7 +67,7 @@
         "Plains+Hill+Jungle": [
             "Plains",
             "HillP",
-            "Jungle"
+            "JungleH"
         ],
         "Grassland+Marsh": [
             "Grassland",
@@ -109,7 +110,7 @@
         "Grassland+Hill+Forest+Fallout": [
             "Grassland",
             "HillG",
-            "ForestG",
+            "ForestGH",
             "Fallout"
         ],
         "Plains+Forest+Fallout": [
@@ -120,7 +121,7 @@
         "Plains+Hill+Forest+Fallout": [
             "Plains",
             "HillP",
-            "ForestG",
+            "ForestGH",
             "Fallout"
         ],
         "Tundra+Forest+Fallout": [
@@ -131,7 +132,7 @@
         "Tundra+Hill+Forest+Fallout": [
             "Tundra",
             "HillT",
-            "ForestT",
+            "ForestTH",
             "Fallout"
         ],
         "Grassland+Jungle+Fallout": [
@@ -142,7 +143,7 @@
         "Grassland+Hill+Jungle+Fallout": [
             "Grassland",
             "HillG",
-            "Jungle",
+            "JungleH",
             "Fallout"
         ],
         "Plains+Jungle+Fallout": [
@@ -153,7 +154,7 @@
         "Plains+Hill+Jungle+Fallout": [
             "Plains",
             "HillP",
-            "Jungle",
+            "JungleH",
             "Fallout"
         ],
         "Grassland+Marsh+Fallout": [

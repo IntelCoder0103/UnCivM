@@ -61,13 +61,17 @@ def cmd_build(args):
         n += len(install(edges, "Edges", ATLAS_ROOT))
         n += len(install(river_files(), "Tiles", ATLAS_ROOT))
         n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
+        from terrainart.light import light_files
+        n += len(install(light_files(), "", ATLAS_ROOT))  # LandscapeLight/<column>-<row>
         n += len(install(ground_files("Mountain", name="MountainGround"), "Tiles", ATLAS_ROOT))
         for stale in ("Mountain", "Mountain2"):  # the old combined ground+peak images, now MountainGround + MountainPeak
             (ATLAS_ROOT / f"TileSets/Modern/Tiles/{stale}.png").unlink(missing_ok=True)
     if args.phase >= 2:
         from terrainart.objects import approved_object_files
         from terrainart.tileset import alias_files
+        from terrainart.relief import relief_files
         objects = approved_object_files()
+        objects.update(relief_files())  # look 1: soft hills and dense forests replace the single objects
         n += len(install(objects, "Tiles", ATLAS_ROOT))
         n += len(install(alias_files(objects), "Tiles", ATLAS_ROOT))
     write_config(CONFIG)

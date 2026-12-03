@@ -5,6 +5,7 @@ from pathlib import Path
 HILL = {"Grassland": "HillG", "Plains": "HillP", "Desert": "HillD", "Tundra": "HillT", "Snow": "HillS"}
 FOREST = {"Grassland": "ForestG", "Plains": "ForestG", "Tundra": "ForestT"}
 JUNGLE = {"Grassland": "Jungle", "Plains": "Jungle"}
+ON_HILL = "H"  # suffix of the forest images for hills: sparser trees standing on the dome, so the hill still shows
 ATLAS_DIR = Path("Images.ModernTerrain")  # relative to android/
 
 
@@ -14,7 +15,7 @@ def rule_variants() -> dict:
     for feature, table in (("Forest", FOREST), ("Jungle", JUNGLE)):
         for base, image in table.items():
             rv[f"{base}+{feature}"] = [base, image]
-            rv[f"{base}+Hill+{feature}"] = [base, HILL[base], image]
+            rv[f"{base}+Hill+{feature}"] = [base, HILL[base], image + ON_HILL]
     rv["Grassland+Marsh"] = ["Grassland", "Marsh"]
     rv["Mountain"] = ["MountainGround", "MountainPeak"]  # ground first: the engine puts edges after the first layer
     for key, layers in list(rv.items()):  # fallout may cover any of these after a nuclear strike
@@ -35,11 +36,19 @@ ALIASES = {"Hill": "HillG", "Forest": "ForestG"}  # plain names catch combinatio
 
 
 def alias_files(objects: dict) -> dict:
-    return {alias: objects[source] for alias, source in ALIASES.items() if source in objects}
+    """Plain-name copies, numbered variants included (Forest2 = ForestG2), so the engine finds the same variants."""
+    out = {}
+    for alias, source in ALIASES.items():
+        for suffix in [""] + [str(i) for i in range(2, 10)]:
+            if source + suffix in objects:
+                out[alias + suffix] = objects[source + suffix]
+    return out
 
 
 def write_config(path: Path) -> None:
+    from terrainart.light import PERIOD
     config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": "HexaRealm", "variantColoring": True,
+              "landscapeLight": PERIOD,  # the engine's light layer: LandscapeLight/<column>-<row> pieces
               "ruleVariants": rule_variants()}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -49,24 +49,37 @@ def _load(root: Path, rel: str):
     return Image.open(path).convert("RGBA") if path.exists() else None
 
 
-def _matches(terrain: str, flt: str) -> bool:
-    """The engine's quick edge filter: a terrain name, or the base terrain's type (Land / Water)."""
-    return flt == terrain or flt == ("Water" if terrain in WATER else "Land")
+def _matches(names: set, flt: str) -> bool:
+    """The engine's quick edge filter: one of the tile's terrain names (ground or feature), or the base terrain's type."""
+    return flt in names or flt == ("Water" if names & WATER else "Land")
+
+
+def _edge_variant(count: int, a: tuple, b: tuple) -> int:
+    """One border shape per shared edge, the same for both tiles (as the engine's edgeVariantIndex; any symmetric
+    pick will do for the review map)."""
+    first, second = sorted((a, b))
+    return (first[0] * 73856093 ^ first[1] * 19349663 ^ second[0] * 83492791 ^ second[1] * 50331653) % max(count, 1)
 
 
 def _edges(root: Path, q: int, r: int, terrain: str) -> list:
     """Every installed edge image whose origin filter matches this tile and neighbour filter the neighbour
-    there, as the engine's TileLayerTerrain.getMatchingEdges does (Edges/<Name>-<Origin>-<Neighbour>-<Dir>)."""
+    there, as the engine's TileLayerTerrain.getMatchingEdges does (Edges/<Name>-<Origin>-<Neighbour>-<Dir>), in the
+    border shape (Name, Name2, ...) the engine would pick for that shared edge."""
     pieces = [p.stem.split("-") for p in sorted((root / "Edges").glob("*.png"))]
+    here = {terrain, *MAP[(q, r)][1]}
     names = []
     for d in DIRECTIONS:
         dq, dr = NEIGHBOUR[d]
         nb = MAP.get((q + dq, r + dr))
         if not nb:
             continue
+        there = {nb[0], *nb[1]}
         for parts in pieces:
-            if len(parts) == 4 and parts[3] == d and _matches(terrain, parts[1]) and _matches(nb[0], parts[2]):
-                names.append("Edges/" + "-".join(parts))
+            if len(parts) == 4 and parts[3] == d and _matches(here, parts[1]) and _matches(there, parts[2]):
+                name = "-".join(parts)
+                count = 1 + sum(1 for i in range(2, 10) if (root / f"Edges/{name}{i}.png").exists())
+                v = _edge_variant(count, (q, r), (q + dq, r + dr))
+                names.append("Edges/" + name + ("" if v == 0 else str(v + 1)))
     return names
 
 
@@ -78,16 +91,20 @@ def variant_for(q: int, r: int, count: int) -> int:
     return (q * 31 + r * 17) % count
 
 
+def _variant(root: Path, name: str, q: int, r: int) -> str:
+    """The numbered variant of one layer image, picked like the engine does for every layer."""
+    count = sum(1 for i in range(1, 10) if (root / f"Tiles/{name if i == 1 else name + str(i)}.png").exists())
+    variant = variant_for(q, r, max(count, 1))
+    pick = name if variant == 0 else f"{name}{variant + 1}"
+    return pick if (root / f"Tiles/{pick}.png").exists() else name
+
+
 def _layers(root: Path, q: int, r: int) -> list:
     terrain, feats, rivers, _ = MAP[(q, r)]
     key = "+".join([terrain] + feats)
     layers = rule_variants().get(key, [terrain] + feats)
-    count = sum(1 for i in range(1, 10) if (root / f"Tiles/{layers[0] if i == 1 else layers[0] + str(i)}.png").exists())
-    variant = variant_for(q, r, max(count, 1))
-    base = layers[0] if variant == 0 else f"{layers[0]}{variant + 1}"
-    if not (root / f"Tiles/{base}.png").exists():
-        base = layers[0]
-    tiles = [f"Tiles/{base}"] + _edges(root, q, r, terrain) + [f"Tiles/{n}" for n in layers[1:]]
+    tiles = [f"Tiles/{_variant(root, layers[0], q, r)}"] + _edges(root, q, r, terrain)
+    tiles += [f"Tiles/{_variant(root, n, q, r)}" for n in layers[1:]]
     return tiles + [f"Tiles/{n}" for n in rivers]
 
 
