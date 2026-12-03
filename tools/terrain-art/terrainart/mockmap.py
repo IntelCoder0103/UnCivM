@@ -49,23 +49,24 @@ def _load(root: Path, rel: str):
     return Image.open(path).convert("RGBA") if path.exists() else None
 
 
+def _matches(terrain: str, flt: str) -> bool:
+    """The engine's quick edge filter: a terrain name, or the base terrain's type (Land / Water)."""
+    return flt == terrain or flt == ("Water" if terrain in WATER else "Land")
+
+
 def _edges(root: Path, q: int, r: int, terrain: str) -> list:
+    """Every installed edge image whose origin filter matches this tile and neighbour filter the neighbour
+    there, as the engine's TileLayerTerrain.getMatchingEdges does (Edges/<Name>-<Origin>-<Neighbour>-<Dir>)."""
+    pieces = [p.stem.split("-") for p in sorted((root / "Edges").glob("*.png"))]
     names = []
     for d in DIRECTIONS:
         dq, dr = NEIGHBOUR[d]
         nb = MAP.get((q + dq, r + dr))
         if not nb:
             continue
-        other = nb[0]
-        if terrain not in WATER and other in WATER:
-            names.append({"Coast": "Beach-Land-Coast", "Ocean": "Beach-Land-Ocean", "Lakes": "Shore-Land-Lakes"}[other])
-        elif terrain in WATER and other not in WATER:
-            names.append("Foam-Water-Land")
-        elif terrain == "Ocean" and other == "Coast":
-            names.append("Blend-Ocean-Coast")
-        else:
-            continue
-        names[-1] = f"Edges/{names[-1]}-{d}"
+        for parts in pieces:
+            if len(parts) == 4 and parts[3] == d and _matches(terrain, parts[1]) and _matches(nb[0], parts[2]):
+                names.append("Edges/" + "-".join(parts))
     return names
 
 

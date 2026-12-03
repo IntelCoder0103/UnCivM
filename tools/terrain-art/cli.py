@@ -54,7 +54,11 @@ def cmd_build(args):
     if args.phase >= 1:
         for t in TERRAINS:
             n += len(install(ground_files(t), "Tiles", ATLAS_ROOT))
-        n += len(install(edge_files(), "Edges", ATLAS_ROOT))
+        edges = edge_files()
+        for stale in (ATLAS_ROOT / "TileSets/Modern/Edges").glob("*.png"):  # retired pieces would still be drawn
+            if stale.stem not in edges:
+                stale.unlink()
+        n += len(install(edges, "Edges", ATLAS_ROOT))
         n += len(install(river_files(), "Tiles", ATLAS_ROOT))
         n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
         n += len(install(ground_files("Mountain", name="MountainGround"), "Tiles", ATLAS_ROOT))

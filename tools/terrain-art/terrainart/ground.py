@@ -9,7 +9,7 @@ COLORS = {"Grassland": (98, 178, 52), "Plains": (206, 184, 64), "Desert": (230, 
           "Tundra": (150, 164, 132), "Snow": (232, 238, 242), "Coast": (92, 190, 212), "Ocean": (44, 128, 178),
           "Lakes": (70, 160, 200), "Mountain": (128, 118, 104)}
 WATER = {"Coast", "Ocean", "Lakes"}
-EDGE_CALM = 14  # px from the hex edge where large-scale variation fades out, so variants join seamlessly
+EDGE_CALM = 9  # px from the hex edge where large-scale variation fades out, so variants join seamlessly
 SCALE = TILE[0] / 160  # the spike was drawn on 160-px tiles
 
 
@@ -79,19 +79,25 @@ def marks_layer(terrain: str, seed: int, inner: Image.Image, size=TILE) -> Image
 LUSH = {"Grassland", "Plains", "Desert", "Tundra"}  # land terrains with bigger, richer painted patches
 # Every terrain is shown as a soft lighter/middle/darker patchwork: variant class = index % 3, and the engine's
 # variantColoring keeps neighbouring hexes in different classes.
+PATCHWORK = False  # painted, joined-up look (2026-12-03): neighbouring hexes share one brightness, no hex blocks
 CLASS_BRIGHTNESS = [1.06, 1.0, 0.94]
 CLASS_BRIGHTNESS_BY_TERRAIN = {"Snow": [1.0, 0.955, 0.91],  # brightening white would only clip to flat white
                                "Coast": [1.05, 1.0, 0.95], "Ocean": [1.05, 1.0, 0.95], "Lakes": [1.05, 1.0, 0.95]}
 
 
-def paint_ground(terrain: str, seed: int, size=TILE) -> Image.Image:
+def paint_ground(terrain: str, seed: int, size=TILE, grid: bool = True) -> Image.Image:
     tile = Image.new("RGBA", size, COLORS[terrain] + (255,))
-    inner = hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(6))
-    patch_amp = 22 if terrain in LUSH else 14  # bigger, richer painted light/dark patches on land
-    tile = _shade(tile, _calm(_noise(size, seed, 30, patch_amp), inner))
-    tile = _shade(tile, _noise(size, seed + 7, 6, 8))
+    inner = hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(5))
+    # Joined-up look: small, faint patches. Big patches calmed to a plain rim made every hex read as an outlined
+    # cell; small ones read as texture, and the uncalmed fine grain hides where one tile meets the next.
+    patch_amp = 9 if terrain in LUSH else 7
+    tile = _shade(tile, _calm(_noise(size, seed, 18, patch_amp), inner))
+    tile = _shade(tile, _noise(size, seed + 7, 6, 9))
     tile.alpha_composite(marks_layer(terrain, seed, hex_mask(size, inset=10), size))
     tile.putalpha(hex_mask(size))
+    if grid:  # the soft dashed grid is part of the ground, half a dash on each side of every edge
+        from terrainart.painted import grid_layer
+        tile.alpha_composite(grid_layer(terrain in WATER, size))
     return tile
 
 
@@ -99,7 +105,7 @@ def ground_files(terrain: str, name: str = None) -> dict:
     """{"Grassland": img, "Grassland2": img, ...}: the engine picks one variant per tile from <name>2, <name>3, ...
     Every terrain gets 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
     base = sum(map(ord, terrain))
-    steps = CLASS_BRIGHTNESS_BY_TERRAIN.get(terrain, CLASS_BRIGHTNESS)
+    steps = CLASS_BRIGHTNESS_BY_TERRAIN.get(terrain, CLASS_BRIGHTNESS) if PATCHWORK else [1.0, 1.0, 1.0]
     files = {}
     for i in range(6):
         img = paint_ground(terrain, base * 100 + i + 1)

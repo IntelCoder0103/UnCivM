@@ -18,7 +18,7 @@ def ring_mean(img):
 class GroundTest(unittest.TestCase):
     def test_palette(self):
         self.assertEqual(COLORS["Grassland"], (98, 178, 52))
-        self.assertEqual(COLORS["Plains"], (206, 184, 64))
+        self.assertEqual(COLORS["Plains"], (206, 184, 64))  # kept: a paler gold was too close to desert in play
         self.assertEqual(COLORS["Snow"], (232, 238, 242))
         self.assertEqual(COLORS["Lakes"], (70, 160, 200))
         self.assertEqual(set(TERRAINS) <= set(COLORS), True)
@@ -34,16 +34,22 @@ class GroundTest(unittest.TestCase):
         self.assertEqual(list(ground_files("Mountain", name="MountainGround")),
                          ["MountainGround"] + [f"MountainGround{i}" for i in range(2, 7)])
 
-    def test_land_variant_classes_are_lighter_middle_darker(self):
+    def test_variants_share_one_brightness(self):
+        # painted, joined-up look: no lighter/middle/darker hex blocks any more
         def luma(img):
             px = [p for p in img.getdata() if p[3] == 255]
             return sum(0.3 * r + 0.59 * g + 0.11 * b for r, g, b, a in px) / len(px)
-        for terrain in ("Grassland", "Plains", "Desert", "Tundra", "Snow", "Coast", "Ocean", "Lakes", "Mountain"):
-            files = list(ground_files(terrain).values())
-            light, mid, dark = \
-                [(luma(files[i]) + luma(files[i + 3])) / 2 for i in range(3)]
-            self.assertGreater(light, mid * 1.025, terrain)
-            self.assertGreater(mid, dark * 1.025, terrain)
+        for terrain in ("Grassland", "Plains", "Desert", "Snow", "Coast", "Ocean", "Mountain"):
+            lumas = [luma(img) for img in ground_files(terrain).values()]
+            self.assertLess(max(lumas) / min(lumas), 1.06, terrain)  # texture alone; the old patchwork spread was ~1.13
+
+    def test_ground_has_the_dashed_grid_at_its_edges(self):
+        plain = paint_ground("Grassland", 1, grid=False)
+        with_grid = paint_ground("Grassland", 1)
+        diffs = [sum(abs(a - b) for a, b in zip(plain.getpixel((x, 1)), with_grid.getpixel((x, 1)))) for x in range(50, 142)]
+        self.assertGreater(sum(1 for d in diffs if d > 10), 30)  # dashes along the top edge
+        self.assertLess(sum(1 for d in diffs if d > 10), 85)     # with gaps between them
+        self.assertEqual(plain.getpixel((96, 84)), with_grid.getpixel((96, 84)))  # the middle is untouched
 
     def test_ground_outside_hex_transparent(self):
         img = paint_ground("Plains", 1)

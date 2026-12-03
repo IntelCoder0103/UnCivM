@@ -41,14 +41,10 @@ def _beach(direction: str) -> Image.Image:
 
 
 def edge_files() -> dict:
-    files = {}
-    for d in DIRECTIONS:
-        files[f"Beach-Land-Coast-{d}"] = _beach(d)
-        files[f"Beach-Land-Ocean-{d}"] = _beach(d)
-        files[f"Shore-Land-Lakes-{d}"] = _band(d, 10, SHORE, alpha=230)
-        files[f"Foam-Water-Land-{d}"] = _band(d, 8, FOAM, alpha=200)
-        files[f"Blend-Ocean-Coast-{d}"] = _gradient(d, 24, COLORS["Coast"])
-    return files
+    """Wavy borders between all land grounds and between coast and ocean, the wavy coast with surf, and lake
+    shores, all with the grid. The old straight Beach-*, Foam-Water-Land and Blend-Ocean-Coast pieces are gone."""
+    from terrainart.painted import painted_edge_files
+    return painted_edge_files()  # the straight Blend-Ocean-Coast gradient is replaced by wavy Depth-* pieces
 
 
 RIVER_WATER = (52, 128, 170)
