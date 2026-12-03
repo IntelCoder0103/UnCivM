@@ -1,7 +1,8 @@
 """Landscape light pieces for the engine's LandscapeLight layer (core/.../tilegroups/layers/TileLayerLight.kt).
 
 The design's big sunlit and shaded patches run across many tiles, which tile images can't carry. The engine instead
-multiplies a world-wide light pattern over the terrain (result = 2 x piece x terrain, so mid-grey changes nothing).
+multiplies a world-wide light pattern over the terrain. Pieces store light - 0.5, so mid-grey changes nothing; the
+engine fades the light as the map is zoomed out.
 The pattern repeats every PERIOD cells across and up and is cut into the brick-shaped cells of the hex lattice: cell
 (column, row) is CELL_W wide and CELL_H high, centred at (column * CELL_W, row * CELL_H + half a row if the column
 is odd), in TileGroupMap world units with y pointing up. Image row 0 is the top of the cell.
@@ -82,7 +83,9 @@ def piece(field: np.ndarray, column: int, row: int) -> Image.Image:
     sx, sy = field.shape[1] / (PERIOD * CELL_W), field.shape[0] / (PERIOD * CELL_H)
     cols, rows = np.meshgrid(xs * sx, ys * sy)
     out = np.dstack([ndimage.map_coordinates(field[..., c], [rows, cols], order=1, mode="grid-wrap") for c in range(3)])
-    return Image.fromarray(np.clip(out * 127.5, 0, 255).round().astype(np.uint8), "RGB").convert("RGBA")
+    # stored as light - 0.5 (mid-grey = no change); the engine's LightPiece blend turns it back into the light,
+    # scaled down as the map is zoomed out
+    return Image.fromarray(np.clip((out - 0.5) * 255, 0, 255).round().astype(np.uint8), "RGB").convert("RGBA")
 
 
 def light_files(seed: int = 5) -> dict:

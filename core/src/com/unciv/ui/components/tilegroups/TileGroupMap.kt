@@ -64,6 +64,9 @@ class TileGroupMap<T: TileGroup>(
      *  Used by the world-wrap draw path to reposition tile-level actors. */
     private val allMapLayers: List<Group>
 
+    /** The tileset's landscape light, faded as the map is zoomed out */
+    private val lightMapLayer: LightMapLayer
+
     /** Cached expanded rectangle used to avoid per-frame allocation when culling borders/city buttons. */
     private val expandedCullingArea = Rectangle()
 
@@ -111,7 +114,7 @@ class TileGroupMap<T: TileGroup>(
         val numberOfTilegroups = tileGroups.count()
 
         val terrainMapLayer     = TerrainMapLayer(numberOfTilegroups)
-        val lightMapLayer       = LightMapLayer(numberOfTilegroups)
+        lightMapLayer           = LightMapLayer(numberOfTilegroups)
         val featureMapLayer     = FeaturesMapLayer(numberOfTilegroups)
         val borderMapLayer      = BordersMapLayer(numberOfTilegroups)
         val resourceMapLayer    = ResourceMapLayer(numberOfTilegroups)
@@ -291,6 +294,7 @@ class TileGroupMap<T: TileGroup>(
                             val tl = (mapLayer as? TileMapLayer<*>)?.tileLayers?.get(i) ?: continue
                             tl.tileX += dx
                             tl.forEachOwnedActor { it.x += dx }
+                            if (tl is TileLayerLight) tl.shiftForWorldWrap(dx) // the light runs on across the join
                         }
                         sortedTileGroups[i].x += dx
                     }
@@ -315,6 +319,7 @@ class TileGroupMap<T: TileGroup>(
                 drawTopX = newTopX
             }
         }
+        lightMapLayer.strength = LandscapeLight.strengthAtZoom(mapHolder.scaleX)
         super.draw(batch, parentAlpha)
     }
 }

@@ -63,6 +63,29 @@ class LandscapeLightTest {
     }
 
     @Test
+    fun aWorldWrapShiftOfOneMapWidthPicksTheCellAtTheDrawnPlace() {
+        // tiles moved across the world-wrap join pick their piece from where they are drawn, so the light runs on
+        val period = 8
+        assertEquals(LandscapeLight.imageName("T/", 3, 5, period), LandscapeLight.imageName("T/", 3, 5, period, columnShift = period))
+        val (column, row) = LandscapeLight.cell(3, 5, period)
+        assertEquals("T/LandscapeLight/${(column + 2) % period}-$row", LandscapeLight.imageName("T/", 3, 5, period, columnShift = 2))
+    }
+
+    @Test
+    fun lightIsFullAtNormalZoomAndFadesWhenZoomedOut() {
+        assertEquals(1f, LandscapeLight.strengthAtZoom(1f), 0.001f)
+        assertEquals(1f, LandscapeLight.strengthAtZoom(2f), 0.001f)
+        assertEquals(0.25f, LandscapeLight.strengthAtZoom(0.5f), 0.001f)
+        assertEquals(0.25f, LandscapeLight.strengthAtZoom(0.2f), 0.001f)
+        var previous = 0f
+        for (i in 0..40) {
+            val s = LandscapeLight.strengthAtZoom(0.3f + i * 0.025f)
+            assertTrue(s >= previous)
+            previous = s
+        }
+    }
+
+    @Test
     fun configOptionIsCopiedAndMergedAndOffByDefault() {
         assertEquals(0, TileSetConfig().landscapeLight)
         val config = TileSetConfig().apply { landscapeLight = 8 }

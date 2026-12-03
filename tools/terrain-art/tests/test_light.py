@@ -43,9 +43,9 @@ class LightTest(unittest.TestCase):
     def test_light_is_neutral_on_average_and_gentle(self):
         allpx = np.concatenate([px(i).reshape(-1, 3) for i in self.files.values()]).astype(np.float32)
         self.assertLess(abs(allpx.mean() - 127.5), 8)          # mid-grey = no change in the engine's multiply
-        self.assertGreater(allpx.std(), 6)                     # but there are visible patches
-        self.assertGreaterEqual(allpx.min(), 70)                # never darker than ~0.55 x
-        self.assertLessEqual(allpx.max(), 175)                  # never brighter than ~1.37 x
+        self.assertGreater(allpx.std(), 12)                    # but there are visible patches
+        self.assertGreaterEqual(allpx.min(), 15)                # stored as light - 0.5: never darker than ~0.56 x
+        self.assertLessEqual(allpx.max(), 215)                  # never brighter than ~1.35 x
 
     def test_shade_is_deeper_and_sunlight_paler(self):
         # like the design's palettes: blue moves most, so shade is more saturated and sunlight paler

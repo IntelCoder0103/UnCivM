@@ -47,19 +47,22 @@ class TerrainMapLayer(initialCapacity: Int, actable: Boolean = false, touchable:
     override fun draw(batch: Batch, parentAlpha: Float) = super.draw(batch, parentAlpha)
 }
 
-/** Draws the [LandscapeLight] pieces multiplied over what is already drawn: result = 2 x piece x below, so mid-grey
- *  leaves the terrain as it is, darker shades it and lighter lights it while keeping its colours (a plain see-through
- *  overlay would wash them out). Alpha in the frame buffer is left alone. One blend switch per frame. */
+/** Draws the [LandscapeLight] pieces multiplied over what is already drawn (see [LightPiece]): mid-grey leaves the
+ *  terrain as it is, darker shades it and lighter lights it while keeping its colours (a plain see-through overlay
+ *  would wash them out). Alpha in the frame buffer is left alone. One blend switch per frame. */
 class LightMapLayer(initialCapacity: Int, actable: Boolean = false, touchable: Boolean = false):
     TileMapLayer<TileLayerLight>(initialCapacity, actable, touchable) {
+    /** 0..1, how strongly the light is drawn; [com.unciv.ui.components.tilegroups.TileGroupMap] lowers it when zoomed out */
+    var strength = 1f
+
     override fun act(delta: Float) = super.act(delta)
     override fun draw(batch: Batch, parentAlpha: Float) {
-        if (!hasChildren()) return
+        if (!hasChildren() || strength <= 0f) return
         val src = batch.blendSrcFunc
         val dst = batch.blendDstFunc
         val srcAlpha = batch.blendSrcFuncAlpha
         val dstAlpha = batch.blendDstFuncAlpha
-        batch.setBlendFunctionSeparate(GL20.GL_DST_COLOR, GL20.GL_SRC_COLOR, GL20.GL_ZERO, GL20.GL_ONE)
+        batch.setBlendFunctionSeparate(GL20.GL_DST_COLOR, GL20.GL_ONE_MINUS_SRC_ALPHA, GL20.GL_ZERO, GL20.GL_ONE)
         super.draw(batch, parentAlpha)
         batch.setBlendFunctionSeparate(src, dst, srcAlpha, dstAlpha)
     }
