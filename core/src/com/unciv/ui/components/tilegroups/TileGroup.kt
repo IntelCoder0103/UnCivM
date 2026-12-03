@@ -26,6 +26,7 @@ open class TileGroup(
     /*
         Layers (reordered in TileGroupMap):
         1) Terrain
+           Landscape light (if the tileset has one), multiplied over the terrain
         2) Features: roads
         3) Borders
         4) Misc: improvements, resources, yields, citizens, arrows, starting locations (editor)
@@ -46,6 +47,7 @@ open class TileGroup(
     var isForMapEditorIcon = false
 
     @Suppress("LeakingThis") val layerTerrain = TileLayerTerrain(this, groupSize)
+    @Suppress("LeakingThis") val layerLight = TileLayerLight(this, groupSize)
     @Suppress("LeakingThis") val layerFeatures = TileLayerFeatures(this, groupSize)
     @Suppress("LeakingThis") val layerBorders = TileLayerBorders(this, groupSize)
     @Suppress("LeakingThis") val layerMisc = TileLayerMisc(this, groupSize)
@@ -59,6 +61,7 @@ open class TileGroup(
 
     private val allLayers = listOf(
         layerTerrain,
+        layerLight, // the tileset's landscape light, multiplied over the terrain
         layerFeatures, // includes roads
         layerBorders,
         layerResource,

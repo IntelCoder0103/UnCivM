@@ -111,6 +111,7 @@ class TileGroupMap<T: TileGroup>(
         val numberOfTilegroups = tileGroups.count()
 
         val terrainMapLayer     = TerrainMapLayer(numberOfTilegroups)
+        val lightMapLayer       = LightMapLayer(numberOfTilegroups)
         val featureMapLayer     = FeaturesMapLayer(numberOfTilegroups)
         val borderMapLayer      = BordersMapLayer(numberOfTilegroups)
         val resourceMapLayer    = ResourceMapLayer(numberOfTilegroups)
@@ -148,6 +149,7 @@ class TileGroupMap<T: TileGroup>(
             // Register each layer with its tile's absolute position; images are flushed
             // from each layer's internal buffer into the shared TileMapLayer.
             terrainMapLayer.add(group.layerTerrain, group.x, group.y)
+            lightMapLayer.add(group.layerLight, group.x, group.y)
             featureMapLayer.add(group.layerFeatures, group.x, group.y)
             borderMapLayer.add(group.layerBorders, group.x, group.y)
             resourceMapLayer.add(group.layerResource, group.x, group.y)
@@ -166,6 +168,7 @@ class TileGroupMap<T: TileGroup>(
 
         allMapLayers = listOf(
             terrainMapLayer,
+            lightMapLayer,        // over the ground, hills and forests; under roads, borders and units
             featureMapLayer,
             borderMapLayer,
             resourceMapLayer,

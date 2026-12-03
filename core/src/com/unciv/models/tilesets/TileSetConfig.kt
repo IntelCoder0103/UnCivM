@@ -17,6 +17,9 @@ class TileSetConfig {
     /** When a terrain image has a multiple of 3 variants, pick the variant's class (index % 3) from the tile's
      *  position so that neighbouring tiles always differ (e.g. lighter / middle / darker shades). */
     var variantColoring = false
+    /** Size N (even) of the landscape light pattern: N x N images `LandscapeLight/<column>-<row>` of soft sunlit and
+     *  shaded patches that cross tile borders, multiplied over the terrain. 0 = none. See [com.unciv.ui.components.tilegroups.layers.LandscapeLight]. */
+    var landscapeLight = 0
 
     fun clone(): TileSetConfig {
         val toReturn = TileSetConfig()
@@ -28,6 +31,7 @@ class TileSetConfig {
         toReturn.tileScales.putAll(tileScales)
         toReturn.ruleVariants.putAll(ruleVariants.map { Pair(it.key, it.value.clone()) })
         toReturn.variantColoring = variantColoring
+        toReturn.landscapeLight = landscapeLight
         return toReturn
     }
 
@@ -38,6 +42,7 @@ class TileSetConfig {
         fallbackTileSet = other.fallbackTileSet
         tileScale = other.tileScale
         variantColoring = other.variantColoring
+        landscapeLight = other.landscapeLight
         for ((tileString, scale) in other.tileScales) {
             tileScales[tileString] = scale
         }

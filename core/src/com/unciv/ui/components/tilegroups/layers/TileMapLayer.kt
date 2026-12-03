@@ -1,5 +1,6 @@
 package com.unciv.ui.components.tilegroups.layers
 
+import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
@@ -44,6 +45,24 @@ class TerrainMapLayer(initialCapacity: Int, actable: Boolean = false, touchable:
     TileMapLayer<TileLayerTerrain>(initialCapacity, actable, touchable) {
     override fun act(delta: Float) = super.act(delta)
     override fun draw(batch: Batch, parentAlpha: Float) = super.draw(batch, parentAlpha)
+}
+
+/** Draws the [LandscapeLight] pieces multiplied over what is already drawn: result = 2 x piece x below, so mid-grey
+ *  leaves the terrain as it is, darker shades it and lighter lights it while keeping its colours (a plain see-through
+ *  overlay would wash them out). Alpha in the frame buffer is left alone. One blend switch per frame. */
+class LightMapLayer(initialCapacity: Int, actable: Boolean = false, touchable: Boolean = false):
+    TileMapLayer<TileLayerLight>(initialCapacity, actable, touchable) {
+    override fun act(delta: Float) = super.act(delta)
+    override fun draw(batch: Batch, parentAlpha: Float) {
+        if (!hasChildren()) return
+        val src = batch.blendSrcFunc
+        val dst = batch.blendDstFunc
+        val srcAlpha = batch.blendSrcFuncAlpha
+        val dstAlpha = batch.blendDstFuncAlpha
+        batch.setBlendFunctionSeparate(GL20.GL_DST_COLOR, GL20.GL_SRC_COLOR, GL20.GL_ZERO, GL20.GL_ONE)
+        super.draw(batch, parentAlpha)
+        batch.setBlendFunctionSeparate(src, dst, srcAlpha, dstAlpha)
+    }
 }
 
 class FeaturesMapLayer(initialCapacity: Int, actable: Boolean = false, touchable: Boolean = false):

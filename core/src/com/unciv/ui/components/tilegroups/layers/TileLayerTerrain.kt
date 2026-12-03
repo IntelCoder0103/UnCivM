@@ -1,5 +1,6 @@
 package com.unciv.ui.components.tilegroups.layers
 
+import com.unciv.logic.map.HexCoord
 import com.unciv.view.getBaseTerrain
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Image
@@ -25,6 +26,18 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         /** Index of the image variant to show on the tile at ([x], [y]). Normally a seeded random pick. With
          *  [coloring] and a multiple of 3 variants, the class (index % 3) is (x + y) mod 3, which differs for every
          *  pair of neighbouring hexes; the variant within that class is still picked at random. */
+        /** Index of the variant of an edge image (Name, Name2, Name3...) for the edge between tiles [a] and [b].
+         *  Both tiles get the same index, so the two halves of a border shape meet. */
+        fun edgeVariantIndex(count: Int, a: HexCoord, b: HexCoord): Int {
+            if (count <= 1) return 0
+            val (first, second) = if (a.x < b.x || (a.x == b.x && a.y <= b.y)) a to b else b to a
+            var h = first.x * 73856093 xor first.y * 19349663 xor second.x * 83492791 xor second.y * 50331653
+            h = h xor (h ushr 13)
+            h *= 0x5bd1e995
+            h = h xor (h ushr 15)
+            return Math.floorMod(h, count)
+        }
+
         fun pickVariantIndex(count: Int, x: Int, y: Int, seed: Int, coloring: Boolean): Int {
             val random = Random(seed)
             if (!coloring || count < 3 || count % 3 != 0) return (0 until count).toList().random(random)
@@ -140,6 +153,9 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     // As more neighbors become explored, entries are added here rather than fixed once at construction.
     private val neighborEdgeDataByNeighbor = HashMap<TileView, NeighborEdgeData>()
 
+    /** Edge image location -> the neighbour it borders, so its variant can be picked per edge (see [edgeVariantIndex]) */
+    private val edgeNeighbors = HashMap<String, TileView>()
+
     private fun getEdgeTileLocations(): Sequence<String> =
         tileGroup.neighbors.asSequence().flatMap { neighbor ->
             val neighborEdgeData = neighborEdgeDataByNeighbor.getOrPut(neighbor) {
@@ -147,7 +163,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 val direction = NeighborDirection.byClockPosition[clockPosition]
                 NeighborEdgeData(neighbor, direction)
             }
-            getMatchingEdges(neighborEdgeData)
+            getMatchingEdges(neighborEdgeData).onEach { edgeNeighbors[it] = neighbor }
         }
 
     /** See https://yairm210.github.io/Unciv/Modders/Creating-a-custom-tileset/#edge-images */
@@ -227,8 +243,11 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 i += 1
             }
             val position = tileGroup.tileView.position()
-            val finalLocation = existingImages[pickVariantIndex(existingImages.size, position.x, position.y,
-                position.hashCode() + locationToCheck.hashCode(), strings.tileSetConfig.variantColoring)]
+            val edgeNeighbor = edgeNeighbors[baseLocation]
+            val variantIndex = if (edgeNeighbor != null) edgeVariantIndex(existingImages.size, position, edgeNeighbor.position())
+                else pickVariantIndex(existingImages.size, position.x, position.y,
+                    position.hashCode() + locationToCheck.hashCode(), strings.tileSetConfig.variantColoring)
+            val finalLocation = existingImages[variantIndex]
             val image = ImageGetter.getImage(finalLocation)
             image.name = finalLocation // for debug mode reveal
 
