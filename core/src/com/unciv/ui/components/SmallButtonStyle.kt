@@ -21,6 +21,23 @@ class SmallButtonStyle : TextButton.TextButtonStyle(BaseScreen.skin[TextButton.T
     }
 
     init {
+        // A skin's own small-button art (Modern's bronze, lower than its buttons) replaces the tinted shape
+        val art = BaseScreen.skinStrings.getUiStateImage("General/SmallButton")
+        if (art != null) useSkinArt(art) else useTintedShape()
+    }
+
+    private fun useSkinArt(art: NinePatchDrawable) {
+        val skinStrings = BaseScreen.skinStrings
+        up = art
+        over = skinStrings.getUiStateImage("General/SmallButtonHover") ?: art
+        down = skinStrings.getUiStateImage("General/SmallButtonPressed") ?: art
+        disabled = skinStrings.getUiStateImage("General/SmallButtonDisabled") ?: art
+        skinStrings.getUIFontColor("General/SmallButton")?.let { fontColor = it }
+        skinStrings.getUIFontColor("General/SmallButtonHover")?.let { overFontColor = it; downFontColor = it }
+        skinStrings.getUIFontColor("General/SmallButtonDisabled")?.let { disabledFontColor = it }
+    }
+
+    private fun useTintedShape() {
         val upColor = BaseScreen.skin.getColor("color")
         val downColor = BaseScreen.skin.getColor("pressed")
         val overColor = BaseScreen.skin.getColor("highlight")

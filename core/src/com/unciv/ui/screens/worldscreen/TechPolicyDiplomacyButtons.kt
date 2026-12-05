@@ -134,7 +134,10 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
         val currentTech = viewingCiv.currentTechnologyName()
         if (currentTech != null) {
             val innerButton = TechButton(currentTech, viewingCiv.getCiv().tech)
-            innerButton.setButtonColor(colorFromRGB(7, 46, 43))
+            // A skin with its own art for the world screen's tech button uses it; otherwise the fill is tinted teal
+            val skinArt = BaseScreen.skinStrings.getUiStateImage("WorldScreen/PickTechButton")
+            if (skinArt != null) innerButton.setButtonBackground(skinArt)
+            else innerButton.setButtonColor(colorFromRGB(7, 46, 43))
             techButtonHolder.actor = innerButton
             val turnsToTech = viewingCiv.turnsToTech(currentTech)
             innerButton.text.setText(currentTech.tr(true))

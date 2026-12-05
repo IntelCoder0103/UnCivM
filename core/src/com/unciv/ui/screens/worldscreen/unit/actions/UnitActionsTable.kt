@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.unit.actions
 
+import com.unciv.ui.screens.basescreen.highlightPositive
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.scenes.scene2d.Touchable
@@ -178,7 +179,7 @@ class UnitActionsTable(val worldScreen: WorldScreen) : Table() {
         actionButton.labelCell.padTop(0f) // aligned with icon 
 
         if (unitAction.uiType == UiUnitActionType.Promote && unitAction.action != null)
-            actionButton.color = Color.GREEN.brighten(0.5f)
+            actionButton.highlightPositive(Color.GREEN.brighten(0.5f))
 
         actionButton.pack()
 

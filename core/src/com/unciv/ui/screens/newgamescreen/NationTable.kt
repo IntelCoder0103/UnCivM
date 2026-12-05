@@ -9,6 +9,7 @@ import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.nation.Nation
 import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.components.extensions.pad
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.civilopediascreen.FormattedLine.IconDisplay
@@ -53,6 +54,7 @@ class NationTable(val nation: Nation, width: Float, minHeight: Float, ruleset: R
                 "NewGameScreen/NationTable/RightInnerTable",
                 tintColor = textBackgroundColor
             )
+            innerTable.setInkFor("NewGameScreen/NationTable/RightInnerTable")
             val lines = nation.getCivilopediaTextLines(ruleset)
                 .filter { it.header != 3 }
             innerTable.add(MarkupRenderer.render(lines, internalWidth, iconDisplay = IconDisplay.NoLink)).pad(10f)

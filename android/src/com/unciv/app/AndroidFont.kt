@@ -1,5 +1,6 @@
 package com.unciv.app
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -11,6 +12,7 @@ import android.graphics.fonts.SystemFonts
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.badlogic.gdx.graphics.Pixmap
+import com.badlogic.gdx.Gdx
 import com.unciv.UncivGame
 import com.unciv.ui.components.fonts.FontFamilyData
 import com.unciv.ui.components.fonts.FontImplementation
@@ -53,7 +55,9 @@ class AndroidFont : FontImplementation {
         currentFontFamily = fontFamilyData.invariantName
 
         paint.typeface =
-            if (fontFamilyData.filePath != null) // Mod font
+            if (fontFamilyData.assetPath != null) // Skin font in the game's assets
+                createTypefaceAsset(fontFamilyData.assetPath!!)
+            else if (fontFamilyData.filePath != null) // Mod font
                 createTypefaceCustom(fontFamilyData.filePath!!)
             else // System font
                 createTypefaceSystem(fontFamilyData.invariantName)
@@ -71,6 +75,15 @@ class AndroidFont : FontImplementation {
                     .setSystemFallback(name).build()
         }
         return Typeface.create(name, Typeface.NORMAL)
+    }
+
+    private fun createTypefaceAsset(path: String): Typeface {
+        return try {
+            Typeface.createFromAsset((Gdx.app as Context).assets, path)
+        } catch (e: Exception) {
+            Log.error("Failed to create typeface from asset, falling back to default", e)
+            Typeface.create(Fonts.DEFAULT_FONT_FAMILY, Typeface.NORMAL)
+        }
     }
 
     private fun createTypefaceCustom(path: String): Typeface {

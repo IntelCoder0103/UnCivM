@@ -336,7 +336,7 @@ class NotificationsScroll(
         init {
             touchable = Touchable.enabled // stop clicks going through to map
             add().padTop(categoryTopPad).colspan(3).row()
-            leftLineCell = add(ImageGetter.getWhiteDot())
+            leftLineCell = add(categoryLine())
                 .minHeight(2f).width(minCategoryLineWidth)
             add(Table().apply {
                 background = backgroundDrawable
@@ -349,9 +349,14 @@ class NotificationsScroll(
                     if (!enlargeHighlight || highlightNotification == null) 0f
                     else selectionExtraRightPad
                 )
-            rightLineCell = add(ImageGetter.getWhiteDot())
+            rightLineCell = add(categoryLine())
                 .minHeight(2f).width(minCategoryLineWidth)
                 .padRight(rightPad)
+        }
+
+        /** A line beside the caption, in the skin's colour for it (white by default) */
+        private fun categoryLine() = ImageGetter.getWhiteDot().apply {
+            color = BaseScreen.skinStrings.getUIColor("WorldScreen/Notification/CategoryLine", Color.WHITE)
         }
 
         /** Equalizes width by adjusting length of the decoration lines.

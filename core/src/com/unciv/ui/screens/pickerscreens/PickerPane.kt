@@ -1,5 +1,7 @@
 package com.unciv.ui.screens.pickerscreens
 
+import com.badlogic.gdx.graphics.Color
+import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.Label
@@ -51,6 +53,9 @@ class PickerPane(
 
         descriptionLabel.wrap = true
         val descriptionWithPad = Table()
+        // A skin can put the description on its own pane (Modern: sand with dark ink); without one it stays see-through
+        descriptionWithPad.background = BaseScreen.skinStrings.getUiBackground("PickerScreen/Description", tintColor = Color.CLEAR)
+        descriptionWithPad.setInkFor("PickerScreen/Description")
         descriptionWithPad.add(descriptionLabel).pad(10f).grow()
         descriptionScroll = AutoScrollPane(descriptionWithPad, BaseScreen.skin)
         bottomTable.add(descriptionScroll).grow()

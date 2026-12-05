@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.ui.components.extensions.darken
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.objectdescriptions.TileDescription
@@ -34,7 +35,7 @@ open class BasicTileInfo(
     protected open var civView: CivView,
     protected open val cityView: CityView? = null,
     protected val isSpying: Boolean = false,
-    backgroundTexture: String,
+    private val backgroundTexture: String,
     borderWidth: Float = 2f,
     borderTexture: String,
     borderTint: Color = Color.WHITE
@@ -60,6 +61,7 @@ open class BasicTileInfo(
 
     fun update(tileView: TileView?) {
         innerTable.clear()
+        innerTable.setInkFor(backgroundTexture)  // clear() removed it
         if (tileView == null || !shouldBeVisible(tileView)) {
             isVisible = false
             return

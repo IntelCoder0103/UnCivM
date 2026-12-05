@@ -82,6 +82,7 @@ object ImageGetter {
         }
 
         // Load base
+        FullColourIcons.load()
         loadModAtlases("", Gdx.files.internal(""))
 
         // These are from the mods
@@ -124,15 +125,15 @@ object ImageGetter {
                 }
             }
             for (region in tempAtlas.regions) {
-                if (region.name.startsWith("Skins")) {
-                    // TODO: give user a mod warning that the image names has to be [name].9.png
-                    //      if this throws an exception
+                if (isSkinNinePatch(region)) {
                     val ninePatch = tempAtlas.createPatch(region.name)
                     ninePatchDrawables[region.name] = NinePatchDrawable(ninePatch)
                 } else {
                     val drawable = if (TrimmedRegionDrawable.isTrimmed(region)) TrimmedRegionDrawable(region)
                         else TextureRegionDrawable(region)
-                    textureRegionDrawables[region.name] = drawable
+                    // the base game's redrawn full-colour icons ignore dark contrast tints; mods' own images don't
+                    textureRegionDrawables[region.name] =
+                        if (FullColourIcons.appliesTo(mod, region.name)) FullColourDrawable(drawable, name = region.name) else drawable
                 }
             }
         }
@@ -193,7 +194,12 @@ object ImageGetter {
     }
 
     fun getWhiteDot() = getImage(whiteDotLocation).apply { setSize(1f) }
-    fun getWhiteDotDrawable() = textureRegionDrawables[whiteDotLocation]!!
+    /** A skin's image with nine-patch splits (`[name].9.png`); plain images in skin folders (e.g. a tiled paper)
+     *  load as ordinary drawables instead of failing */
+    fun isSkinNinePatch(region: TextureAtlas.AtlasRegion) =
+        region.name.startsWith("Skins") && region.findValue("split") != null
+
+        fun getWhiteDotDrawable() = textureRegionDrawables[whiteDotLocation]!!
     fun getDot(dotColor: Color) = getWhiteDot().apply { color = dotColor }
 
     /** Finds an image file under /ExtraImages/, including Mods (which can override builtin).
@@ -244,17 +250,25 @@ object ImageGetter {
         return textureRegionDrawables[fileName]
     }
 
-    fun getNinePatch(fileName: String?, tintColor: Color? = null): NinePatchDrawable {
-        val drawable = ninePatchDrawables[fileName] ?: NinePatchDrawable(NinePatch(textureRegionDrawables[whiteDotLocation]!!.region))
+    /** @param scale draws the nine-patch's corners, minimum size and padding at this scale of the image's own
+     *  (from the same texture); 1 = as packed. Never changes the cached drawable. */
+    fun getNinePatch(fileName: String?, tintColor: Color? = null, scale: Float = 1f): NinePatchDrawable {
+        var drawable = ninePatchDrawables[fileName] ?: NinePatchDrawable(NinePatch(textureRegionDrawables[whiteDotLocation]!!.region))
 
         if (fileName == null || ninePatchDrawables[fileName] == null) {
             drawable.minHeight = 0f
             drawable.minWidth = 0f
+        } else if (scale != 1f) {
+            drawable = scaledNinePatch(drawable, scale)
         }
         if (tintColor == null)
             return drawable
         return drawable.tint(tintColor)
     }
+
+    /** A new drawable showing [drawable]'s nine-patch at [scale] */
+    fun scaledNinePatch(drawable: NinePatchDrawable, scale: Float) =
+        NinePatchDrawable(NinePatch(drawable.patch).apply { scale(scale, scale) })
 
     fun imageExists(fileName: String) = textureRegionDrawables.containsKey(fileName)
     fun ninePatchImageExists(fileName: String) = ninePatchDrawables.containsKey(fileName)

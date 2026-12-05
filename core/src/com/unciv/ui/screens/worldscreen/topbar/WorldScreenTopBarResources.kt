@@ -9,19 +9,14 @@ import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
-import com.unciv.ui.components.MayaCalendar
-import com.unciv.ui.components.YearTextUtil
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toStringSigned
-import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.ScalingTableWrapper
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
-import com.unciv.ui.screens.victoryscreen.VictoryScreen
 
 internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTableWrapper() {
-    private val turnsLabel = "Turns: 0/400".toLabel()
     private data class ResourceActors(val resource: TileResource, val label: Label, val icon: Group)
     private val resourceActors = ArrayList<ResourceActors>(12)
     private val resourcesWrapper = Table()
@@ -49,14 +44,6 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         resourcesWrapper.defaults().space(defaultPad)
         resourcesWrapper.touchable = Touchable.enabled
 
-        turnsLabel.onClick {
-            if (worldScreen.selectedCiv.isLongCountDisplay()) {
-                val gameInfo = worldScreen.selectedCiv.gameInfo
-                MayaCalendar.openPopup(worldScreen, worldScreen.selectedCiv, gameInfo.getYear())
-            } else {
-                worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
-            }
-        }
         resourcesWrapper.onClick {
             worldScreen.openEmpireOverview(EmpireOverviewCategories.Resources)
         }
@@ -69,8 +56,6 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
             resourceActors += ResourceActors(resource, resourceLabel, resourceImage)
         }
 
-        add(turnsLabel)
-
         // in case the icons are configured higher than a label, we add a dummy - height will be measured once before it's updated
         if (resourceActors.isNotEmpty()) {
             resourcesWrapper.add(resourceActors[0].icon)
@@ -78,13 +63,11 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         }
     }
 
+    /** Whether there are resources to show, after [update]: without, the top bar leaves this row out */
+    val hasResources get() = resourcesWrapper.hasChildren()
+
     fun update(civInfo: Civilization) {
         resetScale()
-
-        val yearText = YearTextUtil.toYearText(
-            civInfo.gameInfo.getYear(), civInfo.isLongCountDisplay()
-        )
-        turnsLabel.setText(Fonts.turn + "\u2004" + civInfo.gameInfo.turns.tr() + "\u2004|\u2004" + yearText) // U+2004: Three-Per-Em Space
 
         resourcesWrapper.clearChildren()
         val civResources = civInfo.getCivResourcesByName()

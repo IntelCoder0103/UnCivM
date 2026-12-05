@@ -1,0 +1,428 @@
+"""Skin frames built from the chosen style's Codex pieces ("sharp & metal", tools/ui-skin/materials).
+
+Each piece is a whole frame painted by Codex. The builder cleans it and fits it to the size a slot needs:
+- edges: pixels Codex blended with its magenta background take the colour of the nearest solid pixel;
+- middle: the part that stretches gets one colour per row (buttons keep their top-to-bottom shade) or one colour
+  altogether (windows), so no texture sits behind text and stretching shows no seams;
+- states come from the same piece, so they always line up: hover lighter, pressed darker and set in, disabled
+  greyed, pale greyscale for code tints.
+Sizes are in art pixels: the skin draws the art at half size (ninePatchScale 0.5).
+"""
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+from .recolour import dim
+
+MATERIALS_DIR = Path(__file__).resolve().parents[1] / "materials"
+STATES = ("normal", "hover", "pressed", "disabled", "pale")
+
+
+@dataclass(frozen=True)
+class Material:
+    file: str | None          # piece under materials/; None for parts cut by _special()
+    caps: tuple               # (left, top, right, bottom) frame margins in the piece's own pixels
+    fill: str = "rows"        # rows: each row of the middle one colour; cols: each column; flat: centre one colour; none
+    scale: float = 1.0        # piece pixels -> art pixels
+    like: str | None = None   # first resized to this material's piece, so a widget's pieces line up
+    tone: float = 1.0         # brightness factor, so the labels on it reach 4.5:1 contrast
+
+
+_BUTTON_CAPS = (20, 16, 20, 20)   # the design button: chamfered corners, bevel band, bottom lip
+_KIND_CAPS = (18, 16, 18, 18)     # the button-kinds sheet, which gives only the faces and rim tints
+_KIND_TONES = {"gold": 1.0, "silver": 1.0, "crimson": 1.0,
+               "steel": 0.78,    # light text read only 3.9:1 on the painted face
+               "emerald": 0.88}  # 4.7:1, too little near the top
+_TOPBAR_CAPS = (48, 30, 48, 30)  # the bar piece: the cut corners (24 px) and the metal band (14)
+_TOPBAR_RIVET_ROWS = (40, 78)
+_TOPBAR_RIVET_COLS = ((16, 45), (15, 42))  # (from, to) columns counted from the piece's left end, then its right end
+_TOPBAR_SEAM = 4                   # rows of sand each half keeps to stretch
+_CHECK_SCALE = 62 / 109       # 109 px piece -> 62 art px -> 31 px on screen, as Minimal's check box
+
+MATERIALS: dict[str, Material] = {
+    "window": Material("sandmetal/window.png", (48, 48, 48, 48), "flat"),
+    "inner": Material("sandmetal/inner.png", (20, 20, 20, 20), "flat"),
+    "title": Material("sandmetal/title.png", (40, 24, 40, 24), "flat"),  # the design's title plate (3 header slots)
+    "tab": Material("sandmetal/tab.png", (34, 12, 34, 12)),
+    "tab_active": Material("sandmetal/tab_active.png", (34, 12, 34, 12), like="tab"),
+    "field": Material("sandmetal/field.png", (18, 22, 18, 16)),
+    # The world screen's top bar: light sand in a metal frame, its rivets taken out; cut in two for its two rows
+    "topbar": Material(None, _TOPBAR_CAPS, "flat"),
+    "topbar_top": Material(None, _TOPBAR_CAPS[:3] + (0,), "none"),
+    "topbar_bottom": Material(None, (_TOPBAR_CAPS[0], 0) + _TOPBAR_CAPS[2:], "none"),
+    "dropdown": Material("sandmetal/dropdown.png", (20, 14, 66, 14), scale=0.74),
+    "check": Material("sandmetal/check.png", (24, 24, 24, 24), "none", _CHECK_SCALE),
+    "check_on": Material("sandmetal/check_on.png", (24, 24, 24, 24), "none", _CHECK_SCALE, like="check"),
+    # Owner: "border of buttons is not same as design" - every kind wears the design sheet's button frame
+    "bronze": Material("sandmetal/button.png", _BUTTON_CAPS),
+    **{kind: Material(None, _BUTTON_CAPS) for kind in _KIND_TONES},
+    "slider_track": Material(None, (16, 8, 16, 8), scale=0.8),
+    "slider_fill": Material(None, (16, 8, 16, 8), scale=0.8),
+    "slider_knob": Material(None, (18, 21, 18, 21), "none"),
+    "scroll_knob": Material(None, (6, 10, 6, 10), "cols"),
+    "plain": Material(None, (2, 2, 2, 2), "none"),  # white, for slots the skin only colours
+    # the text panes' frame: the plain pane with a burnt edge inside its rim; the engine tiles the paper inside
+    "paper_frame": Material(None, (20, 20, 20, 20), "none"),
+    # Owner: "for select option, make it simple" - flat, square, no bevel
+    "list_selection": Material(None, (2, 2, 2, 2), "none"),
+    "list_background": Material(None, (6, 6, 6, 6), "none"),
+    "list_fill": Material(None, (2, 2, 2, 2), "none"),
+}
+
+LIST_HIGHLIGHT = (128, 90, 54)   # the chosen option: a flat bronze bar (light text reads 5:1 on it)
+LIST_FILL = (46, 32, 22)         # the open list: dark brown, as the fields
+LIST_EDGE = (170, 126, 74)       # its thin bronze edge, 4 art px = 2 px on screen
+
+
+def frame_margins(kind: str) -> tuple:
+    """(left, top, right, bottom) art pixels that never stretch: the nine-patch's corners and edges"""
+    m = MATERIALS[kind]
+    return tuple(round(c * m.scale) for c in m.caps)
+
+
+def compose(kind: str, size: tuple | None = None, state: str = "normal") -> Image.Image:
+    """The frame of material `kind` in `state`, its stretchable middle resampled so the image is `size` (w, h)
+    art pixels; None keeps the piece's own size"""
+    img = _prepared(kind)
+    if size is not None:
+        img = fit_middle(img, frame_margins(kind), size)
+    return _STATE_FNS[state](img, frame_margins(kind))
+
+
+# --- pieces ---------------------------------------------------------------------------------------------------
+
+def defringe(img: Image.Image) -> Image.Image:
+    """Pixels that are see-through or purple (magenta blended in) take the colour of the nearest solid pixel"""
+    a = np.asarray(img.convert("RGBA"), float).copy()
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    purple = (r > g + 30) & (b > g + 30)
+    solid = (al >= 250) & ~purple
+    if not solid.any():
+        return img.convert("RGBA")
+    _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+    fix = ~solid
+    a[..., :3][fix] = a[..., :3][iy[fix], ix[fix]]
+    return Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+
+
+def _load(file: str, tone: float = 1.0) -> Image.Image:
+    img = defringe(Image.open(MATERIALS_DIR / file))
+    return img if tone == 1.0 else _with_rgb(img, np.asarray(img, float)[..., :3] * tone)
+
+
+def _scaled(img: Image.Image, scale: float) -> Image.Image:
+    if scale == 1.0:
+        return img
+    return img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+
+
+def _hjoin(left: Image.Image, right: Image.Image) -> Image.Image:
+    out = Image.new("RGBA", (left.width + right.width, left.height))
+    out.paste(left, (0, 0))
+    out.paste(right, (left.width, 0))
+    return out
+
+
+_SLIDER_ROWS = (7, 40)       # the groove's rows in the slider piece
+_KNOB_BOX = (163, 0, 203, 46)
+
+
+def _special(kind: str) -> Image.Image:
+    """Parts cut from a piece: the slider's groove, gold fill and gem knob, and a small bar for scroll knobs"""
+    if kind in _KIND_TONES:
+        return _framed(kind, "bronze")
+    if kind == "list_selection":
+        return Image.new("RGBA", (8, 8), LIST_HIGHLIGHT + (255,))
+    if kind == "list_fill":
+        return Image.new("RGBA", (8, 8), LIST_FILL + (255,))
+    if kind == "list_background":
+        panel = Image.new("RGBA", (16, 16), LIST_EDGE + (255,))
+        panel.paste(Image.new("RGBA", (8, 8), LIST_FILL + (255,)), (4, 4))
+        return panel
+    if kind == "paper_frame":
+        return _paper_frame()
+    if kind == "topbar":
+        return _topbar()
+    if kind in ("topbar_top", "topbar_bottom"):  # each row of the bar: its half of the piece, meeting in sand
+        bar = _prepared("topbar")
+        t, b = _TOPBAR_CAPS[1], _TOPBAR_CAPS[3]
+        box = (0, 0, bar.width, t + _TOPBAR_SEAM) if kind == "topbar_top" else (0, bar.height - b - _TOPBAR_SEAM, bar.width, bar.height)
+        return bar.crop(box)
+    if kind == "plain":
+        return Image.new("RGBA", (6, 6), (255, 255, 255, 255))
+    if kind == "scroll_knob":
+        bar = _load("buttons/bronze.png").rotate(90, expand=True)
+        return bar.resize((20, round(bar.height * 20 / bar.width)), Image.LANCZOS)
+    slider = _load("sandmetal/slider.png")
+    top, bottom = _SLIDER_ROWS
+    if kind == "slider_track":  # the dark groove right of the knob; its rounded end mirrored for the left end
+        right = slider.crop((204, top, slider.width, bottom))
+        return _hjoin(right.transpose(Image.FLIP_LEFT_RIGHT), right)
+    if kind == "slider_fill":   # the gold fill left of the knob, its end mirrored for the right end
+        left = slider.crop((0, top, 150, bottom))
+        return _hjoin(left, left.transpose(Image.FLIP_LEFT_RIGHT))
+    if kind == "slider_knob":   # the oval gem, with the groove behind it cut away
+        knob = np.asarray(slider.crop(_KNOB_BOX), float).copy()
+        h, w = knob.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w]
+        d = np.sqrt(((xx + 0.5 - w / 2) / (w / 2)) ** 2 + ((yy + 0.5 - h / 2) / (h / 2)) ** 2)
+        knob[..., 3] *= np.clip((1 - d) * min(w, h) / 2, 0, 1)
+        return Image.fromarray(np.round(knob).astype(np.uint8), "RGBA")
+    raise KeyError(kind)
+
+
+_FILL_DARKER, _FILL_LIGHTER, _FILL_DISTANCE = 45, 10, 60  # how far a pixel may be from the fill and still be fill
+
+
+def _fill_region(original: np.ndarray, target: np.ndarray, caps: tuple) -> np.ndarray:
+    """Pixels close to the fill colour (`target`, per pixel) and connected to the middle: the face, not the rim"""
+    l, t, r, b = caps
+    h, w = original.shape[:2]
+    lum, target_lum = _lum(original[..., :3]), _lum(target[..., :3])
+    fill_like = ((original[..., 3] > 200) & (lum >= target_lum - _FILL_DARKER) & (lum <= target_lum + _FILL_LIGHTER)
+                 & (np.linalg.norm(original[..., :3] - target[..., :3], axis=-1) < _FILL_DISTANCE))
+    labels, _ = ndimage.label(fill_like)
+    centre_labels = np.unique(labels[t:h - b, l:w - r])
+    return np.isin(labels, centre_labels[centre_labels > 0])
+
+
+def _face(img: Image.Image, caps: tuple) -> np.ndarray:
+    """The face of a button piece: from the centre outwards, up and down while the shade changes smoothly (it stops
+    at the bevel's lines), and sideways over pixels close to their row's centre colour, connected to the centre"""
+    a = np.asarray(img, float)
+    h, w = a.shape[:2]
+    cx, cy = w // 2, h // 2
+    column = _lum(a[:, cx, :3])
+    top, bottom = cy, cy
+    while top > 0 and abs(column[top - 1] - column[top]) < _FACE_STEP and a[top - 1, cx, 3] > 200:
+        top -= 1
+    while bottom < h - 1 and abs(column[bottom + 1] - column[bottom]) < _FACE_STEP and a[bottom + 1, cx, 3] > 200:
+        bottom += 1
+    near = (a[..., 3] > 200) & (np.linalg.norm(a[..., :3] - a[:, cx:cx + 1, :3], axis=-1) < _FACE_DISTANCE)
+    near[:top] = False
+    near[bottom + 1:] = False
+    labels, _ = ndimage.label(near)
+    return labels == labels[cy, cx]
+
+
+_FACE_STEP, _FACE_DISTANCE = 12, 30
+
+
+def _framed(kind: str, frame_kind: str) -> Image.Image:
+    """The frame of material `frame_kind` (the design's button or tab) with the face of the button-kinds sheet's
+    `kind` and its rim tint: the bevel band keeps the design's light and shade, in the kind's rim colour"""
+    frame = _prepared(frame_kind)
+    f = np.asarray(frame, float).copy()
+    f_face = _face(frame, frame_margins(frame_kind))
+    source = _calm(_load(f"buttons/{kind}.png", _KIND_TONES[kind]), _KIND_CAPS, "rows")
+    s = np.asarray(source, float)
+    s_face = _face(source, _KIND_CAPS)
+    # face: the kind's top-to-bottom shade, stretched over the design face's rows
+    sc, fc = s.shape[1] // 2, f.shape[1] // 2
+    s_rows, f_rows = np.nonzero(s_face[:, sc])[0], np.nonzero(f_face[:, fc])[0]
+    at = np.linspace(0, len(s_rows) - 1, len(f_rows))
+    shade = np.stack([np.interp(at, np.arange(len(s_rows)), s[s_rows, sc, c]) for c in range(3)], axis=-1)
+    ys, xs = np.nonzero(f_face)
+    row = np.clip(np.searchsorted(f_rows, ys), 0, len(f_rows) - 1)
+    f[ys, xs, :3] = shade[row]
+    # rim: the design band's brightness in the kind's rim colour
+    band = (f[..., 3] > 0) & ~f_face
+    rim = np.median(s[(s[..., 3] > 200) & ~s_face][:, :3], axis=0)
+    band_lum = np.median(_lum(f[band & (f[..., 3] > 200)][:, :3]))
+    f[band, :3] = np.clip(rim[None, :] * (_lum(f[band][:, :3]) / band_lum)[:, None], 0, 255)
+    return Image.fromarray(np.round(f).astype(np.uint8), "RGBA")
+
+
+def _paper_frame() -> Image.Image:
+    """The plain pane ("inner") with its sand darkened towards the rim: BURNT_RIM next to the rim, VIGNETTE_EDGE
+    from the edge of the caps inwards - where the paper and its vignette (which starts at that strength) take over"""
+    from .paper import BURNT_RIM, INK, VIGNETTE_EDGE
+    frame = _prepared("inner")
+    a = np.asarray(frame, float).copy()
+    caps = frame_margins("inner")
+    face = _face(frame, caps)
+    depth = ndimage.distance_transform_edt(face)
+    band = max(1.0, caps[0] - (np.argmax(face[face.shape[0] // 2]) or 1))  # from the rim to the caps' edge
+    alpha = VIGNETTE_EDGE + (BURNT_RIM - VIGNETTE_EDGE) * np.clip(1 - depth / band, 0, 1)
+    alpha = np.where(face, alpha, 0)[..., None]
+    a[..., :3] = a[..., :3] * (1 - alpha) + np.array(INK, float) * alpha
+    return Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+
+
+def _topbar() -> Image.Image:
+    """The bar piece with its two rivets painted over by the sand beside them, row by row"""
+    a = np.asarray(_load("sandmetal/topbar.png"), np.uint8).copy()
+    top, bottom = _TOPBAR_RIVET_ROWS
+    (near, far), (right_near, right_far) = _TOPBAR_RIVET_COLS
+    w = a.shape[1]
+    a[top:bottom, near:far] = a[top:bottom, far + 2:far + 3]
+    a[top:bottom, w - right_far:w - right_near] = a[top:bottom, w - right_far - 3:w - right_far - 2]
+    return Image.fromarray(a, "RGBA")
+
+
+def _calm(img: Image.Image, caps: tuple, mode: str) -> Image.Image:
+    """The stretchable middle columns get one colour per row (seamless when stretched); then every fill pixel
+    connected to the middle - shading near the rim included, highlights and the rim itself not - takes its row's
+    colour (rows) or the middle's single colour (flat), so no band shows where corners meet the middle"""
+    if mode == "none":
+        return img
+    a = np.asarray(img, float).copy()
+    if mode == "cols":
+        a = a.transpose(1, 0, 2)
+        caps = (caps[1], caps[0], caps[3], caps[2])
+    l, t, r, b = caps
+    h, w = a.shape[:2]
+    original = a.copy()
+    a[:, l:w - r] = np.median(a[:, l:w - r], axis=1, keepdims=True)
+    target = np.broadcast_to(a[:, (l + w - r) // 2][:, None, :], a.shape).copy()
+    if mode == "flat":
+        target[:] = np.median(original[t:h - b, l:w - r].reshape(-1, 4), axis=0)
+    region = _fill_region(original, target, caps)
+    a[region] = target[region]
+    if mode == "cols":
+        a = a.transpose(1, 0, 2)
+    return Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+
+
+@lru_cache(maxsize=None)
+def _prepared(kind: str) -> Image.Image:
+    m = MATERIALS[kind]
+    if m.file is None:
+        img = _special(kind)
+    else:
+        img = _load(m.file, m.tone)
+        if m.like is not None:
+            img = img.resize(_load(MATERIALS[m.like].file).size, Image.LANCZOS)
+    img = _scaled(img, m.scale)
+    return _calm(img, frame_margins(kind), m.fill)
+
+
+# --- fitting ----------------------------------------------------------------------------------------------------
+
+def _resize_axis(img, before, after, size, axis):
+    """img with its middle run (between `before` and `after` pixels) resampled so the axis is `size` long"""
+    length = img.size[axis]
+    middle = max(2, size - before - after)
+    if middle == length - before - after:
+        return img
+    def box(a, b):
+        return (a, 0, b, img.height) if axis == 0 else (0, a, img.width, b)
+    head, mid, tail = img.crop(box(0, before)), img.crop(box(before, length - after)), img.crop(box(length - after, length))
+    mid = mid.resize((middle, img.height) if axis == 0 else (img.width, middle), Image.LANCZOS)
+    out = Image.new("RGBA", (before + middle + after, img.height) if axis == 0 else (img.width, before + middle + after))
+    for part, at in ((head, 0), (mid, before), (tail, before + middle)):
+        out.paste(part, (at, 0) if axis == 0 else (0, at))
+    return out
+
+
+def fit_middle(img: Image.Image, stretch: tuple, size: tuple) -> Image.Image:
+    """Resample the stretchable middle so the image is `size` (w, h); corners and edges stay untouched"""
+    l, t, r, b = stretch
+    img = _resize_axis(img, l, r, size[0], 0)
+    return _resize_axis(img, t, b, size[1], 1)
+
+
+# --- states -----------------------------------------------------------------------------------------------------
+
+def _with_rgb(img: Image.Image, rgb: np.ndarray) -> Image.Image:
+    alpha = np.asarray(img, float)[..., 3:]
+    return Image.fromarray(np.dstack([np.clip(np.round(rgb), 0, 255), alpha]).astype(np.uint8), "RGBA")
+
+
+def _lum(rgb):
+    return rgb @ np.array([0.299, 0.587, 0.114])
+
+
+def _hover(img, caps):
+    return _with_rgb(img, np.asarray(img, float)[..., :3] * 1.12)
+
+
+def _pressed(img, caps):
+    """Darker, with a shadow along the inside of the top edge: the button is pushed in"""
+    rgb = np.asarray(img, float)[..., :3] * 0.85
+    alpha = np.asarray(img, float)[..., 3]
+    l, t, r, _ = caps
+    lum = _lum(rgb)
+    for y, k in zip(range(max(0, t - 4), t), (0.74, 0.82, 0.89, 0.95)):  # darkest right under the top rim
+        fill = np.median(lum[y, l:rgb.shape[1] - r]) if rgb.shape[1] > l + r else lum[y].mean()
+        shade = (np.abs(lum[y] - fill) < 20) & (alpha[y] > 200)
+        rgb[y][shade] *= k
+    return _with_rgb(img, rgb)
+
+
+def _disabled(img, caps):
+    return dim(img)
+
+
+def _pale(img, caps):
+    """Greyscale and light (fill at 85 %, rim no darker than 150), for slots the code tints"""
+    a = np.asarray(img, float)
+    lum = _lum(a[..., :3])
+    solid = a[..., 3] > 200
+    l, t, r, b = caps
+    h, w = lum.shape
+    centre = lum[t:h - b, l:w - r][solid[t:h - b, l:w - r]]
+    fill = np.median(centre) if centre.size else np.median(lum[solid])
+    lo, hi = lum[solid].min(), lum[solid].max()
+    below = 150 + (lum - lo) * (217 - 150) / max(fill - lo, 1e-6)
+    above = 217 + (lum - fill) * (250 - 217) / max(hi - fill, 1e-6)
+    grey = np.clip(np.where(lum <= fill, below, above), 0, 255)
+    return _with_rgb(img, np.repeat(grey[..., None], 3, axis=-1))
+
+
+def _normal(img, caps):
+    return img
+
+
+_STATE_FNS = {"normal": _normal, "hover": _hover, "pressed": _pressed, "disabled": _disabled, "pale": _pale}
+
+
+def close_plate() -> Image.Image:
+    """The octagonal close plate without its X: the game draws its own X on it (red on hover). The flat face inside
+    the bevel is repainted with its own colour row by row (each row's median: the X covers less than half a row),
+    smoothed from top to bottom, and blended into the bevel over a few pixels"""
+    img = _load("sandmetal/close.png")
+    a = np.asarray(img, float).copy()
+    opaque = a[..., 3] > 200
+    face = ndimage.binary_erosion(opaque, iterations=17)
+    rgb = a[..., :3]
+    rows = np.zeros((a.shape[0], 3))
+    for y in np.flatnonzero(face.any(axis=1)):
+        rows[y] = np.median(rgb[y][face[y]], axis=0)
+    covered = face.any(axis=1)
+    ys = np.flatnonzero(covered)
+    rows[~covered] = rows[ys[np.abs(np.arange(len(rows))[:, None] - ys).argmin(axis=1)]][~covered]
+    rows = ndimage.gaussian_filter1d(rows, sigma=4, axis=0)
+    blend = np.clip(ndimage.distance_transform_edt(face) / 3, 0, 1)[..., None]
+    rgb[:] = rgb * (1 - blend) + rows[:, None, :] * blend
+    return _with_rgb(img, rgb)
+
+
+_DISC_SIZE = 192
+_RING_WIDTH = 14   # art px of the bronze ring on disc.png (radius 94)
+
+
+def _radius_map(size: int) -> np.ndarray:
+    yy, xx = np.mgrid[0:size, 0:size] + 0.5
+    return np.hypot(xx - size / 2, yy - size / 2)
+
+
+def icon_ring() -> Image.Image:
+    """The bronze ring of the design's round button (disc.png), hollow: drawn over a round icon's tinted disc"""
+    img = _load("sandmetal/disc.png").resize((_DISC_SIZE, _DISC_SIZE), Image.LANCZOS)
+    a = np.asarray(img, float).copy()
+    inner = _DISC_SIZE / 2 - _RING_WIDTH
+    a[..., 3] *= np.clip(_radius_map(_DISC_SIZE) - inner + 0.5, 0, 1)
+    return Image.fromarray(a.round().astype(np.uint8), "RGBA")
+
+
+def icon_disc() -> Image.Image:
+    """A white disc, for the code's tint, reaching 3 px under the ring's inner edge so no gap shows between them"""
+    alpha = np.clip(_DISC_SIZE / 2 - _RING_WIDTH + 3 - _radius_map(_DISC_SIZE) + 0.5, 0, 1) * 255
+    a = np.full((_DISC_SIZE, _DISC_SIZE, 4), 255, np.uint8)
+    a[..., 3] = alpha.round().astype(np.uint8)
+    return Image.fromarray(a, "RGBA")

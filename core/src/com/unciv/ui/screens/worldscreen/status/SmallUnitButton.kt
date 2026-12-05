@@ -3,7 +3,6 @@ package com.unciv.ui.screens.worldscreen.status
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.isEnabled
-import com.unciv.ui.components.extensions.setSize
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
@@ -32,12 +31,12 @@ class SmallUnitButton(
         isSkip = worldScreen.game.settings.checkForDueUnitsCycles // refresh value
         if(isSkip) {
             label.setText(skipLabel.tr())
-            iconCell.setActor(ImageGetter.getImage("OtherIcons/Skip").apply { setSize(20f) })
+            setIcon(ImageGetter.getImage("OtherIcons/Skip"), 20f)
             //keyShortcuts.add(KeyboardBinding.Skip) // don't double binding
             addTooltip(KeyboardBinding.Skip)
         } else {
             label.setText(nextLabel.tr())
-            iconCell.setActor(ImageGetter.getImage("OtherIcons/Loading").apply { setSize(20f) })
+            setIcon(ImageGetter.getImage("OtherIcons/Loading"), 20f)
             keyShortcuts.add(KeyboardBinding.Cycle)
             addTooltip(KeyboardBinding.Cycle)
         }

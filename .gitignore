@@ -157,6 +157,8 @@ lasterror.txt
 GameSettings.json
 ModListCache.json
 fonts/
+# ...but the game's own fonts (a skin's fonts and their licences) are part of the game
+!android/assets/fonts/
 maps/
 mods/
 MultiplayerGames/

@@ -122,7 +122,7 @@ object Constants {
     /** Default for TileSetConfig.fallbackTileSet - Don't change unless you've also moved the crosshatch, borders, and arrows as well */
     const val defaultFallbackTileset = "FantasyHex"
     const val defaultUnitset = "Modern"
-    const val defaultSkin = "Minimal"
+    const val defaultSkin = "Modern"
     const val defaultFallbackSkin = "Minimal"
 
     /**

@@ -15,12 +15,14 @@ class IconCircleButton(
     circleSize: Float,
     circleColor: Color,
     overColor: Color,
-    disabledColor: Color = Color.GRAY
+    disabledColor: Color = Color.GRAY,
+    circleImage: String = "OtherIcons/Circle"
 ) : IconCircleGroup<ImageButton>(
     circleSize,
     getButton(texturePath, iconSize, overColor, disabledColor),
     false,
-    circleColor
+    circleColor,
+    circleImage
 ) {
     private var tooltip: UncivTooltip<*>? = null
 
@@ -48,6 +50,9 @@ class IconCircleButton(
          *  For use e.g. in the top-right corner of screens such as CivilopediaScreen.
          *  Automatically binds the BACK key to the [action].
          */
+        /** The skin image that, if the skin has it, is the close button's plate */
+        const val closePlate = "General/CloseButton"
+
         fun getCloseButton(
             size: Float = 50f,
             iconSize: Float = size - 20f,
@@ -55,7 +60,10 @@ class IconCircleButton(
             overColor: Color = Color.RED,
             action: () -> Unit
         ): IconCircleButton {
-            val closeButton = IconCircleButton("OtherIcons/Close", iconSize, size, circleColor, overColor)
+            // A skin's close plate (Modern's octagon) replaces the tinted circle; the X stays the game's
+            val plate = BaseScreen.skinStrings.getUiImageLocation(closePlate)
+            val closeButton = if (plate == null) IconCircleButton("OtherIcons/Close", iconSize, size, circleColor, overColor)
+                else IconCircleButton("OtherIcons/Close", iconSize, size, Color.WHITE, overColor, circleImage = plate)
             closeButton.onActivation(action)
             closeButton.keyShortcuts.add(KeyCharAndCode.BACK)
             return closeButton

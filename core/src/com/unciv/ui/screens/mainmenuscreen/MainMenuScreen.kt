@@ -1,5 +1,6 @@
 ﻿package com.unciv.ui.screens.mainmenuscreen
 
+import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Touchable
@@ -39,6 +40,7 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onLongPress
 import com.unciv.ui.components.tilegroups.TileGroupMap
 import com.unciv.ui.components.widgets.AutoScrollPane
+import com.unciv.ui.images.ButtonIcons
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.images.padTopDescent
 import com.unciv.ui.popups.Popup
@@ -105,7 +107,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
             skinStrings.roundedEdgeRectangleShape,
             skinStrings.skinConfig.baseColor
         )
-        table.add(ImageGetter.getImage(icon)).size(50f).padRight(20f)
+        table.add(ButtonIcons.forButton(ImageGetter.getImage(icon))).size(50f).padRight(20f)
         table.add(text.toLabel(fontSize = 30, alignment = Align.left)).expand().left().minWidth(200f)
             .padTopDescent()
 
@@ -247,6 +249,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         versionTable.background = skinStrings.getUiBackground("MainMenuScreen/Version",
             skinStrings.roundedEdgeRectangleShape, Color.DARK_GRAY.cpy().apply { a = 0.7f })
         versionTable.add(versionLabel)
+        versionTable.setInkFor("MainMenuScreen/Version")
         versionTable.pack()
         versionTable.setPosition(stage.width / 2, 10f, Align.bottom)
         versionTable.touchable = Touchable.enabled

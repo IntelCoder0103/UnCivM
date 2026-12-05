@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.logic.map.HexCoord
 import com.unciv.ui.components.extensions.addRoundCloseButton
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
@@ -96,12 +97,17 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
     init {
         presenter = summaryPresenter
 
-        pad(5f)
         touchable = Touchable.enabled
         background = BaseScreen.skinStrings.getUiBackground(
             "WorldScreen/UnitTable", BaseScreen.skinStrings.roundedEdgeRectangleMidShape
         )
-        addActor(bg)
+        // A skin's own art is the whole panel, frame and padding included; otherwise a darker inner layer on the
+        // tinted shape leaves a thin rim
+        if (!BaseScreen.skinStrings.hasFramedArt("WorldScreen/UnitTable")) {
+            pad(5f)
+            addActor(bg)
+        }
+        setInkFor("WorldScreen/UnitTable")
 
         promotionsTable.touchable = Touchable.enabled
 

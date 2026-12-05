@@ -1,0 +1,452 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+import cli
+from skinart.build import build, config
+from skinart.frames import frame_margins
+from skinart.ninepatch import read_ninepatch
+from skinart.slots import COLOUR_SLOTS, INK, LIGHT, SKIN_NAME, SLOTS, TAB_TEXT
+
+MINIMAL = Path(__file__).resolve().parents[3] / "android/Images.Skin/Skins/Minimal"
+
+# The state slots the engine reads (SkinWidgetStyles.kt); the art must use exactly these names
+ENGINE_STATE_SLOTS = [
+    *(f"General/Button{kind}{state}" for kind in ("", "Positive", "Negative", "Gold", "Silver", "Steel")
+      for state in ("", "Hover", "Pressed", "Disabled")),
+    "General/CheckBox", "General/CheckBoxChecked", "General/CheckBoxDisabled", "General/CheckBoxCheckedDisabled",
+    "General/SelectBox", "General/SelectBoxHover", "General/SelectBoxOpen", "General/SelectBoxDisabled",
+    "General/SliderTrack", "General/SliderFill", "General/SliderKnob", "General/SliderKnobHover",
+    "General/ScrollKnob", "General/TextField", "General/TextFieldFocus", "General/TextFieldDisabled",
+    "General/ListSelection", "General/ListBackground", "General/ListFill", "General/Tab", "General/TabHover", "General/TabSelected",
+]
+
+
+def _rgb(colour):
+    return np.array([colour[k] for k in "rgb"]) * 255
+
+
+def _contrast(a, b):
+    def lum(c):
+        c = np.asarray(c, float) / 255
+        c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+        return c @ np.array([0.2126, 0.7152, 0.0722])
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+class SlotsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.files = build(cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_skin_is_modern(self):
+        self.assertEqual("Modern", SKIN_NAME)
+        self.assertEqual("Modern", cli.SKIN_DIR.name)
+        self.assertEqual("Modern.json", cli.CONFIG.name)
+
+    def test_every_slot_built(self):
+        from skinart.slots import PLAIN_IMAGES
+        self.assertEqual(len(SLOTS) + len(PLAIN_IMAGES), len(self.files))
+        for slot in SLOTS:
+            self.assertTrue((self.out / f"{slot}.9.png").exists(), slot)
+
+    def test_engine_state_slots_present(self):
+        for slot in ENGINE_STATE_SLOTS:
+            self.assertIn(slot, SLOTS)
+
+    def test_stretch_is_the_frame(self):
+        for slot, recipe in SLOTS.items():
+            _, stretch, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            self.assertEqual(frame_margins(recipe.kind), stretch, slot)
+
+    def test_text_clears_the_frame(self):
+        """Owner: "add paddings to buttons/tabs ... originally it was pure solid but now it is image with borders, so
+        buttons looks too tight". Content padding = at least today's (2x Minimal at the 0.5 scale) AND clear of the
+        metal frame (its corners and edges) by 4 art px"""
+        for slot in ("General/Button", "General/ButtonPositive", "General/ButtonNegative", "General/ButtonGold",
+                     "General/ButtonSilver", "General/ButtonSteel", "General/Tab", "General/TabSelected",
+                     "General/TextField", "General/SelectBox", "MainMenuScreen/MenuButton"):
+            shape = "select-box" if slot == "General/SelectBox" else "roundedEdgeRectangle"
+            _, _, minimal = read_ninepatch(MINIMAL / f"{shape}.9.png")
+            _, stretch, pad = read_ninepatch(self.out / f"{slot}.9.png")
+            for side in range(4):
+                self.assertGreaterEqual(pad[side], 2 * minimal[side], (slot, side))
+                self.assertGreaterEqual(pad[side], stretch[side] + 4, (slot, side))
+
+    def test_min_size_matches_minimal(self):
+        """A nine-patch's minimum size is its whole image; keep Minimal's so widgets don't shrink or grow"""
+        for slot, minimal_shape in (("General/Button", "roundedEdgeRectangle"), ("General/ButtonGold", "roundedEdgeRectangle"),
+                                    ("General/Tab", "roundedEdgeRectangle"), ("General/TabSelected", "roundedEdgeRectangle"),
+                                    ("General/TextField", "roundedEdgeRectangle"), ("MainMenuScreen/MenuButton", "roundedEdgeRectangle"),
+                                    ("General/SelectBox", "select-box"), ("General/KeyCapturingButton", "roundedEdgeRectangle-small")):
+            img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            want, _, _ = read_ninepatch(MINIMAL / f"{minimal_shape}.9.png")
+            scale = SLOTS[slot].scale or 0.5
+            shown = (round(img.width * scale), round(img.height * scale))
+            if slot == "General/SelectBox":  # 6 px wider: the padding around its frame needs room for text
+                self.assertEqual((want.width + 6, want.height), shown, slot)
+            else:
+                self.assertEqual(want.size, shown, slot)
+
+    def test_window_keeps_corners_and_stays_small(self):
+        img, stretch, _ = read_ninepatch(self.out / "General/Popup/InnerTable.9.png")
+        self.assertEqual((48, 48, 48, 48), stretch)
+        self.assertLess(img.width, 256)
+
+    def test_select_box_padding_clears_arrow(self):
+        _, stretch, pad = read_ninepatch(self.out / "General/SelectBox.9.png")
+        self.assertGreaterEqual(pad[2], stretch[2])  # text ends before the arrow zone
+
+    def test_list_items_get_room(self):
+        """A list sizes its rows from the selection's padding: without it the open drop-down's rows crowd together
+        and the highlight is squashed thinner than its own frame"""
+        img, stretch, pad = read_ninepatch(self.out / "General/ListSelection.9.png")
+        self.assertGreaterEqual(pad[1] + pad[3], 20)
+        self.assertGreaterEqual(pad[0], 16)
+
+    def test_tabs_solid_and_the_selected_one_sand(self):
+        """Owner picked highlight B: the selected tab is the light sand tab with dark text"""
+        self.assertEqual("tab_active", SLOTS["General/Tab"].kind)
+        self.assertEqual("tab_active", SLOTS["General/TabHover"].kind)
+        self.assertEqual("tab", SLOTS["General/TabSelected"].kind)
+        self.assertEqual(TAB_TEXT, SLOTS["General/TabSelected"].text)
+
+    def test_civilopedia_sidebar_rows(self):
+        """Owner: "what about sidebar" - Civilopedia entries are bronze rows; highlight B: the selected one is a light
+        sand plate with dark ink, like the paper page it opens"""
+        v = config()["skinVariants"]
+        self.assertEqual("bronze", SLOTS["CivilopediaScreen/EntryButton"].kind)
+        self.assertEqual("inner", SLOTS["CivilopediaScreen/EntryButtonSelected"].kind)
+        self.assertEqual(INK, SLOTS["CivilopediaScreen/EntryButtonSelected"].text)
+        for slot in ("CivilopediaScreen/EntryButton", "CivilopediaScreen/EntryButtonSelected"):
+            img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            face = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
+            self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
+            self.assertLessEqual(img.height * 0.5, 60, slot)  # the rows are 75 px tall
+
+    def test_top_bar_is_sand_with_ink(self):
+        """Step 5: the top bar is light sand in a metal frame (the approved mock-up), so its text takes the ink; the
+        sand is no darker than the windows' paper, which the ink is worked out on"""
+        self.assertEqual("topbar_top", SLOTS["WorldScreen/TopBar/StatsTable"].kind)
+        self.assertEqual("topbar_bottom", SLOTS["WorldScreen/TopBar/ResourceTable"].kind)
+        for side in ("Left", "Right"):
+            self.assertEqual("topbar", SLOTS[f"WorldScreen/TopBar/{side}Attachment"].kind)
+        # Owner: "place above so header looks thinner" - with no resources to show, the stats row is the whole bar
+        self.assertEqual("topbar", SLOTS["WorldScreen/TopBar/StatsTableOnly"].kind)
+        v = config()["skinVariants"]
+        paper = _rgb(config()["paperColor"])
+        for slot in ("StatsTable", "ResourceTable", "StatsTableOnly"):
+            self.assertIn("inkColor", v[f"WorldScreen/TopBar/{slot}"])
+            img, _, _ = read_ninepatch(self.out / f"WorldScreen/TopBar/{slot}.9.png")
+            centre = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
+            self.assertGreaterEqual(_contrast(centre, [0, 0, 0]) + 0.5, _contrast(paper, [0, 0, 0]), slot)
+        # The bar's height comes from its padding, not from the art: the whole piece would make it 57 px tall (and
+        # 559 px wide, wider than a phone held upright)
+        for slot in ("StatsTable", "ResourceTable", "StatsTableOnly", "LeftAttachment", "RightAttachment"):
+            img, _, _ = read_ninepatch(self.out / f"WorldScreen/TopBar/{slot}.9.png")
+            self.assertLessEqual(img.width * 0.5, 64, slot)
+            self.assertLessEqual(img.height * 0.5, 32, slot)
+
+    def test_world_tech_button_is_bronze(self):
+        """Step 5: the world screen's tech button ("Pottery", "Pick a tech!") is a bronze plate with light text, as
+        the mock-up, instead of the code's teal; its own padding stays small (the code pads its content)"""
+        r = SLOTS["WorldScreen/PickTechButton"]
+        self.assertEqual("bronze", r.kind)
+        self.assertTrue(r.tint_white)
+        self.assertEqual(LIGHT, r.text)
+        self.assertLessEqual(max(r.pad), 24)
+
+    def test_tutorial_card_is_sand_with_ink(self):
+        """Step 5: the tutorial card on the map ("Move a unit!") is light sand with a thin bronze rim and dark ink,
+        as the text panes; little padding of its own, as the code pads its content and fits the card between the
+        other widgets"""
+        r = SLOTS["WorldScreen/TutorialTaskTable"]
+        self.assertEqual("inner", r.kind)
+        self.assertEqual(INK, r.ink)
+        self.assertIn("inkColor", config()["skinVariants"]["WorldScreen/TutorialTaskTable"])
+        self.assertLessEqual(max(r.pad), 8)
+
+    def test_unit_panel_is_a_sand_window_with_ink(self):
+        """Step 5: the unit panel (bottom left) is a sand window in a riveted bronze frame with dark ink, as the
+        mock-up; its padding clears the frame, since the code leaves the padding to skins with their own art"""
+        r = SLOTS["WorldScreen/UnitTable"]
+        self.assertEqual("window", r.kind)
+        self.assertEqual(INK, r.ink)
+        self.assertIn("inkColor", config()["skinVariants"]["WorldScreen/UnitTable"])
+        self.assertGreaterEqual(min(r.pad), 20)  # the metal is 18 art pixels wide
+
+    def test_battle_panel_is_a_sand_window_with_ink(self):
+        """Step 5 sweep: the battle preview (attacker against defender, above the unit panel) is the unit panel's
+        sand window with ink instead of a see-through dark panel with a white border"""
+        r = SLOTS["WorldScreen/BattleTable"]
+        self.assertEqual(("window", INK), (r.kind, r.ink))
+        self.assertEqual(SLOTS["WorldScreen/UnitTable"].pad, r.pad)
+
+    def test_tile_info_is_a_sand_card_without_the_white_border(self):
+        """Step 5: the tile info box (bottom right) is a light sand card with ink, like the tutorial card; the code's
+        1 px white border around it is made invisible, as the card has its own bronze rim"""
+        r = SLOTS["WorldScreen/TileInfoTable"]
+        self.assertEqual("inner", r.kind)
+        self.assertEqual(INK, r.ink)
+        self.assertIn("inkColor", config()["skinVariants"]["WorldScreen/TileInfoTable"])
+        self.assertEqual(0, config()["skinVariants"]["WorldScreen/TileInfoTableBorder"]["tint"]["a"])
+        # the colour only applies to the skin's own image: without one the engine takes Minimal's, tinted white
+        self.assertEqual("plain", SLOTS["WorldScreen/TileInfoTableBorder"].kind)
+
+    def test_minimap_sits_in_a_bronze_frame(self):
+        """Step 5: the minimap gets the window's riveted bronze frame; with the code's own 5 px gap the map starts at
+        the inner edge of the metal (9 px on screen), so no sand shows around it"""
+        r = SLOTS["WorldScreen/Minimap/Border"]
+        self.assertEqual("window", r.kind)
+        self.assertTrue(all(p * 0.5 + 5 == 9 for p in r.pad))
+
+    def test_small_buttons_are_bronze_and_lower(self):
+        """Step 5: the small buttons (world menu, unit context menu, Buy, specialists) are the bronze button with less
+        padding top and bottom, instead of Minimal's blue tinted shape"""
+        for state in ("", "Hover", "Pressed", "Disabled"):
+            small, big = SLOTS["General/SmallButton" + state], SLOTS["General/Button" + state]
+            self.assertEqual("bronze", small.kind)
+            self.assertEqual(big.state, small.state)
+            self.assertEqual(big.text, small.text)
+            self.assertLessEqual(small.pad[1] + small.pad[3], big.pad[1] + big.pad[3] - 20)
+
+    def test_shared_colours_are_bronze(self):
+        """Step 5: Skin.json's shared colours, which code reads for the slider's -/+ buttons, the city's citizen
+        buttons and separators, are bronze instead of Minimal's blue; light text reads on each"""
+        colours = config()["skinColors"]
+        self.assertEqual({"color", "pressed", "highlight", "disabled", "selection", "promotion-default",
+                          "promotion-selected", "promotion-path", "promotion-prerequisite", "promotion-pickable"},
+                         set(colours))
+        rgbs = {name: tuple(round(c[k] * 255) for k in "rgb") for name, c in colours.items()}
+        promotion = [rgbs[n] for n in colours if n.startswith("promotion-")]
+        self.assertEqual(len(promotion), len(set(promotion)))  # each promotion state its own colour
+        for name, c in colours.items():
+            rgb = tuple(round(c[k] * 255) for k in "rgb")
+            if name == "promotion-pickable":  # the positive plate's emerald, darker: can be picked
+                self.assertGreater(rgb[1], rgb[0], name)
+            else:
+                self.assertGreaterEqual(rgb[0], rgb[2], name)  # warm, not blue
+            if name != "highlight":  # hover only
+                self.assertGreaterEqual(_contrast(LIGHT, rgb), 4.5, name)
+
+    def test_city_screen_panels_rows_and_headers(self):
+        """Step 5 sweep: the city screen's construction panels are sand with ink, their rows bronze and the selected
+        row sand with ink (highlight B), the "Current construction" header the design's title plate; expander bars
+        (Units, Buildings, ...) bronze plates; the stats panel sand, its outer border hidden"""
+        city = "CityScreen/CityConstructionTable/"
+        for slot in (city + "ConstructionsQueueTable", city + "AvailableConstructionsTable",
+                     "CityScreen/CityStatsTable/InnerTable", "CityScreen/CityScreenTileTable/InnerTable"):
+            self.assertEqual(("inner", INK), (SLOTS[slot].kind, SLOTS[slot].ink), slot)
+        for row in ("QueueEntry", "PickConstructionButton"):
+            self.assertEqual("bronze", SLOTS[city + row].kind)
+            self.assertEqual(("inner", INK), (SLOTS[city + row + "Selected"].kind, SLOTS[city + row + "Selected"].ink))
+        self.assertEqual(("title", INK), (SLOTS[city + "Header"].kind, SLOTS[city + "Header"].ink))
+        self.assertEqual("bronze", SLOTS["General/ExpanderTab"].kind)
+        variants = config()["skinVariants"]
+        for hidden in ("CityScreen/CityStatsTable/Background", "CityScreen/CityScreenTileTable/Background",
+                       "CityScreen/ConstructionInfoTable/Background"):
+            self.assertEqual("plain", SLOTS[hidden].kind)
+            self.assertEqual(0, variants[hidden]["tint"]["a"], hidden)
+
+    def test_nation_details_text_on_sand(self):
+        """Step 5 sweep: the nation picker's description sits on sand with ink instead of navy; the nation-coloured
+        title row and border keep the code's colours (they identify the nation)"""
+        r = SLOTS["NewGameScreen/NationTable/RightInnerTable"]
+        self.assertEqual(("inner", INK), (r.kind, r.ink))
+        for coloured in ("NewGameScreen/NationTable/Title", "NewGameScreen/NationTable/BorderTable",
+                         "NewGameScreen/NationTable/Background"):
+            self.assertNotIn(coloured, SLOTS)
+
+    def test_policy_screen_is_bronze(self):
+        """Step 5 sweep: the policy screen's colours (PolicyScreen/Colors/*) are warm bronze and umber instead of navy
+        and teal, its borders bronze instead of white; the icon colours (white, faded, gold) and the gold of a
+        completed branch stay, as they mark a policy's state"""
+        v = config()["skinVariants"]
+        def rgb(slot):
+            c = v[slot]["tint"]
+            return tuple(round(c[k] * 255) for k in "rgb")
+        for name in ("ButtonBGPickable", "ButtonBGPickableSelected", "ButtonBGNotPickable", "ButtonBGNotPickableSelected",
+                     "ButtonBGAdopted", "ButtonBGAdoptedSelected", "BranchBGNotAdopted", "BranchBGAdopted",
+                     "BranchHeaderBG"):
+            r, g, b = rgb("PolicyScreen/Colors/" + name)
+            self.assertGreater(r, b, name)  # warm, not navy or teal
+            self.assertGreaterEqual(_contrast(LIGHT, (r, g, b)), 4.5, name)  # white icons and labels read
+        self.assertNotEqual(rgb("PolicyScreen/Colors/ButtonBGPickable"), rgb("PolicyScreen/Colors/ButtonBGPickableSelected"))
+        for name in ("ButtonIconPickable", "ButtonIconAdopted", "BranchBGCompleted", "BranchLabelPickable"):
+            self.assertNotIn("PolicyScreen/Colors/" + name, v)
+        for border in ("PolicyBranchBackground", "PolicyBranchHeader", "PolicyButton", "PolicyBranchAdoptButton"):
+            r, g, b = rgb(f"PolicyScreen/{border}Border")
+            self.assertGreater(r, b + 40, border)  # bronze, not white
+
+    def test_city_stats_totals_bronze(self):
+        """Step 5 sweep: the "Total" rows of the city's stats popup are bronze instead of bright blue"""
+        c = config()["skinVariants"]["CityScreen/DetailedStatsPopup/Total"]["tint"]
+        rgb = tuple(round(c[k] * 255) for k in "rgb")
+        self.assertGreater(rgb[0], rgb[2])
+        self.assertGreaterEqual(_contrast(LIGHT, rgb), 4.5)
+
+    def test_notification_header_lines_bronze(self):
+        """Step 5 sweep: the lines beside a notification group's name ("Units") are bronze instead of white"""
+        c = config()["skinVariants"]["WorldScreen/Notification/CategoryLine"]["tint"]
+        self.assertEqual((150, 108, 60), tuple(round(c[k] * 255) for k in "rgb"))
+
+    def test_version_label_is_a_sand_card(self):
+        """Step 5 sweep: the main menu's version label is a small sand card with ink, as the notifications, instead
+        of a see-through grey pill over the busy map"""
+        r = SLOTS["MainMenuScreen/Version"]
+        self.assertEqual(("inner", INK), (r.kind, r.ink))
+        self.assertEqual(SLOTS["WorldScreen/Notification"].pad, r.pad)
+
+    def test_config_keys(self):
+        c = config()
+        self.assertEqual("Minimal", c["fallbackSkin"])
+        self.assertEqual(0.5, c["ninePatchScale"])
+        self.assertNotIn("defaultVariantTint", c)  # tintable slots keep their code colours
+        white = {"r": 1, "g": 1, "b": 1, "a": 1}
+        for slot, recipe in SLOTS.items():
+            entry = c["skinVariants"].get(slot, {})
+            if slot in COLOUR_SLOTS:
+                continue
+            if recipe.tint_white:
+                self.assertEqual(white, entry.get("tint"), slot)
+            else:
+                self.assertNotIn("tint", entry, slot)
+        json.dumps(c)  # serialisable
+
+    def test_fonts_are_bundled(self):
+        """Text in Alegreya Sans Medium, headings in Alegreya SC Bold, both shipped with their licence"""
+        c = config()
+        self.assertEqual("fonts/AlegreyaSans-Medium.ttf", c["font"])
+        self.assertEqual("fonts/AlegreyaSC-Bold.ttf", c["titleFont"])
+        assets = Path(__file__).resolve().parents[3] / "android/assets"
+        for f in (c["font"], c["titleFont"], "fonts/OFL-AlegreyaSans.txt", "fonts/OFL-AlegreyaSC.txt"):
+            self.assertTrue((assets / f).exists(), f)
+
+    def test_sand_slots_get_dark_ink(self):
+        """Owner: everything clearly visible. Text on sand windows turns into dark ink that reads on the paper"""
+        c = config()
+        paper = _rgb(c["paperColor"])
+        for slot in ("General/Popup/InnerTable", "General/AnimatedMenu"):
+            ink = _rgb(c["skinVariants"][slot]["inkColor"])
+            self.assertGreaterEqual(_contrast(ink, paper), 7, slot)
+        for slot in ("General/Button", "General/TextField", "General/SelectBox"):
+            self.assertNotIn("inkColor", c["skinVariants"].get(slot, {}), slot)  # dark metal keeps light text
+
+    def test_text_panes_are_sand_with_ink(self):
+        """Step 4: text-heavy panes are the plain sand pane, with dark ink, and small enough for short texts"""
+        c = config()
+        for slot in ("CivilopediaScreen/EntryPane", "PickerScreen/Description",
+                     "CityScreen/ConstructionInfoTable/SelectedConstructionTable",
+                     "OverviewScreen/ReligionOverviewTab/BeliefDescription"):
+            self.assertEqual("paper_frame", SLOTS[slot].kind, slot)  # the plain pane with a burnt edge (owner's pick)
+            self.assertIn("inkColor", c["skinVariants"][slot], slot)
+        for slot in ("PickerScreen/Description", "WorldScreen/Notification",
+                     "OverviewScreen/NotificationOverviewTable/Notification", "General/Tooltip"):
+            img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            self.assertLessEqual(max(img.size) * 0.5, 50, slot)  # the whole image is the minimum size
+        # the Civilopedia pane always fills half the screen; it needs room for its glyph bands
+        img, _, _ = read_ninepatch(self.out / "CivilopediaScreen/EntryPane.9.png")
+        self.assertLessEqual(max(img.size) * 0.5, 120)
+
+    def test_paper_images_built(self):
+        """The parchment is plain images (tiled or stretched by the engine), not nine-patches"""
+        from PIL import Image
+        for name in ("General/Paper", "General/PaperVignette", "General/PaperGlyphBand", "General/PaperSeal",
+                     "General/PaperCorner"):
+            path = self.out / f"{name}.png"
+            self.assertTrue(path.exists(), name)
+            self.assertEqual("RGBA", Image.open(path).mode, name)
+
+    def test_close_plate_without_its_x(self):
+        """Step 5: the close button is the octagonal bronze plate of the mock-up. The art's own X is painted out, as
+        the game draws its X on top (and turns it red on hover): two X's would not line up"""
+        from PIL import Image
+        img = np.asarray(Image.open(self.out / "General/CloseButton.png").convert("RGBA"), float)
+        h, w = img.shape[:2]
+        self.assertLessEqual(abs(h - w), 4)
+        self.assertLess(img[1, 1, 3], 20)  # cut corners
+        middle = img[h * 3 // 10:h * 7 // 10, w * 3 // 10:w * 7 // 10]
+        self.assertTrue((middle[..., 3] > 200).all())
+        lum = middle[..., :3] @ np.array([0.299, 0.587, 0.114])
+        self.assertLess(lum.max(), 110)  # dark bronze only, no cream X
+
+    def test_icon_disc_and_ring(self):
+        """Step 5 (plan 5.2): round icons get the design's bronze ring over a white disc the code tints; both square
+        plain images of the same size, the ring hollow, the disc reaching under the ring so no gap shows"""
+        from PIL import Image
+        ring = np.asarray(Image.open(self.out / "General/IconRing.png").convert("RGBA"), float)
+        disc = np.asarray(Image.open(self.out / "General/IconDisc.png").convert("RGBA"), float)
+        self.assertEqual(ring.shape, disc.shape)
+        h, w = ring.shape[:2]
+        self.assertEqual(h, w)
+        c = h // 2
+        self.assertEqual(0, ring[c, c, 3])            # hollow
+        self.assertGreater(ring[c, 3, 3], 200)        # the ring at the edge
+        self.assertEqual(0, ring[0, 0, 3])            # round
+        self.assertTrue((disc[c, :, :3][disc[c, :, 3] > 0] == 255).all())  # white, to take the tint
+        inner_edge = next(x for x in range(c, 0, -1) if ring[c, x, 3] > 128)
+        self.assertGreater(disc[c, inner_edge - 1, 3], 200)  # the disc reaches under the ring
+
+    def test_text_panes_carry_paper(self):
+        """Owner's pick (paper look 2 + B): parchment and aged edges on the text panes, the glyph header/footer
+        only on the big Civilopedia pane"""
+        v = config()["skinVariants"]
+        for slot in ("CivilopediaScreen/EntryPane", "PickerScreen/Description",
+                     "CityScreen/ConstructionInfoTable/SelectedConstructionTable",
+                     "OverviewScreen/ReligionOverviewTab/BeliefDescription"):
+            self.assertEqual("General/Paper", v[slot]["paper"], slot)
+            self.assertEqual("General/PaperVignette", v[slot]["vignette"], slot)
+        self.assertEqual("General/Paper", v["CivilopediaScreen/EntryPane"]["ornament"])
+        self.assertNotIn("ornament", v["PickerScreen/Description"])
+        for slot in ("General/Button", "WorldScreen/Notification", "General/Tooltip", "General/Popup/InnerTable"):
+            self.assertNotIn("paper", v.get(slot, {}), slot)  # never behind buttons, bars or small notes
+
+    def test_notifications_keep_their_highlight(self):
+        """Notifications are sand, but the code's highlight tint (one-time notifications) must still show"""
+        for slot in ("WorldScreen/Notification", "OverviewScreen/NotificationOverviewTable/Notification"):
+            self.assertEqual("inner", SLOTS[slot].kind, slot)
+            self.assertFalse(SLOTS[slot].tint_white, slot)
+
+    def test_paper_is_the_window_fill(self):
+        img, _, _ = read_ninepatch(self.out / "General/Popup/InnerTable.9.png")
+        centre = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
+        np.testing.assert_allclose(centre, _rgb(config()["paperColor"]), atol=2)
+
+    def test_popup_dim_has_a_plain_image(self):
+        """The engine applies a skin's own tint only to the skin's own image; without one, popups get today's grey"""
+        img, _, _ = read_ninepatch(self.out / "General/Popup/Background.9.png")
+        a = np.asarray(img.convert("RGBA"))
+        self.assertTrue((a == 255).all())  # plain white: the tint alone gives the colour
+        self.assertFalse(SLOTS["General/Popup/Background"].tint_white)
+
+    def test_colour_only_slots(self):
+        v = config()["skinVariants"]
+        dim = v["General/Popup/Background"]["tint"]
+        self.assertGreater(dim["r"], dim["b"])  # warm, not today's grey
+        self.assertLess(dim["a"], 0.7)          # still see-through
+
+    def test_button_text_colours(self):
+        """Light text on the dark metals, dark text on gold and silver, readable on every face"""
+        v = config()["skinVariants"]
+        for slot in ENGINE_STATE_SLOTS:
+            if slot.startswith("General/Button") or slot.startswith("General/Tab"):
+                self.assertIn("foregroundColor", v[slot], slot)
+        for slot in ("General/Button", "General/ButtonGold", "General/ButtonSilver", "General/ButtonSteel",
+                     "General/ButtonPositive", "General/ButtonNegative", "General/Tab", "General/TabSelected"):
+            img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            face = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
+            self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
+
+
+if __name__ == "__main__":
+    unittest.main()

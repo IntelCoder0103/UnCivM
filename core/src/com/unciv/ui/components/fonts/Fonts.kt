@@ -3,8 +3,10 @@ package com.unciv.ui.components.fonts
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
+import com.unciv.models.skins.SkinConfig
 import com.unciv.ui.components.MayaCalendar
 import com.unciv.ui.components.extensions.getReadonlyPixmap
 import com.unciv.ui.components.fonts.Fonts.extractPixmapFromTextureRegion
@@ -43,17 +45,37 @@ object Fonts {
 
     lateinit var fontImplementation: FontImplementation
     lateinit var font: BitmapFont
-    
+
+    /** A second implementation for headings, set by launchers that support a skin's title font */
+    var titleFontImplementation: FontImplementation? = null
+    /** The skin's heading font, or null to draw headings with [font] */
+    var titleFont: BitmapFont? = null
 
     /** This resets all cached font data in object Fonts.
      *  Do not call from normal code - reset the Skin instead: `BaseScreen.setSkin()`
      */
-    fun resetFont() {
+    fun resetFont(skinConfig: SkinConfig) {
         val settings = GUI.getSettings()
-        fontImplementation.setFontFamily(settings.fontFamilyData, settings.getFontSize())
+        fontImplementation.setFontFamily(chooseFontFamily(settings.fontFamilyData, skinConfig.font), settings.getFontSize())
         font = fontImplementation.getBitmapFont()
         font.data.markupEnabled = true
+        val titleImplementation = titleFontImplementation
+        titleFont = if (titleImplementation == null || skinConfig.titleFont == null || settings.fontFamilyData != FontFamilyData.default) null
+            else {
+                titleImplementation.setFontFamily(chooseFontFamily(FontFamilyData.default, skinConfig.titleFont), settings.getFontSize())
+                titleImplementation.getBitmapFont().apply { data.markupEnabled = true }
+            }
     }
+
+    /** The player's font, unless that is the default and the skin brings its own font file [skinFontAsset] */
+    fun chooseFontFamily(setting: FontFamilyData, skinFontAsset: String?): FontFamilyData {
+        if (setting != FontFamilyData.default || skinFontAsset == null) return setting
+        val name = skinFontAsset.substringAfterLast('/').substringBeforeLast('.')
+        return FontFamilyData(name, name, assetPath = skinFontAsset)
+    }
+
+    /** The font for text of [size]: headings ([Constants.headingFontSize]) use [titleFont] when the skin has one */
+    fun fontForSize(size: Int): BitmapFont = if (size == Constants.headingFontSize) titleFont ?: font else font
 
     /** Creates an RGBA font pixmap from row-major ARGB pixels, converting [argb] in place.
      * Transparent pixels keep white RGB so mipmap filtering does not darken glyph edges.

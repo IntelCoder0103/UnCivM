@@ -54,7 +54,9 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | CityScreen/CityStatsTable/ | InnerTable | null | |
 | CityScreen/ConstructionInfoTable/ | Background | null | |
 | CityScreen/ConstructionInfoTable/ | SelectedConstructionTable | null | |
+| CityScreen/DetailedStatsPopup/ | Total | BLUE.brighten(0.5f | |
 | CivilopediaScreen/ | EntryButton | null | |
+| CivilopediaScreen/ | EntryPane | null | |
 | DiplomacyScreen/ | LeftSide | null | |
 | DiplomacyScreen/ | RightSide | null | |
 | DiplomacyScreen/ | SelectedCiv | null | |
@@ -98,6 +100,7 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | OverviewScreen/ReligionOverviewTab/ | BeliefDescription | null | |
 | OverviewScreen/TradesOverviewTab/ | OffersTable | null | |
 | OverviewScreen/UnitOverviewTab/ | UnitSupplyTable | null | |
+| PickerScreen/ | Description | null | |
 | PlayerReadyScreen/ | Background | null | |
 | PolicyScreen/ | PolicyBranchAdoptButton | roundedEdgeRectangleSmall | |
 | PolicyScreen/ | PolicyBranchAdoptButtonBorder | roundedEdgeRectangleSmall | |
@@ -154,14 +157,50 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | WorldScreen/Minimap/ | Border | null | |
 | WorldScreen/NextTurn/ | ProgressBar | null | |
 | WorldScreen/NextTurn/ | ProgressColor | FOREST | |
+| WorldScreen/Notification/ | CategoryLine | WHITE | |
 | WorldScreen/TopBar/ | LeftAttachment | roundedEdgeRectangle | |
 | WorldScreen/TopBar/ | ResourceTable | null | |
 | WorldScreen/TopBar/ | RightAttachment | roundedEdgeRectangle | |
 | WorldScreen/TopBar/ | StatsTable | null | |
+| WorldScreen/TopBar/ | StatsTableOnly | null | |
 | WorldScreenMusicPopup/TrackList/ | Down | null | |
 | WorldScreenMusicPopup/TrackList/ | Over | null | |
 | WorldScreenMusicPopup/TrackList/ | Up | null | |
 <!--- DO NOT REMOVE OR MODIFY THIS LINE UI_ELEMENT_TABLE_REGION_END -->
+
+## Widget images
+
+Besides the table above, a skin can give its own nine-patch image for each common widget, under the same names inside
+`Images/Skins/MyCoolSkinExample`. Each one is used only when the skin has it; a skin without it (Minimal included)
+keeps the shape tinted by code. Most take `Hover`, `Pressed` and `Disabled` images too, by adding that word to the
+name (e.g. `General/ButtonHover`).
+
+| Image | Used for |
+|---|---|
+| General/Button | Text buttons; `General/ButtonDisabled` when they can't be pressed |
+| General/ButtonPositive, General/ButtonNegative | Confirm and cancel buttons, and the button to press next |
+| General/ButtonGold, General/ButtonSilver, General/ButtonSteel | Extra metal finishes for buttons; without them they look like `General/Button` |
+| General/SmallButton | Small buttons, e.g. in specialist allocation, espionage and some menus |
+| General/CloseButton | The round close button of windows (a plain image, not a nine-patch) |
+| General/Tab | Tabs, e.g. in Options; a selected tab uses `General/TabSelected` |
+| General/CheckBox, General/CheckBoxChecked | Check boxes, with `Disabled` versions |
+| General/SelectBox, General/SelectBoxOpen | Drop-down boxes, with `Hover` and `Disabled` versions |
+| General/TextField, General/TextFieldFocus | Text entry fields, with a `Disabled` version |
+| General/SliderTrack, General/SliderFill, General/SliderKnob | Sliders, with `General/SliderKnobHover` |
+| General/ListBackground, General/ListFill, General/ListSelection | Lists and their selected row |
+| General/ScrollKnob | The scroll bar knob |
+| General/IconDisc, General/IconRing | Round icons of 24 px or more: the disc behind an icon (tinted by code) and a ring drawn over its edge. Both plain images; used only when the skin has both |
+
+### Icons on buttons
+
+The base game's icons are full-colour art, listed in `jsons/FullColourIcons.json`. The game draws them in their own
+colours: a dark tint that code puts on a flat icon (to read on a light disc) is left out, other tints are kept.
+
+Buttons with a label (the main menu, unit actions, tabs, Next unit) show the icon's flat symbol instead, kept as
+`FlatIcons/<folder>/<name>`, on the skin's `General/IconDisc` and `General/IconRing` when the skin has them. The
+skin colours `icon-disc` and `icon-symbol` (see [skinColors](#skincolors)) colour the disc and the symbol. The tile
+yields on the map also use the flat versions of the stat icons, whose colours tell food, production and gold apart.
+A mod's own icons are always shown as the mod draws them.
 
 ## SkinConfig
 
@@ -262,3 +301,49 @@ the `iconColor` in addition to this.
 A color defined with normalized RGBA values. Default value: null
 
 The color this UI element should use for its icons. Overrides the `foregroundColor` for icons if specified.
+
+### ninePatchScale
+
+A float value. Default value: null (1)
+
+The scale at which this skin's nine-patch images are drawn: their corners, minimum size and padding. A skin can draw
+its images at twice the size for sharp screens and set 0.5 here. A skinVariant's own `scale` overrides it.
+
+### font and titleFont
+
+A path to a font file in the game's own assets (e.g. `fonts/MyFont.ttf`). Default value: null
+
+The font for all text, and the font for headings, used while the player has not picked a font in the options. The
+file is read from the game's assets only, so a skin mod can't bring its own font this way yet.
+
+### paperColor
+
+A color defined with normalized RGBA values. Default value: null
+
+The colour of this skin's parchment. Text on a parchment background (see `inkColor` below) must be readable on it.
+
+### skinColors
+
+A dictionary mapping a colour name to a color. Default value: empty
+
+This skin's own shared colours. They replace the colours of the same name in the game's `Skin.json` (e.g. `color`,
+`highlight`, `pressed`, `disabled`, `selection`), which code uses for small buttons, sliders and separators. Two more
+are read directly: `icon-disc` and `icon-symbol`, the disc and symbol of [icons on buttons](#icons-on-buttons).
+
+### SkinElement: scale, inkColor, paper, vignette and ornament
+
+A skinVariant can also have:
+- `scale`: the nine-patch scale for this element only (see ninePatchScale).
+- `inkColor`: marks the element's background as parchment. White or near-white text on it is drawn in this colour;
+  other text colours are darkened until they read on the `paperColor`. It works on the panels the game marks as
+  parchment: the popup and menu insides, the top bar, unit, battle, tile info and tutorial panels, the city screen's
+  stats, construction and selected-construction panels, the Civilopedia entry, picker descriptions and the main
+  menu version label.
+- `paper`: an image in this skin's folder, tiled inside the element's frame (e.g. parchment).
+- `vignette`: an image stretched over the inside of the frame (e.g. aged edges).
+- `ornament`: the start of the names of the header and footer images `<ornament>GlyphBand`, `<ornament>Seal` and
+  `<ornament>Corner`. They are drawn only on panels at least 300 x 200 inside the frame.
+- `frame`: `true` when the image is the whole panel, frame and padding included, so the game adds no border,
+  padding or inner layer of its own. It applies to `WorldScreen/BattleTable`, `WorldScreen/UnitTable` and the city
+  screen's `ConstructionsQueueTable`, `AvailableConstructionsTable` and `Header`. Without it, an image for those
+  panels gets the same border and padding as before.

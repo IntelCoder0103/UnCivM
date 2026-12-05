@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.pickerscreens
 
+import com.unciv.ui.screens.basescreen.highlightPositive
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.InputEvent
@@ -189,7 +190,7 @@ class ImprovementPickerScreen(
 
         when {
             improvement.name == tile.improvementInProgress ->
-                improvementButton.color = Color.GREEN
+                improvementButton.highlightPositive()
             problemReport.isQueueable() ->
                 // TODO should be a skin ButtonStyle, this mixes with the style override from disable() below - which is a very wrong approach anyway
                 improvementButton.setColor(0.625f, 1f, 0.625f, 1f) // #a0ffa0 - brightened GREEN

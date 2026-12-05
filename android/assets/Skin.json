@@ -389,6 +389,33 @@
             "down": "button-negative-pressed",
             "over": "button-negative-hover"
         },
+        "gold": {
+            "font": "button",
+            "fontColor": "white",
+            "downFontColor": "white",
+            "overFontColor": "dark-gray",
+            "up": "button-c",
+            "down": "button-p",
+            "over": "button-h"
+        },
+        "silver": {
+            "font": "button",
+            "fontColor": "white",
+            "downFontColor": "white",
+            "overFontColor": "dark-gray",
+            "up": "button-c",
+            "down": "button-p",
+            "over": "button-h"
+        },
+        "steel": {
+            "font": "button",
+            "fontColor": "white",
+            "downFontColor": "white",
+            "overFontColor": "dark-gray",
+            "up": "button-c",
+            "down": "button-p",
+            "over": "button-h"
+        },
         "disabled": {
             "font": "button",
             "fontColor": "white",

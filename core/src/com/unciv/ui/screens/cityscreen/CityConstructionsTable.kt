@@ -25,6 +25,7 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.audio.SoundPlayer
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.extensions.addBorder
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.extensions.addCell
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.brighten
@@ -76,6 +77,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     private val constructionsQueueScrollPane: ScrollPane
     private val constructionsQueueTable = Table()
     private val queueExpander: ExpanderTab
+    private val queuePath = "CityScreen/CityConstructionTable/ConstructionsQueueTable"
+    private val availablePath = "CityScreen/CityConstructionTable/AvailableConstructionsTable"
     private val buttonsTable = Table()
     private val buyButtonFactory = BuyButtonFactory(cityScreen)
 
@@ -100,10 +103,11 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         }
 
     init {
-        constructionsQueueScrollPane = ScrollPane(constructionsQueueTable.addBorder(2f, Color.WHITE))
+        // A skin's own panel art has its frame: no white border around it
+        constructionsQueueScrollPane = ScrollPane(constructionsQueueTable.withBorderUnlessSkinned(queuePath))
         constructionsQueueScrollPane.setOverscroll(false, false)
         constructionsQueueTable.background = BaseScreen.skinStrings.getUiBackground(
-            "CityScreen/CityConstructionTable/ConstructionsQueueTable",
+            "CityScreen/CityConstructionTable/ConstructionsQueueTable",  // a literal for the modder docs (= queuePath)
             tintColor = ImageGetter.CHARCOAL
         )
         queueExpander = ExpanderTab(
@@ -129,10 +133,10 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             .height("".toTextButton().height) // constant height in order to not let the lowerTable jump
             .padBottom(pad).row()
 
-        availableConstructionsScrollPane = ScrollPane(availableConstructionsTable.addBorder(2f, Color.WHITE))
+        availableConstructionsScrollPane = ScrollPane(availableConstructionsTable.withBorderUnlessSkinned(availablePath))
         availableConstructionsScrollPane.setOverscroll(false, false)
         availableConstructionsTable.background = BaseScreen.skinStrings.getUiBackground(
-            "CityScreen/CityConstructionTable/AvailableConstructionsTable",
+            "CityScreen/CityConstructionTable/AvailableConstructionsTable",  // literal for the modder docs (= availablePath)
             tintColor = ImageGetter.CHARCOAL
         )
         lowerTableScrollCell = lowerTable.add(availableConstructionsScrollPane).bottom()
@@ -199,6 +203,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     private fun updateConstructionQueue() {
         val queueScrollY = constructionsQueueScrollPane.scrollY
         constructionsQueueTable.clear()
+        constructionsQueueTable.setInkFor(queuePath)  // clear() removed it
 
         val cityConstructions = cityView.constructions
         val queue = cityConstructions.constructionQueue // Read once: the whole refresh, entries included, works on this snapshot
@@ -388,6 +393,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
 
                 availableConstructionsTable.apply {
                     clear()
+                    setInkFor(availablePath)  // clear() removed it
                     defaults().left().bottom()
                     addCategory("Units", units, maxButtonWidth, KeyboardBinding.BuildUnits)
                     addCategory("Buildings", buildableBuildings, maxButtonWidth, KeyboardBinding.BuildBuildings)
@@ -481,6 +487,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     private fun selectQueueEntry(constructionQueueIndex: Int) = selectQueueEntry(constructionQueueIndex) {}
 
     private fun highlightQueueEntry(queueEntry: Table, highlight: Boolean) {
+        queueEntry.setInkFor(if (highlight) "CityScreen/CityConstructionTable/QueueEntrySelected"
+            else "CityScreen/CityConstructionTable/QueueEntry")  // the skin's selected row may be paper
         queueEntry.background =
             if (highlight)
                 BaseScreen.skinStrings.getUiBackground(
@@ -619,6 +627,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             )
         }
 
+        pickConstructionButton.setInkFor(if (highlight) "CityScreen/CityConstructionTable/PickConstructionButtonSelected"
+            else "CityScreen/CityConstructionTable/PickConstructionButton")  // the skin's selected row may be paper
         pickConstructionButton.background =
             if (highlight)
                 BaseScreen.skinStrings.getUiBackground(
@@ -634,6 +644,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             for (button in categoryExpander.innerTable.children.filterIsInstance<Table>()) {
                 if (button == pickConstructionButton) continue
                 button.background = unselected
+                button.setInkFor("CityScreen/CityConstructionTable/PickConstructionButton")
             }
         }
 
@@ -758,9 +769,17 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
                         tintColor = BaseScreen.skinStrings.skinConfig.baseColor
                     )
                 )
+                .apply { setInkFor("CityScreen/CityConstructionTable/Header") }
                 .addCell(title.toLabel(fontSize = Constants.headingFontSize))
-                .pad(4f)
+                .apply {  // a skin's own header art pads its text clear of the frame
+                    if (!BaseScreen.skinStrings.hasFramedArt("CityScreen/CityConstructionTable/Header")) pad(4f)
+                }
     }
+
+    /** Today's 2 px white border around the panel, unless the skin's art for [path] is the whole framed panel */
+    private fun Table.withBorderUnlessSkinned(path: String): Table =
+        if (BaseScreen.skinStrings.hasFramedArt(path)) this else addBorder(2f, Color.WHITE)
+
 
     private fun ensureQueueEntryVisible() {
         getSelectedQueueButton()?.let {

@@ -42,6 +42,7 @@ open class AndroidLauncher : AndroidApplication() {
 
         // Setup Android fonts
         Fonts.fontImplementation = AndroidFont()
+        Fonts.titleFontImplementation = AndroidFont()
 
         // Setup Android custom saver-loader
         UncivFiles.saverLoader = AndroidSaverLoader(this)

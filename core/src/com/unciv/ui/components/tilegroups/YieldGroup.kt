@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.models.stats.Stats
 import com.unciv.models.translations.tr
+import com.unciv.ui.images.ButtonIcons
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.surroundWithCircle
@@ -29,7 +30,7 @@ class YieldGroup : HorizontalGroup() {
     }
 
     private fun getIcon(statName: String) =
-            ImageGetter.getStatIcon(statName).surroundWithCircle(12f, circleImageLocation = "StatIcons/Circle")
+            ButtonIcons.todaysIcon(ImageGetter.getStatIcon(statName)).surroundWithCircle(12f, circleImageLocation = "StatIcons/Circle")
                     .apply { circle.color = ImageGetter.CHARCOAL; circle.color.a = 0.5f }
 
     private fun getStatIconsTable(statName: String, number: Int): Table {
@@ -54,7 +55,7 @@ class YieldGroup : HorizontalGroup() {
             else -> {
 
                 val group = Group().apply { setSize(22f, 22f) }
-                val largeImage = ImageGetter.getStatIcon(statName).surroundWithCircle(22f)
+                val largeImage = ButtonIcons.todaysIcon(ImageGetter.getStatIcon(statName)).surroundWithCircle(22f)
                     .apply { circle.color = ImageGetter.CHARCOAL;circle.color.a = 0.5f }
                 group.addToCenter(largeImage)
 

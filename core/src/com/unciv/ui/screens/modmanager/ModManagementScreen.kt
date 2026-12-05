@@ -393,8 +393,8 @@ class ModManagementScreen private constructor(
     }
     private fun syncSelected(modName: String, button: ModDecoratedButton, modNameToData: HashMap<String, ModUIData>, scroll: ScrollPane) {
         // manage selection color for user selection
-        lastSelectedButton?.color = Color.WHITE
-        button.color = Color.BLUE
+        lastSelectedButton?.setSelected(false)
+        button.setSelected(true)
         lastSelectedButton = button
         if (lastSelectedButton != lastSyncMarkedButton)
             lastSyncMarkedButton?.color = Color.WHITE

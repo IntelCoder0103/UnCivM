@@ -1,0 +1,72 @@
+"""Builds the Modern skin's .9.png files and its skin config from SLOTS."""
+import json
+from pathlib import Path
+
+from .frames import compose, frame_margins
+from .ninepatch import write_ninepatch
+from .slots import COLOUR_SLOTS, NINE_PATCH_SCALE, PAPER_IMAGE, PLAIN_IMAGES, SKIN_KEYS, SLOTS, _art_size
+
+
+def slot_image(slot: str):
+    recipe = SLOTS[slot]
+    return compose(recipe.kind, _art_size(recipe.min_size, recipe.scale), recipe.state)
+
+
+def build(out_dir: Path) -> list[Path]:
+    """Writes every slot's image to out_dir/<slot>.9.png and returns the paths"""
+    written = []
+    for slot, recipe in SLOTS.items():
+        path = out_dir / f"{slot}.9.png"
+        write_ninepatch(slot_image(slot), frame_margins(recipe.kind), recipe.pad, path)
+        written.append(path)
+    for name, make in PLAIN_IMAGES.items():
+        path = out_dir / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        make().save(path)
+        written.append(path)
+    return written
+
+
+def paper_colour() -> tuple:
+    """The sand of the windows, which text on them must read on"""
+    window = compose("window")
+    return window.getpixel((window.width // 2, window.height // 2))[:3] + (255,)
+
+
+def _colour(rgba):
+    r, g, b, *a = rgba
+    return {"r": round(r / 255, 4), "g": round(g / 255, 4), "b": round(b / 255, 4), "a": round((a[0] if a else 255) / 255, 4)}
+
+
+def config() -> dict:
+    """The skin config (jsons/Skins/Modern.json) as a dict"""
+    out = {key: _colour(value) if isinstance(value, tuple) else value for key, value in SKIN_KEYS.items()}
+    out["skinColors"] = {name: _colour(value) for name, value in SKIN_KEYS["skinColors"].items()}
+    out["paperColor"] = _colour(paper_colour())
+    variants = {}
+    for slot, recipe in SLOTS.items():
+        entry = {}
+        if recipe.tint_white:
+            entry["tint"] = {"r": 1, "g": 1, "b": 1, "a": 1}
+        if recipe.scale is not None:
+            entry["scale"] = recipe.scale
+        if recipe.text is not None:
+            entry["foregroundColor"] = _colour(recipe.text)
+        if recipe.ink is not None:
+            entry["inkColor"] = _colour(recipe.ink)
+        if recipe.paper:
+            entry["paper"] = PAPER_IMAGE
+            entry["vignette"] = PAPER_IMAGE + "Vignette"
+        if recipe.ornament:
+            entry["ornament"] = PAPER_IMAGE
+        if entry:
+            variants[slot] = entry
+    for slot, keys in COLOUR_SLOTS.items():
+        variants.setdefault(slot, {}).update({key: _colour(value) for key, value in keys.items()})
+    out["skinVariants"] = variants
+    return out
+
+
+def write_config(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(config(), indent=4) + "\n")

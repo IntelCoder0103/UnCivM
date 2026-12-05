@@ -1,5 +1,6 @@
 package com.unciv.app.desktop
 
+import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Pixmap
 import com.unciv.UncivGame
 import com.unciv.ui.components.fonts.FontFamilyData
@@ -33,7 +34,10 @@ class DesktopFont : FontImplementation {
         BufferedImage(1, 1, BufferedImage.TYPE_4BYTE_ABGR).createGraphics()
 
     override fun setFontFamily(fontFamilyData: FontFamilyData, size: Int) {
-        font = if (fontFamilyData.filePath != null) {
+        font = if (fontFamilyData.assetPath != null) {
+            // Skin font in the game's assets
+            createFontFromAsset(fontFamilyData.assetPath!!, size)
+        } else if (fontFamilyData.filePath != null) {
             // Mod font
             createFontFromFile(fontFamilyData.filePath!!, size)
         } else {
@@ -41,6 +45,15 @@ class DesktopFont : FontImplementation {
             Font(fontFamilyData.invariantName, Font.PLAIN, size)
         }
         metric = font.getFontMetrics()
+    }
+
+    private fun createFontFromAsset(path: String, size: Int): Font = try {
+        Gdx.files.internal(path).read().use { stream ->
+            Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont(size.toFloat())
+                .also { GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(it) }
+        }
+    } catch (_: Exception) {
+        Font(Fonts.DEFAULT_FONT_FAMILY, Font.PLAIN, size)
     }
 
     private fun createFontFromFile(path: String, size: Int): Font {

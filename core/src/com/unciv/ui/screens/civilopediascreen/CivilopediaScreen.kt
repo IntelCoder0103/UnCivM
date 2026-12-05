@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.civilopediascreen
 
+import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -26,6 +27,7 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.IconCircleButton
 import com.unciv.ui.images.IconTextButton
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.basescreen.SkinWidgetStyles
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.RecreateOnResize
 import com.unciv.ui.components.widgets.AutoScrollPane as ScrollPane
@@ -75,6 +77,8 @@ class CivilopediaScreen private constructor(
     private val categoryToEntries = LinkedHashMap<CivilopediaCategories, Collection<CivilopediaEntry>>()
     private class CategoryButtonInfo(val button: Button, val x: Float, val width: Float)
     private val categoryToButtons = LinkedHashMap<CivilopediaCategories, CategoryButtonInfo>()
+    /** The entry rows of the current category, for marking the selected one */
+    private val entryButtons = ArrayList<Table>()
     private lateinit var entryIndex: IndexedMap<String, CivilopediaEntry>
 
     private val buttonTableScroll: ScrollPane
@@ -122,6 +126,7 @@ class CivilopediaScreen private constructor(
             if (entries.isEmpty()) continue
             val icon = if (categoryKey.headerIcon.isNotEmpty()) ImageGetter.getImage(categoryKey.headerIcon) else null
             val button = IconTextButton(categoryKey.label, icon)
+            SkinWidgetStyles.styleTab(button, selected = false)  // a skin's tab art, if it has some
             button.onActivation(binding = categoryKey.binding) { navigateCategory(categoryKey) }
             val cell = buttonTable.add(button)
             categoryToButtons[categoryKey] = CategoryButtonInfo(button, currentX, cell.prefWidth)
@@ -173,7 +178,13 @@ class CivilopediaScreen private constructor(
         val descriptionTable = Table()
         descriptionTable.add(flavourTable).padTop(7f).padBottom(5f).row()  // 2f of that 7f is used up by Portrait painting e.g. a Nation's outer border *outside its bounds*
         flavourScroll = ScrollPane(descriptionTable)
-        val entrySplitPane = SplitPane(entrySelectScroll, flavourScroll, false, skin)
+        // A skin can put the entry text on its own pane (Modern: sand with dark ink); without one it stays see-through
+        val descriptionPane = Table().apply {
+            background = skinStrings.getUiBackground("CivilopediaScreen/EntryPane", tintColor = Color.CLEAR)
+            setInkFor("CivilopediaScreen/EntryPane")
+            add(flavourScroll).grow()
+        }
+        val entrySplitPane = SplitPane(entrySelectScroll, descriptionPane, false, skin)
         entrySplitPane.splitAmount = 0.3f
         entryTable.addActor(entrySplitPane)
         entrySplitPane.setFillParent(true)
@@ -290,13 +301,18 @@ class CivilopediaScreen private constructor(
     private fun updateCategory(category: CivilopediaCategories) {
         currentCategory = category
         entrySelectTable.clear()
+        entryButtons.clear()
         val newEntryIndex = linkedMapOf<String, CivilopediaEntry>()
         flavourTable.clear()
 
-        for (button in categoryToButtons.values) button.button.color = Color.WHITE
+        for ((key, info) in categoryToButtons) {
+            val selected = key == category
+            val button = info.button
+            if (button !is IconTextButton || !SkinWidgetStyles.styleTab(button, selected))
+                button.color = if (selected) Color.BLUE else Color.WHITE
+        }
         val buttonInfo = categoryToButtons[category]
             ?: return        // defense against being passed a bad selector
-        buttonInfo.button.color = Color.BLUE
         buttonTableScroll.scrollX = buttonInfo.x + (buttonInfo.width - buttonTableScroll.width) / 2
 
         val entries = categoryToEntries[category]!!
@@ -328,6 +344,7 @@ class CivilopediaScreen private constructor(
             entryButton.left().add(entry.name.toLabel(Color.WHITE, 25, hideIcons = true)).pad(10f)
             entryButton.onClick { navigateEntry(entry) }
             entryButton.name = entry.name  // mark button so updateEntry can color the selected one
+            entryButtons += entryButton
 
             if (currentSubCategory != entry.subCategory) {
                 if (entry.subCategory != null)
@@ -373,8 +390,10 @@ class CivilopediaScreen private constructor(
         } else {
             flavourTable.isVisible = false
         }
-        entrySelectTable.children.forEach {
-            it.color = if (it.name == entry.name) Color.BLUE else Color.WHITE
+        for (button in entryButtons) {
+            val selected = button.name == entry.name
+            if (!SkinWidgetStyles.selectRow(button, "CivilopediaScreen/EntryButton", selected))
+                button.color = if (selected) Color.BLUE else Color.WHITE
         }
     }
 

@@ -1,11 +1,17 @@
 package com.unciv.ui.components.widgets
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
+import com.unciv.models.skins.SkinStrings
+import com.unciv.ui.components.PaperInkAction
+import com.unciv.ui.components.applyInk
+import com.unciv.ui.components.setInkFor
+import com.unciv.ui.screens.basescreen.BaseScreen
 
 /** Allows inserting a scaled Table into another, such that the outer Table "sees" correct inner Table dimensions.
  *
@@ -47,6 +53,10 @@ open class ScalingTableWrapper(
     var background: Drawable?
         get() = innerTable.background
         set(value) { innerTable.background = value }
+    /** Ink for the text on [background] goes to the inner table, which holds it - see [PaperInkAction] */
+    fun applyInk(ink: Color?, paper: Color) = innerTable.applyInk(ink, paper)
+    fun setInkFor(path: String, skinStrings: SkinStrings = BaseScreen.skinStrings) = innerTable.setInkFor(path, skinStrings)
+
     val columns: Int get() = innerTable.columns
     val rows: Int get() = innerTable.rows
 

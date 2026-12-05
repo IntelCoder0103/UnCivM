@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.overviewscreen
 
+import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
@@ -200,5 +201,6 @@ class ReligionOverviewTab(
                 "OverviewScreen/ReligionOverviewTab/BeliefDescription",
                 tintColor = BaseScreen.skinStrings.skinConfig.baseColor
             )
+            setInkFor("OverviewScreen/ReligionOverviewTab/BeliefDescription")
         }
 }

@@ -9,6 +9,7 @@ import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
 import com.unciv.view.MapUnitView
 
@@ -55,7 +56,7 @@ class IdleUnitButton (
     }
 
     fun enable() {
-        image.color= Color.WHITE
+        image.color = BaseScreen.skinStrings.getInkColor("WorldScreen/UnitTable") ?: Color.WHITE  // reads on the panel
         touchable=Touchable.enabled
     }
 

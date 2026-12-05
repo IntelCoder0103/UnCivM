@@ -31,7 +31,7 @@ class WrappableLabel(
             val style = LabelStyle(this.style)
             style.fontColor = fontColor
             if (fontSize != Constants.defaultFontSize) {
-                style.font = Fonts.font
+                style.font = Fonts.fontForSize(fontSize)
                 setFontScale(fontSize / Fonts.ORIGINAL_FONT_SIZE)
             }
             setStyle(style)

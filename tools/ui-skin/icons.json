@@ -1,0 +1,822 @@
+{
+ "batches": [
+  [
+   {
+    "folder": "StatIcons",
+    "name": "Food",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Gold",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Science",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Production",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Culture",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Happiness",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Population",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Strength",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Fortify",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Sleep",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Explore",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Upgrade",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "FoundCity",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "NextTurn",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Settings",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Diplomacy",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "StatIcons",
+    "name": "Acquire",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "CityConnection",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Faith",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "InterceptRange",
+    "role": "white"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Malcontent",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Movement",
+    "role": "white"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Range",
+    "role": "white"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "RangedStrength",
+    "role": "white"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "ReligiousStrength",
+    "role": "white"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Resistance",
+    "role": "colour"
+   },
+   {
+    "folder": "StatIcons",
+    "name": "Specialist",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "AddInCapital",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "AirSweep",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Automate",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "ConductTradeMission",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "UnitActionIcons",
+    "name": "ConstructImprovement",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "DisbandUnit",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "EnhanceReligion",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Escort",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "FortifyUntilHealed",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "FoundReligion",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Guard",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "HideMore",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "HurryConstruction",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "HurryPolicy",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "HurryResearch",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "MoveTo",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Paradrop",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Pillage",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Present",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "UnitActionIcons",
+    "name": "Promote",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "RemoveHeresy",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Repair",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "RoadConnection",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "SetUp",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "ShowMore",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Skip",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Star",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "StartGoldenAge",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Stop",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "StopEscort",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "StopMove",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Swap",
+    "role": "white"
+   },
+   {
+    "folder": "UnitActionIcons",
+    "name": "Transform",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "Bobot",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "NotificationIcons",
+    "name": "DollarSign",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "EnhanceReligion",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "FoundPantheon",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "FoundReligion",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "Loading",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "MoveAutomatedUnits",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "MoveSpies",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "NextUnit",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "PickConstruction",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "PickPolicy",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "PickTech",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "ReformReligion",
+    "role": "colour"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "RobotArm",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "RobotHeadRect",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "RobotHeadSquare",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "NotificationIcons",
+    "name": "ServerRack",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "Working",
+    "role": "white"
+   },
+   {
+    "folder": "NotificationIcons",
+    "name": "WorldCongressVote",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Aircraft",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ArrowLeft",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ArrowRight",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "BackArrow",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Banner",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Blockade",
+    "role": "colour"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Capital",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Chat",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Checkmark",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Cities",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "CityState",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "CityStatus",
+    "role": "colour"
+   }
+  ],
+  [
+   {
+    "folder": "OtherIcons",
+    "name": "Close",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ContextMenuAvailableA",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ContextMenuAvailableD",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "CrosshairB",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "DiplomacyW",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Espionage",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "EspionageTutorial",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ExclamationMark",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Fire",
+    "role": "colour"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ForwardArrow",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "HiddenTutorialTask",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Hideout",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Improvements",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Increase",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Keyboard",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "OtherIcons",
+    "name": "Link",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Load",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "LockSmall",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "MapEditor",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "MenuIcon",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Mods",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "ModUpdate",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Multiplayer",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Nations",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "NationSwap",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "New",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Notifications",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Options",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Pause",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Pencil",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "OtherIcons",
+    "name": "Personality",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Policies",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Politics",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Puppet",
+    "role": "colour"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Quest",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Question",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Quickstart",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Reduce",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Resources",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Resume",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Scenarios",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Score",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Search",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "SecretOptions",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Send",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "OtherIcons",
+    "name": "Shield",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Speaker",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Spy",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Spy_White",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Terrains",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Timer",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Turn right",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Tyrannosaurus",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Undo",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "UnitNameGroups",
+    "role": "white"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "WLTKD",
+    "role": "colour"
+   },
+   {
+    "folder": "OtherIcons",
+    "name": "Wonders",
+    "role": "white"
+   }
+  ],
+  [
+   {
+    "folder": "EmojiIcons",
+    "name": "Death",
+    "role": "white"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Great Artist",
+    "role": "colour"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Great Engineer",
+    "role": "colour"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Great General",
+    "role": "colour"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Great Merchant",
+    "role": "colour"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Great Scientist",
+    "role": "colour"
+   },
+   {
+    "folder": "EmojiIcons",
+    "name": "Turn",
+    "role": "white"
+   }
+  ]
+ ],
+ "copies": {
+  "OtherIcons/AirSweep": "UnitActionIcons/AirSweep",
+  "OtherIcons/DisbandUnit": "UnitActionIcons/DisbandUnit",
+  "OtherIcons/Loading": "NotificationIcons/Loading",
+  "OtherIcons/Pillage": "UnitActionIcons/Pillage",
+  "OtherIcons/Present": "UnitActionIcons/Present",
+  "OtherIcons/Remove Heresy": "UnitActionIcons/RemoveHeresy",
+  "OtherIcons/Skip": "UnitActionIcons/Skip",
+  "OtherIcons/Sleep": "UnitActionIcons/Sleep",
+  "OtherIcons/Star": "UnitActionIcons/Star",
+  "OtherIcons/Stop": "UnitActionIcons/Stop",
+  "OtherIcons/Swap": "UnitActionIcons/Swap",
+  "EmojiIcons/Automate": "UnitActionIcons/Automate",
+  "EmojiIcons/Culture": "StatIcons/Culture",
+  "EmojiIcons/Faith": "StatIcons/Faith",
+  "EmojiIcons/Food": "StatIcons/Food",
+  "EmojiIcons/Gold": "StatIcons/Gold",
+  "EmojiIcons/Happiness": "StatIcons/Happiness",
+  "EmojiIcons/Production": "StatIcons/Production",
+  "EmojiIcons/Science": "StatIcons/Science"
+ }
+}

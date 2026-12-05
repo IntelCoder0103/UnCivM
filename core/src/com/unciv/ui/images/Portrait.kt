@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.scenes.scene2d.utils.Layout
 import com.badlogic.gdx.utils.Align
 import com.unciv.models.ruleset.Ruleset
@@ -15,7 +16,11 @@ import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.components.extensions.darken
+import com.unciv.ui.components.HasOwnBackground
 import com.unciv.ui.components.extensions.surroundWithCircle
+import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.components.widgets.IconCircleGroup
+import com.unciv.ui.components.widgets.RingImage
 import com.unciv.ui.components.extensions.toGroup
 import com.unciv.ui.components.extensions.toLabel
 
@@ -30,7 +35,7 @@ import com.unciv.ui.components.extensions.toLabel
  *  - It sets its own [size] but **paints outside these bounds** - by [borderSize].
  *  - Typically, if you want one in a Table Cell, add an extra [borderSize] padding to avoid surprises.
  */
-open class Portrait(val type: Type, val imageName: String, val size: Float, val borderSize: Float = 2f) : Group() {
+open class Portrait(val type: Type, val imageName: String, val size: Float, val borderSize: Float = 2f) : Group(), HasOwnBackground {
 
     enum class Type(val directory: String) {
         Unit("Unit"),
@@ -50,6 +55,12 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
     val ruleset: Ruleset = ImageGetter.ruleset
 
     var isPortrait = false
+
+    /** The skin's bronze ring over the outer circle (see [wantsRing]); hidden for font icons by [hideRing] */
+    private var ring: Image? = null
+
+    /** False for a redrawn full-colour icon, which stands on its own at full size (see [wantsDisc]) */
+    private var hasDisc = true
 
     val pathPortrait = "${type.directory}Portraits/$imageName"
     val pathPortraitFallback by lazy { "${type.directory}Portraits/Fallback" }
@@ -79,7 +90,39 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
         image.center(this)
 
         this.addActor(background)
+        addRing()
         this.addActor(image)
+    }
+
+    private fun addRing() {
+        val hasUnitFrame = isPortrait && ImageGetter.imageExists("${type.directory}Portraits/Background")
+        if (!hasDisc) return
+        if (!wantsRing(size, hasUnitFrame, getDefaultOuterBackgroundTint() == Color.BLACK)) return
+        val (_, ringDrawable) = IconCircleGroup.ringFor(size) { path ->
+            if (!BaseScreen.hasSkin) null
+            else BaseScreen.skinStrings.getUiImageLocation(path)?.let { ImageGetter.getDrawable(it) }
+        } ?: return
+        ring = RingImage(ringDrawable, background).apply {
+            setSize(this@Portrait.size + borderSize, this@Portrait.size + borderSize)
+            center(this@Portrait)
+            this@Portrait.addActor(this)
+        }
+    }
+
+    /** Font icons are drawn small inside text, where a ring would only blur them */
+    fun hideRing() { ring?.isVisible = false }
+
+    companion object {
+        private const val minRingSize = 24f
+
+        /** A ring on a portrait of [size] that has no frame of its own ([hasUnitFrame]) and whose border carries no
+         *  meaning (the default black, not a tech colour or the red of an unavailable wonder) */
+        fun wantsRing(size: Float, hasUnitFrame: Boolean, borderIsDefault: Boolean) =
+            size >= minRingSize && !hasUnitFrame && borderIsDefault
+
+        /** Today's flat glyphs need a disc behind them to be seen; the redrawn metal icons do not, and are bigger
+         *  without one (owner, 2026-12-04) */
+        fun wantsDisc(drawable: Drawable?) = drawable !is FullColourDrawable
     }
 
     /** Inner image */
@@ -109,6 +152,10 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
             val ratioH = image.height / backgroundImage.height
             image.setSize((size + borderSize)*ratioW, (size + borderSize)*ratioH)
             return backgroundImage.toGroup(size + borderSize)
+        } else if (!wantsDisc(image.drawable)) {
+            hasDisc = false
+            image.setSize(size + borderSize, size + borderSize)
+            return Group().apply { isTransform = false; setSize(size + borderSize, size + borderSize) }
         } else {
             image.setSize(size*0.75f, size*0.75f)
 

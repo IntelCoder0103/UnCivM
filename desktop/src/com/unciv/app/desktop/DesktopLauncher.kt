@@ -96,6 +96,7 @@ internal object DesktopLauncher {
 
         // Setup Desktop font
         Fonts.fontImplementation = DesktopFont()
+        Fonts.titleFontImplementation = DesktopFont()
 
         // Setup Desktop saver-loader
         UncivFiles.saverLoader = if (LinuxX11SaverLoader.isRequired()) LinuxX11SaverLoader() else DesktopSaverLoader()

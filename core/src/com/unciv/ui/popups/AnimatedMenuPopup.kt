@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.UncivGame
 import com.unciv.models.metadata.GameSettings.LongPressIndicatorSetting
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.SmallButtonStyle
 import com.unciv.ui.components.UncivTooltip
 import com.unciv.ui.components.UncivTooltip.Companion.getEdgePoint
@@ -122,6 +123,7 @@ open class AnimatedMenuPopup private constructor (stage: Stage) : Popup(stage, S
     open fun createContentTable(): Table? = Table().apply {
         defaults().pad(5f, 15f, 5f, 15f).growX()
         background = BaseScreen.skinStrings.getUiBackground("General/AnimatedMenu", BaseScreen.skinStrings.roundedEdgeRectangleShape, Color.DARK_GRAY)
+        setInkFor("General/AnimatedMenu")
     }
 
     /**

@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Container
 import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.logic.civilization.Civilization
@@ -19,6 +20,7 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.ClickableCircle
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
@@ -74,6 +76,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     private val leftFiller: BackgroundActor
     private val rightFiller: BackgroundActor
     private var baseHeight = 0f
+    private val statsBackground: Drawable?
+    private val statsOnlyBackground: Drawable?
 
     companion object {
         /** When the "fillers" are used, this is added to the required height, alleviating the "gap" problem a little. */
@@ -88,8 +92,14 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         setRound(false) // Prevent Table from doing internal rounding which would provoke gaps
 
         val backColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
-        statsTable.background = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/StatsTable", tintColor = backColor)
+        statsBackground = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/StatsTable", tintColor = backColor)
+        // The stats row alone, while there are no resources to show: a skin may frame it as the whole bar
+        statsOnlyBackground = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/StatsTableOnly", tintColor = backColor)
         resourceTable.background = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/ResourceTable", tintColor = backColor)
+        // A skin may make the bar light paper: then its text takes the ink. The civ's name sits on the stats row
+        statsTable.setInkFor("WorldScreen/TopBar/StatsTable")
+        resourceTable.setInkFor("WorldScreen/TopBar/ResourceTable")
+        selectedCivTable.setInkFor("WorldScreen/TopBar/StatsTable")
 
         val leftFillerBG = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/LeftAttachment", BaseScreen.skinStrings.roundedEdgeRectangleShape, backColor)
         leftFiller = BackgroundActor(leftFillerBG, Align.topLeft)
@@ -113,7 +123,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     private fun updateLayout() {
         val targetWidth = stage.width
         val statsWidth = statsTable.prefWidth
-        val resourceWidth = resourceTable.prefWidth
+        val showResources = resourceTable.hasResources
+        val resourceWidth = if (showResources) resourceTable.prefWidth else 0f
         val overviewWidth = overviewButton.minWidth
         val overviewHeight = overviewButton.minHeight
         val selectedCivWidth = selectedCivTable.minWidth
@@ -126,12 +137,13 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         clear()
         // Without the explicit cell width, a 'stats' line wider than the stage can force the Table to
         // misbehave and place the filler actors out of bounds, even if Table.width is correct.
+        statsTable.background = if (showResources) statsBackground else statsOnlyBackground
         add(statsTable).colspan(3).growX().width(targetWidth).row()
         // Probability of a too-wide resources line is low in Vanilla, but mods may have lots more...
-        add(resourceTable).colspan(3).growX().width(targetWidth).row()
+        if (showResources) add(resourceTable).colspan(3).growX().width(targetWidth).row()
         layout()  // force rowHeight calculation - validate is not enough - Table quirks
         val statsRowHeight = getRowHeight(0)
-        baseHeight = statsRowHeight + getRowHeight(1)
+        baseHeight = statsRowHeight + if (showResources) getRowHeight(1) else 0f
 
         fun addFillers(fillerHeight: Float) {
             add(leftFiller).size(selectedCivWidth, fillerHeight + gapFillingExtraHeight)
@@ -214,6 +226,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             pad(10f)
 
             menuButton.touchable = Touchable.disabled
+            // The white menu icon would vanish on a light paper bar: there it takes the ink
+            BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")?.let { menuButton.color = it }
             menuButtonWrapper.size(Constants.headingFontSize * 1.5f)
             menuButtonWrapper.center()
             menuButtonHitArea.onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }

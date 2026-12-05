@@ -65,10 +65,7 @@ class NextTurnButton(
         label.setText(nextTurnAction.getText(worldScreen).tr())
         label.color = nextTurnAction.color
         if (nextTurnAction.icon != null && ImageGetter.imageExists(nextTurnAction.icon!!))
-            iconCell.setActor(ImageGetter.getImage(nextTurnAction.icon).apply {
-                setSize(30f)
-                color = nextTurnAction.color
-            })
+            setIcon(ImageGetter.getImage(nextTurnAction.icon), 30f, nextTurnAction.color)
         else
             iconCell.clearActor()
 

@@ -8,7 +8,9 @@ import com.unciv.models.translations.tr
 class FontFamilyData(
     val localName: String,
     val invariantName: String = localName,
-    val filePath: String? = null
+    val filePath: String? = null,
+    /** A font file in the game's assets (a skin's font); worked out at runtime, never saved in the settings */
+    @Transient val assetPath: String? = null
 ) {
 
     @Suppress("unused") // For serialization

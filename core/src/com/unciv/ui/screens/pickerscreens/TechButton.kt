@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.logic.civilization.managers.TechManager
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions
@@ -97,6 +98,12 @@ class TechButton(
     fun setButtonColor(color: Color) {
         backgroundImage.color = color
         pack()
+    }
+
+    /** A skin's own art for the whole button, frame included, in place of the border and the tinted fill */
+    fun setButtonBackground(art: Drawable) {
+        background = art
+        backgroundImage.isVisible = false
     }
 
     private fun addTechEnabledIcons(techName: String, rightSide: Table) {

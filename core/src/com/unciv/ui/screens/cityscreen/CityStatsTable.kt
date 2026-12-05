@@ -25,6 +25,7 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.components.widgets.ExpanderTab
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.view.CityView
@@ -73,6 +74,7 @@ class CityStatsTable(private val cityScreen: CityScreen) : Table() {
             "CityScreen/CityStatsTable/InnerTable",
             tintColor = ImageGetter.CHARCOAL.cpy().apply { a = 0.8f }
         )
+        expander.setInkFor("CityScreen/CityStatsTable/InnerTable")
         expander.header.background = null // Make header transparent
         /** Without this, the expander will keep initial header height, even when the
          *  row count of miniStatsTable changes when opening/closing in portrait mode */

@@ -190,10 +190,12 @@ abstract class BaseScreen : Screen {
 
         lateinit var skin: Skin
         lateinit var skinStrings: SkinStrings
+        /** Whether [setSkin] has run - false in tests that build widgets without a skin */
+        val hasSkin get() = ::skinStrings.isInitialized
 
         fun setSkin() {
-            Fonts.resetFont()
             skinStrings = SkinStrings()
+            Fonts.resetFont(skinStrings.skinConfig)
             skin = Skin().apply {
                 add("default-clear", clearColor, Color::class.java)
                 add("Nativefont", Fonts.font, BitmapFont::class.java)
@@ -207,7 +209,10 @@ abstract class BaseScreen : Screen {
                 add("Select-box-pressed", skinStrings.getUiBackground("", skinStrings.selectBoxPressedShape), Drawable::class.java)
                 add("Checkbox", skinStrings.getUiBackground("", skinStrings.checkboxShape), Drawable::class.java)
                 add("Checkbox-pressed", skinStrings.getUiBackground("", skinStrings.checkboxPressedShape), Drawable::class.java)
-                load(Gdx.files.internal("Skin.json"))
+                val skinFile = Gdx.files.internal("Skin.json")
+                val skinJson = skinFile.readString()
+                val withColours = SkinWidgetStyles.withSkinColors(skinJson, skinStrings.skinConfig.skinColors)
+                load(if (withColours === skinJson) skinFile else SkinWidgetStyles.TextFileHandle(skinFile, withColours))
             }
             skin.get(TextButton.TextButtonStyle::class.java).font = Fonts.font
             skin.get(CheckBox.CheckBoxStyle::class.java).apply {
@@ -223,6 +228,7 @@ abstract class BaseScreen : Screen {
                 font = Fonts.font
                 listStyle.font = Fonts.font
             }
+            SkinWidgetStyles.apply(skin, skinStrings::getUiStateImage, skinStrings::getUIFontColor)
             clearColor = skinStrings.skinConfig.clearColor
         }
     }

@@ -37,7 +37,7 @@ class DetailedStatsPopup(
     private var onlyWithStat: Stat? = null
     private var isDetailed: Boolean = false
 
-    private val colorTotal: Color = Color.BLUE.brighten(0.5f)
+    private val colorTotal: Color = BaseScreen.skinStrings.getUIColor("CityScreen/DetailedStatsPopup/Total", Color.BLUE.brighten(0.5f))
     private val colorSelector: Color = Color.GREEN.darken(0.5f)
 
     private val settings get() = cityScreen.game.settings

@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.bottombar
 
+import com.unciv.ui.components.setInkFor
 import com.unciv.view.getNukeBlastRadius
 import com.unciv.view.isCivilian
 import com.unciv.view.isNuclearWeapon
@@ -44,17 +45,19 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class BattleTable(val worldScreen: WorldScreen) : Table() {
+    /** A skin's own art is the whole panel, frame and padding included: no white border or padding of our own */
+    private val hasSkinArt = BaseScreen.skinStrings.hasFramedArt(backgroundPath)
 
     init {
         isVisible = false
         skin = BaseScreen.skin
         background = BaseScreen.skinStrings.getUiBackground(
-            "WorldScreen/BattleTable",
+            "WorldScreen/BattleTable",  // a literal, for the modder docs' slot table (= backgroundPath)
             tintColor = BaseScreen.skinStrings.skinConfig.baseColor.apply { a = 0.8f }
         )
 
         defaults().pad(5f)
-        pad(5f)
+        if (!hasSkinArt) pad(5f)
         touchable = Touchable.enabled
     }
 
@@ -106,7 +109,8 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
             validate()
         }
 
-        addBorderAllowOpacity(2f, Color.WHITE)
+        if (!hasSkinArt) addBorderAllowOpacity(2f, Color.WHITE)
+        setInkFor(backgroundPath)  // after the content: clearing it drops the ink
         addRoundCloseButton(this) {
             isVisible = false
         }
@@ -473,5 +477,9 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         }
 
         add(attackButton).colspan(2)
+    }
+
+    private companion object {
+        const val backgroundPath = "WorldScreen/BattleTable"
     }
 }

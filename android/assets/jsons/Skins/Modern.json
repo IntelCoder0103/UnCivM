@@ -1,0 +1,1308 @@
+{
+    "fallbackSkin": "Minimal",
+    "ninePatchScale": 0.5,
+    "clearColor": {
+        "r": 0.1255,
+        "g": 0.0941,
+        "b": 0.0706,
+        "a": 1.0
+    },
+    "baseColor": {
+        "r": 0.3059,
+        "g": 0.2196,
+        "b": 0.149,
+        "a": 0.902
+    },
+    "font": "fonts/AlegreyaSans-Medium.ttf",
+    "titleFont": "fonts/AlegreyaSC-Bold.ttf",
+    "skinColors": {
+        "color": {
+            "r": 0.4078,
+            "g": 0.2745,
+            "b": 0.1647,
+            "a": 1.0
+        },
+        "pressed": {
+            "r": 0.2902,
+            "g": 0.1961,
+            "b": 0.1176,
+            "a": 1.0
+        },
+        "highlight": {
+            "r": 0.5882,
+            "g": 0.4235,
+            "b": 0.2353,
+            "a": 1.0
+        },
+        "disabled": {
+            "r": 0.3451,
+            "g": 0.3137,
+            "b": 0.2824,
+            "a": 1.0
+        },
+        "selection": {
+            "r": 0.502,
+            "g": 0.3373,
+            "b": 0.1412,
+            "a": 1.0
+        },
+        "promotion-default": {
+            "r": 0.1569,
+            "g": 0.1176,
+            "b": 0.0863,
+            "a": 1.0
+        },
+        "promotion-selected": {
+            "r": 0.5412,
+            "g": 0.3765,
+            "b": 0.1961,
+            "a": 1.0
+        },
+        "promotion-path": {
+            "r": 0.3765,
+            "g": 0.251,
+            "b": 0.149,
+            "a": 1.0
+        },
+        "promotion-prerequisite": {
+            "r": 0.4392,
+            "g": 0.3294,
+            "b": 0.2275,
+            "a": 1.0
+        },
+        "promotion-pickable": {
+            "r": 0.1333,
+            "g": 0.3294,
+            "b": 0.1882,
+            "a": 1.0
+        },
+        "icon-disc": {
+            "r": 0.3137,
+            "g": 0.2235,
+            "b": 0.1412,
+            "a": 1.0
+        },
+        "icon-symbol": {
+            "r": 0.9804,
+            "g": 0.9255,
+            "b": 0.8392,
+            "a": 1.0
+        }
+    },
+    "paperColor": {
+        "r": 0.9098,
+        "g": 0.7922,
+        "b": 0.6314,
+        "a": 1.0
+    },
+    "skinVariants": {
+        "General/Button": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/ButtonHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonPressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.6902,
+                "g": 0.651,
+                "b": 0.5961,
+                "a": 1.0
+            }
+        },
+        "General/SmallButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/SmallButtonHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/SmallButtonPressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/SmallButtonDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.6902,
+                "g": 0.651,
+                "b": 0.5961,
+                "a": 1.0
+            }
+        },
+        "General/ButtonPositive": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/ButtonPositiveHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonPositivePressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonPositiveDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.6902,
+                "g": 0.651,
+                "b": 0.5961,
+                "a": 1.0
+            }
+        },
+        "General/ButtonNegative": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/ButtonNegativeHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonNegativePressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonNegativeDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.6902,
+                "g": 0.651,
+                "b": 0.5961,
+                "a": 1.0
+            }
+        },
+        "General/ButtonGold": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2275,
+                "g": 0.149,
+                "b": 0.0392,
+                "a": 1.0
+            }
+        },
+        "General/ButtonGoldHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2275,
+                "g": 0.149,
+                "b": 0.0392,
+                "a": 1.0
+            }
+        },
+        "General/ButtonGoldPressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2275,
+                "g": 0.149,
+                "b": 0.0392,
+                "a": 1.0
+            }
+        },
+        "General/ButtonGoldDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.3765,
+                "g": 0.3451,
+                "b": 0.2902,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSilver": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.1333,
+                "g": 0.1569,
+                "b": 0.1804,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSilverHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.1333,
+                "g": 0.1569,
+                "b": 0.1804,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSilverPressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.1333,
+                "g": 0.1569,
+                "b": 0.1804,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSilverDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.3608,
+                "g": 0.3765,
+                "b": 0.3922,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSteel": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSteelHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSteelPressed": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/ButtonSteelDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.6902,
+                "g": 0.651,
+                "b": 0.5961,
+                "a": 1.0
+            }
+        },
+        "General/CheckBox": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/CheckBoxChecked": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/CheckBoxDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/CheckBoxCheckedDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SelectBox": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SelectBoxHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SelectBoxOpen": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SelectBoxDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SliderTrack": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SliderFill": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SliderKnob": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/SliderKnobHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/ScrollKnob": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/TextField": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/TextFieldFocus": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/TextFieldDisabled": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/ListSelection": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/ListBackground": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/ListFill": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/Tab": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "General/TabHover": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 1.0,
+                "g": 0.902,
+                "b": 0.6745,
+                "a": 1.0
+            }
+        },
+        "General/TabSelected": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2588,
+                "g": 0.1725,
+                "b": 0.1098,
+                "a": 1.0
+            }
+        },
+        "General/Popup/InnerTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "General/AnimatedMenu": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "MainMenuScreen/MenuButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "MainMenuScreen/Version": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "General/KeyCapturingButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "CivilopediaScreen/EntryPane": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "paper": "General/Paper",
+            "vignette": "General/PaperVignette",
+            "ornament": "General/Paper"
+        },
+        "PickerScreen/Description": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "paper": "General/Paper",
+            "vignette": "General/PaperVignette"
+        },
+        "CityScreen/ConstructionInfoTable/SelectedConstructionTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "paper": "General/Paper",
+            "vignette": "General/PaperVignette"
+        },
+        "OverviewScreen/ReligionOverviewTab/BeliefDescription": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "paper": "General/Paper",
+            "vignette": "General/PaperVignette"
+        },
+        "CivilopediaScreen/EntryButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "CivilopediaScreen/EntryButtonSelected": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TopBar/StatsTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TopBar/ResourceTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TopBar/StatsTableOnly": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TopBar/LeftAttachment": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TopBar/RightAttachment": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/PickTechButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/TutorialTaskTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/UnitTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        },
+        "WorldScreen/BattleTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        },
+        "WorldScreen/TileInfoTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/Minimap/Border": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "CityScreen/CityConstructionTable/ConstructionsQueueTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        },
+        "CityScreen/CityConstructionTable/AvailableConstructionsTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        },
+        "CityScreen/CityConstructionTable/QueueEntry": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "CityScreen/CityConstructionTable/QueueEntrySelected": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "CityScreen/CityConstructionTable/PickConstructionButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "CityScreen/CityConstructionTable/PickConstructionButtonSelected": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "CityScreen/CityConstructionTable/Header": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        },
+        "CityScreen/CityStatsTable/InnerTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "CityScreen/CityScreenTileTable/InnerTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "NewGameScreen/NationTable/RightInnerTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "General/ExpanderTab": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/Tooltip": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            }
+        },
+        "General/Popup/Background": {
+            "tint": {
+                "r": 0.0941,
+                "g": 0.0549,
+                "b": 0.0314,
+                "a": 0.502
+            }
+        },
+        "WorldScreen/TileInfoTableBorder": {
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+            }
+        },
+        "CityScreen/CityStatsTable/Background": {
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+            }
+        },
+        "CityScreen/CityScreenTileTable/Background": {
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+            }
+        },
+        "CityScreen/ConstructionInfoTable/Background": {
+            "tint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGPickable": {
+            "tint": {
+                "r": 0.3765,
+                "g": 0.251,
+                "b": 0.149,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGPickableSelected": {
+            "tint": {
+                "r": 0.5412,
+                "g": 0.3765,
+                "b": 0.1961,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGNotPickable": {
+            "tint": {
+                "r": 0.1333,
+                "g": 0.102,
+                "b": 0.0784,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGNotPickableSelected": {
+            "tint": {
+                "r": 0.2353,
+                "g": 0.1804,
+                "b": 0.1412,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGAdopted": {
+            "tint": {
+                "r": 0.2745,
+                "g": 0.2039,
+                "b": 0.0706,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/ButtonBGAdoptedSelected": {
+            "tint": {
+                "r": 0.3843,
+                "g": 0.2824,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/BranchBGNotAdopted": {
+            "tint": {
+                "r": 0.1804,
+                "g": 0.1294,
+                "b": 0.0902,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/BranchBGAdopted": {
+            "tint": {
+                "r": 0.251,
+                "g": 0.1961,
+                "b": 0.0784,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/Colors/BranchHeaderBG": {
+            "tint": {
+                "r": 0.4078,
+                "g": 0.2745,
+                "b": 0.1647,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/PolicyBranchBackgroundBorder": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/PolicyBranchHeaderBorder": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/PolicyButtonBorder": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        },
+        "PolicyScreen/PolicyBranchAdoptButtonBorder": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        },
+        "PromotionScreen/PromotionButtonBorder": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        },
+        "CityScreen/DetailedStatsPopup/Total": {
+            "tint": {
+                "r": 0.4078,
+                "g": 0.2745,
+                "b": 0.1647,
+                "a": 1.0
+            }
+        },
+        "WorldScreen/Notification/CategoryLine": {
+            "tint": {
+                "r": 0.5882,
+                "g": 0.4235,
+                "b": 0.2353,
+                "a": 1.0
+            }
+        }
+    }
+}

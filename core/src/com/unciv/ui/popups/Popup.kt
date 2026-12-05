@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.logic.event.EventBus
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
@@ -33,6 +34,7 @@ import com.unciv.ui.components.input.KeyboardBindings
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.widgets.AutoScrollPane
+import com.unciv.ui.screens.basescreen.SkinWidgetStyles
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.UncivStage
 
@@ -140,6 +142,7 @@ open class Popup(
             "General/Popup/InnerTable",
             tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
         )
+        innerTable.setInkFor("General/Popup/InnerTable")
         innerTable.touchable = Touchable.enabled
 
         fun wrapInScrollPane(table: Table) = AutoScrollPane(table, BaseScreen.skin)
@@ -198,6 +201,7 @@ open class Popup(
      * closed. Use [force] = true if you want to open this popup above the other one anyway.
      */
     fun open(force: Boolean = false) {
+        SkinWidgetStyles.keepInsideFrame(innerTable)  // content stays inside a skin's window frame
         stageToShowOn.addActor(this)
         recalculateInnerTableMaxHeight()
         innerTable.pack()

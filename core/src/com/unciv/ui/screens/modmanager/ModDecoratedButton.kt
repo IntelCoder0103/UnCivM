@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.modmanager
 
+import com.unciv.ui.screens.basescreen.highlightPositive
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
@@ -54,6 +55,12 @@ internal class ModDecoratedButton(private var modInfo: ModUIData) : Table() {
 
     fun setText(text: String) = textButton.setText(text)
     override fun setColor(color: Color) { textButton.color = color }
+
+    /** Shows this mod as the one selected ([on]) or not: the skin's positive button, or blue for skins without one */
+    fun setSelected(on: Boolean) {
+        textButton.color = Color.WHITE  // drops a "same mod in the other list" tint
+        textButton.highlightPositive(Color.BLUE, on)
+    }
     override fun getColor(): Color = textButton.color
 
     fun updateUIData(newModUIData: ModUIData) {

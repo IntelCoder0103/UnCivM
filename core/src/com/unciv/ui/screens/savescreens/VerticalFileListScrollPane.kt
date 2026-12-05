@@ -1,8 +1,8 @@
 package com.unciv.ui.screens.savescreens
 
+import com.unciv.ui.screens.basescreen.highlightPositive
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.files.FileHandle
-import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.unciv.logic.files.UncivFiles
@@ -131,7 +131,7 @@ open class VerticalFileListScrollPane(
             if (saveGameFile == previouslySelected) { // keep the highlight, without re-firing onChange
                 selectedIndex = index
                 selectedButton = button
-                button.color = Color.GREEN
+                button.highlightPositive()
             }
         }
     }
@@ -140,8 +140,8 @@ open class VerticalFileListScrollPane(
     private fun selectExistingSave(button: FileHandleButton) = selectExistingSave(button.index, button)
     private fun selectExistingSave(index: Int, button: FileHandleButton) {
         selectedIndex = index
-        selectedButton?.color = Color.WHITE
-        button.color = Color.GREEN
+        selectedButton?.highlightPositive(on = false)
+        button.highlightPositive()
         selectedButton = button
 
         onChangeListener?.invoke(button.file)

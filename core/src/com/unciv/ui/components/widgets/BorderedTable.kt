@@ -24,7 +24,8 @@ open class BorderedTable(
      */
 
     var bgColor: Color = ImageGetter.CHARCOAL
-    var bgBorderColor: Color = Color.WHITE
+    /** White, unless the skin colours `<path>Border` (Modern: bronze) */
+    var bgBorderColor: Color = borderColorFor(path) { p, default -> BaseScreen.skinStrings.getUIColor(p, default) }
 
     var borderSize: Float = 5f
     var borderOnTop: Boolean = false
@@ -62,4 +63,9 @@ open class BorderedTable(
         }
     }
 
+
+    companion object {
+        /** The border colour for [path]: the skin's colour for `<path>Border` ([uiColor], given a default), else white */
+        fun borderColorFor(path: String, uiColor: (String, Color) -> Color): Color = uiColor(path + "Border", Color.WHITE)
+    }
 }

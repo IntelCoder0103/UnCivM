@@ -59,7 +59,7 @@ class ColorMarkupLabel private constructor(
         if (fontSize != Constants.defaultFontSize) {
             val labelStyle = LabelStyle(style) // clone otherwise all default-styled Labels affected
             style = labelStyle
-            style.font = Fonts.font
+            style.font = Fonts.fontForSize(fontSize)
             setFontScale(fontSize / Fonts.ORIGINAL_FONT_SIZE)
         }
     }

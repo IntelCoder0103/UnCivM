@@ -40,6 +40,7 @@ import com.unciv.ui.components.input.VirtualMouseButtonKeys
 import com.unciv.ui.components.input.onChange
 import com.unciv.ui.components.widgets.IconCircleButton
 import com.unciv.ui.components.widgets.IconCircleGroup
+import com.unciv.ui.components.widgets.SeparatorImage
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.images.Portrait
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -225,9 +226,9 @@ fun Group.addBorderAllowOpacity(size: Float, color: Color): Group {
 
 
 /** get background Image for a new separator */
-private fun getSeparatorImage(color: Color) = Image(ImageGetter.getWhiteDotDrawable().tint(
+private fun getSeparatorImage(color: Color): Image = SeparatorImage(ImageGetter.getWhiteDotDrawable(),
     if (color.a != 0f) color else BaseScreen.skin.getColor("color") //0x334d80
-))
+)
 
 /**
  * Create a horizontal separator as an empty Container with a colored background.
@@ -325,7 +326,9 @@ fun addRoundCloseButton(
     action: () -> Unit
 ): Group {
     val size = 30f
-    val button = getCloseButton(size, size - 15f, Color.CLEAR, Color.RED, action = action)
+    val button = if (BaseScreen.skinStrings.getUiImageLocation(IconCircleButton.closePlate) != null)
+        getCloseButton(size + 4f, size - 15f, action = action)  // the skin's plate is the whole button
+    else getCloseButton(size, size - 15f, Color.CLEAR, Color.RED, action = action)
         .surroundWithCircle(size, false, BaseScreen.clearColor)
         .surroundWithCircle(size + 4f, false, Color.WHITE)
     parent.addActor(button)
@@ -349,7 +352,7 @@ fun String.toLabel(fontColor: Color = Color.WHITE,
     if (fontColor != Color.WHITE || fontSize != Constants.defaultFontSize) { // if we want the default we don't need to create another style
         labelStyle = Label.LabelStyle(labelStyle) // clone this to another
         labelStyle.fontColor = fontColor
-        if (fontSize != Constants.defaultFontSize) labelStyle.font = Fonts.font
+        if (fontSize != Constants.defaultFontSize) labelStyle.font = Fonts.fontForSize(fontSize)
     }
     val translatedText = this.tr(hideIcons) 
     return Label(translatedText, labelStyle).apply {
@@ -383,7 +386,7 @@ fun Label.setFontColor(color: Color): Label {
 /** Sets the font size on a [Label] and returns it to allow chaining */
 fun Label.setFontSize(size: Int): Label {
     style = Label.LabelStyle(style)
-    style.font = Fonts.font
+    style.font = Fonts.fontForSize(size)
     @Suppress("UsePropertyAccessSyntax") setStyle(style)
     setFontScale(size / Fonts.ORIGINAL_FONT_SIZE)
     return this

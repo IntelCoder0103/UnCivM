@@ -28,6 +28,7 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.IconTextButton
+import com.unciv.ui.screens.basescreen.SkinWidgetStyles
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.basescreen.BaseScreen
 
@@ -145,6 +146,11 @@ open class TabbedPager(
 
         val button = IconTextButton(caption, icon, pager.headerFontSize, pager.headerFontColor).apply {
             name = caption // enable finding pages by untranslated caption without needing our own field
+            SkinWidgetStyles.tabStyle(selected = false)?.let {
+                style = it
+                SkinWidgetStyles.padForArt(this, it.up)  // the text clears the tab's frame
+            }
+            SkinWidgetStyles.tabTextColor(selected = false)?.let { setTabTextColor(it) }
             if (icon != null) {
                 if (iconSize != 0f)
                     iconCell.size(iconSize)
@@ -370,6 +376,8 @@ open class TabbedPager(
             val page = pages[activePage]
             (page.content as? IPageExtensions)?.deactivated(activePage, page.caption, this)
             page.button.color = Color.WHITE
+            SkinWidgetStyles.tabStyle(selected = false)?.let { page.button.style = it }
+            SkinWidgetStyles.tabTextColor(selected = false)?.let { page.button.setTabTextColor(it) }
             fixedContentScroll.actor = null
             page.scrollX = contentScroll.scrollX
             page.scrollY = contentScroll.scrollY
@@ -380,7 +388,10 @@ open class TabbedPager(
 
         if (index != -1) {
             val page = pages[index]
-            page.button.color = highlightColor
+            val selectedTab = SkinWidgetStyles.tabStyle(selected = true)
+            if (selectedTab == null) page.button.color = highlightColor
+            else page.button.style = selectedTab
+            SkinWidgetStyles.tabTextColor(selected = true)?.let { page.button.setTabTextColor(it) }
 
             if (page.scrollAlign != 0) {
                 if (Align.isCenterHorizontal(page.scrollAlign))
@@ -707,4 +718,10 @@ open class TabbedPager(
 
     //endregion
 
+}
+
+/** The skin's tab text colour on the caption, and on the icon if it is a white glyph (coloured icons keep theirs) */
+private fun IconTextButton.setTabTextColor(color: Color) {
+    label.color = color
+    if (SkinWidgetStyles.isGlyphIcon(icon)) icon!!.color = color
 }

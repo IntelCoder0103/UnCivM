@@ -6,6 +6,7 @@ import com.unciv.UncivGame
 import com.unciv.models.ruleset.Event
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.darken
+import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
@@ -36,6 +37,7 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
     init {
         background = BaseScreen.skinStrings.getUiBackground("WorldScreen/TutorialTaskTable",
             tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f))
+        setInkFor("WorldScreen/TutorialTaskTable")  // a skin may make the card light paper: its text takes the ink
         // Once, here: onClick appends to the actions of this actor instead of replacing them, so an
         // update registering it again would stack up one more toggle per update - and a tap runs all
         // of them, an even count leaving the card exactly as it was. The rebuilds below therefore

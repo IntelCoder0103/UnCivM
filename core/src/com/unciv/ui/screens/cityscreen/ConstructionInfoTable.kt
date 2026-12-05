@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.cityscreen
 
+import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Label
@@ -47,6 +48,7 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
             "CityScreen/ConstructionInfoTable/SelectedConstructionTable",
             tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
         )
+        selectedConstructionTable.setInkFor("CityScreen/ConstructionInfoTable/SelectedConstructionTable")
         add(selectedConstructionTable).pad(2f).fill()
         background = BaseScreen.skinStrings.getUiBackground(
             "CityScreen/ConstructionInfoTable/Background",
@@ -55,7 +57,8 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
     }
 
     fun update(selectedConstruction: IConstruction?) {
-        selectedConstructionTable.clear()  // clears content and listeners
+        selectedConstructionTable.clear()  // clears content and listeners - and actions, so the skin's ink goes too
+        selectedConstructionTable.setInkFor("CityScreen/ConstructionInfoTable/SelectedConstructionTable")
 
         if (selectedConstruction == null) {
             isVisible = false
