@@ -2,20 +2,16 @@ package com.unciv.ui.popups.options
 
 import com.badlogic.gdx.Application
 import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
 import com.badlogic.gdx.scenes.scene2d.actions.RepeatAction
 import com.unciv.GUI
-import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.GameSettings.ScreenSize
 import com.unciv.models.skins.SkinCache
 import com.unciv.models.tilesets.TileSetCache
 import com.unciv.models.translations.tr
-import com.unciv.ui.components.extensions.brighten
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.input.onClick
-import com.unciv.ui.components.widgets.WrappableLabel
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.basescreen.TextureArraySpriteBatch
@@ -57,13 +53,7 @@ internal class DisplayTab(
         addCheckbox("Show minimap", settings::showMinimap, updateWorld = true)
         addCheckbox("Show tutorials", settings.showTutorials, updateWorld = true, newRow = false) { settings.showTutorials = it }
         addResetTutorials()
-        addCheckbox("Show long-press indicators", settings.showLongPressIndicators.toBoolean()) {
-            settings.showLongPressIndicators = GameSettings.LongPressIndicatorSetting.of(it)
-        }
-        addCheckbox("Show zoom buttons in world screen", settings::showZoomButtons, true)
         addCheckbox("Never close popups by clicking outside", settings::forbidPopupClickBehindToClose)
-        addCheckbox("Use circles to indicate movable tiles", settings::useCirclesToIndicateMovableTiles, updateWorld = true)
-        addPediaUnitArtSizeSlider()
 
         addHeader("Visual Hints")
 
@@ -78,23 +68,6 @@ internal class DisplayTab(
 
         addHeader("Performance")
 
-        addCheckbox("Continuous rendering", settings::continuousRendering) {
-            Gdx.graphics.isContinuousRendering = it
-        }
-
-        val continuousRenderingDescription = "When disabled, saves battery life but certain animations will be suspended"
-        val continuousRenderingLabel = WrappableLabel(
-            continuousRenderingDescription,
-            optionsPopup.tabs.prefWidth, Color.ORANGE.brighten(0.7f), 14
-        )
-        continuousRenderingLabel.wrap = true
-        add(continuousRenderingLabel).colspan(2).padTop(10f).row()
-
-        addCheckbox("Enable alternative rendering", settings.isAlternativeRenderingEnabled()){
-            settings.alternativeRendering = it
-            reloadWorldAndOptions()
-        }
-        
         val rendererString = Gdx.graphics.glVersion.rendererString
         fun fpsText() = "FPS: ${Gdx.graphics.framesPerSecond}\nRenderer: $rendererString"
         val fpsLabel = fpsText().toLabel()
@@ -102,21 +75,6 @@ internal class DisplayTab(
             fpsLabel.setText(fpsText())
         }))
         add(fpsLabel).colspan(2).padTop(10f).row()
-        
-        
-
-        val disableNewerRenderingDescription = "On some devices this rendering method is faster"
-        val disableNewerRenderingLabel = WrappableLabel(
-            disableNewerRenderingDescription,
-            optionsPopup.tabs.prefWidth, Color.ORANGE.brighten(0.7f), 14
-        )
-        disableNewerRenderingLabel.wrap = true
-        add(disableNewerRenderingLabel).colspan(2).padTop(10f).row()
-
-        addHeader("Experimental")
-
-        addCheckbox("Animate Unit movement button", settings::unitMovementButtonAnimation)
-        addCheckbox("Animate Unit actions menu", settings::unitActionsTableAnimation)
 
         super.lateInitialize()
     }
@@ -133,17 +91,6 @@ internal class DisplayTab(
         val getTipText: (Float) -> String = { "%.0f".format(it * 100) + "%" }
         addSlider("Unit icon opacity", settings::unitIconOpacity, 0f, 1f, 0.1f, getTipText) {
             GUI.setUpdateWorldOnNextRender()
-        }
-    }
-
-    private fun addPediaUnitArtSizeSlider() {
-        addSlider("Size of Unitset art in Civilopedia", settings::pediaUnitArtSize, 0f, 360f) {
-            GUI.setUpdateWorldOnNextRender() // TODO: I doubt that helps, the setting has only influence on CivilopediaScreen
-        }.actor.apply {
-            setSnapToValues(threshold = 60f,
-                0f, 32f, 48f, 64f, 96f, 120f, 180f, 240f, 360f,
-                editLabel = "{Size of Unitset art in Civilopedia}:"
-            )
         }
     }
 

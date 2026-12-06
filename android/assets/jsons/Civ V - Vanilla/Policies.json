@@ -213,7 +213,7 @@
         ]
     },
     {
-        "name": "Piety",
+        "name": "Heritage",
         "era": "Classical era",
         "priorities": {
             "Neutral": 0,
@@ -228,55 +228,55 @@
         ],
         "policies": [
             {
-                "name": "Organized Religion",
+                "name": "Public Festivals",
                 "uniques": [
                     "[+1 Happiness] from every [Monument]",
-                    "[+1 Happiness] from every [Temple]",
-                    "[+1 Happiness] from every [Monastery]"
+                    "[+1 Happiness] from every [Amphitheater]",
+                    "[+1 Happiness] from every [Guildhall]"
                 ],
                 "row": 1,
                 "column": 2
             },
             {
-                "name": "Mandate Of Heaven",
+                "name": "Royal Mandate",
                 "uniques": ["[50]% of excess happiness converted to [Culture]"],
                 "row": 1,
                 "column": 5
             },
             {
-                "name": "Theocracy",
-                "uniques": ["[+10]% [Gold] from every [Temple]"],
-                "requires": ["Organized Religion"],
+                "name": "Public Works",
+                "uniques": ["[+10]% [Gold] from every [Amphitheater]"],
+                "requires": ["Public Festivals"],
                 "row": 2,
                 "column": 1
             },
             {
-                "name": "Reformation",
+                "name": "Renewal",
                 "uniques": [
                     "[+33]% [Culture] [in all cities with a world wonder]",
                     "Empire enters golden age"
                 ],
-                "requires": ["Organized Religion"],
+                "requires": ["Public Festivals"],
                 "row": 2,
                 "column": 3
             },
             {
-                "name": "Free Religion",
+                "name": "Cultural Freedom",
                 "uniques": [
                     "Free Social Policy",
                     "[+1 Culture] from every [Monument]",
-                    "[+1 Culture] from every [Temple]",
-                    "[+1 Culture] from every [Monastery]"
+                    "[+1 Culture] from every [Amphitheater]",
+                    "[+1 Culture] from every [Guildhall]"
                 ],
-                "requires": ["Mandate Of Heaven", "Reformation"],
+                "requires": ["Royal Mandate", "Renewal"],
                 "row": 3,
                 "column": 4
             },
             {
-                "name": "Piety Complete",
+                "name": "Heritage Complete",
                 "uniques": [
                     "[-10]% Culture cost of adopting new Policies",
-                    "Get the leader title of [[leaderName] the Pious]"
+                    "Get the leader title of [[leaderName] the Wise]"
                 ]
             }
         ]
@@ -425,11 +425,11 @@
         },
         "uniques": [
             "Science gained from research agreements [+50]%",
-            "Only available <before adopting [Piety]>"
+            "Only available <before adopting [Heritage]>"
         ],
         "policies": [
             {
-                "name": "Secularism",
+                "name": "Academia",
                 "uniques": [
                     "[+2 Science] from every specialist [in all cities]"
                 ],
@@ -452,7 +452,7 @@
                     "[+1 Science] from every [Trading post]",
                     "[+17]% [Science] from every [University]"
                 ],
-                "requires": ["Secularism"],
+                "requires": ["Academia"],
                 "row": 2,
                 "column": 2
             },

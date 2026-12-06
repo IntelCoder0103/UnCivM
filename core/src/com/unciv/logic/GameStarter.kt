@@ -12,7 +12,9 @@ import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.mapgenerator.MapGenerator
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.metadata.GameSetupInfo
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.metadata.Player
+import com.unciv.models.metadata.RenamedObjects
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.unique.GameContext
@@ -53,6 +55,8 @@ class GameStarter private constructor(
         if (consoleTimings)
             debug("\nGameStarter run with parameters %s, map %s", gameSetupInfo.gameParameters, gameSetupInfo.mapParameters)
 
+        PinnedRuleset.enforce(gameSetupInfo)
+
         // In the case where we used to have an extension mod, and now we don't, we cannot "unselect" it in the UI.
         // We need to remove the dead mods so there aren't problems later.
         gameSetupInfo.gameParameters.mods.removeAll { !RulesetCache.containsKey(it) }
@@ -66,6 +70,7 @@ class GameStarter private constructor(
             gameSetupInfo.gameParameters.baseRuleset = RulesetCache.getVanillaRuleset().name
 
         gameInfo.gameParameters = gameSetupInfo.gameParameters
+        if (PinnedRuleset.active) gameInfo.contentVersion = RenamedObjects.CONTENT_VERSION
         ruleset = RulesetCache.getComplexRuleset(gameInfo.gameParameters)
         val mapGen = MapGenerator(ruleset)
 

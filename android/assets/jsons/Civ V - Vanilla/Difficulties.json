@@ -210,7 +210,7 @@
 		"clearBarbarianCampReward": 25
 	},
 	{
-		"name": "Deity",
+		"name": "Legendary",
 		"baseHappiness": 9,
 		"extraHappinessPerLuxury": 0,
 		"researchCostModifier": 1,

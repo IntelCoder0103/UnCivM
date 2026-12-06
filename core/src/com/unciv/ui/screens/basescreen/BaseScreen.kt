@@ -19,12 +19,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.viewport.ExtendViewport
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.ui.screens.GameStartScreen
 import com.unciv.UncivGame
 import com.unciv.models.TutorialTrigger
-import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.Ruleset
-import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.skins.SkinStrings
 import com.unciv.ui.components.extensions.isNarrowerThan4to3
 import com.unciv.ui.components.extensions.toLabel
@@ -249,14 +248,14 @@ abstract class BaseScreen : Screen {
      *  Determine a Ruleset for Civilopedia to use (remember: it is supposed to work without a running game loaded)
      *
      *  - `open` as some important screens are supposed to provide directly.
-     *  - The default implementation searches using the [screenStack][UncivGame.screenStack] for a source of a Ruleset and returns Civ_V_GnK when that fails.
+     *  - The default implementation searches using the [screenStack][UncivGame.screenStack] for a source of a Ruleset and returns the [default][PinnedRuleset.defaultRuleset] when that fails.
      *  - Care must be taken in [PickerScreen][com.unciv.ui.screens.pickerscreens.PickerScreen] derivates - they will default to the searching implementation, but often could do the task more efficiently.
      */
     open fun getCivilopediaRuleset(): Ruleset {
         if (game.worldScreen != null) return game.worldScreen!!.gameInfo.ruleset
         val mainMenuScreen = game.getScreensOfType(MainMenuScreen::class).firstOrNull()
         if (mainMenuScreen != null) return mainMenuScreen.getCivilopediaRuleset()
-        return RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+        return PinnedRuleset.defaultRuleset()
     }
 
     /** Opens Civilopedia

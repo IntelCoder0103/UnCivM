@@ -9,8 +9,8 @@ import com.unciv.logic.GameInfo
 import com.unciv.logic.UncivShowableException
 import com.unciv.logic.files.MapSaver
 import com.unciv.logic.files.UncivFiles
-import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.ModCategories
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.translations.tr
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.tile.ResourceType
@@ -41,7 +41,7 @@ internal class DebugTab(
         addCheckbox("Show FPS", DebugUtils::SHOW_FPS, updateWorld = true)
 
         val curGameInfo = game.gameInfo
-        if (curGameInfo != null) {
+        if (curGameInfo != null && !PinnedRuleset.active) {
             addCheckbox("God mode (current game)", curGameInfo.gameParameters::godMode)
         }
 
@@ -51,7 +51,6 @@ internal class DebugTab(
         addSelectBox("Gdx Scene2D debug", BaseScreen::enableSceneDebug, SceneDebugMode.entries) { _, _ ->
             (stage as UncivStage).setSceneDebugMode()
         }
-        addSelectBox("Show long-press indicators", settings::showLongPressIndicators, GameSettings.LongPressIndicatorSetting.entries)
 
         //TODO This was wrapped then colspan(2) before - look
         addSlider("Unique misspelling threshold", RulesetCache.uniqueMisspellingThreshold, 0.0, 0.5, 0.05) { value, _ ->

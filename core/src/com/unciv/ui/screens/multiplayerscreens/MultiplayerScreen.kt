@@ -4,9 +4,11 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.unciv.Constants
+import com.unciv.logic.RulesetNotAvailableException
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.multiplayer.MultiplayerGamePreview
 import com.unciv.logic.multiplayer.storage.MultiplayerAuthException
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.widgets.UncivTextField
@@ -76,6 +78,12 @@ class MultiplayerScreen : PickerScreen() {
     private fun setupRightSideButton() {
         rightSideButton.setText("Join game".tr())
         rightSideButton.onClick {
+            val parameters = selectedGame!!.preview!!.gameParameters
+            if (!PinnedRuleset.isAllowed(parameters.baseRuleset, parameters.mods)) {  // do not offer to download anything
+                val (message) = LoadGameScreen.getLoadExceptionMessage(RulesetNotAvailableException())
+                ToastPopup(message, this)
+                return@onClick
+            }
             val missingMods = selectedGame!!.preview!!.gameParameters.getModsAndBaseRuleset()
                 .filter { !RulesetCache.containsKey(it) }
             if (missingMods.isEmpty()) return@onClick MultiplayerHelpers.loadMultiplayerGame(this, selectedGame!!)

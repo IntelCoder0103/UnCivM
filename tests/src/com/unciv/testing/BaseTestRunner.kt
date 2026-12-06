@@ -2,6 +2,7 @@ package com.unciv.testing
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.backends.headless.HeadlessFiles
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.testing.MemorySnaphots.toMB
 import org.junit.runner.notification.Failure
 import org.junit.runner.notification.RunListener
@@ -46,6 +47,7 @@ open class BaseTestRunner(
     private val classPrefix = klass?.simpleName?.plus(".") ?: ""
 
     init {
+        PinnedRuleset.active = false  // most tests use Gods & Kings
         if (Gdx.files == null)
             Gdx.files = HeadlessFiles()
     }

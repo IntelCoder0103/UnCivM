@@ -22,6 +22,7 @@ import com.unciv.logic.map.MapType
 import com.unciv.logic.map.mapgenerator.MapGenerator
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameSetupInfo
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.tilesets.TileSetCache
@@ -134,7 +135,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         val baseRuleset = RulesetCache.getVanillaRuleset()
         ImageGetter.setNewRuleset(baseRuleset)
 
-        if (game.settings.enableEasterEggs) {
+        if (game.settings.enableEasterEggs && !PinnedRuleset.active) {
             val holiday = HolidayDates.getHolidayByDate()
             if (holiday != null)
                 EasterEggFloatingArt(stage, holiday.name)
@@ -184,10 +185,12 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         }
         column2.add(mapEditorScreenTable).row()
 
-        val modsTable = getMenuButton("Mods", "OtherIcons/Mods", KeyboardBinding.ModManager) {
-            game.pushScreen { ModManagementScreen() }
+        if (!PinnedRuleset.active) {
+            val modsTable = getMenuButton("Mods", "OtherIcons/Mods", KeyboardBinding.ModManager) {
+                game.pushScreen { ModManagementScreen() }
+            }
+            column2.add(modsTable).row()
         }
-        column2.add(modsTable).row()
 
         val optionsTable = getMenuButton("Options", "OtherIcons/Options", KeyboardBinding.MainMenuOptions)
             { openOptionsPopup() }
@@ -384,6 +387,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
 
     override fun getCivilopediaRuleset(): Ruleset {
         if (easterEggRuleset != null) return easterEggRuleset!!
+        if (PinnedRuleset.active) return PinnedRuleset.defaultRuleset()
         val rulesetParameters = game.settings.lastGameSetup?.gameParameters
         if (rulesetParameters != null) return RulesetCache.getComplexRuleset(rulesetParameters)
         return RulesetCache[BaseRuleset.Civ_V_GnK.fullName]

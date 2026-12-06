@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.logic.MissingModsException
 import com.unciv.logic.UncivShowableException
 import com.unciv.logic.files.MapSaver
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.isEnabled
@@ -113,6 +114,8 @@ class MapEditorLoadTab(
                 map.mapParameters.baseRuleset = modBaseRuleset
                 map.mapParameters.mods -= modBaseRuleset
             }
+
+            PinnedRuleset.enforce(map.mapParameters)  // only the terrain counts, what does not fit is removed below
 
             val missingMods = (setOf(map.mapParameters.baseRuleset) + map.mapParameters.mods)
                 .filterNot { it in RulesetCache }

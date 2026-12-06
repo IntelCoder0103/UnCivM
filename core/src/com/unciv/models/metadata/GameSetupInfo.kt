@@ -34,6 +34,6 @@ class GameSetupInfo(
             else GameSetupInfo(lastGameSetup!!).apply {
                 mapParameters.reseed()
             }
-        }
+        }.also { PinnedRuleset.enforce(it) }
     }
 }

@@ -5,8 +5,7 @@ import com.unciv.logic.UncivShowableException
 import com.unciv.logic.files.FileChooser
 import com.unciv.logic.map.OdMapExport
 import com.unciv.logic.map.OdMapImport
-import com.unciv.models.metadata.BaseRuleset
-import com.unciv.models.ruleset.RulesetCache
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.ui.popups.ToastPopup
 import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
@@ -25,7 +24,7 @@ class MapEditorOdImporter(private val editorScreen: MapEditorScreen) : Disposabl
         var lastFileFolder: FileHandle? = null
     }
 
-    private val ruleset by lazy { RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!! }
+    private val ruleset by lazy { PinnedRuleset.defaultRuleset() }
     private var importJob: Job? = null
 
     override fun dispose() {

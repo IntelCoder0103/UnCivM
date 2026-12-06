@@ -17,9 +17,9 @@ import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.MapSize
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.tile.Tile
-import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameParameters
 import com.unciv.models.metadata.GameSetupInfo
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.ui.components.InputDisabling
@@ -100,9 +100,10 @@ class MapEditorScreen(map: TileMap? = null) : BaseScreen(), RecreateOnResize {
 
     init {
         if (map == null) {
-            ruleset = RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
+            ruleset = PinnedRuleset.defaultRuleset()
             tileMap = TileMap(MapSize.Tiny.radius, ruleset, false).apply {
                 mapParameters.mapSize = MapSize.Tiny
+                PinnedRuleset.enforce(mapParameters)
             }
         } else {
             ruleset = map.ruleset ?: RulesetCache.getComplexRuleset(map.mapParameters)
@@ -152,7 +153,9 @@ class MapEditorScreen(map: TileMap? = null) : BaseScreen(), RecreateOnResize {
     override fun getCivilopediaRuleset() = ruleset
 
     companion object {
-        private fun getDefaultParameters(): MapParameters {
+        private fun getDefaultParameters() = getLastParameters().also { PinnedRuleset.enforce(it) }
+
+        private fun getLastParameters(): MapParameters {
             val lastSetup = UncivGame.Current.settings.lastGameSetup
                 ?: return MapParameters()
             return lastSetup.mapParameters.clone().apply {

@@ -15,6 +15,7 @@ import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.files.MapSaver
 import com.unciv.logic.map.MapParameters
 import com.unciv.logic.map.TileMap
+import com.unciv.models.metadata.PinnedRuleset
 import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.RulesetCache
 import com.unciv.models.ruleset.nation.Nation
@@ -70,7 +71,7 @@ class MapFileSelectTable(
     private class MapWrapper(val fileHandle: FileHandle, val mapPreview: TileMap.Preview) {
         override fun toString(): String = fileHandle.name()
         fun getCategoryName(): String = fileHandle.parent().parent().name()
-            .ifEmpty { mapPreview.mapParameters.baseRuleset }
+            .ifEmpty { if (PinnedRuleset.active) PinnedRuleset.name else mapPreview.mapParameters.baseRuleset }
     }
     private val mapWrappers = ArrayList<MapWrapper>()
 
@@ -256,7 +257,8 @@ class MapFileSelectTable(
         val gameParameters = newGameScreen.gameSetupInfo.gameParameters
         // If the currently selected ruleset already satisfies the map's requirements, keep it
         // instead of clobbering the user's mod selection (e.g. when switching between maps of the same base ruleset)
-        val currentRulesetIsCompatible = gameParameters.baseRuleset == mapBaseRuleset
+        // When pinned, maps only provide the terrain - starting the game checks whether that fits the ruleset
+        val currentRulesetIsCompatible = PinnedRuleset.active || gameParameters.baseRuleset == mapBaseRuleset
             && gameParameters.mods.containsAll(mapRequiredMods)
 
         val success = if (currentRulesetIsCompatible) true

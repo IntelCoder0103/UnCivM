@@ -126,7 +126,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         if (worldScreen.gameInfo.isReligionEnabled()) {
             addStat("Faith", faithLabel, EmpireOverviewCategories.Religion, true)
             addPerTurnLabel(faithPerTurnLabel)
-        } else add("Religion: Off".toLabel())
+        }
 
         turnsLabel.onClick {
             if (worldScreen.selectedCiv.isLongCountDisplay()) {
