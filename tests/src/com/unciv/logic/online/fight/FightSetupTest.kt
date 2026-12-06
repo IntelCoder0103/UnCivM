@@ -45,6 +45,30 @@ class FightSetupTest {
     }
 
     @Test
+    fun naturalWonderPaysNothingInAFight() {
+        val land = land("d")
+        val defender = land.getCivilization("d")
+        val tile = land.tileMap.values.first { it.isLand && !it.isImpassible() && it.getOwner() == null && it.getUnits().none()
+            && it.neighbors.none { n -> n.isVisible(defender) } && !it.isVisible(defender) }
+        // a wonder the defender never saw: the first civ to see it gets 500 gold
+        tile.removeTerrainFeatures()
+        tile.naturalWonder = "El Dorado"
+        tile.setTerrainTransients()
+        val state = FightSetup.start(land, "d", FightSettings())
+        assertTrue("precondition: unseen by the defender", "El Dorado" !in state.game.getCivilization("d").naturalWonders)
+        val home = land("a1", seed = 2L)
+        val goldAtHome = home.getCivilization("a1").gold
+        FightSetup.join(state, home, "a1", unitIds(home, "a1"), 2, FightRole.Attacker)
+        val civ = state.game.getCivilization("a1")
+        val warrior = civ.units.getCivUnits().first()
+        warrior.removeFromTile()
+        warrior.putInTile(state.game.tileMap[tile.position].neighbors.first { it.isLand && !it.isImpassible() && it.getUnits().none() })
+        civ.cache.updateViewableTiles()
+        assertTrue("precondition: the wonder is in sight", state.game.tileMap[tile.position].isVisible(civ))
+        assertEquals(goldAtHome, civ.gold)
+    }
+
+    @Test
     fun horsemanKeepsItsHomeHorses() {
         val home = land("a1", seed = 2L)
         val civ = home.getCivilization("a1")

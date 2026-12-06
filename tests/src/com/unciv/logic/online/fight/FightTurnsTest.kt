@@ -24,6 +24,13 @@ class FightTurnsTest {
     }
 
     @Test
+    fun playerWithNoUnitsLeftIsSkipped() {
+        val state = fight(attackers = listOf("a1", "a2"), helpers = listOf("h1"))
+        for (id in listOf("a2", "h1")) for (unit in state.game.getCivilization(id).units.getCivUnits().toList()) unit.destroy()
+        assertEquals(listOf("a1", "d", "a1", "d"), play(state, 4))
+    }
+
+    @Test
     fun orderIsAttackersDefenderHelpers() {
         val state = fight(attackers = listOf("a1", "a2"), helpers = listOf("h1"))
         assertEquals(listOf("a1", "a2", "d", "h1"), play(state, 4))

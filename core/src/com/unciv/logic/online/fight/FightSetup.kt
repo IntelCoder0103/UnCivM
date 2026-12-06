@@ -124,6 +124,8 @@ object FightSetup {
         civ.diplomacy.clear()
         civ.proximity.clear()
         civ.popupAlerts.clear()
+        // seeing a natural wonder first pays gold (El Dorado 500): in a fight every wonder counts as already seen
+        for (tile in game.tileMap.values) tile.naturalWonder?.let { if (it !in civ.naturalWonders) civ.naturalWonders += it }
         civ.gameInfo = game
         game.civilizations.add(civ)
         civ.setNationTransient()

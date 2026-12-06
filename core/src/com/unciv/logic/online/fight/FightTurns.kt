@@ -31,11 +31,13 @@ object FightTurns {
     }
 
     /** The next player's turn; after the last player a new round, where joins and side switches take their place.
-     *  [nextIndex] is false when the current player just left the order, so the next one already has their place. */
+     *  [nextIndex] is false when the current player just left the order, so the next one already has their place.
+     *  A player with no units left has nothing to play and is passed over; the land's owner always plays (its towns
+     *  can still fire). */
     internal fun passTurn(state: FightState, nextIndex: Boolean = true) {
         state.version++
         if (nextIndex) state.turnIndex++
-        if (state.turnIndex < state.turnOrder().size) return
+        if (state.turnIndex < state.turnOrder().size) return skipPlayersWithNoUnits(state)
         state.turnIndex = 0
         state.round++
         state.game.turns++
@@ -46,5 +48,15 @@ object FightTurns {
             else if (state.helperIds.remove(id)) state.attackerIds += id
         }
         state.pendingSwitchIds.clear()
+        skipPlayersWithNoUnits(state)
+    }
+
+    private fun skipPlayersWithNoUnits(state: FightState) {
+        while (true) {
+            val id = state.currentPlayerId()
+            if (id == state.defenderId || state.game.getCivilization(id).units.getCivUnits().any()) return
+            state.turnIndex++
+            if (state.turnIndex >= state.turnOrder().size) return passTurn(state, nextIndex = false) // a new round
+        }
     }
 }

@@ -13,7 +13,8 @@ import com.unciv.view.GameView
 /**
  * The computer playing a fight turn for a player who is away. Defenders hold until an enemy comes close; attackers
  * attack what they can and head for the capital. It only moves and fights: gold, production, research and policies
- * stay as they are.
+ * stay as they are. Units go in ID order: a loaded fight lists them in another order, and a turn must play the same
+ * whether the fight was just loaded or not.
  */
 object FightStandIn {
     /** Each attacker unit tries this many orders in a turn (attack, or move then attack) */
@@ -49,7 +50,7 @@ object FightStandIn {
         if (FightEnd.checkAfterOrder(state) != null) return
         val enemies = state.game.civilizations.filter { it.isAtWarWith(civ) }.flatMap { it.units.getCivUnits().toList() }
         // civilians never wake: a Settler could found a town, a Great General build a Citadel
-        for (unit in civ.units.getCivUnits().filter { it.isMilitary() }.toList()) {
+        for (unit in civ.units.getCivUnits().filter { it.isMilitary() }.sortedBy { it.id }) {
             if (unit.isDestroyed) continue
             val woken = enemies.any { !it.isDestroyed && it.getTile().aerialDistanceTo(unit.getTile()) <= state.settings.wakeDistance }
             if (woken) UnitAutomation.automateUnitMoves(view.getMapUnitView(unit))
@@ -59,7 +60,7 @@ object FightStandIn {
 
     private fun attack(state: FightState, civ: Civilization) {
         val capitalTile = state.game.tileMap[state.capitalLocation]
-        for (unit in civ.units.getCivUnits().toList()) repeat(ordersPerUnit) {
+        for (unit in civ.units.getCivUnits().sortedBy { it.id }) repeat(ordersPerUnit) {
             if (unit.isDestroyed || state.result != null) return@repeat
             if (attackWeakest(unit)) { FightEnd.checkAfterOrder(state); return@repeat }
             if (unit.hasMovement() && unit.movement.canReach(capitalTile)) unit.movement.headTowards(capitalTile)

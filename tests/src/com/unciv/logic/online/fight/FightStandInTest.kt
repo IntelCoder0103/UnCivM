@@ -76,6 +76,19 @@ class FightStandInTest {
     }
 
     @Test
+    fun standInPlaysTheSameAfterALoad() {
+        // the server and phones load the fight between turns: a turn must not depend on whether it was loaded
+        val state = fight(attackers = listOf("a1", "a2"))
+        val loaded = FightState.fromSaveString(state.toSaveString())
+        fun positions(s: FightState) = s.game.civilizations.flatMap { civ -> civ.units.getCivUnits().map { it.id to it.getTile().position }.toList() }.sortedBy { it.first }
+        repeat(6) {
+            FightStandIn.playTurn(state)
+            FightStandIn.playTurn(loaded)
+            assertEquals(positions(state), positions(loaded))
+        }
+    }
+
+    @Test
     fun standInLeavesEconomy() {
         // the trap from the spikes: a full computer turn spent 460 gold; a human's unit automation upgrades units
         val state = fight(attackers = listOf("a1"))
