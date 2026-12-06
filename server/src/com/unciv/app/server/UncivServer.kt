@@ -18,6 +18,9 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import com.unciv.app.server.online.OnlineStore
+import com.unciv.app.server.online.OnlineWorld
+import com.unciv.app.server.online.onlineRoutes
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.jvm.javaio.*
 import io.ktor.websocket.*
@@ -197,6 +200,18 @@ private class UncivServerRunner : CliktCommand() {
         help = "Display each operation archive request IP to assist management personnel"
     ).flag("-no-Identify", default = false)
 
+    private val onlineWorld by option(
+        "--online-world",
+        envvar = "UncivServerOnlineWorld",
+        help = "World file of the online game (made with desktop:makeOnlineWorld); the online calls run only with it"
+    )
+
+    private val onlineDb by option(
+        "--online-db",
+        envvar = "UncivServerOnlineDb",
+        help = "Database file of the online game's accounts and players"
+    ).default("online.db")
+
     lateinit var isAliveInfo: IsAliveInfo
 
     override fun run() {
@@ -318,6 +333,8 @@ private class UncivServerRunner : CliktCommand() {
             }
 
             routing {
+                onlineWorld?.let { onlineRoutes(OnlineStore(File(onlineDb)), OnlineWorld(File(it))) }
+
                 get("/isalive") {
                     call.application.log.info("Received isalive request from ${call.request.local.remoteHost}")
                     call.respond(isAliveInfo)

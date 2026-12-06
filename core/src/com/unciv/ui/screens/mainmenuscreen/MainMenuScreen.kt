@@ -52,8 +52,8 @@ import com.unciv.ui.screens.basescreen.RecreateOnResize
 import com.unciv.ui.screens.mainmenuscreen.EasterEggRulesets.modifyForEasterEgg
 import com.unciv.ui.screens.mapeditorscreen.EditorMapHolder
 import com.unciv.ui.screens.mapeditorscreen.MapEditorScreen
+import com.unciv.ui.screens.online.OnlineEntry
 import com.unciv.ui.screens.modmanager.ModManagementScreen
-import com.unciv.ui.screens.multiplayerscreens.MultiplayerScreen
 import com.unciv.ui.screens.newgamescreen.NewGameScreen
 import com.unciv.ui.screens.savescreens.LoadGameScreen
 import com.unciv.ui.screens.savescreens.QuickSave
@@ -171,9 +171,9 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         }
         column1.add(loadGameTable).row()
 
-        val multiplayerTable = getMenuButton("Multiplayer", "OtherIcons/Multiplayer", KeyboardBinding.Multiplayer) {
-            if (game.supportsOnlineMultiplayer) game.pushScreen { MultiplayerScreen() }
-            else ToastPopup("Online multiplayer is unavailable in the browser preview.", this)
+        val multiplayerTable = getMenuButton("Online", "OtherIcons/Multiplayer", KeyboardBinding.Multiplayer) {
+            if (game.supportsOnlineMultiplayer) OnlineEntry.open(this)
+            else ToastPopup("Online play is unavailable in the browser preview.", this)
         }
         column2.add(multiplayerTable).row()
 

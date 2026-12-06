@@ -74,6 +74,14 @@ tasks.register<JavaExec>("run") {
     configureCommon()
 }
 
+tasks.register<JavaExec>("makeOnlineWorld") {
+    description = "Make the shared online world file: --args=\"<seed> <output file>\""
+    dependsOn(tasks.getByName("classes"))
+    mainClass.set("com.unciv.app.desktop.OnlineWorldMakerCommand")
+    classpath = sourceSets.main.get().runtimeClasspath
+    workingDir = assetsDir
+}
+
 tasks.register<JavaExec>("debug") {
     description = "Build and debug"
     configureCommon()

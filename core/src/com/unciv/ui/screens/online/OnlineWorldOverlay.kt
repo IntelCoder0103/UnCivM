@@ -1,0 +1,77 @@
+package com.unciv.ui.screens.online
+
+import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.Touchable
+import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.unciv.logic.online.OnlineWorldView
+import com.unciv.models.ruleset.Ruleset
+import com.unciv.ui.components.extensions.toLabel
+import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.mapeditorscreen.EditorMapHolder
+
+/**
+ * The players' badges (portrait and name) over the online map. The map draws only its own tile layers, so the badges
+ * live in this stage-level layer, which copies the map's position and zoom every frame (Task 0 finding).
+ * Own hex and neighbours are tinted with the map's own tile highlight, so those move with the map by themselves.
+ */
+class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
+    private val names = ArrayList<Table>()
+    private val origin = Vector2()
+
+    init {
+        touchable = Touchable.disabled // taps go through to the map
+    }
+
+    fun show(view: OnlineWorldView, ruleset: Ruleset) {
+        clearChildren()
+        names.clear()
+        for (group in holder.tileGroups.values) group.layerOverlay.hideHighlight()
+        val neighbours = view.neighbours().toSet()
+        for (player in view.players) {
+            val tile = holder.tileMap.getIfTileExistsOrNull(player.x, player.y) ?: continue
+            val group = holder.tileGroups[tile] ?: continue
+            val isMe = player == view.myPlayer
+            when {
+                isMe -> group.layerOverlay.showHighlight(myColor, 0.55f)
+                player in neighbours -> group.layerOverlay.showHighlight(neighbourColor, 0.5f)
+            }
+            val badge = Table()
+            ruleset.nations[player.nation]?.let { badge.add(ImageGetter.getNationPortrait(it, 30f)).row() }
+            val name = Table().apply {
+                background = BaseScreen.skinStrings.getUiBackground("OnlineScreen/NameTag", tintColor = nameTagColor)
+                add(badgeName(player.username).toLabel(if (isMe) myColor else Color.WHITE, 14, hideIcons = true)).pad(1f, 5f, 1f, 5f)
+            }
+            names += name
+            badge.add(name).padTop(2f)
+            badge.pack()
+            badge.setPosition(group.x + group.width / 2 - badge.width / 2, group.y + group.height / 2 - badge.height / 2 - 6f)
+            addActor(badge)
+        }
+    }
+
+    override fun act(delta: Float) {
+        super.act(delta)
+        val map = holder.actor ?: return
+        map.localToStageCoordinates(origin.set(0f, 0f))
+        setPosition(origin.x, origin.y)
+        setScale(holder.scaleX)
+        val showNames = holder.scaleX >= namesFromZoom
+        for (name in names) name.isVisible = showNames
+    }
+
+    companion object {
+        /** Names are unreadable below this zoom (Task 0 finding); portraits stay */
+        const val namesFromZoom = 0.75f
+        private const val badgeNameLength = 8
+
+        /** Names longer than a hex is wide are cut on the map; the panel and the neighbour list show them whole */
+        fun badgeName(username: String) =
+            if (username.length <= badgeNameLength) username else username.take(badgeNameLength - 2) + "..."
+        val myColor: Color = Color.GOLD
+        val neighbourColor: Color = Color(0.9f, 0.15f, 0.1f, 1f)
+        private val nameTagColor = Color(0f, 0f, 0f, 0.65f)
+    }
+}

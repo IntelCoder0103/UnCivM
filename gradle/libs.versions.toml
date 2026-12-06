@@ -71,6 +71,8 @@ ktor-server-websockets = { group = "io.ktor", name = "ktor-server-websockets", v
 
 logback = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
 clikt = { group = "com.github.ajalt.clikt", name = "clikt", version.ref = "clikt" }
+sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version = "3.54.1.0" }
+ktor-server-test-host = { group = "io.ktor", name = "ktor-server-test-host", version.ref = "ktor" }
 
 jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 jna-platform = { group = "net.java.dev.jna", name = "jna-platform", version.ref = "jna" }

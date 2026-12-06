@@ -29,6 +29,8 @@ import com.unciv.utils.Concurrency
 class EditorMapHolder(
     parentScreen: BaseScreen,
     internal val tileMap: TileMap,
+    /** Pan, zoom and tap outside the map editor (the online world); painting stays editor-only */
+    interactive: Boolean = parentScreen is MapEditorScreen,
     private val onTileClick: (Tile) -> Unit
 ): ZoomableScrollPane(20f, 20f) {
     val editorScreen = parentScreen as? MapEditorScreen
@@ -43,11 +45,11 @@ class EditorMapHolder(
     private var savedListeners = emptyList<EventListener>()
 
     init {
-        if (editorScreen == null) touchable = Touchable.disabled
+        if (!interactive) touchable = Touchable.disabled
         continuousScrollingX = tileMap.mapParameters.worldWrap
         addTiles(parentScreen.stage)
-        if (editorScreen != null) {
-            addCaptureListener(getDragPaintListener())
+        if (editorScreen != null) addCaptureListener(getDragPaintListener())
+        if (interactive) {
             addClickListener()
             setupZoomPanListeners()
         }

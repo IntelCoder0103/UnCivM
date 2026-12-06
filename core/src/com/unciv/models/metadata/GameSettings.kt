@@ -151,6 +151,8 @@ class GameSettings {
 
     //region 6: Multiplayer
     var multiplayer = GameSettingsMultiplayer()
+    /** The online game: server address and the remembered login */
+    var online = OnlineSettings()
     //endregion
 
     //region 7: Keyboard
@@ -447,4 +449,11 @@ class GameSettings {
     }
 
     //endregion
+}
+
+/** The online game's server and the remembered login (empty [token]: logged out) */
+class OnlineSettings {
+    var serverUrl = "http://localhost:18080"
+    var username = ""
+    var token = ""
 }
