@@ -143,6 +143,8 @@ project(":server") {
         "api"(rootProject.libs.bundles.ktor.server)
         "implementation"(rootProject.libs.logback)
         "implementation"(rootProject.libs.clikt)
+        // the online game's accounts, logins and hexes
+        "implementation"(rootProject.libs.sqlite.jdbc)
 
         // clikt somehow needs this
         "api"(rootProject.libs.bundles.jna)
@@ -208,6 +210,8 @@ project(":core") {
 
         dependencies {
             "implementation"(project(":core"))
+            "implementation"(project(":server"))
+            "implementation"(rootProject.libs.ktor.server.test.host)
 
             "implementation"(rootProject.libs.coroutines.core)
             "implementation"(rootProject.libs.kotlin.reflect)

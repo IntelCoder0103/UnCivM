@@ -238,6 +238,8 @@ class CityButton(val foreignCityView: ForeignCityView, private val tileGroup: Ti
         touchable = Touchable.childrenOnly
 
         fun enterCityOrInfoPopup() {
+            // no city screen (production, buying) and no diplomacy in an online fight
+            if (GUI.getWorldScreenIfActive()?.fight != null) return
             // second tap on the button will go to the city screen
             // if this city belongs to you and you are not iterating though the air units
             val cityView = foreignCityView.tryGetCityView()

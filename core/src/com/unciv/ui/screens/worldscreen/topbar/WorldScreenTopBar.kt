@@ -20,6 +20,7 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.ClickableCircle
+import com.unciv.ui.components.applyInk
 import com.unciv.ui.components.setInkFor
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.onActivation
@@ -82,6 +83,10 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     companion object {
         /** When the "fillers" are used, this is added to the required height, alleviating the "gap" problem a little. */
         const val gapFillingExtraHeight = 1f
+
+        /** The civ's name sits on the stats row and takes its ink; in a fight that row is hidden and the name sits on
+         *  the dark map, so it stays white */
+        fun civNameInk(inFight: Boolean, statsInk: Color?): Color? = if (inFight) null else statsInk
     }
     //endregion
 
@@ -99,7 +104,6 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         // A skin may make the bar light paper: then its text takes the ink. The civ's name sits on the stats row
         statsTable.setInkFor("WorldScreen/TopBar/StatsTable")
         resourceTable.setInkFor("WorldScreen/TopBar/ResourceTable")
-        selectedCivTable.setInkFor("WorldScreen/TopBar/StatsTable")
 
         val leftFillerBG = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/LeftAttachment", BaseScreen.skinStrings.roundedEdgeRectangleShape, backColor)
         leftFiller = BackgroundActor(leftFillerBG, Align.topLeft)
@@ -109,6 +113,12 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
     internal fun update(civInfo: Civilization) {
         setLayoutEnabled(false)
+        // a fight pays no income and has no overview: the fight bar takes their place
+        val inFight = worldScreen.fight != null
+        statsTable.isVisible = !inFight
+        resourceTable.isVisible = !inFight
+        overviewButton.isVisible = !inFight
+        selectedCivTable.setInk(civNameInk(inFight, BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")))
         statsTable.update(civInfo)
         resourceTable.update(civInfo)
         selectedCivTable.update(worldScreen)
@@ -118,6 +128,9 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     }
 
     internal fun getYForTutorialTask(): Float = y + height - baseHeight
+
+    /** Width of the menu button and the viewed civ's name at the top left */
+    internal fun getSelectedCivWidth(): Float = selectedCivTable.width
 
     /** Performs the layout tricks mentioned in the class Kdoc */
     private fun updateLayout() {
@@ -226,8 +239,6 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             pad(10f)
 
             menuButton.touchable = Touchable.disabled
-            // The white menu icon would vanish on a light paper bar: there it takes the ink
-            BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")?.let { menuButton.color = it }
             menuButtonWrapper.size(Constants.headingFontSize * 1.5f)
             menuButtonWrapper.center()
             menuButtonHitArea.onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }
@@ -248,6 +259,18 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             pack()
         }
 
+        private var ink: Color? = null
+        private var inkSet = false
+
+        /** The name and the white menu icon take [ink] where they sit on a light paper bar; `null` keeps them white */
+        fun setInk(ink: Color?) {
+            if (inkSet && ink == this.ink) return
+            inkSet = true
+            this.ink = ink
+            applyInk(ink, BaseScreen.skinStrings.paperColor)
+            menuButton.color = ink ?: Color.WHITE
+        }
+
         fun update(worldScreen: WorldScreen) {
             val newCiv = worldScreen.selectedCiv.civID
             if (this.selectedCiv == newCiv) return
@@ -255,7 +278,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
             selectedCivIcon = ImageGetter.getNationPortrait(worldScreen.selectedCiv.nation, 25f)
             selectedCivIconCell.setActor(selectedCivIcon)
-            selectedCivLabel.setText(newCiv.tr(hideIcons = true))
+            selectedCivLabel.setText(worldScreen.fight?.nameOf(newCiv) ?: newCiv.tr(hideIcons = true))
             invalidate()
             pack()
             menuButtonHitArea.center(menuButtonWrapper)

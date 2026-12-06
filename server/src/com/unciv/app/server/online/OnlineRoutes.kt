@@ -1,0 +1,140 @@
+package com.unciv.app.server.online
+
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.contentLength
+import io.ktor.server.request.receiveChannel
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.put
+import io.ktor.server.routing.route
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.Json
+
+/** Usernames: 3 to 20 letters, digits or _, unique ignoring case. Passwords: at least 6 characters. */
+private val usernamePattern = Regex("[A-Za-z0-9_]{3,20}")
+private const val minPasswordLength = 6
+private const val maxPasswordLength = 256
+/** Every online request body is a few short fields; anything bigger is refused before it is read into memory */
+private const val maxBodyBytes = 4096L
+/** Land and fight saves are zipped games: a starter land is a few KB, a grown one more */
+internal const val maxSaveBodyBytes = 1_048_576L
+private val json = Json { ignoreUnknownKeys = true }
+
+/** The online game's calls, all under /online. A logged-in call sends `Authorization: Bearer <token>`. */
+fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String? = null,
+                       clock: () -> Long = System::currentTimeMillis) {
+    route("/online") {
+        post("/register") {
+            val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post
+            problemWith(credentials)?.let { return@post call.respond(HttpStatusCode.BadRequest, Problem(it)) }
+            val token = store.register(credentials.username, credentials.password)
+                ?: return@post call.respond(HttpStatusCode.Conflict, Problem("That name is taken"))
+            call.respond(Login(token))
+        }
+        post("/login") {
+            val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post
+            if (credentials.username.length > 20 || credentials.password.length > maxPasswordLength)
+                return@post call.respond(HttpStatusCode.BadRequest, Problem("Wrong name or password"))
+            val token = store.login(credentials.username, credentials.password)
+                ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Wrong name or password"))
+            call.respond(Login(token))
+        }
+        get("/me") {
+            val account = call.account(store)
+                ?: return@get call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+            call.respond(me(store, account))
+        }
+        post("/country") {
+            val account = call.account(store)
+                ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+            val nation = call.receiveSmall(CountryChoice.serializer())?.nation ?: return@post
+            if (nation !in world.nations) return@post call.respond(HttpStatusCode.BadRequest, Problem("Unknown country"))
+            when (store.chooseCountry(account, nation, clock(), world::nextSlot)) {
+                is Choice.Chosen -> call.respond(me(store, account))
+                Choice.AlreadyChosen -> call.respond(HttpStatusCode.Conflict, Problem("You already have a country"))
+                Choice.WorldFull -> call.respond(HttpStatusCode.ServiceUnavailable, Problem("The world is full"))
+            }
+        }
+        get("/lands/{id}") {
+            val id = call.parameters["id"]?.toLongOrNull()
+                ?: return@get call.respond(HttpStatusCode.BadRequest, Problem("Unknown player"))
+            val land = store.land(id) ?: return@get call.respond(HttpStatusCode.NotFound, Problem("No land yet"))
+            call.respond(land)
+        }
+        put("/land") {
+            val account = call.account(store)
+                ?: return@put call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+            val upload = call.receiveSmall(LandUpload.serializer(), maxSaveBodyBytes) ?: return@put
+            if (!store.putLand(account.id, upload.save, upload.basedOn))
+                return@put call.respond(HttpStatusCode.Conflict, Problem("Your land changed, reload it"))
+            call.respond(store.land(account.id)!!)
+        }
+        onlineFightRoutes(store, OnlineFightStore(store, world), clock)
+        get("/settings") { call.respond(store.settings()) }
+        post("/admin/settings") {
+            if (adminKey == null) return@post call.respond(HttpStatusCode.NotFound, Problem("Admin calls are off"))
+            if (call.request.headers["X-Admin-Key"] != adminKey)
+                return@post call.respond(HttpStatusCode.Forbidden, Problem("Wrong admin key"))
+            val settings = call.receiveSmall(WorldSettings.serializer()) ?: return@post
+            problemWith(settings)?.let { return@post call.respond(HttpStatusCode.BadRequest, Problem(it)) }
+            store.saveSettings(settings)
+            call.respond(store.settings())
+        }
+        route("/world") {
+            get("/map") { call.respondText(world.mapText) }
+            get("/nations") { call.respond(world.nations) }
+            get("/players") { call.respond(Players(store.players())) }
+        }
+    }
+}
+
+private fun me(store: OnlineStore, account: Account): Me {
+    val country = store.countryOf(account)
+    return Me(account.username, country?.nation, country?.x, country?.y, account.id, country?.immuneUntil ?: 0)
+}
+
+private fun problemWith(credentials: Credentials): String? = when {
+    !usernamePattern.matches(credentials.username) -> "A name has 3 to 20 letters, digits or _"
+    credentials.password.length < minPasswordLength -> "A password has at least $minPasswordLength characters"
+    credentials.password.length > maxPasswordLength -> "A password has at most $maxPasswordLength characters"
+    else -> null
+}
+
+/** Reads a JSON body of at most [maxBodyBytes]; answers 413 or 400 itself and returns null when it is too big or broken */
+internal suspend fun <T> ApplicationCall.receiveSmall(serializer: KSerializer<T>, maxBytes: Long = maxBodyBytes): T? {
+    val declared = request.contentLength()
+    if (declared != null && declared > maxBytes) {
+        respond(HttpStatusCode.PayloadTooLarge, Problem("Request too large"))
+        return null
+    }
+    val bytes = receiveChannel().readRemaining(maxBytes + 1).readByteArray()
+    if (bytes.size > maxBytes) {
+        respond(HttpStatusCode.PayloadTooLarge, Problem("Request too large"))
+        return null
+    }
+    return try {
+        json.decodeFromString(serializer, bytes.decodeToString())
+    } catch (_: Exception) {
+        respond(HttpStatusCode.BadRequest, Problem("Unreadable request"))
+        null
+    }
+}
+
+private fun problemWith(settings: WorldSettings): String? = when {
+    settings.rounds !in 1..100 -> "Rounds: 1 to 100"
+    settings.turnSeconds !in 10..3600 -> "Turn time: 10 to 3600 seconds"
+    settings.wakeDistance !in 1..10 -> "Waking distance: 1 to 10 hexes"
+    settings.immuneHours !in 0..10_000 -> "Immune period: 0 to 10000 hours"
+    else -> null
+}
+
+internal fun ApplicationCall.account(store: OnlineStore): Account? {
+    val token = request.headers["Authorization"]?.removePrefix("Bearer")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return store.accountOf(token)
+}
