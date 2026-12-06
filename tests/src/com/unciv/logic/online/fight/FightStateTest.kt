@@ -54,6 +54,7 @@ class FightStateTest {
             version = 5
             settings = FightSettings(rounds = 4)
             absentIds += "a1"
+            absentSince["a1"] = 1_765_000_123_457L
             pendingSwitchIds += "h1"
             pendingJoins["a9"] = FightRole.Attacker
             capitalLocation = HexCoord(2, -3)
@@ -71,6 +72,7 @@ class FightStateTest {
         assertEquals(4, loaded.settings.rounds)
         assertEquals(120, loaded.settings.turnSeconds)
         assertEquals(setOf("a1"), loaded.absentIds.toSet())
+        assertEquals(1_765_000_123_457L, loaded.absentSince["a1"])
         assertEquals(setOf("h1"), loaded.pendingSwitchIds.toSet())
         assertEquals(mapOf("a9" to FightRole.Attacker), loaded.pendingJoins.toMap())
         assertEquals(HexCoord(2, -3), loaded.capitalLocation)

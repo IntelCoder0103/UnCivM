@@ -8,6 +8,8 @@ import java.sql.DriverManager
 
 class Account(val id: Long, val username: String)
 
+private val settingsJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
 sealed class Choice {
     class Chosen(val player: Player) : Choice()
     object AlreadyChosen : Choice()
@@ -16,7 +18,7 @@ sealed class Choice {
 
 /** Accounts, logins and players' countries and hexes of the online game, in one SQLite file. Calls run one at a time. */
 class OnlineStore(dbFile: File) {
-    private val connection: Connection = DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}")
+    internal val connection: Connection = DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}")
     private val random = SecureRandom()
 
     init {
@@ -26,7 +28,16 @@ class OnlineStore(dbFile: File) {
             it.executeUpdate("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, " +
                 "account_id INTEGER NOT NULL REFERENCES accounts(id))")
             it.executeUpdate("CREATE TABLE IF NOT EXISTS countries (account_id INTEGER PRIMARY KEY REFERENCES accounts(id), " +
-                "nation TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, UNIQUE(x, y))")
+                "nation TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, chosen_at INTEGER NOT NULL DEFAULT 0, " +
+                "immune_ended INTEGER NOT NULL DEFAULT 0, UNIQUE(x, y))")
+            // databases made before the immune period got these columns
+            for (column in listOf("chosen_at", "immune_ended"))
+                runCatching { it.executeUpdate("ALTER TABLE countries ADD COLUMN $column INTEGER NOT NULL DEFAULT 0") }
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS lands (account_id INTEGER PRIMARY KEY REFERENCES accounts(id), " +
+                "save TEXT NOT NULL, version INTEGER NOT NULL)")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS away_units (account_id INTEGER NOT NULL, unit_id INTEGER NOT NULL, " +
+                "fight_id INTEGER NOT NULL, PRIMARY KEY(account_id, unit_id))")
         }
     }
 
@@ -35,16 +46,17 @@ class OnlineStore(dbFile: File) {
      * permanent. Checking and taking happen in one step, so two players never get the same hex.
      */
     @Synchronized
-    fun chooseCountry(account: Account, nation: String, pick: (Set<Slot>) -> Slot?): Choice {
+    fun chooseCountry(account: Account, nation: String, now: Long = System.currentTimeMillis(), pick: (Set<Slot>) -> Slot?): Choice {
         if (countryOf(account) != null) return Choice.AlreadyChosen
         val slot = pick(players().map { Slot(it.x, it.y) }.toSet()) ?: return Choice.WorldFull
         connection.autoCommit = false
         try {
-            connection.prepareStatement("INSERT INTO countries (account_id, nation, x, y) VALUES (?, ?, ?, ?)").use {
+            connection.prepareStatement("INSERT INTO countries (account_id, nation, x, y, chosen_at) VALUES (?, ?, ?, ?, ?)").use {
                 it.setLong(1, account.id)
                 it.setString(2, nation)
                 it.setInt(3, slot.x)
                 it.setInt(4, slot.y)
+                it.setLong(5, now)
                 it.executeUpdate()
             }
             connection.commit()
@@ -54,24 +66,114 @@ class OnlineStore(dbFile: File) {
         } finally {
             connection.autoCommit = true
         }
-        return Choice.Chosen(Player(account.username, nation, slot.x, slot.y))
+        return Choice.Chosen(countryOf(account)!!)
     }
 
     @Synchronized
-    fun countryOf(account: Account): Player? =
-        connection.prepareStatement("SELECT nation, x, y FROM countries WHERE account_id = ?").use {
-            it.setLong(1, account.id)
-            it.executeQuery().use { row -> if (row.next()) Player(account.username, row.getString(1), row.getInt(2), row.getInt(3)) else null }
-        }
+    fun countryOf(account: Account): Player? = players(account.id).firstOrNull()
 
     @Synchronized
-    fun players(): List<Player> = connection.createStatement().use {
-        it.executeQuery("SELECT a.username, c.nation, c.x, c.y FROM countries c JOIN accounts a ON a.id = c.account_id ORDER BY a.id").use { row ->
-            val players = ArrayList<Player>()
-            while (row.next()) players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4))
-            players
+    fun players(): List<Player> = players(null)
+
+    private fun players(onlyAccount: Long?): List<Player> {
+        val immuneMillis = settings().immuneHours * 3_600_000L
+        val where = if (onlyAccount == null) "" else "WHERE a.id = ?"
+        return connection.prepareStatement("SELECT a.username, c.nation, c.x, c.y, a.id, c.chosen_at, c.immune_ended " +
+            "FROM countries c JOIN accounts a ON a.id = c.account_id $where ORDER BY a.id").use {
+            if (onlyAccount != null) it.setLong(1, onlyAccount)
+            it.executeQuery().use { row ->
+                val players = ArrayList<Player>()
+                while (row.next()) {
+                    val immuneUntil = if (row.getInt(7) != 0) 0L else row.getLong(6) + immuneMillis
+                    players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getLong(5), immuneUntil)
+                }
+                players
+            }
         }
     }
+
+    @Synchronized
+    fun player(accountId: Long): Player? = players(accountId).firstOrNull()
+
+    /** Runs [block] as one transaction, alone: all of it is stored or none */
+    @Synchronized
+    internal fun <T> transaction(block: () -> T): T {
+        connection.autoCommit = false
+        try {
+            val result = block()
+            connection.commit()
+            return result
+        } catch (e: Throwable) {
+            connection.rollback()
+            throw e
+        } finally {
+            connection.autoCommit = true
+        }
+    }
+
+    @Synchronized
+    fun isImmune(accountId: Long, now: Long): Boolean = (players(accountId).firstOrNull()?.immuneUntil ?: 0L) > now
+
+    /** The immune period ends early, for good (the player attacked) */
+    @Synchronized
+    fun endImmunity(accountId: Long) {
+        connection.prepareStatement("UPDATE countries SET immune_ended = 1 WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeUpdate()
+        }
+    }
+
+    @Synchronized
+    fun settings(): WorldSettings = connection.prepareStatement("SELECT value FROM settings WHERE key = 'world'").use {
+        it.executeQuery().use { row -> if (row.next()) settingsJson.decodeFromString(WorldSettings.serializer(), row.getString(1)) else WorldSettings() }
+    }
+
+    @Synchronized
+    fun saveSettings(settings: WorldSettings) {
+        connection.prepareStatement("INSERT OR REPLACE INTO settings (key, value) VALUES ('world', ?)").use {
+            it.setString(1, settingsJson.encodeToString(WorldSettings.serializer(), settings))
+            it.executeUpdate()
+        }
+    }
+
+
+    /** [accountId]'s land with its units away in fights, or null before the first upload */
+    @Synchronized
+    fun land(accountId: Long): Land? = connection.prepareStatement("SELECT save, version FROM lands WHERE account_id = ?").use {
+        it.setLong(1, accountId)
+        it.executeQuery().use { row -> if (row.next()) Land(accountId, row.getString(1), row.getInt(2), awayUnits(accountId), awayIn(accountId)) else null }
+    }
+
+    /** Stores [save] as [accountId]'s land if [basedOn] is its stored version (0 for none yet); false if it moved on */
+    @Synchronized
+    fun putLand(accountId: Long, save: String, basedOn: Int): Boolean {
+        val current = land(accountId)?.version ?: 0
+        if (current != basedOn) return false
+        writeLand(accountId, save, current + 1)
+        return true
+    }
+
+    /** Writes a land at [version] without a check: for callers that checked inside their own transaction */
+    internal fun writeLand(accountId: Long, save: String, version: Int) {
+        connection.prepareStatement("INSERT OR REPLACE INTO lands (account_id, save, version) VALUES (?, ?, ?)").use {
+            it.setLong(1, accountId)
+            it.setString(2, save)
+            it.setInt(3, version)
+            it.executeUpdate()
+        }
+    }
+
+    internal fun awayUnits(accountId: Long): List<Int> =
+        connection.prepareStatement("SELECT unit_id FROM away_units WHERE account_id = ? ORDER BY unit_id").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getInt(1)) } }
+        }
+
+    internal fun awayIn(accountId: Long): List<AwayUnit> =
+        connection.prepareStatement("SELECT unit_id, fight_id FROM away_units WHERE account_id = ? ORDER BY unit_id").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(AwayUnit(row.getInt(1), row.getLong(2))) } }
+        }
 
     /** A login token for the new account, or null if the name is taken (ignoring case) */
     @Synchronized

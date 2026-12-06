@@ -91,6 +91,8 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | NewGameScreen/NationTable/ | Title | null | |
 | NewGameScreen/PlayerPickerTable/ | PlayerTable | null | |
 | NotificationScroll/ | OneTimeNotificationColor | "#fceea8" | |
+| OnlineScreen/ | FightBar | null | |
+| OnlineScreen/ | MyFightsPanel | null | |
 | OnlineScreen/ | NameTag | null | |
 | OnlineScreen/ | NationCard | null | |
 | OnlineScreen/ | NationCardChosen | null | |

@@ -32,6 +32,7 @@ import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
 import com.unciv.ui.screens.savescreens.LoadGameScreen
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.online.fight.FightMode
 import com.unciv.ui.screens.worldscreen.unit.AutoPlay
 import com.unciv.utils.*
 import kotlinx.coroutines.CancellationException
@@ -199,7 +200,9 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
      * @param autoPlay pass in the old WorldScreen AutoPlay to retain the state throughout turns. Otherwise leave it is the default.
      * @param skipPlayerReadyScreen don't show the hotseat "Are you ready?" screen, e.g. when the same player continues after a reload
      */
-    suspend fun loadGame(newGameInfo: GameInfo, autoPlay: AutoPlay = AutoPlay(settings.autoPlay), callFromLoadScreen: Boolean = false, skipPlayerReadyScreen: Boolean = false): WorldScreen = withThreadPoolContext toplevel@{
+    /** [viewAs]: the civ ID to view as, when not the usual one (an online fight); [fight]: set when the game is an online fight copy */
+    suspend fun loadGame(newGameInfo: GameInfo, autoPlay: AutoPlay = AutoPlay(settings.autoPlay), callFromLoadScreen: Boolean = false,
+                         skipPlayerReadyScreen: Boolean = false, viewAs: String? = null, fight: FightMode? = null): WorldScreen = withThreadPoolContext toplevel@{
         if (newGameInfo.gameParameters.isOnlineMultiplayer && !supportsOnlineMultiplayer)
             throw UncivShowableException("Online multiplayer is unavailable in this browser preview.")
 
@@ -217,7 +220,8 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
 
         val isLoadingSameGame = worldScreen != null && prevGameInfo != null && prevGameInfo.gameId == newGameInfo.gameId
         // Don't restore when the viewing player changes (hotseat) - the old selection would point at the previous player's civ
-        val isSameViewingCiv = isLoadingSameGame && worldScreen!!.viewingCiv.civID == newGameInfo.getPlayerToViewAs().civID
+        val viewingCiv = viewAs?.let { newGameInfo.getCivilization(it) } ?: newGameInfo.getPlayerToViewAs()
+        val isSameViewingCiv = isLoadingSameGame && worldScreen!!.viewingCiv.civID == viewingCiv.civID
         val worldScreenRestoreState = if (!callFromLoadScreen && isSameViewingCiv) worldScreen!!.getRestoreState() else null
 
         lateinit var loadingScreen: LoadingScreen
@@ -235,8 +239,9 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
             screenStack.clear()
 
             worldScreen = null // This allows the GC to collect our old WorldScreen, otherwise we keep two WorldScreens in memory.
-            val newWorldScreen = WorldScreen(newGameInfo, autoPlay, newGameInfo.getPlayerToViewAs(), worldScreenRestoreState)
+            val newWorldScreen = WorldScreen(newGameInfo, autoPlay, viewingCiv, worldScreenRestoreState)
             worldScreen = newWorldScreen
+            fight?.attach(newWorldScreen)
 
             val moreThanOnePlayer = newGameInfo.civilizations.count { it.playerType == PlayerType.Human } > 1
             val isSingleplayer = !newGameInfo.gameParameters.isOnlineMultiplayer
@@ -439,7 +444,8 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         if (::musicController.isInitialized) musicController.pause()
         val curGameInfo = gameInfo
         // Since we're pausing the game, we don't need to clone it before autosave - no one else will touch it
-        if (curGameInfo != null) files.autosaves.requestAutoSaveUnCloned(curGameInfo)
+        // a fight copy is never autosaved: loaded offline it would be a game of its own
+        if (curGameInfo != null && worldScreen?.fight == null) files.autosaves.requestAutoSaveUnCloned(curGameInfo)
         Timers.singleton.endTiming()
         super.pause()
     }
@@ -489,7 +495,7 @@ private fun logRunningThreads() {
 
     fun goToMainMenu(onScreenCreated: (MainMenuScreen) -> Unit = {}) {
         val curGameInfo = gameInfo
-        if (curGameInfo != null) {
+        if (curGameInfo != null && worldScreen?.fight == null) {
             files.autosaves.requestAutoSaveUnCloned(curGameInfo) // Can save gameInfo directly because the user can't modify it on the MainMenuScreen
         }
         pushScreen(onScreenCreated) { MainMenuScreen() }

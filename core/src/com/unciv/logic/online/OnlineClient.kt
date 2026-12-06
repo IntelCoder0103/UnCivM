@@ -7,6 +7,7 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -44,6 +45,30 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun players() = send(Players.serializer()) { get(url("world/players")) }
 
     suspend fun worldMap(): OnlineResult<String> = send(null) { get(url("world/map")) }
+
+    suspend fun settings() = send(WorldSettings.serializer()) { get(url("settings")) }
+
+    suspend fun land(playerId: Long) = send(Land.serializer()) { get(url("lands/$playerId")) { auth() } }
+
+    suspend fun putLand(save: String, basedOn: Int) =
+        send(Land.serializer()) { put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn)) } }
+
+    suspend fun startFight(start: StartFight) =
+        send(FightInfo.serializer()) { post(url("fights")) { auth(); body(StartFight.serializer(), start) } }
+
+    suspend fun joinFight(id: Long, join: JoinFight) =
+        send(FightInfo.serializer()) { post(url("fights/$id/join")) { auth(); body(JoinFight.serializer(), join) } }
+
+    suspend fun fight(id: Long) = send(Fight.serializer()) { get(url("fights/$id")) { auth() } }
+
+    /** Running fights I am in, then the last ones that ended */
+    suspend fun myFights() = send(ListSerializer(FightInfo.serializer())) { get(url("fights")) { auth() } }
+
+    /** Every running fight in the world: which lands are under attack */
+    suspend fun runningFights() = send(ListSerializer(FightInfo.serializer())) { get(url("fights/running")) { auth() } }
+
+    suspend fun uploadTurn(id: Long, upload: TurnUpload) =
+        send(FightInfo.serializer()) { post(url("fights/$id/turn")) { auth(); body(TurnUpload.serializer(), upload) } }
 
     private fun url(path: String) = "${serverUrl.trimEnd('/')}/online/$path"
 

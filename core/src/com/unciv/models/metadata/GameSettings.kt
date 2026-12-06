@@ -456,4 +456,7 @@ class OnlineSettings {
     var serverUrl = "http://localhost:18080"
     var username = ""
     var token = ""
+    /** The last fights whose result this device showed, for [resultsUser]: each result shows once, also after a restart */
+    var shownResults = ArrayList<Long>()
+    var resultsUser = ""
 }

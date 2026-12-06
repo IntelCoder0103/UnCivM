@@ -1,0 +1,305 @@
+package com.unciv.app.server.online
+
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.sql.ResultSet
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/** What a fight call gives: the answer, or a refusal with its HTTP status and message */
+sealed class FightAnswer<out T> {
+    class Done<T>(val value: T) : FightAnswer<T>()
+    class Refused(val status: Int, val message: String) : FightAnswer<Nothing>()
+}
+
+/**
+ * Fights in the online store's database. The server never reads a fight's save: it keeps whose turn it is, the
+ * version, the deadline, the players and their sides, pending joins, and which units are away from their lands.
+ * Every call is one transaction, alone, so two uploads for one version cannot both count.
+ */
+class OnlineFightStore(private val store: OnlineStore, private val world: OnlineWorld) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val connection get() = store.connection
+
+    init {
+        connection.createStatement().use {
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS fights (id INTEGER PRIMARY KEY, defender_id INTEGER NOT NULL, " +
+                "state TEXT NOT NULL, version INTEGER NOT NULL, current_player INTEGER NOT NULL, deadline INTEGER NOT NULL, " +
+                "round INTEGER NOT NULL, save TEXT NOT NULL, settings TEXT NOT NULL, result TEXT)")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS fight_players (fight_id INTEGER NOT NULL, account_id INTEGER NOT NULL, " +
+                "role TEXT NOT NULL, left_fight INTEGER NOT NULL, ord INTEGER NOT NULL, PRIMARY KEY(fight_id, account_id))")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS pending_joins (fight_id INTEGER NOT NULL, account_id INTEGER NOT NULL, " +
+                "role TEXT NOT NULL, side INTEGER NOT NULL, unit_ids TEXT NOT NULL, PRIMARY KEY(fight_id, account_id))")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS fight_seen (fight_id INTEGER NOT NULL, account_id INTEGER NOT NULL, " +
+                "seen_at INTEGER NOT NULL, PRIMARY KEY(fight_id, account_id))")
+        }
+    }
+
+    fun start(attacker: Account, request: StartFight, now: Long): FightAnswer<FightInfo> = store.transaction {
+        val defender = store.player(request.defenderId) ?: return@transaction FightAnswer.Refused(404, "Unknown player")
+        val me = store.player(attacker.id) ?: return@transaction FightAnswer.Refused(400, "Choose a country first")
+        if (defender.id == me.id) return@transaction FightAnswer.Refused(400, "You cannot attack yourself")
+        if (!isSide(request.side)) return@transaction FightAnswer.Refused(400, "A side is a clock position: 2, 4, 6, 8, 10 or 12")
+        if (!touching(me, defender)) return@transaction FightAnswer.Refused(400, "You can only attack a neighbour")
+        if (store.isImmune(defender.id, now))
+            return@transaction FightAnswer.Refused(403, "${defender.username} is protected until ${dateOf(defender.immuneUntil)}")
+        if (runningFightOn(defender.id) != null) return@transaction FightAnswer.Refused(409, "Already under attack: join that fight")
+        unitProblem(me.id, request.unitIds)?.let { return@transaction it }
+        val settings = store.settings()
+        val id = connection.prepareStatement("INSERT INTO fights (defender_id, state, version, current_player, deadline, round, " +
+            "save, settings) VALUES (?, 'Running', 1, ?, ?, ?, ?, ?)").use {
+            it.setLong(1, defender.id)
+            it.setLong(2, request.currentPlayer)
+            it.setLong(3, now + settings.turnSeconds * 1000L)
+            it.setInt(4, request.round)
+            it.setString(5, request.save)
+            it.setString(6, json.encodeToString(WorldSettings.serializer(), settings))
+            it.executeUpdate()
+            it.generatedKeys.use { keys -> keys.next(); keys.getLong(1) }
+        }
+        writePlayers(id, listOf(FightPlayer(defender.id, "Defender"), FightPlayer(me.id, "Attacker")))
+        markAway(me.id, request.unitIds, id)
+        if (settings.immuneEndsOnAttack) store.endImmunity(me.id)
+        FightAnswer.Done(info(id)!!)
+    }
+
+    fun join(account: Account, fightId: Long, request: JoinFight): FightAnswer<FightInfo> = store.transaction {
+        val info = info(fightId) ?: return@transaction FightAnswer.Refused(404, "No such fight")
+        if (info.state != "Running") return@transaction FightAnswer.Refused(409, "The fight is over")
+        if (request.role !in setOf("Attacker", "Helper")) return@transaction FightAnswer.Refused(400, "Join as Attacker or Helper")
+        if (!isSide(request.side)) return@transaction FightAnswer.Refused(400, "A side is a clock position: 2, 4, 6, 8, 10 or 12")
+        if (account.id == info.defenderId) return@transaction FightAnswer.Refused(400, "It is your own land")
+        val pending = pendingJoins(fightId)
+        if (info.players.any { it.id == account.id } || pending.any { it.playerId == account.id })
+            return@transaction FightAnswer.Refused(409, "You are already in this fight")
+        val inFight = info.players.count { it.role != "Defender" && !it.left } + pending.size
+        if (inFight >= maxPlayers) return@transaction FightAnswer.Refused(409, "The fight is full")
+        val me = store.player(account.id) ?: return@transaction FightAnswer.Refused(400, "Choose a country first")
+        val defender = store.player(info.defenderId)!!
+        if (!touching(me, defender)) return@transaction FightAnswer.Refused(400, "You can only join a neighbour's fight")
+        unitProblem(me.id, request.unitIds)?.let { return@transaction it }
+        connection.prepareStatement("INSERT INTO pending_joins (fight_id, account_id, role, side, unit_ids) VALUES (?, ?, ?, ?, ?)").use {
+            it.setLong(1, fightId)
+            it.setLong(2, account.id)
+            it.setString(3, request.role)
+            it.setInt(4, request.side)
+            it.setString(5, json.encodeToString(intList, request.unitIds))
+            it.executeUpdate()
+        }
+        markAway(me.id, request.unitIds, fightId)
+        if (request.role == "Attacker" && store.settings().immuneEndsOnAttack) store.endImmunity(me.id)
+        FightAnswer.Done(info(fightId)!!)
+    }
+
+    /** Fight [fightId] with its save; [viewer] looked at it at [now] (the stand-in tells absent players by that) */
+    fun fight(fightId: Long, viewer: Long? = null, now: Long = 0): Fight? = store.transaction {
+        if (info(fightId) == null) return@transaction null
+        if (viewer != null)
+            connection.prepareStatement("INSERT OR REPLACE INTO fight_seen (fight_id, account_id, seen_at) VALUES (?, ?, ?)").use {
+                it.setLong(1, fightId)
+                it.setLong(2, viewer)
+                it.setLong(3, now)
+                it.executeUpdate()
+            }
+        val info = info(fightId)!!
+        val save = connection.prepareStatement("SELECT save FROM fights WHERE id = ?").use {
+            it.setLong(1, fightId)
+            it.executeQuery().use { row -> row.next(); row.getString(1) }
+        }
+        Fight(info, save, pendingJoins(fightId))
+    }
+
+    /** Running fights [accountId] is in (pending joins too), then the last ten that ended */
+    fun fightsOf(accountId: Long): List<FightInfo> = store.transaction {
+        val ids = connection.prepareStatement("SELECT f.id FROM fights f WHERE f.id IN " +
+            "(SELECT fight_id FROM fight_players WHERE account_id = ? UNION SELECT fight_id FROM pending_joins WHERE account_id = ?) " +
+            "ORDER BY f.state = 'Running' DESC, f.id DESC").use {
+            it.setLong(1, accountId)
+            it.setLong(2, accountId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getLong(1)) } }
+        }
+        val infos = ids.mapNotNull { info(it) }
+        infos.filter { it.state == "Running" } + infos.filter { it.state != "Running" }.take(10)
+    }
+
+    /** Every running fight, so each player can see which lands are under attack */
+    fun running(): List<FightInfo> = store.transaction {
+        val ids = connection.prepareStatement("SELECT id FROM fights WHERE state = 'Running' ORDER BY id").use {
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getLong(1)) } }
+        }
+        ids.mapNotNull { info(it) }
+    }
+
+    fun turn(account: Account, fightId: Long, upload: TurnUpload, now: Long): FightAnswer<FightInfo> = store.transaction {
+        val info = info(fightId) ?: return@transaction FightAnswer.Refused(404, "No such fight")
+        if (info.state != "Running") return@transaction FightAnswer.Refused(409, "The fight is over")
+        if (upload.basedOn != info.version) return@transaction FightAnswer.Refused(409, "The fight moved on, reload it")
+        // a player waiting to join counts too: when nobody else is there, an absent player must not block them
+        val inFight = info.players.any { it.id == account.id } || pendingJoins(fightId).any { it.playerId == account.id }
+        if (account.id != info.currentPlayer && !(inFight && now > info.deadline))
+            return@transaction FightAnswer.Refused(403, "It is not your turn")
+        uploadProblem(info, pendingJoins(fightId), upload)?.let { return@transaction it }
+        val ending = upload.ending
+        if (ending != null && ending.lands.any { (store.land(it.playerId)?.version ?: 0) != it.basedOn })
+            return@transaction FightAnswer.Refused(409, "A land changed, reload it")
+
+        val deadline = if (upload.currentPlayer != info.currentPlayer) now + info.settings.turnSeconds * 1000L else info.deadline
+        connection.prepareStatement("UPDATE fights SET version = ?, save = ?, current_player = ?, round = ?, deadline = ? WHERE id = ?").use {
+            it.setInt(1, info.version + 1)
+            it.setString(2, upload.save)
+            it.setLong(3, upload.currentPlayer)
+            it.setInt(4, upload.round)
+            it.setLong(5, deadline)
+            it.setLong(6, fightId)
+            it.executeUpdate()
+        }
+        writePlayers(fightId, upload.players)
+        for (applied in upload.appliedJoins) {
+            connection.prepareStatement("DELETE FROM pending_joins WHERE fight_id = ? AND account_id = ?").use {
+                it.setLong(1, fightId)
+                it.setLong(2, applied.playerId)
+                it.executeUpdate()
+            }
+            releaseAway(applied.playerId, applied.stayedHome, fightId)
+        }
+        if (ending != null) {
+            for (land in ending.lands) store.writeLand(land.playerId, land.save, land.basedOn + 1)
+            connection.prepareStatement("DELETE FROM away_units WHERE fight_id = ?").use {
+                it.setLong(1, fightId)
+                it.executeUpdate()
+            }
+            connection.prepareStatement("DELETE FROM pending_joins WHERE fight_id = ?").use {
+                it.setLong(1, fightId)
+                it.executeUpdate()
+            }
+            connection.prepareStatement("UPDATE fights SET state = 'Ended', result = ? WHERE id = ?").use {
+                it.setString(1, ending.result)
+                it.setLong(2, fightId)
+                it.executeUpdate()
+            }
+        }
+        FightAnswer.Done(info(fightId)!!)
+    }
+
+    /**
+     * A refusal when [upload] names someone it may not: the server runs no fight rules, but an app may only list the
+     * fight's players and its waiting joiners, apply joins that are waiting, and write those players' lands
+     */
+    private fun uploadProblem(info: FightInfo, pending: List<PendingJoin>, upload: TurnUpload): FightAnswer.Refused? {
+        val known = info.players.map { it.id }.toSet() + pending.map { it.playerId }
+        val listed = upload.players.map { it.id }
+        val owner = upload.players.firstOrNull()
+        val endingLands = upload.ending?.lands.orEmpty().map { it.playerId }
+        return when {
+            owner == null || owner.id != info.defenderId || owner.role != "Defender" ->
+                FightAnswer.Refused(400, "The turn must list the land's owner first")
+            upload.players.drop(1).any { it.role !in setOf("Attacker", "Helper") } ->
+                FightAnswer.Refused(400, "Players fight as Attacker or Helper")
+            listed.any { it !in known } || listed.size != listed.toSet().size ->
+                FightAnswer.Refused(400, "The turn lists a player who is not in the fight")
+            upload.currentPlayer !in listed -> FightAnswer.Refused(400, "The next player is not in the fight")
+            upload.appliedJoins.any { applied -> pending.none { it.playerId == applied.playerId } } ->
+                FightAnswer.Refused(400, "The turn applies a join that is not waiting")
+            endingLands.any { it !in known } || endingLands.size != endingLands.toSet().size ->
+                FightAnswer.Refused(400, "The ending writes a land outside the fight")
+            else -> null
+        }
+    }
+
+    private fun info(fightId: Long): FightInfo? =
+        connection.prepareStatement("SELECT id, defender_id, state, version, current_player, deadline, round, settings, result " +
+            "FROM fights WHERE id = ?").use {
+            it.setLong(1, fightId)
+            it.executeQuery().use { row -> if (row.next()) infoFrom(row) else null }
+        }
+
+    private fun infoFrom(row: ResultSet): FightInfo {
+        val id = row.getLong(1)
+        return FightInfo(id, row.getLong(2), row.getString(3), row.getInt(4), row.getLong(5), row.getLong(6), row.getInt(7),
+            players(id), json.decodeFromString(WorldSettings.serializer(), row.getString(8)), row.getString(9), lastSeen(id))
+    }
+
+    private fun lastSeen(fightId: Long): Map<Long, Long> =
+        connection.prepareStatement("SELECT account_id, seen_at FROM fight_seen WHERE fight_id = ?").use {
+            it.setLong(1, fightId)
+            it.executeQuery().use { row -> buildMap { while (row.next()) put(row.getLong(1), row.getLong(2)) } }
+        }
+
+    private fun players(fightId: Long): List<FightPlayer> =
+        connection.prepareStatement("SELECT account_id, role, left_fight FROM fight_players WHERE fight_id = ? ORDER BY ord").use {
+            it.setLong(1, fightId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(FightPlayer(row.getLong(1), row.getString(2), row.getInt(3) != 0)) } }
+        }
+
+    private fun writePlayers(fightId: Long, players: List<FightPlayer>) {
+        connection.prepareStatement("DELETE FROM fight_players WHERE fight_id = ?").use {
+            it.setLong(1, fightId)
+            it.executeUpdate()
+        }
+        for ((ord, player) in players.withIndex())
+            connection.prepareStatement("INSERT INTO fight_players (fight_id, account_id, role, left_fight, ord) VALUES (?, ?, ?, ?, ?)").use {
+                it.setLong(1, fightId)
+                it.setLong(2, player.id)
+                it.setString(3, player.role)
+                it.setInt(4, if (player.left) 1 else 0)
+                it.setInt(5, ord)
+                it.executeUpdate()
+            }
+    }
+
+    private fun pendingJoins(fightId: Long): List<PendingJoin> =
+        connection.prepareStatement("SELECT account_id, role, side, unit_ids FROM pending_joins WHERE fight_id = ? ORDER BY rowid").use {
+            it.setLong(1, fightId)
+            it.executeQuery().use { row ->
+                buildList { while (row.next()) add(PendingJoin(row.getLong(1), row.getString(2), row.getInt(3), json.decodeFromString(intList, row.getString(4)))) }
+            }
+        }
+
+    private fun runningFightOn(defenderId: Long): Long? =
+        connection.prepareStatement("SELECT id FROM fights WHERE defender_id = ? AND state = 'Running'").use {
+            it.setLong(1, defenderId)
+            it.executeQuery().use { row -> if (row.next()) row.getLong(1) else null }
+        }
+
+    private fun isSide(side: Int) = side in 2..12 && side % 2 == 0
+
+    /** A refusal when the units cannot be sent: none chosen, some already away, or the sender's own land under attack */
+    private fun unitProblem(accountId: Long, unitIds: List<Int>): FightAnswer.Refused? = when {
+        unitIds.isEmpty() -> FightAnswer.Refused(400, "Choose at least one unit")
+        runningFightOn(accountId) != null -> FightAnswer.Refused(409, "Your land is under attack: its units stay home")
+        unitIds.any { it in store.awayUnits(accountId) } -> FightAnswer.Refused(409, "Some of these units are already in a fight")
+        else -> null
+    }
+
+    private fun markAway(accountId: Long, unitIds: List<Int>, fightId: Long) {
+        for (unit in unitIds.distinct())
+            connection.prepareStatement("INSERT INTO away_units (account_id, unit_id, fight_id) VALUES (?, ?, ?)").use {
+                it.setLong(1, accountId)
+                it.setInt(2, unit)
+                it.setLong(3, fightId)
+                it.executeUpdate()
+            }
+    }
+
+    private fun releaseAway(accountId: Long, unitIds: List<Int>, fightId: Long) {
+        for (unit in unitIds)
+            connection.prepareStatement("DELETE FROM away_units WHERE account_id = ? AND unit_id = ? AND fight_id = ?").use {
+                it.setLong(1, accountId)
+                it.setInt(2, unit)
+                it.setLong(3, fightId)
+                it.executeUpdate()
+            }
+    }
+
+    private fun touching(a: Player, b: Player) = world.distance(Slot(a.x, a.y), Slot(b.x, b.y)) == 1
+
+    private fun dateOf(millis: Long) = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC).format(Instant.ofEpochMilli(millis))
+
+    companion object {
+        /** Players besides the land's owner: a hex has six neighbours */
+        const val maxPlayers = 6
+        private val intList = ListSerializer(Int.serializer())
+    }
+}

@@ -5,8 +5,10 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.online.OnlineWorldView
 import com.unciv.models.ruleset.Ruleset
+import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -25,7 +27,8 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
         touchable = Touchable.disabled // taps go through to the map
     }
 
-    fun show(view: OnlineWorldView, ruleset: Ruleset) {
+    /** [underAttack]: player IDs whose land has a running fight; players still protected get a shield mark */
+    fun show(view: OnlineWorldView, ruleset: Ruleset, underAttack: Set<Long> = emptySet(), now: Long = System.currentTimeMillis()) {
         clearChildren()
         names.clear()
         for (group in holder.tileGroups.values) group.layerOverlay.hideHighlight()
@@ -39,7 +42,14 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
                 player in neighbours -> group.layerOverlay.showHighlight(neighbourColor, 0.5f)
             }
             val badge = Table()
-            ruleset.nations[player.nation]?.let { badge.add(ImageGetter.getNationPortrait(it, 30f)).row() }
+            val portrait = Table()
+            ruleset.nations[player.nation]?.let { portrait.add(ImageGetter.getNationPortrait(it, 30f)) }
+            // the game's war mark (black) on a bright red disc for a land under attack; a white shield on dark blue for a protected one
+            when {
+                player.id in underAttack -> portrait.add(mark(NotificationIcon.War, Color.BLACK, underAttackColor)).padLeft(2f)
+                player.immuneUntil > now -> portrait.add(mark("OtherIcons/Shield", Color.WHITE, protectedColor)).padLeft(2f)
+            }
+            badge.add(portrait).row()
             val name = Table().apply {
                 background = BaseScreen.skinStrings.getUiBackground("OnlineScreen/NameTag", tintColor = nameTagColor)
                 add(badgeName(player.username).toLabel(if (isMe) myColor else Color.WHITE, 14, hideIcons = true)).pad(1f, 5f, 1f, 5f)
@@ -51,6 +61,9 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
             addActor(badge)
         }
     }
+
+    private fun mark(icon: String, symbol: Color, disc: Color) =
+        ImageGetter.getImage(icon).apply { color = symbol }.surroundWithCircle(26f, color = disc)
 
     override fun act(delta: Float) {
         super.act(delta)
@@ -73,5 +86,7 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
         val myColor: Color = Color.GOLD
         val neighbourColor: Color = Color(0.9f, 0.15f, 0.1f, 1f)
         private val nameTagColor = Color(0f, 0f, 0f, 0.65f)
+        private val underAttackColor = Color(0.95f, 0.3f, 0.25f, 1f)
+        private val protectedColor = Color(0.08f, 0.2f, 0.45f, 1f)
     }
 }

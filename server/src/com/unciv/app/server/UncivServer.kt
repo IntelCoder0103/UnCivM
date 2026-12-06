@@ -212,6 +212,12 @@ private class UncivServerRunner : CliktCommand() {
         help = "Database file of the online game's accounts and players"
     ).default("online.db")
 
+    private val onlineAdminKey by option(
+        "--online-admin-key",
+        envvar = "UncivServerOnlineAdminKey",
+        help = "Key for the online admin calls (header X-Admin-Key); without it the admin calls are off"
+    )
+
     lateinit var isAliveInfo: IsAliveInfo
 
     override fun run() {
@@ -333,7 +339,7 @@ private class UncivServerRunner : CliktCommand() {
             }
 
             routing {
-                onlineWorld?.let { onlineRoutes(OnlineStore(File(onlineDb)), OnlineWorld(File(it))) }
+                onlineWorld?.let { onlineRoutes(OnlineStore(File(onlineDb)), OnlineWorld(File(it)), onlineAdminKey) }
 
                 get("/isalive") {
                     call.application.log.info("Received isalive request from ${call.request.local.remoteHost}")

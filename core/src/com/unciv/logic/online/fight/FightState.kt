@@ -30,9 +30,13 @@ class FightState {
     var turnIndex = 0
     /** Rises with every turn, so a stale copy can be refused */
     var version = 0
+    /** The [version] whose turn has begun on the current player's device; a turn begins once, when first opened */
+    var begunVersion = -1
     var settings = FightSettings()
     /** Players the computer stands in for */
     var absentIds = HashSet<String>()
+    /** For each of [absentIds] marked by an online app: the server time it was marked (the deadline that ran out) */
+    var absentSince = HashMap<String, Long>()
     var leftIds = HashSet<String>()
     /** Each player's gold when they entered */
     var goldAtEntry = HashMap<String, Int>()

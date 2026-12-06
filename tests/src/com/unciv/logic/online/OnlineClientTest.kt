@@ -48,7 +48,7 @@ class OnlineClientTest {
         val online = onlineClient()
         ok(online.register("Ana", "secret1"))
         online.token = ok(online.login("Ana", "secret1")).token
-        assertEquals(Me("Ana"), ok(online.me()))
+        assertEquals(Me("Ana", id = 1), ok(online.me()))
     }
 
     @Test
@@ -111,5 +111,18 @@ class OnlineClientTest {
         application { routing { get("/online/me") { call.respondText("<html>Sign in to the Wi-Fi</html>") } } }
         val result = onlineClient("abc").me()
         assertTrue("got $result", result is OnlineResult.NoConnection)
+    }
+
+    @Test
+    fun starterLandMadeOnceForMyCountry() = testApplication {
+        onlineServer(db, worldFile)
+        val ana = onlineClient(ok(onlineClient().register("Ana", "secret1")).token)
+        val me = ok(ana.chooseCountry("Rome"))
+        val first = ok(OnlineLands.ensureMyLand(ana, me))
+        val second = ok(OnlineLands.ensureMyLand(ana, me))
+        assertEquals(1, first.version)
+        assertEquals(1, second.version)
+        val land = OnlineLands.open(second)
+        assertEquals(3, land.getCivilization(me.id.toString()).units.getCivUnits().count())
     }
 }

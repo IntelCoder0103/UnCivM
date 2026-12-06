@@ -99,6 +99,11 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
     internal fun update(civInfo: Civilization) {
         setLayoutEnabled(false)
+        // a fight pays no income and has no overview: the fight bar takes their place
+        val inFight = worldScreen.fight != null
+        statsTable.isVisible = !inFight
+        resourceTable.isVisible = !inFight
+        overviewButton.isVisible = !inFight
         statsTable.update(civInfo)
         resourceTable.update(civInfo)
         selectedCivTable.update(worldScreen)
@@ -108,6 +113,9 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     }
 
     internal fun getYForTutorialTask(): Float = y + height - baseHeight
+
+    /** Width of the menu button and the viewed civ's name at the top left */
+    internal fun getSelectedCivWidth(): Float = selectedCivTable.width
 
     /** Performs the layout tricks mentioned in the class Kdoc */
     private fun updateLayout() {
@@ -241,7 +249,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
             selectedCivIcon = ImageGetter.getNationPortrait(worldScreen.selectedCiv.nation, 25f)
             selectedCivIconCell.setActor(selectedCivIcon)
-            selectedCivLabel.setText(newCiv.tr(hideIcons = true))
+            selectedCivLabel.setText(worldScreen.fight?.nameOf(newCiv) ?: newCiv.tr(hideIcons = true))
             invalidate()
             pack()
             menuButtonHitArea.center(menuButtonWrapper)

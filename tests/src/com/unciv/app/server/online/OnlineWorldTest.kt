@@ -36,7 +36,7 @@ class OnlineWorldTest {
         onlineServer(db, testWorld())
         val response = choose(player("Ana"))
         assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals(Me("Ana", "Rome", 0, 0), me(response))
+        assertEquals(Me("Ana", "Rome", 0, 0, id = 1), me(response).copy(immuneUntil = 0))
     }
 
     @Test

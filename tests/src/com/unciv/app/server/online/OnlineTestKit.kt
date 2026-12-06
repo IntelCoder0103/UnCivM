@@ -17,11 +17,17 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /** The online routes as the real server installs them, on [db] and [world] */
-fun ApplicationTestBuilder.onlineServer(db: File, world: File = testWorld()) {
+fun ApplicationTestBuilder.onlineServer(db: File, world: File = testWorld(), adminKey: String? = null,
+                                       clock: () -> Long = System::currentTimeMillis) {
     application {
         install(ContentNegotiation) { json() }
-        routing { onlineRoutes(OnlineStore(db), OnlineWorld(world)) }
+        routing { onlineRoutes(OnlineStore(db), OnlineWorld(world), adminKey, clock) }
     }
+}
+
+/** A clock a test can move */
+class TestClock(var now: Long = 1_000_000_000L) : () -> Long {
+    override fun invoke() = now
 }
 
 /** A world file whose player hexes are every hex within [radius] of the middle; countries Rome and Greece */

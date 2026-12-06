@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.UncivGame
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.models.UnitActionType
 import com.unciv.models.UpgradeUnitAction
 import com.unciv.ui.components.extensions.brighten
 import com.unciv.ui.components.extensions.disable
@@ -82,7 +83,11 @@ class UnitActionsTable(val worldScreen: WorldScreen) : Table() {
         val previousPageButton = getUnitActionButton(unit, previousPageAction)
         updateButtonsPerPage(nextPageButton)
 
-        val sortedUnitActions = UiUnitActions.getUnitActions(unit).sortedByDescending { it.useFrequency }
+        // upgrading spends gold, which an online fight never touches
+        val inFight = worldScreen.fight != null
+        val sortedUnitActions = UiUnitActions.getUnitActions(unit)
+            .filter { !inFight || it.unitAction?.type != UnitActionType.Upgrade }
+            .sortedByDescending { it.useFrequency }
         // Distribute sequentially into the buckets
         for (unitAction in sortedUnitActions) {
             var actionPage = UiUnitActions.getActionDefaultPage(unit, unitAction.uiType)

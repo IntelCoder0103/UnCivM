@@ -26,7 +26,7 @@ class OnlineAccountsTest {
         assertNotEquals("", token)
         val me = client.get("/online/me") { header("Authorization", "Bearer $token") }
         assertEquals(HttpStatusCode.OK, me.status)
-        assertEquals(Me("Ana"), Json.decodeFromString(Me.serializer(), me.bodyAsText()))
+        assertEquals(Me("Ana", id = 1), Json.decodeFromString(Me.serializer(), me.bodyAsText()))
     }
 
     @Test

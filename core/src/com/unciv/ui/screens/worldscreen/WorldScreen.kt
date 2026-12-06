@@ -26,6 +26,8 @@ import com.unciv.models.metadata.GameSetupInfo
 import com.unciv.models.ruleset.tile.ResourceType
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.ui.components.input.KeyShortcutDispatcherVeto
+import com.unciv.ui.components.input.DispatcherVetoer
+import com.unciv.ui.screens.online.fight.FightMode
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.KeyboardPanningListener
 import com.unciv.ui.popups.AuthPopup
@@ -129,6 +131,9 @@ class WorldScreen(
     /** Indicates it's the player's ([viewingCiv]) turn */
     var isPlayersTurn = viewingCiv.isCurrentPlayer()
         internal set     // only this class is allowed to make changes
+
+    /** Set while this screen shows an online fight copy: economy and diplomacy controls are hidden, turns go online */
+    var fight: FightMode? = null
 
     /** Indicates that a game failed to upload, and needs to be uploaded */
     var failedUpload = false
@@ -372,7 +377,18 @@ class WorldScreen(
     }
 
     // We contain a map...
-    override fun getShortcutDispatcherVetoer() = KeyShortcutDispatcherVeto.createTileGroupMapDispatcherVetoer()
+    override fun getShortcutDispatcherVetoer(): DispatcherVetoer {
+        val mapVetoer = KeyShortcutDispatcherVeto.createTileGroupMapDispatcherVetoer()
+        if (fight == null) return mapVetoer
+        // In a fight the screen's own keys (overview, save, load, next turn...) and those of hidden controls are off
+        return { actor ->
+            when {
+                actor == null -> KeyShortcutDispatcherVeto.DispatcherVetoResult.Skip
+                !actor.isVisible -> KeyShortcutDispatcherVeto.DispatcherVetoResult.SkipWithChildren
+                else -> mapVetoer(actor)
+            }
+        }
+    }
 
     private suspend fun loadLatestMultiplayerState(): Unit = coroutineScope {
         if (game.screen != this@WorldScreen) return@coroutineScope // User already went somewhere else
@@ -417,6 +433,8 @@ class WorldScreen(
     // That way, not only do we save a lot of unnecessary updates, we also ensure that all updates are called from the main GL thread
     // and we don't get any silly concurrency problems!
     private fun update() {
+        // first: a town taken in a fight is settled before its popup could show, and a finished fight ends the turn
+        fight?.onWorldUpdate()
 
         if (uiEnabled) {
             displayTutorialsOnUpdate()
@@ -465,7 +483,7 @@ class WorldScreen(
             autoPlay.stopAutoPlay()
         }
 
-        if (!hasOpenPopups() && !autoPlay.isAutoPlaying() && isPlayersTurn) {
+        if (fight == null && !hasOpenPopups() && !autoPlay.isAutoPlaying() && isPlayersTurn) {
             when {
                 viewingCiv.shouldShowDiplomaticVotingResults() ->
                     game.pushScreen { DiplomaticVoteResultScreen(gameInfo.diplomaticVictoryVotesCast, viewingCiv) }
@@ -488,11 +506,16 @@ class WorldScreen(
         }
 
         updateGameplayButtons()
+        if (fight != null) {
+            techPolicyAndDiplomacy.isVisible = false
+            statusButtons.isVisible = false
+        }
 
         // Late: the task card is fitted into the room left by the widgets around it, so they must have their final size
         if (uiEnabled) tutorialTaskTable.update()
 
-        val coveredNotificationsTop = stage.height - statusButtons.y
+        // in a fight the fight bar stands where the status buttons would
+        val coveredNotificationsTop = stage.height - (fight?.barBottom() ?: statusButtons.y)
         val coveredNotificationsBottom = (bottomTileInfoTable.height + bottomTileInfoTable.y)
 //                (if (game.settings.showMinimap) minimapWrapper.height else 0f)
         notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom)

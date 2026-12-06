@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.unciv.logic.civilization.NotificationCategory
 import org.junit.runner.RunWith
 
 @RunWith(GdxTestRunner::class)
@@ -30,6 +31,15 @@ class FightSetupTest {
         assertEquals(3, units.size)
         assertTrue(units.all { it.getTile().aerialDistanceTo(target) <= 3 })
         assertTrue(state.game.getCivilization("a1").isAtWarWith(state.game.getCivilization("d")))
+    }
+
+    @Test
+    fun joinBringsNoHomeNotifications() {
+        val state = start()
+        val home = land("a1", seed = 2L)
+        home.getCivilization("a1").addNotification("Gained +48 Gold from the ruins", NotificationCategory.General)
+        FightSetup.join(state, home, "a1", unitIds(home, "a1"), 2, FightRole.Attacker)
+        assertEquals(0, state.game.getCivilization("a1").notifications.size)
     }
 
     @Test

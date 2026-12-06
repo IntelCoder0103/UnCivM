@@ -30,7 +30,7 @@ class WorldScreenMenuPopup(
         worldScreen.autoPlay.stopAutoPlay()
         defaults().fillX()
 
-        val showSave = !worldScreen.gameInfo.gameParameters.isOnlineMultiplayer
+        val showSave = !worldScreen.gameInfo.gameParameters.isOnlineMultiplayer && worldScreen.fight == null
         val showMusic = worldScreen.game.musicController.isMusicAvailable()
         val showConsole = showSave && expertMode
         val buttonCount = 8 + (if (showSave) 1 else 0) + (if (showMusic) 1 else 0) + (if (showConsole) 1 else 0)
@@ -48,23 +48,27 @@ class WorldScreenMenuPopup(
             close()
             worldScreen.openCivilopedia()
         }.nextColumn()
+        // In an online fight: no saving or loading (a retry for better luck), no new game, no victory status
+        val inFight = worldScreen.fight != null
         if (showSave)
             addButton("Save game", KeyboardBinding.SaveGame) {
                 close()
                 worldScreen.openSaveGameScreen()
             }.nextColumn()
-        addButton("Load game", KeyboardBinding.LoadGame) {
-            close()
-            worldScreen.game.pushScreen { LoadGameScreen() }
-        }.nextColumn()
-        addButton("Start new game", KeyboardBinding.NewGame) {
-            close()
-            worldScreen.openNewGameScreen()
-        }.nextColumn()
-        addButton("Victory status", KeyboardBinding.VictoryScreen) {
-            close()
-            worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
-        }.nextColumn()
+        if (!inFight) {
+            addButton("Load game", KeyboardBinding.LoadGame) {
+                close()
+                worldScreen.game.pushScreen { LoadGameScreen() }
+            }.nextColumn()
+            addButton("Start new game", KeyboardBinding.NewGame) {
+                close()
+                worldScreen.openNewGameScreen()
+            }.nextColumn()
+            addButton("Victory status", KeyboardBinding.VictoryScreen) {
+                close()
+                worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
+            }.nextColumn()
+        }
         val optionsCell = addButton("Options", KeyboardBinding.Options) {
             close()
             worldScreen.openOptionsPopup()
