@@ -28,6 +28,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.ui.components.input.KeyShortcutDispatcherVeto
 import com.unciv.ui.components.input.DispatcherVetoer
 import com.unciv.ui.screens.online.fight.FightMode
+import com.unciv.ui.screens.online.land.LandMode
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.KeyboardPanningListener
 import com.unciv.ui.popups.AuthPopup
@@ -134,6 +135,9 @@ class WorldScreen(
 
     /** Set while this screen shows an online fight copy: economy and diplomacy controls are hidden, turns go online */
     var fight: FightMode? = null
+
+    /** Set while this screen shows my own online land: each Next turn and each leaving sends it to the server */
+    var land: LandMode? = null
 
     /** Indicates that a game failed to upload, and needs to be uploaded */
     var failedUpload = false
@@ -627,6 +631,10 @@ class WorldScreen(
 
             gameInfoClone.nextTurn(progressBar, true)
 
+            // my online land: the turn counts once the server has it
+            val land = land
+            if (land != null && !land.afterNextTurn(gameInfoClone)) return@runOnNonDaemonThreadPool
+
             if (originalGameInfo.gameParameters.isOnlineMultiplayer) {
                 // outer try-catch for non-auth exceptions
                 try {
@@ -698,7 +706,7 @@ class WorldScreen(
 
             progressBar.increment()
 
-            startNewScreenJob(gameInfoClone, autoPlay)
+            startNewScreenJob(gameInfoClone, autoPlay, land = land)
         }
     }
 
@@ -884,10 +892,10 @@ class WorldScreen(
 }
 
 /** This exists so that no reference to the current world screen remains, so the old world screen can get garbage collected during [UncivGame.loadGame]. */
-private fun startNewScreenJob(gameInfo: GameInfo, autoPlay: AutoPlay, autosaveDisabled: Boolean = false) {
+private fun startNewScreenJob(gameInfo: GameInfo, autoPlay: AutoPlay, autosaveDisabled: Boolean = false, land: LandMode? = null) {
     Concurrency.run {
         val newWorldScreen = try {
-            UncivGame.Current.loadGame(gameInfo, autoPlay)
+            UncivGame.Current.loadGame(gameInfo, autoPlay, land = land)
         } catch (notAPlayer: UncivShowableException) {
             val (message) = LoadGameScreen.getLoadExceptionMessage(notAPlayer)
             withGLContext {
@@ -901,7 +909,8 @@ private fun startNewScreenJob(gameInfo: GameInfo, autoPlay: AutoPlay, autosaveDi
             return@run
         }
 
-        val shouldAutoSave = !autosaveDisabled
+        // an online land is never autosaved: loaded offline it would be a game of its own
+        val shouldAutoSave = !autosaveDisabled && land == null
                 && gameInfo.turns % UncivGame.Current.settings.turnsBetweenAutosaves == 0
         if (shouldAutoSave) {
             newWorldScreen.autoSave()

@@ -38,6 +38,8 @@ class OnlineStore(dbFile: File) {
                 "save TEXT NOT NULL, version INTEGER NOT NULL)")
             it.executeUpdate("CREATE TABLE IF NOT EXISTS away_units (account_id INTEGER NOT NULL, unit_id INTEGER NOT NULL, " +
                 "fight_id INTEGER NOT NULL, PRIMARY KEY(account_id, unit_id))")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS deliveries (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, " +
+                "fight_id INTEGER NOT NULL, result TEXT NOT NULL)")
         }
     }
 
@@ -141,7 +143,7 @@ class OnlineStore(dbFile: File) {
     @Synchronized
     fun land(accountId: Long): Land? = connection.prepareStatement("SELECT save, version FROM lands WHERE account_id = ?").use {
         it.setLong(1, accountId)
-        it.executeQuery().use { row -> if (row.next()) Land(accountId, row.getString(1), row.getInt(2), awayUnits(accountId), awayIn(accountId)) else null }
+        it.executeQuery().use { row -> if (row.next()) Land(accountId, row.getString(1), row.getInt(2), awayUnits(accountId), awayIn(accountId), deliveries(accountId)) else null }
     }
 
     /** Stores [save] as [accountId]'s land if [basedOn] is its stored version (0 for none yet); false if it moved on */
@@ -160,6 +162,44 @@ class OnlineStore(dbFile: File) {
             it.setString(2, save)
             it.setInt(3, version)
             it.executeUpdate()
+        }
+    }
+
+    /** [accountId]'s land moves on a version without a new save: units left it, so an older copy is out of date */
+    internal fun touchLand(accountId: Long) {
+        connection.prepareStatement("UPDATE lands SET version = version + 1 WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeUpdate()
+        }
+    }
+
+    internal fun deliveries(accountId: Long): List<Delivery> =
+        connection.prepareStatement("SELECT id, fight_id, result FROM deliveries WHERE account_id = ? ORDER BY id").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(Delivery(row.getLong(1), row.getLong(2), row.getString(3))) } }
+        }
+
+    internal fun addDelivery(accountId: Long, fightId: Long, result: String) {
+        connection.prepareStatement("INSERT INTO deliveries (account_id, fight_id, result) VALUES (?, ?, ?)").use {
+            it.setLong(1, accountId)
+            it.setLong(2, fightId)
+            it.setString(3, result)
+            it.executeUpdate()
+        }
+    }
+
+    /** [accountId]'s land holds the deliveries [ids] now: they and the away units of their fights are done with */
+    internal fun settle(accountId: Long, ids: List<Long>) {
+        for (delivery in deliveries(accountId).filter { it.id in ids }) {
+            connection.prepareStatement("DELETE FROM deliveries WHERE id = ?").use {
+                it.setLong(1, delivery.id)
+                it.executeUpdate()
+            }
+            connection.prepareStatement("DELETE FROM away_units WHERE account_id = ? AND fight_id = ?").use {
+                it.setLong(1, accountId)
+                it.setLong(2, delivery.fightId)
+                it.executeUpdate()
+            }
         }
     }
 

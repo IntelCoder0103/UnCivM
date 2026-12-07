@@ -18,13 +18,18 @@ object FightResultApplier {
     fun apply(result: FightResult, defenderLand: GameInfo, otherLands: Map<String, GameInfo>) {
         val defender = defenderLand.civilizations.first { it.civID in result.players && it.civID !in otherLands }
         applyToDefender(result, defender)
-        for ((id, land) in otherLands) {
-            val playerResult = result.players[id] ?: continue
-            val civ = land.getCivilization(id)
-            val home = (civ.getCapital() ?: civ.cities.firstOrNull())?.location ?: continue
-            for (survivor in playerResult.survivors) placeSurvivor(civ, survivor, home)
-            civ.addGold(playerResult.goldGained)
-        }
+        for ((id, land) in otherLands) deliver(land.getCivilization(id), result.players[id] ?: continue)
+    }
+
+    /** The defender's part of [result], on their land [defenderLand] */
+    fun applyToDefender(result: FightResult, defenderLand: GameInfo, defenderId: String) =
+        applyToDefender(result, defenderLand.getCivilization(defenderId))
+
+    /** An attacker's or helper's [result] coming home to [civ]: survivors next to the capital, and the gold */
+    fun deliver(civ: Civilization, result: PlayerFightResult) {
+        val home = (civ.getCapital() ?: civ.cities.firstOrNull())?.location
+        if (home != null) for (survivor in result.survivors) placeSurvivor(civ, survivor, home)
+        civ.addGold(result.goldGained)
     }
 
     private fun applyToDefender(result: FightResult, defender: Civilization) {

@@ -21,11 +21,17 @@ import kotlinx.serialization.Serializable
  * [awayIn] says which fight each of them is in
  */
 @Serializable data class Land(val playerId: Long, val save: String, val version: Int, val away: List<Int> = emptyList(),
-                              val awayIn: List<AwayUnit> = emptyList())
+                              val awayIn: List<AwayUnit> = emptyList(),
+                              /** What came home from fights and is not in [save] yet */
+                              val deliveries: List<Delivery> = emptyList())
+
+/** Survivors and gold coming home from fight [fightId]: [result] is the app's own text (a PlayerFightResult) */
+@Serializable data class Delivery(val id: Long, val fightId: Long, val result: String)
 
 /** A unit [unitId] of a land, away in fight [fightId] */
 @Serializable data class AwayUnit(val unitId: Int, val fightId: Long)
-@Serializable data class LandUpload(val save: String, val basedOn: Int)
+/** [settled]: the deliveries [save] now holds; the server then forgets them and their away units */
+@Serializable data class LandUpload(val save: String, val basedOn: Int, val settled: List<Long> = emptyList())
 @Serializable data class Players(val players: List<Player>)
 
 // Fights. The server keeps each fight's save without reading it; the app plays the turns.
@@ -44,7 +50,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class JoinFight(val role: String, val side: Int, val unitIds: List<Int>)
 @Serializable data class AppliedJoin(val playerId: Long, val stayedHome: List<Int>)
 @Serializable data class EndingLand(val playerId: Long, val save: String, val basedOn: Int)
-@Serializable data class FightEnding(val result: String, val lands: List<EndingLand>)
+/** [lands]: the defender's land only; everyone else who entered gets a delivery */
+@Serializable data class FightEnding(val result: String, val lands: List<EndingLand>, val deliveries: List<NewDelivery> = emptyList())
+@Serializable data class NewDelivery(val playerId: Long, val result: String)
 @Serializable data class TurnUpload(val basedOn: Int, val save: String, val currentPlayer: Long, val round: Int,
                                     val players: List<FightPlayer>, val appliedJoins: List<AppliedJoin> = emptyList(),
                                     val ending: FightEnding? = null)

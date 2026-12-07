@@ -6,6 +6,7 @@ import com.unciv.app.server.online.onlineServer
 import com.unciv.app.server.online.testWorld
 import com.unciv.logic.online.Me
 import com.unciv.logic.online.OnlineClient
+import com.unciv.logic.online.Delivery
 import com.unciv.logic.online.OnlineLands
 import com.unciv.logic.online.OnlineResult
 import com.unciv.logic.online.Player
@@ -207,7 +208,7 @@ class OnlineFightPlayTest {
     }
 
     @Test
-    fun wholeFightEndsAndLandsAreWritten() = testApplication {
+    fun wholeFightEndsWithTheDefendersLandWrittenAndADelivery() = testApplication {
         val (ana, bob) = three(adminKey = "key")
         oneRound("key")
         val names = landUnits(bob).map { it.name }.sorted()
@@ -221,8 +222,14 @@ class OnlineFightPlayTest {
         assertNotNull(ended.result)
         assertTrue(ended.result!!, ended.result!!.startsWith("The defence won"))
         val land = ok(bob.client.land(bob.me.id))
-        assertEquals(2, land.version)
-        assertEquals(emptyList<Int>(), land.away)
+        assertEquals(2, land.version) // moved on when his units left; not written: his survivors wait as a delivery
+        assertEquals(1, land.deliveries.size)
+        assertEquals(names - "Archer", landUnits(bob).map { it.name }.sorted())
+        ok(OnlineLands.settle(bob.client, bob.me.id))
+        val settled = ok(bob.client.land(bob.me.id))
+        assertEquals(3, settled.version)
+        assertEquals(emptyList<Delivery>(), settled.deliveries)
+        assertEquals(emptyList<Int>(), settled.away)
         assertEquals(names - "Archer", landUnits(bob).map { it.name }.sorted())
         assertEquals(2, ok(ana.client.land(ana.me.id)).version)
     }
@@ -236,11 +243,13 @@ class OnlineFightPlayTest {
         ok(bob.play.attack(carl.player, bob.player, listOf(second)))
         ok(bob.play.endTurn(ok(bob.play.open(onAna.id))))
         assertEquals("Ended", ok(ana.play.endTurn(ok(ana.play.open(onAna.id)))).state)
-        // the unit in the fight on Carl's land is still Bob's, and still away
+        // the unit in the fight on Carl's land is still Bob's, and still away; the first waits for its delivery
         val land = ok(bob.client.land(bob.me.id))
-        assertEquals(listOf(second), land.away)
-        val saved = OnlineLands.open(land.copy(away = emptyList())).getCivilization(bob.me.id.toString())
+        assertEquals(listOf(first, second).sorted(), land.away)
+        val saved = OnlineLands.open(land.copy(away = emptyList(), deliveries = emptyList())).getCivilization(bob.me.id.toString())
         assertTrue(saved.units.getCivUnits().any { it.id == second })
+        ok(OnlineLands.settle(bob.client, bob.me.id))
+        assertEquals(listOf(second), ok(bob.client.land(bob.me.id)).away)
     }
 
     @Test
@@ -249,17 +258,34 @@ class OnlineFightPlayTest {
         oneRound("key")
         val info = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))
         ok(bob.play.endTurn(ok(bob.play.open(info.id))))
-        // Bob's land changes once, while Ana's app is sending the ending
+        // Ana's land changes once (an admin reset), while her app is sending the ending
         var changed = false
         beforeTurnUpload = {
             val store = OnlineStore(db)
-            val land = store.land(bob.me.id)!!
-            changed = store.putLand(bob.me.id, land.save, land.version)
+            val land = store.land(ana.me.id)!!
+            changed = store.putLand(ana.me.id, land.save, land.version)
         }
         val ended = ok(ana.play.endTurn(ok(ana.play.open(info.id))))
         assertEquals("Ended", ended.state)
         assertTrue(changed)
-        assertEquals(3, ok(bob.client.land(bob.me.id)).version)
+        assertEquals(3, ok(ana.client.land(ana.me.id)).version)
+    }
+
+    @Test
+    fun attackSettlesMyDeliveriesFirst() = testApplication {
+        val (ana, bob, carl) = three(adminKey = "key")
+        oneRound("key")
+        val onAna = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))
+        ok(bob.play.endTurn(ok(bob.play.open(onAna.id))))
+        assertEquals("Ended", ok(ana.play.endTurn(ok(ana.play.open(onAna.id)))).state)
+        // the survivors are only in the delivery, yet Bob can send them
+        val survivors = allUnitIds(bob)
+        ok(bob.play.attack(carl.player, bob.player, survivors))
+        val land = ok(bob.client.land(bob.me.id))
+        assertEquals(emptyList<Delivery>(), land.deliveries)
+        assertEquals(survivors.sorted(), land.away)
+        val stored = OnlineLands.open(land.copy(away = emptyList())).getCivilization(bob.me.id.toString())
+        assertEquals(survivors.sorted(), stored.units.getCivUnits().map { it.id }.toList().sorted())
     }
 
     @Test

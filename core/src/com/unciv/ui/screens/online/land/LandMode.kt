@@ -1,0 +1,287 @@
+package com.unciv.ui.screens.online.land
+
+import com.badlogic.gdx.Gdx
+import com.unciv.UncivGame
+import com.unciv.logic.GameInfo
+import com.unciv.logic.online.FightInfo
+import com.unciv.logic.online.LandAnswer
+import com.unciv.logic.online.OnlineClient
+import com.unciv.logic.online.OnlineLandPlay
+import com.unciv.logic.online.OnlineResult
+import com.unciv.logic.online.OpenLand
+import com.unciv.logic.online.fight.OnlineFightPlay
+import com.unciv.ui.popups.Popup
+import com.unciv.ui.popups.ToastPopup
+import com.unciv.ui.popups.popups
+import com.unciv.ui.screens.online.NoConnectionPopup
+import com.unciv.ui.screens.online.OnlineEntry
+import com.unciv.ui.screens.online.fight.FightMode
+import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.utils.Concurrency
+import com.unciv.utils.launchOnGLThread
+import com.unciv.utils.withGLContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+
+/**
+ * My own land, played online on the normal world screen ([WorldScreen.land]): like offline, but the land is sent to the
+ * server after every Next turn and when leaving it, what comes home from fights is added while it is open, and an
+ * attack on it ends the play (the land is frozen until the fight ends). [names]: usernames by player ID.
+ */
+class LandMode(private val client: OnlineClient, private val play: OnlineLandPlay, land: OpenLand,
+               private val myId: Long, private val names: Map<Long, String>) {
+    @Volatile var land: OpenLand = land
+        private set
+    private var screen: WorldScreen? = null
+    private var polling: Job? = null
+    /** The last upload got no answer: the land here is ahead of the server; sent again at each look and when leaving */
+    @Volatile var unsent = false
+        private set
+    /** Fight versions whose "your turn" alert was shown */
+    private val alerted = HashSet<Pair<Long, Int>>()
+    @Volatile private var ended = false
+
+    /** Where leaving the land goes, once it is sent */
+    enum class Leave { World, MainMenu, Exit }
+
+    /** The username for a civ of this land ([civId] is the player's ID), as the top bar shows it */
+    fun nameOf(civId: String) = nameOf(names, civId)
+
+    /** Called by [UncivGame.loadGame] for each new world screen of this land */
+    fun attach(screen: WorldScreen) {
+        this.screen = screen
+        screen.land = this
+        if (unsent) ToastPopup(notSent, screen, 4000)
+        startPolling(screen)
+    }
+
+    /**
+     * In the next-turn thread, after [game] (the land's next turn) was played: sends it. True when the new turn may be
+     * shown; no answer counts as true (it is sent again later). Otherwise this mode shows why and reloads or leaves.
+     */
+    suspend fun afterNextTurn(game: GameInfo): Boolean {
+        val answer = play.upload(land, game)
+        // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
+        if (ended) return false
+        return when (answer) {
+            LandAnswer.Stored, LandAnswer.Superseded -> { unsent = false; true }
+            // the new turn's screen tells it (attach)
+            is LandAnswer.NoConnection -> { unsent = true; true }
+            else -> { Concurrency.runOnGLThread { refused(answer) }; false }
+        }
+    }
+
+    /** Sends the land as it is and then leaves: to the online world, the main menu, or out of the app */
+    fun leave(to: Leave) {
+        val screen = screen ?: return
+        if (screen.isNextTurnUpdateRunning()) { ToastPopup("Wait until the turn is over", screen); return }
+        val save = land.saveOf(screen.gameInfo)
+        val waiting = Popup(screen).apply { addGoodSizedLabel("Sending your land...").row(); open(force = true) }
+        Concurrency.run("LandLeave") {
+            val answer = play.uploadSaved(land, save)
+            launchOnGLThread {
+                waiting.close()
+                when (answer) {
+                    is LandAnswer.NoConnection -> NoConnectionPopup(screen, onBack = { exit(to) }) { leave(to) }.open(force = true)
+                    LandAnswer.MovedOn -> message("Your land changed elsewhere: orders since your last Next turn are not kept.") { exit(to) }
+                    is LandAnswer.Refused -> message(answer.message) { exit(to) }
+                    // under attack: the online world shows the attack
+                    else -> exit(to)
+                }
+            }
+        }
+    }
+
+    private fun exit(to: Leave) {
+        ended = true
+        polling?.cancel()
+        screen = null
+        val game = UncivGame.Current
+        when (to) {
+            Leave.World -> game.goToMainMenu { menu -> OnlineEntry.open(menu) }
+            Leave.MainMenu -> game.goToMainMenu()
+            Leave.Exit -> { Gdx.app.exit(); return }
+        }
+        game.forgetWorldScreen()
+    }
+
+    private fun refused(answer: LandAnswer) {
+        if (ended) return
+        when (answer) {
+            LandAnswer.UnderAttack -> underAttack(null)
+            LandAnswer.MovedOn -> message("Your land changed elsewhere: it opens as it is now.") { reopen() }
+            is LandAnswer.Refused -> message(answer.message) { reopen() }
+            else -> Unit
+        }
+    }
+
+    /** Looks at the server every [pollMillis] while this land's screen is up */
+    private fun startPolling(screen: WorldScreen) {
+        polling?.cancel()
+        polling = Concurrency.run("LandPolling") {
+            while (UncivGame.Current.worldScreen === screen && this@LandMode.screen === screen && !ended) {
+                delay(pollMillis)
+                if (UncivGame.Current.screen !== screen) continue
+                look(screen)
+            }
+        }
+    }
+
+    private suspend fun look(screen: WorldScreen) {
+        if (unsent) {
+            val save = withGLContext { if (betweenTurns(screen)) land.saveOf(screen.gameInfo) else null }
+            if (save != null) when (val answer = play.uploadSaved(land, save)) {
+                LandAnswer.Stored -> { unsent = false; Concurrency.runOnGLThread { if (this@LandMode.screen === screen) ToastPopup("Your land was sent", screen) } }
+                is LandAnswer.NoConnection, LandAnswer.Superseded -> Unit
+                else -> { Concurrency.runOnGLThread { refused(answer) }; return }
+            }
+        }
+        val fights = client.myFights()
+        if (fights is OnlineResult.Ok) {
+            val attack = fights.value.firstOrNull { it.state == "Running" && it.defenderId == myId }
+            if (attack != null) { Concurrency.runOnGLThread { if (this@LandMode.screen === screen) underAttack(attack) }; return }
+            Concurrency.runOnGLThread {
+                val alerts = screen.popups.filterIsInstance<TurnAlert>()
+                val stale = staleTurnAlerts(alerts.map { it.fightId }, fights.value, myId)
+                for (alert in alerts) if (alert.fightId in stale) alert.close()
+            }
+            for (fight in fights.value.filter { it.state == "Running" && it.currentPlayer == myId })
+                if (alerted.add(fight.id to fight.version)) Concurrency.runOnGLThread { if (this@LandMode.screen === screen) myTurn(fight) }
+        }
+        val deliveries = play.newDeliveries(land)
+        if (deliveries is OnlineResult.Ok && deliveries.value.isNotEmpty()) Concurrency.runOnGLThread {
+            if (this@LandMode.screen !== screen || ended) return@runOnGLThread
+            // a Next turn plays on a copy of the game: added now, they would be thrown away with it (the next look adds them)
+            if (!betweenTurns(screen)) return@runOnGLThread
+            play.addDeliveries(land, screen.gameInfo, deliveries.value)
+            screen.shouldUpdate = true
+            ToastPopup("Your units came home from the fight", screen, 4000)
+        }
+    }
+
+    /** My land is attacked: it is frozen, so the play here ends without sending it; the fight is where to go */
+    private fun underAttack(fight: FightInfo?) {
+        val screen = screen ?: return
+        if (ended || screen.popups.any { it is UnderAttackPopup }) return
+        ended = true
+        polling?.cancel()
+        val attacker = fight?.players?.firstOrNull { it.role == "Attacker" }?.let { names[it.id] } ?: "Someone"
+        UnderAttackPopup(screen, attacker, onWorld = { exit(Leave.World) }) {
+            if (fight == null) exit(Leave.World) else openFight(fight)
+        }.open(force = true)
+    }
+
+    /** It is my turn in a fight elsewhere: going there sends my land first */
+    private fun myTurn(fight: FightInfo) {
+        val screen = screen ?: return
+        val place = names[fight.defenderId] ?: "?"
+        TurnAlert(screen, fight.id, place) { sendThenOpen(fight) }.open()
+    }
+
+    private fun sendThenOpen(fight: FightInfo) {
+        val screen = screen ?: return
+        if (screen.isNextTurnUpdateRunning()) { ToastPopup("Wait until the turn is over", screen); return }
+        val save = land.saveOf(screen.gameInfo)
+        Concurrency.run("LandToFight") {
+            when (val answer = play.uploadSaved(land, save)) {
+                LandAnswer.Stored, LandAnswer.Superseded, is LandAnswer.NoConnection -> launchOnGLThread { openFight(fight) }
+                else -> launchOnGLThread { refused(answer) }
+            }
+        }
+    }
+
+    private fun openFight(fight: FightInfo) {
+        ended = true
+        polling?.cancel()
+        screen = null
+        Concurrency.run("LandOpenFight") {
+            val result = FightMode.enter(OnlineFightPlay(client, myId), myId, fight.id, names.mapKeys { it.key.toString() })
+            if (result !is OnlineResult.Ok) launchOnGLThread {
+                UncivGame.Current.goToMainMenu { menu -> OnlineEntry.open(menu) }
+                UncivGame.Current.forgetWorldScreen()
+            }
+        }
+    }
+
+    /** Opens the land again as the server has it */
+    private fun reopen() {
+        if (ended) return
+        Concurrency.run("LandReopen") {
+            when (val result = play.open()) {
+                is OnlineResult.Ok -> {
+                    land = result.value
+                    unsent = false
+                    UncivGame.Current.loadGame(result.value.game, skipPlayerReadyScreen = true, land = this@LandMode)
+                }
+                else -> launchOnGLThread { exit(Leave.World) }
+            }
+        }
+    }
+
+    private fun message(text: String, then: () -> Unit) {
+        val screen = screen ?: return then()
+        Popup(screen).apply {
+            addGoodSizedLabel(text).row()
+            addOKButton { then() }
+            open(force = true)
+        }
+    }
+
+    /** "Your turn" in fight [fightId]; closed by the next look once that is no longer so */
+    private class TurnAlert(screen: WorldScreen, val fightId: Long, place: String, onOpen: () -> Unit) : Popup(screen) {
+        init {
+            addGoodSizedLabel("Your turn in the fight on [$place]'s land", hideIcons = true).padBottom(10f).row()
+            addCloseButton("Later")
+            addOKButton("Open") { onOpen() }
+            equalizeLastTwoButtonWidths()
+        }
+    }
+
+    private class UnderAttackPopup(screen: WorldScreen, attacker: String, onWorld: () -> Unit, onFight: () -> Unit) : Popup(screen) {
+        init {
+            addGoodSizedLabel("[$attacker] is attacking your land!", size = 24, hideIcons = true).padBottom(6f).row()
+            addGoodSizedLabel("Your land waits until the fight ends. Orders since your last Next turn are not kept.").padBottom(10f).row()
+            addCloseButton("World map") { onWorld() }
+            addOKButton("Open the fight") { onFight() }
+            equalizeLastTwoButtonWidths()
+        }
+    }
+
+    companion object {
+        /** How often an open land looks at the server */
+        const val pollMillis = 10_000L
+
+        private const val notSent = "No connection: your land was not sent. It is sent again when the connection is back."
+
+        /**
+         * Whether the shown game may be changed or saved for sending: between turns. A Next turn plays on a copy of the
+         * game, which then replaces it.
+         */
+        fun deliveriesMayLand(isPlayersTurn: Boolean, nextTurnRunning: Boolean) = isPlayersTurn && !nextTurnRunning
+
+        private fun betweenTurns(screen: WorldScreen) = deliveriesMayLand(screen.isPlayersTurn, screen.isNextTurnUpdateRunning())
+
+        /** Of the fights whose "your turn" alerts are up ([shown]), those where it is no longer my turn */
+        fun staleTurnAlerts(shown: Collection<Long>, fights: List<FightInfo>, myId: Long): List<Long> {
+            val myTurns = fights.filter { it.state == "Running" && it.currentPlayer == myId }.map { it.id }.toSet()
+            return shown.filter { it !in myTurns }
+        }
+
+        /** The username of the player whose ID is [civId], or [civId] itself */
+        fun nameOf(names: Map<Long, String>, civId: String) = civId.toLongOrNull()?.let { names[it] } ?: civId
+
+        /** Opens my land on the world screen */
+        suspend fun enter(client: OnlineClient, myId: Long, names: Map<Long, String>): OnlineResult<Unit> {
+            val play = OnlineLandPlay(client, myId)
+            return when (val result = play.open()) {
+                is OnlineResult.Ok -> {
+                    val mode = LandMode(client, play, result.value, myId, names)
+                    UncivGame.Current.loadGame(result.value.game, skipPlayerReadyScreen = true, land = mode)
+                    OnlineResult.Ok(Unit)
+                }
+                is OnlineResult.Refused -> result
+                is OnlineResult.NoConnection -> result
+            }
+        }
+    }
+}

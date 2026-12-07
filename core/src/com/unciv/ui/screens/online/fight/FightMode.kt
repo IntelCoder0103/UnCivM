@@ -151,6 +151,9 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
         polling?.cancel()
         val screen = screen ?: return
         if (screen.popups.any { it is FightResultPopup }) return
+        val settings = UncivGame.Current.settings
+        FightResults.markShown(info.id, settings.online)
+        settings.save()
         FightResultPopup(screen, info.result ?: "The fight is over.") { backToOnlineWorld() }.open(force = true)
     }
 
@@ -168,6 +171,7 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
         polling?.cancel()
         screen = null
         UncivGame.Current.goToMainMenu { menu -> OnlineEntry.open(menu) }
+        UncivGame.Current.forgetWorldScreen()
     }
 
     companion object {

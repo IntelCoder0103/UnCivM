@@ -33,6 +33,7 @@ import com.unciv.ui.screens.savescreens.LoadGameScreen
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.ui.screens.online.fight.FightMode
+import com.unciv.ui.screens.online.land.LandMode
 import com.unciv.ui.screens.worldscreen.unit.AutoPlay
 import com.unciv.utils.*
 import kotlinx.coroutines.CancellationException
@@ -200,9 +201,11 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
      * @param autoPlay pass in the old WorldScreen AutoPlay to retain the state throughout turns. Otherwise leave it is the default.
      * @param skipPlayerReadyScreen don't show the hotseat "Are you ready?" screen, e.g. when the same player continues after a reload
      */
-    /** [viewAs]: the civ ID to view as, when not the usual one (an online fight); [fight]: set when the game is an online fight copy */
+    /** [viewAs]: the civ ID to view as, when not the usual one (an online fight); [fight]: set when the game is an online fight copy;
+     *  [land]: set when the game is my own online land */
     suspend fun loadGame(newGameInfo: GameInfo, autoPlay: AutoPlay = AutoPlay(settings.autoPlay), callFromLoadScreen: Boolean = false,
-                         skipPlayerReadyScreen: Boolean = false, viewAs: String? = null, fight: FightMode? = null): WorldScreen = withThreadPoolContext toplevel@{
+                         skipPlayerReadyScreen: Boolean = false, viewAs: String? = null, fight: FightMode? = null,
+                         land: LandMode? = null): WorldScreen = withThreadPoolContext toplevel@{
         if (newGameInfo.gameParameters.isOnlineMultiplayer && !supportsOnlineMultiplayer)
             throw UncivShowableException("Online multiplayer is unavailable in this browser preview.")
 
@@ -242,6 +245,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
             val newWorldScreen = WorldScreen(newGameInfo, autoPlay, viewingCiv, worldScreenRestoreState)
             worldScreen = newWorldScreen
             fight?.attach(newWorldScreen)
+            land?.attach(newWorldScreen)
 
             val moreThanOnePlayer = newGameInfo.civilizations.count { it.playerType == PlayerType.Human } > 1
             val isSingleplayer = !newGameInfo.gameParameters.isOnlineMultiplayer
@@ -392,6 +396,18 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
     fun getScreensOfType(clazz: KClass<out BaseScreen>): Sequence<BaseScreen> = 
         screenStack.asSequence().filter { it::class == clazz }
 
+    /**
+     * Drops the world screen and its game: an online land or fight that was left, so Resume does not show it again
+     * (it would show a land nothing watches any more). The screen is disposed later: this may run inside its own click.
+     */
+    fun forgetWorldScreen() {
+        val old = getScreensOfType(WorldScreen::class).toList()
+        screenStack.removeAll(old)
+        worldScreen = null
+        gameInfo = null
+        if (old.isNotEmpty()) Concurrency.runOnGLThread { for (screen in old) screen.dispose() }
+    }
+
     /** Dispose and remove all currently existing screens of type [clazz]
      *  - Not a generic to allow screenStack to be private
      */
@@ -444,8 +460,8 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         if (::musicController.isInitialized) musicController.pause()
         val curGameInfo = gameInfo
         // Since we're pausing the game, we don't need to clone it before autosave - no one else will touch it
-        // a fight copy is never autosaved: loaded offline it would be a game of its own
-        if (curGameInfo != null && worldScreen?.fight == null) files.autosaves.requestAutoSaveUnCloned(curGameInfo)
+        // a fight copy or an online land is never autosaved: loaded offline it would be a game of its own
+        if (curGameInfo != null && worldScreen?.fight == null && worldScreen?.land == null) files.autosaves.requestAutoSaveUnCloned(curGameInfo)
         Timers.singleton.endTiming()
         super.pause()
     }
@@ -495,7 +511,7 @@ private fun logRunningThreads() {
 
     fun goToMainMenu(onScreenCreated: (MainMenuScreen) -> Unit = {}) {
         val curGameInfo = gameInfo
-        if (curGameInfo != null && worldScreen?.fight == null) {
+        if (curGameInfo != null && worldScreen?.fight == null && worldScreen?.land == null) {
             files.autosaves.requestAutoSaveUnCloned(curGameInfo) // Can save gameInfo directly because the user can't modify it on the MainMenuScreen
         }
         pushScreen(onScreenCreated) { MainMenuScreen() }

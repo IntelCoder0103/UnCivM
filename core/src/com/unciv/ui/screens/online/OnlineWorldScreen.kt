@@ -13,6 +13,7 @@ import com.unciv.ui.screens.online.fight.FightAction
 import com.unciv.ui.screens.online.fight.FightAlert
 import com.unciv.ui.screens.online.fight.FightChoices
 import com.unciv.ui.screens.online.fight.FightMode
+import com.unciv.ui.screens.online.land.LandMode
 import com.unciv.ui.screens.online.fight.FightResultPopup
 import com.unciv.ui.screens.online.fight.FightResults
 import com.unciv.ui.screens.online.fight.MyFightsPanel
@@ -72,6 +73,8 @@ class OnlineWorldScreen : BaseScreen() {
             // the first visit after choosing a country makes the starter land
             val land = OnlineLands.ensureMyLand(client, me.value)
             if (land !is OnlineResult.Ok) { launchOnGLThread { if (shown) problem(land) }; return@run }
+            // what came home from fights goes into the land now, so its units have their lasting IDs
+            OnlineLands.settle(client, me.value.id)
             val mapText = client.worldMap()
             if (mapText !is OnlineResult.Ok) { launchOnGLThread { if (shown) problem(mapText) }; return@run }
             val players = client.players()
@@ -147,6 +150,24 @@ class OnlineWorldScreen : BaseScreen() {
         val results = FightResults.toShow(mine, online)
         if (remembered != online.resultsUser to online.shownResults.toList()) game.settings.save()
         for (fight in results) FightResultPopup(this, fight.result ?: "The fight is over.") {}.open()
+    }
+
+    /** Plays my own land; while it is under attack, the fight opens instead (the land waits until it ends) */
+    private fun openMyLand() {
+        val view = view ?: return
+        val me = view.myPlayer ?: return
+        running.firstOrNull { it.defenderId == me.id }?.let { attack ->
+            ToastPopup("Your land is under attack: it waits until the fight ends", this, 3000)
+            return openFight(attack)
+        }
+        val waiting = waiting("Opening your land...")
+        Concurrency.run("OpenLand") {
+            val result = LandMode.enter(OnlineEntry.client(online), me.id, view.players.associate { it.id to it.username })
+            launchOnGLThread {
+                waiting.close()
+                if (result !is OnlineResult.Ok) say(result)
+            }
+        }
     }
 
     private fun openFight(fight: FightInfo) {
@@ -254,6 +275,7 @@ class OnlineWorldScreen : BaseScreen() {
         defaults().pad(10f)
         add("Back".toTextButton().apply { onActivation { game.popScreen() } })
         add("My country".toTextButton().apply { onActivation { view?.let { centreOn(it.myPosition()) } } })
+        add("My land".toTextButton().apply { onActivation { openMyLand() } })
         pack()
         setPosition(0f, this@OnlineWorldScreen.stage.height - height)
     }
@@ -262,7 +284,8 @@ class OnlineWorldScreen : BaseScreen() {
         val view = view ?: return
         val player = view.playerAt(tile.position) ?: return
         val me = view.myPlayer
-        if (me == null || player == me) return PlayerPopup(this, player, view).open()
+        if (me == null) return PlayerPopup(this, player, view).open()
+        if (player == me) return PlayerPopup(this, player, view, onMyLand = { openMyLand() }).open()
         // what I can do there depends on the units I have at home
         Concurrency.run("PlayerActions") {
             val land = OnlineEntry.client(online).land(me.id)
@@ -271,7 +294,7 @@ class OnlineWorldScreen : BaseScreen() {
                 if (!shown) return@launchOnGLThread
                 val atHome = game?.let { ChooseUnitsPopup.canFight(it, me.id.toString()).size } ?: 0
                 val actions = FightChoices.actionsFor(player, me, view, running, atHome, System.currentTimeMillis())
-                PlayerPopup(this@OnlineWorldScreen, player, view, actions) { action -> act(action, player, game!!) }.open()
+                PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }).open()
             }
         }
     }
@@ -283,7 +306,8 @@ class OnlineWorldScreen : BaseScreen() {
     }
 
     private class PlayerPopup(screen: BaseScreen, player: Player, view: OnlineWorldView,
-                              actions: List<FightAction> = emptyList(), onAction: (FightAction) -> Unit = {}) : Popup(screen) {
+                              actions: List<FightAction> = emptyList(), onAction: (FightAction) -> Unit = {},
+                              onMyLand: (() -> Unit)? = null) : Popup(screen) {
         init {
             val nation = RulesetCache.getVanillaRuleset().nations[player.nation]
             if (nation != null) add(ImageGetter.getNationPortrait(nation, 60f)).padBottom(8f).row()
@@ -299,6 +323,8 @@ class OnlineWorldScreen : BaseScreen() {
             add(where.toLabel()).padTop(6f).row()
             if (player.immuneUntil > System.currentTimeMillis() && player != view.myPlayer)
                 add("Protected: new countries cannot be attacked in their first days".toLabel(Color.LIGHT_GRAY, 14)).padTop(4f).row()
+            if (onMyLand != null)
+                add("Open my land".toTextButton().apply { onActivation { close(); onMyLand() } }).growX().padTop(6f).row()
             for (action in actions) {
                 val text = when (action) {
                     FightAction.Attack -> "Attack"

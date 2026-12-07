@@ -50,8 +50,12 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
 
     suspend fun land(playerId: Long) = send(Land.serializer()) { get(url("lands/$playerId")) { auth() } }
 
-    suspend fun putLand(save: String, basedOn: Int) =
-        send(Land.serializer()) { put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn)) } }
+    /** My deliveries waiting to be settled, without the land save */
+    suspend fun myDeliveries() = send(ListSerializer(Delivery.serializer())) { get(url("land/deliveries")) { auth() } }
+
+    /** [settled]: the deliveries [save] now holds */
+    suspend fun putLand(save: String, basedOn: Int, settled: List<Long> = emptyList()) =
+        send(Land.serializer()) { put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled)) } }
 
     suspend fun startFight(start: StartFight) =
         send(FightInfo.serializer()) { post(url("fights")) { auth(); body(StartFight.serializer(), start) } }

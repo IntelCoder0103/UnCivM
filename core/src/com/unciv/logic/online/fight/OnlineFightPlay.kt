@@ -9,6 +9,7 @@ import com.unciv.logic.online.FightEnding
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.FightPlayer
 import com.unciv.logic.online.JoinFight
+import com.unciv.logic.online.NewDelivery
 import com.unciv.logic.online.Land
 import com.unciv.logic.online.OnlineClient
 import com.unciv.logic.online.OnlineLands
@@ -40,8 +41,14 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
             is OnlineResult.Refused -> return result
             is OnlineResult.NoConnection -> return result
         }
-        val defenderLand = openLand(defender.id) { return it }
-        val myLand = openLand(me.id) { return it }
+        // a defender's deliveries are still on their way home: not in this fight
+        val defenderLand = openLand(defender.id, withDeliveries = false) { return it }
+        // my deliveries first: the units I send must have their lasting IDs
+        val myLand = when (val settled = OnlineLands.settle(client, me.id)) {
+            is OnlineResult.Ok -> OnlineLands.open(settled.value)
+            is OnlineResult.Refused -> return settled
+            is OnlineResult.NoConnection -> return settled
+        }
         val state = FightSetup.start(defenderLand, defender.id.toString(),
             FightSettings(settings.rounds, settings.turnSeconds, settings.wakeDistance))
         val side = entrySide(defender, me)
@@ -52,8 +59,14 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
     }
 
     /** [me] joins a running fight on [defender]'s land; the next player to end a turn brings the units in */
-    suspend fun join(info: FightInfo, defender: Player, me: Player, role: FightRole, unitIds: List<Int>): OnlineResult<FightInfo> =
-        client.joinFight(info.id, JoinFight(role.name, entrySide(defender, me), unitIds))
+    suspend fun join(info: FightInfo, defender: Player, me: Player, role: FightRole, unitIds: List<Int>): OnlineResult<FightInfo> {
+        when (val settled = OnlineLands.settle(client, me.id)) {
+            is OnlineResult.Ok -> Unit
+            is OnlineResult.Refused -> return settled
+            is OnlineResult.NoConnection -> return settled
+        }
+        return client.joinFight(info.id, JoinFight(role.name, entrySide(defender, me), unitIds))
+    }
 
     /** The fight as the server has it; when it is my turn, the turn begins here (units get their moves) */
     suspend fun open(id: Long): OnlineResult<OpenFight> {
@@ -173,8 +186,8 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
         }
         val applied = ArrayList<AppliedJoin>()
         for ((join, land) in fight.pendingJoins.zip(lands)) {
-            // the sent units are listed as away already: keep them in this copy so they can enter
-            val game = OnlineLands.open(land.copy(away = land.away - join.unitIds.toSet()))
+            // a waiting join's units are still in the land; what comes home meanwhile is not part of the join
+            val game = OnlineLands.open(land, withDeliveries = false)
             val role = if (join.role == FightRole.Helper.name) FightRole.Helper else FightRole.Attacker
             val stayedHome = try {
                 FightSetup.join(fight.state, game, join.playerId.toString(), join.unitIds, join.side, role).stayedHome
@@ -212,20 +225,20 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
      */
     private suspend inline fun ending(fightId: Long, state: FightState, result: FightResult,
                                       refused: (OnlineResult<Nothing>) -> Nothing): FightEnding {
-        val ids = result.players.keys.map { it.toLong() }.distinct()
-        val lands = HashMap<Long, Land>()
-        for (id in ids) lands[id] = when (val answer = client.land(id)) {
+        // only the defender's land is written (it is frozen); everyone else gets a delivery, even with nothing in it,
+        // since settling it is what frees their sent units on the server
+        val defenderId = state.defenderId.toLong()
+        val land = when (val answer = client.land(defenderId)) {
             is OnlineResult.Ok -> answer.value
             is OnlineResult.Refused -> refused(answer)
             is OnlineResult.NoConnection -> refused(answer)
         }
-        val games = lands.mapValues { (_, land) -> OnlineLands.open(land.copy(away = land.awayIn.filter { it.fightId == fightId }.map { it.unitId })) }
-        val defenderId = state.defenderId.toLong()
-        val others = games.filterKeys { it != defenderId }.mapKeys { it.key.toString() }
-        FightResultApplier.apply(result, games.getValue(defenderId), others)
+        val game = OnlineLands.open(land.copy(away = land.awayIn.filter { it.fightId == fightId }.map { it.unitId }), withDeliveries = false)
+        FightResultApplier.applyToDefender(result, game, state.defenderId)
+        val deliveries = result.players.filterKeys { it != state.defenderId }
+            .map { (id, playerResult) -> NewDelivery(id.toLong(), OnlineLands.writeResult(playerResult)) }
         val names = (client.players() as? OnlineResult.Ok)?.value?.players.orEmpty().associate { it.id.toString() to it.username }
-        return FightEnding(resultText(result, names),
-            ids.map { EndingLand(it, OnlineLands.save(games.getValue(it)), lands.getValue(it).version) })
+        return FightEnding(resultText(result, names), listOf(EndingLand(defenderId, OnlineLands.save(game), land.version)), deliveries)
     }
 
     /** Everyone in the fight for the server: the land's owner, attackers, helpers, then joins waiting for the next round */
@@ -236,9 +249,9 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
                 .map { FightPlayer(it.toLong(), role(it), it in state.leftIds) }
     }
 
-    private suspend inline fun openLand(playerId: Long, refused: (OnlineResult<Nothing>) -> Nothing): GameInfo =
+    private suspend inline fun openLand(playerId: Long, withDeliveries: Boolean = true, refused: (OnlineResult<Nothing>) -> Nothing): GameInfo =
         when (val result = client.land(playerId)) {
-            is OnlineResult.Ok -> OnlineLands.open(result.value)
+            is OnlineResult.Ok -> OnlineLands.open(result.value, withDeliveries)
             is OnlineResult.Refused -> refused(result)
             is OnlineResult.NoConnection -> refused(result)
         }

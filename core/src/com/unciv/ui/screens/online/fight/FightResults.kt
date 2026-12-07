@@ -24,6 +24,11 @@ object FightResults {
         return new
     }
 
+    /** The result of fight [id] was shown elsewhere (the fight's own screen), so the world does not show it again */
+    fun markShown(id: Long, settings: OnlineSettings) {
+        settings.shownResults = newest(settings.shownResults + id)
+    }
+
     /** Fight IDs only grow: the newest are the highest */
     private fun newest(ids: List<Long>) = ArrayList(ids.distinct().sorted().takeLast(kept))
 }

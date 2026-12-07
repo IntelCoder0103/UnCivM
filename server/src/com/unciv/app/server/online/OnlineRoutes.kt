@@ -29,6 +29,7 @@ private val json = Json { ignoreUnknownKeys = true }
 /** The online game's calls, all under /online. A logged-in call sends `Authorization: Bearer <token>`. */
 fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String? = null,
                        clock: () -> Long = System::currentTimeMillis) {
+    val fights = OnlineFightStore(store, world)
     route("/online") {
         post("/register") {
             val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post
@@ -67,15 +68,22 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
             val land = store.land(id) ?: return@get call.respond(HttpStatusCode.NotFound, Problem("No land yet"))
             call.respond(land)
         }
+        /** What waits to come home from fights, without the land save: an open land asks often */
+        get("/land/deliveries") {
+            val account = call.account(store)
+                ?: return@get call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+            call.respond(store.deliveries(account.id))
+        }
         put("/land") {
             val account = call.account(store)
                 ?: return@put call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
             val upload = call.receiveSmall(LandUpload.serializer(), maxSaveBodyBytes) ?: return@put
-            if (!store.putLand(account.id, upload.save, upload.basedOn))
-                return@put call.respond(HttpStatusCode.Conflict, Problem("Your land changed, reload it"))
-            call.respond(store.land(account.id)!!)
+            when (val answer = fights.putLand(account, upload)) {
+                is FightAnswer.Done -> call.respond(answer.value)
+                is FightAnswer.Refused -> call.respond(HttpStatusCode.fromValue(answer.status), Problem(answer.message))
+            }
         }
-        onlineFightRoutes(store, OnlineFightStore(store, world), clock)
+        onlineFightRoutes(store, fights, clock)
         get("/settings") { call.respond(store.settings()) }
         post("/admin/settings") {
             if (adminKey == null) return@post call.respond(HttpStatusCode.NotFound, Problem("Admin calls are off"))

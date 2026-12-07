@@ -46,4 +46,13 @@ class FightResultsTest {
         assertEquals((11L..30L).toList(), settings.shownResults)
         assertEquals(emptyList<Long>(), FightResults.toShow((30L downTo 21L).map { fight(it) }, settings).map { it.id })
     }
+
+    @Test
+    fun aResultSeenOnTheFightScreenDoesNotShowAgainOnTheWorld() {
+        val settings = settings()
+        FightResults.toShow(listOf(fight(5, "Running")), settings)
+        // the fight screen showed fight 5's result when it ended there
+        FightResults.markShown(5, settings)
+        assertEquals(emptyList<Long>(), FightResults.toShow(listOf(fight(5)), settings).map { it.id })
+    }
 }

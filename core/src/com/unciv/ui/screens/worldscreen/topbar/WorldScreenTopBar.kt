@@ -278,7 +278,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
             selectedCivIcon = ImageGetter.getNationPortrait(worldScreen.selectedCiv.nation, 25f)
             selectedCivIconCell.setActor(selectedCivIcon)
-            selectedCivLabel.setText(worldScreen.fight?.nameOf(newCiv) ?: newCiv.tr(hideIcons = true))
+            selectedCivLabel.setText(worldScreen.fight?.nameOf(newCiv) ?: worldScreen.land?.nameOf(newCiv) ?: newCiv.tr(hideIcons = true))
             invalidate()
             pack()
             menuButtonHitArea.center(menuButtonWrapper)

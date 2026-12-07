@@ -74,14 +74,24 @@ class OnlineBot(val client: OnlineClient, val me: Me) {
  */
 object OnlineBotsMain {
     @JvmStatic
+    /**
+     * `<server> <defender> <minutes> <new bot names...>`: new bots join the fight on the defender's land and play it.
+     * `<server> attack <who> <defender>`: an existing player attacks with every unit that can fight.
+     * `<server> leave <who>`: an existing player leaves their running fight (played as their turn).
+     * `<who>` is a username with the password secret1, or `token=<login token>`.
+     */
     fun main(args: Array<String>) = runBlocking {
-        val (server, defenderName, minutes) = args
-        val names = args.drop(3)
         Gdx.files = HeadlessFiles()
         UncivGame.Current = UncivGame(true)
         UncivGame.Current.settings = GameSettings()
         UncivGame.Current.files = UncivFiles(Gdx.files)
         RulesetCache.loadRulesets(noMods = true)
+        when (args.getOrNull(1)) {
+            "attack" -> return@runBlocking attack(args[0], args[2], args[3])
+            "leave" -> return@runBlocking leave(args[0], args[2])
+        }
+        val (server, defenderName, minutes) = args
+        val names = args.drop(3)
 
         val bots = names.map { OnlineBot.create(OnlineClient(server), it) }
         val players = OnlineBot.ok(bots.first().client.players()).players
@@ -101,5 +111,23 @@ object OnlineBotsMain {
             }
             Thread.sleep(2_000)
         }
+    }
+
+    private suspend fun existing(server: String, who: String): OnlineBot {
+        val client = OnlineClient(server)
+        client.token = if (who.startsWith("token=")) who.removePrefix("token=") else OnlineBot.ok(client.login(who, "secret1")).token
+        return OnlineBot(client, OnlineBot.ok(client.me()))
+    }
+
+    private suspend fun attack(server: String, who: String, defenderName: String) {
+        val bot = existing(server, who)
+        val defender = OnlineBot.ok(bot.client.players()).players.first { it.username.equals(defenderName, ignoreCase = true) }
+        println("${bot.me.username} attacks ${defender.username}: ${bot.play.attack(defender, bot.player(), bot.unitIds())}")
+    }
+
+    private suspend fun leave(server: String, who: String) {
+        val bot = existing(server, who)
+        val fight = OnlineBot.ok(bot.client.myFights()).first { it.state == "Running" && it.defenderId != bot.me.id }
+        println("${bot.me.username} leaves fight ${fight.id}: ${bot.play.leave(OnlineBot.ok(bot.play.open(fight.id)))}")
     }
 }

@@ -47,6 +47,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
             return@transaction FightAnswer.Refused(403, "${defender.username} is protected until ${dateOf(defender.immuneUntil)}")
         if (runningFightOn(defender.id) != null) return@transaction FightAnswer.Refused(409, "Already under attack: join that fight")
         unitProblem(me.id, request.unitIds)?.let { return@transaction it }
+        cancelJoins(defender.id)
         val settings = store.settings()
         val id = connection.prepareStatement("INSERT INTO fights (defender_id, state, version, current_player, deadline, round, " +
             "save, settings) VALUES (?, 'Running', 1, ?, ?, ?, ?, ?)").use {
@@ -61,6 +62,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         }
         writePlayers(id, listOf(FightPlayer(defender.id, "Defender"), FightPlayer(me.id, "Attacker")))
         markAway(me.id, request.unitIds, id)
+        store.touchLand(me.id)
         if (settings.immuneEndsOnAttack) store.endImmunity(me.id)
         FightAnswer.Done(info(id)!!)
     }
@@ -88,7 +90,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
             it.setString(5, json.encodeToString(intList, request.unitIds))
             it.executeUpdate()
         }
-        markAway(me.id, request.unitIds, fightId)
+        // the units stay in the land until the join is applied: only then are they away
         if (request.role == "Attacker" && store.settings().immuneEndsOnAttack) store.endImmunity(me.id)
         FightAnswer.Done(info(fightId)!!)
     }
@@ -156,17 +158,26 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
             it.executeUpdate()
         }
         writePlayers(fightId, upload.players)
+        val waiting = pendingJoins(fightId)
         for (applied in upload.appliedJoins) {
             connection.prepareStatement("DELETE FROM pending_joins WHERE fight_id = ? AND account_id = ?").use {
                 it.setLong(1, fightId)
                 it.setLong(2, applied.playerId)
                 it.executeUpdate()
             }
-            releaseAway(applied.playerId, applied.stayedHome, fightId)
+            val join = waiting.firstOrNull { it.playerId == applied.playerId }
+            // the units left the land now: a copy of the land opened before must not be stored again
+            if (join != null) markAway(applied.playerId, join.unitIds - applied.stayedHome.toSet(), fightId)
+            store.touchLand(applied.playerId)
         }
         if (ending != null) {
             for (land in ending.lands) store.writeLand(land.playerId, land.save, land.basedOn + 1)
-            connection.prepareStatement("DELETE FROM away_units WHERE fight_id = ?").use {
+            for (delivery in ending.deliveries) store.addDelivery(delivery.playerId, fightId, delivery.result)
+            // units of a player with a delivery stay listed as away until their app settles it: their land save still
+            // holds them. Everyone else's sent units (joins never applied) are free again.
+            val delivered = ending.deliveries.map { it.playerId }
+            connection.prepareStatement("DELETE FROM away_units WHERE fight_id = ? AND account_id NOT IN " +
+                "(${delivered.joinToString(",").ifEmpty { "-1" }})").use {
                 it.setLong(1, fightId)
                 it.executeUpdate()
             }
@@ -185,13 +196,15 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
 
     /**
      * A refusal when [upload] names someone it may not: the server runs no fight rules, but an app may only list the
-     * fight's players and its waiting joiners, apply joins that are waiting, and write those players' lands
+     * fight's players and its waiting joiners, apply joins that are waiting, write the defender's land and deliver to
+     * the others
      */
     private fun uploadProblem(info: FightInfo, pending: List<PendingJoin>, upload: TurnUpload): FightAnswer.Refused? {
         val known = info.players.map { it.id }.toSet() + pending.map { it.playerId }
         val listed = upload.players.map { it.id }
         val owner = upload.players.firstOrNull()
         val endingLands = upload.ending?.lands.orEmpty().map { it.playerId }
+        val deliveredTo = upload.ending?.deliveries.orEmpty().map { it.playerId }
         return when {
             owner == null || owner.id != info.defenderId || owner.role != "Defender" ->
                 FightAnswer.Refused(400, "The turn must list the land's owner first")
@@ -202,8 +215,10 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
             upload.currentPlayer !in listed -> FightAnswer.Refused(400, "The next player is not in the fight")
             upload.appliedJoins.any { applied -> pending.none { it.playerId == applied.playerId } } ->
                 FightAnswer.Refused(400, "The turn applies a join that is not waiting")
-            endingLands.any { it !in known } || endingLands.size != endingLands.toSet().size ->
-                FightAnswer.Refused(400, "The ending writes a land outside the fight")
+            endingLands.any { it != info.defenderId } || endingLands.size > 1 ->
+                FightAnswer.Refused(400, "An ending writes only the defender's land")
+            deliveredTo.any { it !in known || it == info.defenderId } || deliveredTo.size != deliveredTo.toSet().size ->
+                FightAnswer.Refused(400, "The ending delivers to a player outside the fight")
             else -> null
         }
     }
@@ -257,6 +272,21 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
             }
         }
 
+    /**
+     * [account]'s own land upload: refused while a fight runs on the land (it is frozen: the fight started from the land
+     * as stored), when the land moved on, or when it settles a delivery that is not theirs
+     */
+    fun putLand(account: Account, upload: LandUpload): FightAnswer<Land> = store.transaction {
+        if (runningFightOn(account.id) != null) return@transaction FightAnswer.Refused(423, "Your land is under attack")
+        val current = store.land(account.id)
+        if ((current?.version ?: 0) != upload.basedOn) return@transaction FightAnswer.Refused(409, "Your land changed, reload it")
+        val mine = current?.deliveries.orEmpty().map { it.id }
+        if (upload.settled.any { it !in mine }) return@transaction FightAnswer.Refused(400, "No such delivery for you")
+        store.writeLand(account.id, upload.save, upload.basedOn + 1)
+        store.settle(account.id, upload.settled)
+        FightAnswer.Done(store.land(account.id)!!)
+    }
+
     private fun runningFightOn(defenderId: Long): Long? =
         connection.prepareStatement("SELECT id FROM fights WHERE defender_id = ? AND state = 'Running'").use {
             it.setLong(1, defenderId)
@@ -269,23 +299,41 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
     private fun unitProblem(accountId: Long, unitIds: List<Int>): FightAnswer.Refused? = when {
         unitIds.isEmpty() -> FightAnswer.Refused(400, "Choose at least one unit")
         runningFightOn(accountId) != null -> FightAnswer.Refused(409, "Your land is under attack: its units stay home")
-        unitIds.any { it in store.awayUnits(accountId) } -> FightAnswer.Refused(409, "Some of these units are already in a fight")
+        unitIds.any { it in store.awayUnits(accountId) || it in waitingToJoin(accountId) } ->
+            FightAnswer.Refused(409, "Some of these units are already in a fight")
         else -> null
     }
 
-    private fun markAway(accountId: Long, unitIds: List<Int>, fightId: Long) {
-        for (unit in unitIds.distinct())
-            connection.prepareStatement("INSERT INTO away_units (account_id, unit_id, fight_id) VALUES (?, ?, ?)").use {
-                it.setLong(1, accountId)
-                it.setInt(2, unit)
-                it.setLong(3, fightId)
+    /**
+     * [accountId]'s land is attacked: their units stay home to defend it, so their joins not applied yet are dropped.
+     * Those fights move on a version, so a turn played before (which may apply such a join) is refused and reloaded.
+     */
+    private fun cancelJoins(accountId: Long) {
+        val fights = connection.prepareStatement("SELECT fight_id FROM pending_joins WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getLong(1)) } }
+        }
+        connection.prepareStatement("DELETE FROM pending_joins WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeUpdate()
+        }
+        for (fightId in fights)
+            connection.prepareStatement("UPDATE fights SET version = version + 1 WHERE id = ?").use {
+                it.setLong(1, fightId)
                 it.executeUpdate()
             }
     }
 
-    private fun releaseAway(accountId: Long, unitIds: List<Int>, fightId: Long) {
-        for (unit in unitIds)
-            connection.prepareStatement("DELETE FROM away_units WHERE account_id = ? AND unit_id = ? AND fight_id = ?").use {
+    /** Units of [accountId] in joins not applied yet */
+    private fun waitingToJoin(accountId: Long): Set<Int> =
+        connection.prepareStatement("SELECT unit_ids FROM pending_joins WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildSet { while (row.next()) addAll(json.decodeFromString(intList, row.getString(1))) } }
+        }
+
+    private fun markAway(accountId: Long, unitIds: List<Int>, fightId: Long) {
+        for (unit in unitIds.distinct())
+            connection.prepareStatement("INSERT INTO away_units (account_id, unit_id, fight_id) VALUES (?, ?, ?)").use {
                 it.setLong(1, accountId)
                 it.setInt(2, unit)
                 it.setLong(3, fightId)
