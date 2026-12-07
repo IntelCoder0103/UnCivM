@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online.land
 
+import com.unciv.ui.screens.online.vassal.VassalTexts
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
@@ -32,14 +33,20 @@ class CalendarPopup(private val screen: WorldScreen, private val mode: LandMode)
             else "The ${next.era} opens in ${year(next.year)}, ${CalendarText.waitText(calendar.now, next.opensAt)}"
         addGoodSizedLabel(nextText, 18).padBottom(16f).row()
 
-        item("Time machine ×${calendar.machines}", "Jump ${calendar.machineYears} years at once", calendar.machines) { use(machine = true) }
-        item("Accelerator ×${calendar.accelerators}", acceleratorText(calendar), calendar.accelerators) { use(machine = false) }
+        item("Time machine ×${calendar.machines}", withFree("Jump ${calendar.machineYears} years at once", calendar.freeMachines),
+            calendar.machines + calendar.freeMachines) { use(machine = true) }
+        item("Accelerator ×${calendar.accelerators}", withFree(acceleratorText(calendar), calendar.freeAccelerators),
+            calendar.accelerators + calendar.freeAccelerators) { use(machine = false) }
+        addGoodSizedLabel("Gems: [${calendar.gems}]. They pay for techs you give your vassals and taken lands.", 16).padTop(4f).row()
 
         addGoodSizedLabel("Not while your land is under attack. Never past ${year(calendar.end)}. " +
             "A second accelerator makes the first last longer.", 16).padTop(8f).row()
         addGoodSizedLabel("Get more: gifts from the admin", 16).padTop(4f).row()
         addCloseButton()
     }
+
+    /** Free items go first while I am behind my master, and never past their year */
+    private fun withFree(text: String, free: Int) = if (free <= 0) text else "$text\n${VassalTexts.freeText(free)}"
 
     private fun acceleratorText(calendar: MyCalendar): String {
         val text = "The calendar runs ${calendar.acceleratorSpeed} times faster for ${calendar.acceleratorHours} hours"

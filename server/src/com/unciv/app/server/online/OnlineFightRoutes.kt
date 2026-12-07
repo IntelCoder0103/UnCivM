@@ -34,6 +34,25 @@ fun Route.onlineFightRoutes(store: OnlineStore, fights: OnlineFightStore, clock:
         val request = call.receiveSmall(JoinFight.serializer()) ?: return@post
         call.answer(fights.join(account, id, request, clock()))
     }
+    post("/fights/{id}/support") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such fight"))
+        val ask = call.receiveSmall(SupportAsk.serializer()) ?: return@post
+        call.answer(fights.askSupport(account, id, ask.vassalId, clock()))
+    }
+    post("/fights/{id}/support/send") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such fight"))
+        val send = call.receiveSmall(SupportSend.serializer()) ?: return@post
+        call.answer(fights.sendSupport(account, id, send))
+    }
+    post("/fights/{id}/support/{vassalId}/late") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such fight"))
+        val vassalId = call.parameters["vassalId"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such vassal"))
+        val send = call.receiveSmall(SupportSend.serializer()) ?: return@post
+        call.answer(fights.sendLateSupport(account, id, vassalId, send, clock()))
+    }
     post("/fights/{id}/turn") {
         val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
         val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such fight"))
@@ -43,7 +62,7 @@ fun Route.onlineFightRoutes(store: OnlineStore, fights: OnlineFightStore, clock:
     }
 }
 
-private suspend fun ApplicationCall.answer(answer: FightAnswer<FightInfo>) = when (answer) {
+private suspend inline fun <reified T : Any> ApplicationCall.answer(answer: FightAnswer<T>) = when (answer) {
     is FightAnswer.Done -> respond(answer.value)
     is FightAnswer.Refused -> respond(HttpStatusCode.fromValue(answer.status), Problem(answer.message))
 }

@@ -3,6 +3,8 @@ package com.unciv.ui.screens.online.vassal
 import com.unciv.logic.online.Choice
 import com.unciv.logic.online.Decided
 import com.unciv.logic.online.Permission
+import com.unciv.logic.online.SupportRequest
+import com.unciv.logic.online.fight.PlayerFightResult
 import com.unciv.logic.online.Player
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -39,6 +41,36 @@ class VassalTextsTest {
             VassalTexts.decidedText(Decided(choice, "Merge"), names))
         assertEquals("[Bob] lost their own capital before choosing: you are free",
             VassalTexts.decidedText(Decided(choice, "Freed"), names))
+    }
+
+    @Test
+    fun tribute() {
+        assertEquals("Tribute: [20]%", VassalTexts.tributeText(20))
+        assertEquals("Tribute to [Bob]: [20]%", VassalTexts.myTributeText(20, 2, names))
+    }
+
+    @Test
+    fun support() {
+        val asked = SupportRequest(9, 2, 1, 3, now + 7 * minute, "Waiting")
+        assertEquals("[Bob] asks for units against [Cid]: [7] minutes left", VassalTexts.supportText(asked, names, now))
+        assertEquals("[Bob] asks for units against [Cid]: late, [Bob] picks them", VassalTexts.supportText(asked, names, asked.deadline))
+        assertEquals("Units sent against [Cid]", VassalTexts.supportText(asked.copy(state = "Sent"), names, now))
+        assertEquals("Support against [Cid] was dropped", VassalTexts.supportText(asked.copy(state = "Dropped"), names, now))
+        assertEquals("[Ana] against [Cid]: [Waiting]", VassalTexts.askingText(asked, names))
+    }
+
+    @Test
+    fun deliveries() {
+        assertEquals("Tribute arrived: [12] gold", VassalTexts.deliveryText(PlayerFightResult(goldGained = 12)))
+        assertEquals("[Pottery, Writing] arrived", VassalTexts.deliveryText(PlayerFightResult(techs = arrayListOf("Pottery", "Writing"))))
+        assertEquals("Your units came home from the fight", VassalTexts.deliveryText(PlayerFightResult(goldGained = 12, lostUnitNames = arrayListOf("Warrior"))))
+        assertEquals("Your units came home from the fight", VassalTexts.deliveryText(PlayerFightResult()))
+    }
+
+    @Test
+    fun gemsAndFreeItems() {
+        assertEquals("Each tech costs [10] gems. You have [25].", VassalTexts.techCostText(10, 25))
+        assertEquals("[2] free, from your master's lead", VassalTexts.freeText(2))
     }
 
     @Test

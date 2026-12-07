@@ -72,6 +72,11 @@ internal val adminPageHtml = """<!DOCTYPE html>
   <div class="grid">
     <label>Time to choose after taking a capital (minutes) <input id="choiceMinutes" type="number"></label>
     <label>A new vassal cannot revolt for (minutes) <input id="vassalLockMinutes" type="number"></label>
+    <label>Most tribute a master sets (% of gold income) <input id="maxTributePercent" type="number"></label>
+    <label>Most units a vassal sends as support <input id="supportArmies" type="number"></label>
+    <label>Time to send support (minutes) <input id="supportMinutes" type="number"></label>
+    <label>A given tech costs (gems) <input id="techGemCost" type="number"></label>
+    <label>Vassals behind their master get free time items <input id="freeItems" type="checkbox"></label>
   </div>
   <p><button id="save">Save settings</button></p>
 </section>
@@ -81,17 +86,18 @@ internal val adminPageHtml = """<!DOCTYPE html>
   <p class="note">Give time items, or reset a land to a starter land (not while its player is in a fight).</p>
   <p>Give everyone:
     <input id="allMachines" type="number" min="0" value="0" title="Time machines"> time machines,
-    <input id="allAccelerators" type="number" min="0" value="0" title="Accelerators"> accelerators
+    <input id="allAccelerators" type="number" min="0" value="0" title="Accelerators"> accelerators,
+    <input id="allGems" type="number" min="0" value="0" title="Gems"> gems
     <button id="giveAll">Give</button></p>
-  <table><thead><tr><th>Player</th><th>Country</th><th>Year</th><th>Machines</th><th>Accelerators</th><th>Accelerator until</th>
-    <th>Protected until</th><th>In a fight</th><th>Give machines, accelerators</th><th></th></tr></thead>
+  <table><thead><tr><th>Player</th><th>Country</th><th>Year</th><th>Machines</th><th>Accelerators</th><th>Gems</th><th>Accelerator until</th>
+    <th>Protected until</th><th>In a fight</th><th>Give machines, accelerators, gems</th><th></th></tr></thead>
     <tbody id="players"></tbody></table>
 </section>
 </div>
 
 <script>
 var settings = null;
-var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes"];
+var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost"];
 function el(id) { return document.getElementById(id); }
 function status(text, good) { var s = el("status"); s.textContent = text; s.className = good ? "good" : "bad"; }
 function yearText(y) { return y < 0 ? (-y) + " BC" : y + " AD"; }
@@ -123,6 +129,7 @@ function showSettings(s) {
   settings = s;
   intFields.forEach(function (f) { el(f).value = s[f]; });
   el("immuneEndsOnAttack").checked = s.immuneEndsOnAttack;
+  el("freeItems").checked = s.freeItems;
   el("rows").innerHTML = ""; s.calendar.forEach(addRowInputs);
   el("eras").innerHTML = "";
   Object.keys(s.eraYears).forEach(function (era) {
@@ -146,6 +153,7 @@ function readSettings() {
   var s = JSON.parse(JSON.stringify(settings));
   intFields.forEach(function (f) { s[f] = parseInt(el(f).value, 10); });
   s.immuneEndsOnAttack = el("immuneEndsOnAttack").checked;
+  s.freeItems = el("freeItems").checked;
   s.calendar = Array.prototype.map.call(el("rows").children, function (tr) {
     var i = tr.querySelectorAll("input");
     return { fromYear: parseInt(i[0].value, 10), toYear: parseInt(i[1].value, 10), yearsPerDay: parseInt(i[2].value, 10) };
@@ -159,13 +167,14 @@ function showPlayers(players) {
   var body = el("players"); body.innerHTML = "";
   players.forEach(function (p) {
     var tr = document.createElement("tr");
-    cell(tr, p.username); cell(tr, p.nation); cell(tr, yearText(p.year)); cell(tr, p.machines); cell(tr, p.accelerators);
+    cell(tr, p.username); cell(tr, p.nation); cell(tr, yearText(p.year)); cell(tr, p.machines); cell(tr, p.accelerators); cell(tr, p.gems);
     cell(tr, dateText(p.acceleratorUntil)); cell(tr, dateText(p.immuneUntil)); cell(tr, p.inFight ? "Yes" : "");
-    var machines = numberInput(0, "4em"), accelerators = numberInput(0, "4em");
+    var machines = numberInput(0, "4em"), accelerators = numberInput(0, "4em"), gems = numberInput(0, "4em");
     var give = document.createElement("span");
-    give.appendChild(machines); give.appendChild(document.createTextNode(" ")); give.appendChild(accelerators); give.appendChild(document.createTextNode(" "));
+    [machines, accelerators, gems].forEach(function (input) { give.appendChild(input); give.appendChild(document.createTextNode(" ")); });
     give.appendChild(button("Give", "", function () {
-      send("/online/admin/give", { playerId: p.id, machines: parseInt(machines.value, 10) || 0, accelerators: parseInt(accelerators.value, 10) || 0 }, "Given to " + p.username);
+      send("/online/admin/give", { playerId: p.id, machines: parseInt(machines.value, 10) || 0, accelerators: parseInt(accelerators.value, 10) || 0,
+        gems: parseInt(gems.value, 10) || 0 }, "Given to " + p.username);
     }));
     cell(tr, give);
     cell(tr, button("Reset land", "danger", function () {
@@ -193,7 +202,8 @@ el("addRow").onclick = function () {
 };
 el("save").onclick = function () { send("/online/admin/settings", readSettings(), "Settings saved"); };
 el("giveAll").onclick = function () {
-  send("/online/admin/give", { machines: parseInt(el("allMachines").value, 10) || 0, accelerators: parseInt(el("allAccelerators").value, 10) || 0 }, "Given to everyone");
+  send("/online/admin/give", { machines: parseInt(el("allMachines").value, 10) || 0, accelerators: parseInt(el("allAccelerators").value, 10) || 0,
+    gems: parseInt(el("allGems").value, 10) || 0 }, "Given to everyone");
 };
 </script>
 </body>

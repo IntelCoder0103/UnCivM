@@ -16,6 +16,9 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
                 "loser_id INTEGER NOT NULL, deadline INTEGER NOT NULL, made TEXT, land_id INTEGER)")
             it.executeUpdate("CREATE TABLE IF NOT EXISTS permissions (id INTEGER PRIMARY KEY, vassal_id INTEGER NOT NULL, " +
                 "target_id INTEGER NOT NULL, state TEXT NOT NULL)")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS supports (fight_id INTEGER NOT NULL, master_id INTEGER NOT NULL, " +
+                "vassal_id INTEGER NOT NULL, defender_id INTEGER NOT NULL, deadline INTEGER NOT NULL, state TEXT NOT NULL, " +
+                "PRIMARY KEY(fight_id, vassal_id))")
         }
     }
 
@@ -24,8 +27,12 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
 
     fun ties(accountId: Long, now: Long): Ties = store.transaction {
         settleLate(now)
+        clocks.grantFreeItems(now)
         tiesOf(accountId)
     }
+
+    /** [ties] inside a caller's transaction */
+    internal fun tiesNow(accountId: Long): Ties = tiesOf(accountId)
 
     private fun tiesOf(accountId: Long): Ties {
         val tie = tieOf(accountId)
@@ -37,8 +44,93 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
             held = held(accountId),
             requests = permissions("vassal_id IN (SELECT vassal_id FROM ties WHERE master_id = ?) AND state = 'Waiting'", accountId),
             myRequests = permissions("vassal_id = ?", accountId),
-            decided = rows("loser_id = ? AND made IS NOT NULL", accountId).map { Decided(it.choice, it.made!!) })
+            decided = rows("loser_id = ? AND made IS NOT NULL", accountId).map { Decided(it.choice, it.made!!) },
+            tribute = connection.prepareStatement("SELECT vassal_id, tribute FROM ties WHERE master_id = ? ORDER BY vassal_id").use {
+                it.setLong(1, accountId)
+                it.executeQuery().use { row -> buildMap { while (row.next()) put(row.getLong(1), row.getInt(2)) } }
+            },
+            myTribute = connection.prepareStatement("SELECT tribute FROM ties WHERE vassal_id = ?").use {
+                it.setLong(1, accountId)
+                it.executeQuery().use { row -> if (row.next()) row.getInt(1) else 0 }
+            },
+            supportAsked = supports("vassal_id = ?", accountId),
+            supportAsking = supports("master_id = ?", accountId))
     }
+
+    /** The master sets [vassalId]'s tribute, in percent of their gold income, up to the admin's maximum */
+    fun setTribute(account: Account, vassalId: Long, percent: Int): FightAnswer<Ties> = store.transaction {
+        if (!isMasterOf(account.id, vassalId)) return@transaction FightAnswer.Refused(403, "It is not your vassal")
+        val most = store.settings().maxTributePercent
+        if (percent !in 0..most) return@transaction FightAnswer.Refused(400, "Tribute: 0 to $most%")
+        update("UPDATE ties SET tribute = ? WHERE vassal_id = ?", percent, vassalId)
+        FightAnswer.Done(tiesOf(account.id))
+    }
+
+    /** A tech for my vassal or taken land: the gems go and the delivery is added together */
+    fun giveTech(account: Account, gift: TechGift, now: Long): FightAnswer<MyCalendar> = store.transaction {
+        if (!isMasterOf(account.id, gift.receiverId) && holderOf(gift.receiverId) != account.id)
+            return@transaction FightAnswer.Refused(403, "You give techs only to your vassals and taken lands")
+        val cost = store.settings().techGemCost
+        if (!clocks.spendGems(account.id, cost)) return@transaction FightAnswer.Refused(409, "You need [$cost] gems")
+        store.addDelivery(gift.receiverId, 0, gift.result)
+        FightAnswer.Done(clocks.calendarNow(account.id, now)!!)
+    }
+
+    /** Support requests in running fights, by [where] on the supports table */
+    private fun supports(where: String, accountId: Long): List<SupportRequest> =
+        connection.prepareStatement("SELECT s.fight_id, s.master_id, s.vassal_id, s.defender_id, s.deadline, s.state FROM supports s " +
+            "JOIN fights f ON f.id = s.fight_id WHERE f.state = 'Running' AND s.$where ORDER BY s.fight_id, s.vassal_id").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> buildList {
+                while (row.next()) add(SupportRequest(row.getLong(1), row.getLong(2), row.getLong(3), row.getLong(4), row.getLong(5), row.getString(6)))
+            } }
+        }
+
+    /** The support asked of [vassalId] in fight [fightId], if any (inside a caller's transaction) */
+    internal fun support(fightId: Long, vassalId: Long): SupportRequest? =
+        supports("vassal_id = ?", vassalId).firstOrNull { it.fightId == fightId }
+
+    internal fun addSupport(request: SupportRequest) = update("INSERT INTO supports (fight_id, master_id, vassal_id, defender_id, " +
+        "deadline, state) VALUES (?, ?, ?, ?, ?, ?)", request.fightId, request.masterId, request.vassalId, request.defenderId,
+        request.deadline, request.state)
+
+    internal fun setSupportState(fightId: Long, vassalId: Long, state: String) =
+        update("UPDATE supports SET state = ? WHERE fight_id = ? AND vassal_id = ?", state, fightId, vassalId)
+
+    /**
+     * Support of [vassalId] ends (a revolt, or a capital falling): requests still waiting are dropped, and so are sent
+     * units not in the fight yet (their join waits): those fights move on a version, as when a join is cancelled
+     */
+    private fun dropSupport(vassalId: Long) {
+        for (request in supports("vassal_id = ?", vassalId).filter { it.state != "Dropped" }) {
+            val waitingJoin = connection.prepareStatement("SELECT 1 FROM pending_joins WHERE fight_id = ? AND account_id = ?").use {
+                it.setLong(1, request.fightId)
+                it.setLong(2, vassalId)
+                it.executeQuery().use { row -> row.next() }
+            }
+            if (request.state == "Sent" && !waitingJoin) continue
+            if (waitingJoin) {
+                update("DELETE FROM pending_joins WHERE fight_id = ? AND account_id = ?", request.fightId, vassalId)
+                update("UPDATE fights SET version = version + 1 WHERE id = ?", request.fightId)
+            }
+            setSupportState(request.fightId, vassalId, "Dropped")
+        }
+    }
+
+    /** [vassalId]'s waiting joins were cancelled (their land is attacked): their sent support is dropped */
+    internal fun supportCancelled(vassalId: Long) {
+        for (request in supports("vassal_id = ?", vassalId).filter { it.state == "Sent" }) {
+            val inFight = connection.prepareStatement("SELECT 1 FROM fight_players WHERE fight_id = ? AND account_id = ?").use {
+                it.setLong(1, request.fightId)
+                it.setLong(2, vassalId)
+                it.executeQuery().use { row -> row.next() }
+            }
+            if (!inFight) setSupportState(request.fightId, vassalId, "Dropped")
+        }
+    }
+
+    /** [accountId]'s master, if they are a vassal (inside a caller's transaction) */
+    internal fun masterOf(accountId: Long): Long? = tieOf(accountId)?.first
 
     /**
      * [takerId] took [loserId]'s capital in fight [fightId] (inside the fight's transaction): the loser's own tie ends,
@@ -47,6 +139,8 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
     internal fun capitalTaken(fightId: Long, takerId: Long, loserId: Long, now: Long) {
         update("DELETE FROM permissions WHERE state IN ('Waiting', 'Approved') AND " +
             "(vassal_id = ? OR vassal_id IN (SELECT vassal_id FROM ties WHERE master_id = ?))", loserId, loserId)
+        dropSupport(loserId)
+        for (vassal in longs("SELECT vassal_id FROM ties WHERE master_id = ?", loserId)) dropSupport(vassal)
         update("DELETE FROM ties WHERE vassal_id = ? OR master_id = ?", loserId, loserId)
         // a taker who falls before choosing loses the choice: their losers are free
         update("UPDATE choices SET made = 'Freed' WHERE taker_id = ? AND made IS NULL", loserId)
@@ -143,6 +237,7 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
     fun revolt(account: Account, now: Long): FightAnswer<Ties> = store.transaction {
         val (_, lockUntil) = tieOf(account.id) ?: return@transaction FightAnswer.Refused(409, "You have no master")
         if (now < lockUntil) return@transaction FightAnswer.Refused(409, "You can revolt from ${dateOf(lockUntil)}")
+        dropSupport(account.id)
         update("DELETE FROM ties WHERE vassal_id = ?", account.id)
         update("DELETE FROM permissions WHERE vassal_id = ? AND state IN ('Waiting', 'Approved')", account.id)
         FightAnswer.Done(tiesOf(account.id))

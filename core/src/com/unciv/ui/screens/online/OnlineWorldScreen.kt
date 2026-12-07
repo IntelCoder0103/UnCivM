@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online
 
+import com.unciv.models.translations.tr
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.graphics.Color
 import com.unciv.logic.GameInfo
@@ -41,6 +42,10 @@ import com.unciv.logic.online.Choice
 import com.unciv.logic.online.Ties
 import com.unciv.logic.online.vassal.OnlineVassalPlay
 import com.unciv.ui.screens.online.vassal.ChoicePopup
+import com.unciv.ui.screens.online.vassal.GiveTechPopup
+import com.unciv.ui.screens.online.vassal.VassalExtras
+import com.unciv.logic.online.SupportRequest
+import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.online.vassal.Decisions
 import com.unciv.ui.screens.online.vassal.VassalActions
 import com.unciv.ui.screens.online.vassal.VassalTexts
@@ -65,6 +70,8 @@ class OnlineWorldScreen : BaseScreen() {
     private var ties = Ties()
     /** Capital choices already offered here: Later closes one until the screen opens again */
     private val offeredChoices = HashSet<Long>()
+    /** Support requests already told, by fight */
+    private val alertedSupport = HashSet<Long>()
     private var disposed = false
     private val shown get() = !disposed && game.screen === this
     var view: OnlineWorldView? = null
@@ -136,6 +143,10 @@ class OnlineWorldScreen : BaseScreen() {
                 val mine = client.myFights()
                 val all = client.runningFights()
                 val ties = client.ties()
+                // my vassals who let the time pass: my app sends their units
+                val myId = view?.myPlayer?.id
+                if (myId != null && ties is OnlineResult.Ok && ties.value.supportAsking.any { it.state == "Waiting" })
+                    OnlineVassalPlay(client, myId).sendLateSupport()
                 launchOnGLThread {
                     if (shown && mine is OnlineResult.Ok && all is OnlineResult.Ok) showFights(mine.value, all.value)
                     if (shown && ties is OnlineResult.Ok) showTies(ties.value)
@@ -172,6 +183,11 @@ class OnlineWorldScreen : BaseScreen() {
     private fun showTies(ties: Ties) {
         this.ties = ties
         for (choice in ties.choicesToMake) if (offeredChoices.add(choice.fightId)) offerChoice(choice)
+        // my master asks for units: told once per fight
+        for (request in ties.supportAsked.filter { it.state == "Waiting" }) if (alertedSupport.add(request.fightId)) {
+            val text = VassalTexts.supportText(request, names(), System.currentTimeMillis())
+            ConfirmPopup(this, text, "Send units", isConfirmPositive = true) { openVassals() }.open()
+        }
         // what the takers of my capital chose, each told once
         val remembered = online.decidedUser to online.shownDecided.toList()
         val decided = Decisions.toShow(ties.decided, online)
@@ -203,7 +219,8 @@ class OnlineWorldScreen : BaseScreen() {
     }
 
     /** A call that answers with my ties: shown, or its refusal told */
-    private fun tiesCall(text: String, done: String? = null, call: suspend (com.unciv.logic.online.OnlineClient) -> OnlineResult<Ties>) {
+    private fun tiesCall(text: String, done: String? = null, then: (() -> Unit)? = null,
+                         call: suspend (com.unciv.logic.online.OnlineClient) -> OnlineResult<Ties>) {
         val waiting = waiting(text)
         Concurrency.run("Ties") {
             val client = OnlineEntry.client(online)
@@ -214,20 +231,101 @@ class OnlineWorldScreen : BaseScreen() {
                 if (result is OnlineResult.Ok) {
                     showTies(result.value)
                     if (done != null) ToastPopup(done, this@OnlineWorldScreen, 4000)
+                    then?.invoke()
                 } else say(result)
                 if (players is OnlineResult.Ok && shown) refresh(players.value.players)
             }
         }
     }
 
+    /** The Vassals popup, with the world's settings it needs (the tribute limit) read first */
     private fun openVassals() {
-        VassalsPopup(this, ties, names(), System.currentTimeMillis(), object : VassalActions {
-            override fun revolt() = tiesCall("Revolting...") { it.revolt() }
-            override fun answer(requestId: Long, approve: Boolean) = tiesCall("Sending your answer...") { it.answerRequest(requestId, approve) }
-            override fun setController(landId: Long, on: Boolean) = tiesCall("Sending...") { it.setController(landId, on) }
-            override fun openHeld(landId: Long) = openLand(landId)
-            override fun choose(choice: Choice) = offerChoice(choice)
-        }).open()
+        val myId = view?.myPlayer?.id ?: return
+        val waiting = waiting("Loading...")
+        Concurrency.run("Vassals") {
+            val settings = OnlineEntry.client(online).settings()
+            launchOnGLThread {
+                waiting.close()
+                if (settings !is OnlineResult.Ok) return@launchOnGLThread say(settings)
+                val myAttack = running.firstOrNull { fight -> fight.players.any { it.id == myId && it.role == "Attacker" && !it.left } }?.id
+                VassalsPopup(this@OnlineWorldScreen, ties, names(), System.currentTimeMillis(),
+                    VassalExtras(settings.value.maxTributePercent, myAttack), vassalActions(settings.value.supportArmies)).open()
+            }
+        }
+    }
+
+    private fun vassalActions(supportArmies: Int) = object : VassalActions {
+        override fun revolt() = tiesCall("Revolting...") { it.revolt() }
+        override fun answer(requestId: Long, approve: Boolean) = tiesCall("Sending your answer...") { it.answerRequest(requestId, approve) }
+        override fun setController(landId: Long, on: Boolean) = tiesCall("Sending...") { it.setController(landId, on) }
+        override fun openHeld(landId: Long) = openLand(landId)
+        override fun choose(choice: Choice) = offerChoice(choice)
+        override fun setTribute(vassalId: Long, percent: Int) = tiesCall("Setting the tribute...", then = { openVassals() }) { it.setTribute(vassalId, percent) }
+        override fun askSupport(fightId: Long, vassalId: Long) =
+            tiesCall("Asking for support...", "Asked [${names()[vassalId] ?: "?"}] for units") { it.askSupport(fightId, vassalId) }
+        override fun giveTech(receiverId: Long) = offerTechs(receiverId)
+        override fun sendSupport(request: SupportRequest) = chooseSupport(request, supportArmies)
+    }
+
+    /** The techs I can give [receiverId]: chosen, one is given for gems */
+    private fun offerTechs(receiverId: Long) {
+        val me = view?.myPlayer ?: return
+        val receiver = names()[receiverId] ?: "?"
+        val waiting = waiting("Looking at both lands...")
+        Concurrency.run("Techs") {
+            val client = OnlineEntry.client(online)
+            val play = OnlineVassalPlay(client, me.id)
+            val techs = play.givable(receiverId)
+            val calendar = client.myCalendar()
+            val settings = client.settings()
+            launchOnGLThread {
+                waiting.close()
+                val problem = listOf(techs, calendar, settings).firstOrNull { it !is OnlineResult.Ok }
+                if (problem != null) return@launchOnGLThread say(problem)
+                val gems = (calendar as OnlineResult.Ok).value.gems
+                GiveTechPopup(this@OnlineWorldScreen, receiver, (techs as OnlineResult.Ok).value, (settings as OnlineResult.Ok).value.techGemCost, gems) { tech ->
+                    val giving = waiting("Giving [$tech]...")
+                    Concurrency.run("GiveTech") {
+                        val given = play.giveTech(receiverId, tech)
+                        launchOnGLThread {
+                            giving.close()
+                            // translated here without icons: a toast would put the tech's font icon before its name
+                            if (given is OnlineResult.Ok) ToastPopup("[$tech] given to [$receiver]".tr(hideIcons = true), this@OnlineWorldScreen, 4000)
+                            else say(given)
+                        }
+                    }
+                }.open()
+            }
+        }
+    }
+
+    /** Units of my land, at most [most], go to my master's fight */
+    private fun chooseSupport(request: SupportRequest, most: Int) {
+        val view = view ?: return
+        val me = view.myPlayer ?: return
+        val defender = view.players.firstOrNull { it.id == request.defenderId } ?: return
+        Concurrency.run("Support") {
+            val client = OnlineEntry.client(online)
+            val land = client.land(me.id)
+            val game = (land as? OnlineResult.Ok)?.let { OnlineLands.open(it.value) }
+            launchOnGLThread {
+                if (game == null) return@launchOnGLThread say(land)
+                ChooseUnitsPopup(this@OnlineWorldScreen, game, me.id.toString(), most) { unitIds ->
+                    val sending = waiting("Sending your units...")
+                    Concurrency.run("SendSupport") {
+                        val side = OnlineFightPlay(client, me.id).entrySide(defender, me)
+                        val sent = OnlineVassalPlay(client, me.id).sendSupport(request, unitIds, side)
+                        val ties = client.ties()
+                        launchOnGLThread {
+                            sending.close()
+                            if (sent is OnlineResult.Ok) ToastPopup("Your units go to [${names()[request.masterId] ?: "?"}]'s fight", this@OnlineWorldScreen, 4000)
+                            else say(sent)
+                            if (ties is OnlineResult.Ok) showTies(ties.value)
+                        }
+                    }
+                }.open()
+            }
+        }
     }
 
     /** Plays my own land; while it is under attack, the fight opens instead (the land waits until it ends) */

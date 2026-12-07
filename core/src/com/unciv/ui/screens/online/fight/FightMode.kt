@@ -1,5 +1,7 @@
 package com.unciv.ui.screens.online.fight
 
+import com.unciv.logic.online.vassal.LateSupportCheck
+import com.unciv.logic.online.vassal.OnlineVassalPlay
 import com.unciv.UncivGame
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.OnlineResult
@@ -98,6 +100,8 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
         }
     }
 
+    private val lateSupport = LateSupportCheck { OnlineVassalPlay(play.client, myId).sendLateSupport() }
+
     /** Looks at the server every [pollMillis] while this fight's screen is up */
     private fun startPolling(screen: WorldScreen) {
         polling?.cancel()
@@ -107,6 +111,8 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
                 if (UncivGame.Current.screen !== screen) continue
                 val latest = play.latest(open.info.id)
                 launchOnGLThread { if (this@FightMode.screen === screen) look(latest) }
+                // a master in a fight sends their vassals' late support from here too
+                lateSupport.poll(System.currentTimeMillis())
             }
         }
     }

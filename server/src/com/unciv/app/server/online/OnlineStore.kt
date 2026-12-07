@@ -42,9 +42,15 @@ class OnlineStore(dbFile: File) {
                 "fight_id INTEGER NOT NULL, result TEXT NOT NULL)")
             // a land account holds a taken land: nobody logs in to it (OnlineVassalStore)
             runCatching { it.executeUpdate("ALTER TABLE accounts ADD COLUMN land_account INTEGER NOT NULL DEFAULT 0") }
+            // a home land's gate era, as its app reports it with each upload (for vassals' free items)
+            runCatching { it.executeUpdate("ALTER TABLE countries ADD COLUMN era INTEGER NOT NULL DEFAULT -1") }
             // read by players(); written by OnlineVassalStore
             it.executeUpdate("CREATE TABLE IF NOT EXISTS ties (vassal_id INTEGER PRIMARY KEY, master_id INTEGER NOT NULL, " +
                 "since INTEGER NOT NULL, lock_until INTEGER NOT NULL)")
+            // the master's share of the vassal's gold income, in percent
+            runCatching { it.executeUpdate("ALTER TABLE ties ADD COLUMN tribute INTEGER NOT NULL DEFAULT 0") }
+            // when the vassal last got their free time items (0: never, count from the tie's start)
+            runCatching { it.executeUpdate("ALTER TABLE ties ADD COLUMN last_free_at INTEGER NOT NULL DEFAULT 0") }
             it.executeUpdate("CREATE TABLE IF NOT EXISTS held_lands (land_id INTEGER PRIMARY KEY, holder_id INTEGER NOT NULL, " +
                 "controller INTEGER NOT NULL)")
         }
@@ -187,6 +193,15 @@ class OnlineStore(dbFile: File) {
             it.setLong(1, accountId)
             it.executeQuery().use { row -> buildList { while (row.next()) add(Delivery(row.getLong(1), row.getLong(2), row.getString(3))) } }
         }
+
+    /** [accountId]'s home land is in gate era [era] (an index in the ruleset's eras) */
+    internal fun setEra(accountId: Long, era: Int) {
+        connection.prepareStatement("UPDATE countries SET era = ? WHERE account_id = ?").use {
+            it.setInt(1, era)
+            it.setLong(2, accountId)
+            it.executeUpdate()
+        }
+    }
 
     internal fun addDelivery(accountId: Long, fightId: Long, result: String) {
         connection.prepareStatement("INSERT INTO deliveries (account_id, fight_id, result) VALUES (?, ?, ?)").use {

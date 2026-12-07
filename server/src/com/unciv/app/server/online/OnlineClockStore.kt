@@ -15,6 +15,11 @@ class OnlineClockStore(private val store: OnlineStore) {
             it.executeUpdate("CREATE TABLE IF NOT EXISTS clocks (account_id INTEGER PRIMARY KEY REFERENCES accounts(id), " +
                 "year REAL NOT NULL, at INTEGER NOT NULL, accelerator_until INTEGER NOT NULL DEFAULT 0, " +
                 "machines INTEGER NOT NULL DEFAULT 0, accelerators INTEGER NOT NULL DEFAULT 0)")
+            // gems pay for techs given to vassals and taken lands; written only by gifts and spends, never by write()
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN gems INTEGER NOT NULL DEFAULT 0") }
+            // a vassal's items from their master's lead; written only by grants and uses, never by write()
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN free_machines INTEGER NOT NULL DEFAULT 0") }
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN free_accelerators INTEGER NOT NULL DEFAULT 0") }
         }
     }
 
@@ -22,42 +27,123 @@ class OnlineClockStore(private val store: OnlineStore) {
 
     /** The calendar of [accountId], or null before they chose a country */
     fun calendar(accountId: Long, now: Long): MyCalendar? = store.transaction {
-        clock(accountId)?.let { calendarOf(it, now, store.settings()) }
+        grantFreeItems(now)
+        calendarNow(accountId, now)
     }
 
-    fun useMachine(accountId: Long, now: Long): FightAnswer<MyCalendar> = use(accountId, now, "You have no time machines",
-        { it.machines }) { clock, year, settings ->
-        Clock(minOf(year + settings.machineYears, OnlineCalendar.end(settings).toDouble()), now, clock.acceleratorUntil,
-            clock.machines - 1, clock.accelerators)
+    /** [calendar] inside a caller's transaction */
+    internal fun calendarNow(accountId: Long, now: Long): MyCalendar? = clock(accountId)?.let { calendarOf(accountId, it, now, store.settings()) }
+
+    /** Takes [gems] from [accountId]'s stock (inside a caller's transaction); false, taking nothing, when they have fewer */
+    internal fun spendGems(accountId: Long, gems: Int): Boolean {
+        clock(accountId) ?: return false
+        if (gemsOf(accountId) < gems) return false
+        addGems(accountId, -gems)
+        return true
     }
 
-    /** A second accelerator while one runs makes it last longer */
-    fun useAccelerator(accountId: Long, now: Long): FightAnswer<MyCalendar> = use(accountId, now, "You have no accelerators",
-        { it.accelerators }) { clock, year, settings ->
-        Clock(year, now, maxOf(now, clock.acceleratorUntil) + settings.acceleratorHours * 3_600_000L, clock.machines,
-            clock.accelerators - 1)
+    /** A free machine (see [grantFreeItems]) goes first while I am behind my master, and stops at their year */
+    fun useMachine(accountId: Long, now: Long): FightAnswer<MyCalendar> = use(accountId, now, "You have no time machines", machine = true) { clock, year, settings, masterYear ->
+        val stop = minOf(masterYear ?: Double.MAX_VALUE, OnlineCalendar.end(settings).toDouble())
+        Clock(minOf(year + settings.machineYears, stop), now, clock.acceleratorUntil,
+            clock.machines - (if (masterYear == null) 1 else 0), clock.accelerators)
     }
 
-    private fun use(accountId: Long, now: Long, noneLeft: String, stock: (Clock) -> Int,
-                    used: (Clock, Double, WorldSettings) -> Clock): FightAnswer<MyCalendar> = store.transaction {
+    /** A second accelerator while one runs makes it last longer; a free one ends when I reach my master's year */
+    fun useAccelerator(accountId: Long, now: Long): FightAnswer<MyCalendar> = use(accountId, now, "You have no accelerators", machine = false) { clock, year, settings, masterYear ->
+        val until = maxOf(now, clock.acceleratorUntil) + settings.acceleratorHours * 3_600_000L
+        val stop = masterYear?.let { OnlineCalendar.whenReaches(floor(it + epsilon).toInt(), year, now, until, settings) } ?: Long.MAX_VALUE
+        // the free one's stop never cuts short a paid accelerator that is still running
+        Clock(year, now, maxOf(clock.acceleratorUntil, minOf(until, stop)), clock.machines, clock.accelerators - (if (masterYear == null) 1 else 0))
+    }
+
+    /**
+     * Uses a time [machine] or an accelerator: a free one while I am behind my master, or with no master any more (then
+     * it works as an ordinary item), otherwise an ordinary one. [used] gets the master's year when the item is free and
+     * capped by it, else null.
+     */
+    private fun use(accountId: Long, now: Long, noneLeft: String, machine: Boolean,
+                    used: (Clock, Double, WorldSettings, Double?) -> Clock): FightAnswer<MyCalendar> = store.transaction {
+        grantFreeItems(now)
         val clock = clock(accountId) ?: return@transaction FightAnswer.Refused(409, "Choose a country first")
         val settings = store.settings()
-        if (stock(clock) <= 0) return@transaction FightAnswer.Refused(409, noneLeft)
-        if (underAttack(accountId)) return@transaction FightAnswer.Refused(423, "Not while your land is under attack")
         val year = yearOf(clock, now, settings)
+        val masterYear = masterOf(accountId)?.let { master -> clock(master)?.let { yearOf(it, now, settings) } }
+        val (freeMachines, freeAccelerators) = freeOf(accountId)
+        val free = (if (machine) freeMachines else freeAccelerators) > 0 && (masterYear == null || masterYear > year + epsilon)
+        if (!free && (if (machine) clock.machines else clock.accelerators) <= 0) return@transaction FightAnswer.Refused(409, noneLeft)
+        if (underAttack(accountId)) return@transaction FightAnswer.Refused(423, "Not while your land is under attack")
         val end = OnlineCalendar.end(settings)
         if (year >= end - epsilon) return@transaction FightAnswer.Refused(409, "Your calendar has reached $end")
-        val after = used(clock, year, settings)
+        val after = if (free && masterYear != null) used(clock, year, settings, masterYear)
+            else used(clock, year, settings, null).let { if (free) Clock(it.year, it.at, it.acceleratorUntil, clock.machines, clock.accelerators) else it }
         write(accountId, after)
-        FightAnswer.Done(calendarOf(after, now, settings))
+        if (free) addFree(accountId, if (machine) -1 else 0, if (machine) 0 else -1)
+        FightAnswer.Done(calendarOf(accountId, after, now, settings))
+    }
+
+    /**
+     * Gives each vassal their free items for every server day since their last (at most a week at once): while their
+     * calendar is behind their master's, a time machine if the gap is at least a machine's years, otherwise an
+     * accelerator; a second one the same way if the master's gate era is also later. Inside a caller's transaction.
+     */
+    internal fun grantFreeItems(now: Long) {
+        val settings = store.settings()
+        val day = settings.dayMinutes * 60_000L
+        val ties = connection.prepareStatement("SELECT t.vassal_id, t.master_id, t.since, t.last_free_at, cv.era, cm.era FROM ties t " +
+            "JOIN countries cv ON cv.account_id = t.vassal_id JOIN countries cm ON cm.account_id = t.master_id").use {
+            it.executeQuery().use { row -> buildList {
+                while (row.next()) add(FreeTie(row.getLong(1), row.getLong(2), maxOf(row.getLong(3), row.getLong(4)), row.getInt(5), row.getInt(6)))
+            } }
+        }
+        for (tie in ties) {
+            val days = (now - tie.from) / day
+            if (days <= 0) continue
+            connection.prepareStatement("UPDATE ties SET last_free_at = ? WHERE vassal_id = ?").use {
+                it.setLong(1, tie.from + days * day)
+                it.setLong(2, tie.vassalId)
+                it.executeUpdate()
+            }
+            if (!settings.freeItems) continue
+            val gap = yearOf(clock(tie.masterId)!!, now, settings) - yearOf(clock(tie.vassalId)!!, now, settings)
+            if (gap <= epsilon) continue
+            val items = if (tie.masterEra > tie.vassalEra && tie.vassalEra >= 0) 2 else 1
+            val times = (items * minOf(days, maxFreeDays)).toInt()
+            if (gap >= settings.machineYears) addFree(tie.vassalId, times, 0) else addFree(tie.vassalId, 0, times)
+        }
+    }
+
+    private class FreeTie(val vassalId: Long, val masterId: Long, val from: Long, val vassalEra: Int, val masterEra: Int)
+
+    private fun masterOf(accountId: Long): Long? = connection.prepareStatement("SELECT master_id FROM ties WHERE vassal_id = ?").use {
+        it.setLong(1, accountId)
+        it.executeQuery().use { row -> if (row.next()) row.getLong(1) else null }
+    }
+
+    private fun freeOf(accountId: Long): Pair<Int, Int> =
+        connection.prepareStatement("SELECT free_machines, free_accelerators FROM clocks WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> if (row.next()) row.getInt(1) to row.getInt(2) else 0 to 0 }
+        }
+
+    private fun addFree(accountId: Long, machines: Int, accelerators: Int) {
+        connection.prepareStatement("UPDATE clocks SET free_machines = free_machines + ?, free_accelerators = free_accelerators + ? " +
+            "WHERE account_id = ?").use {
+            it.setInt(1, machines)
+            it.setInt(2, accelerators)
+            it.setLong(3, accountId)
+            it.executeUpdate()
+        }
     }
 
     /** Gives [gift]; the number of players given to, or null if its player is unknown */
     fun give(gift: Gift): Int? = store.transaction {
         val ids = if (gift.playerId != null) listOf(gift.playerId) else countryIds()
         val clocks = ids.map { id -> id to (clock(id) ?: return@transaction null) }
-        for ((id, clock) in clocks)
+        for ((id, clock) in clocks) {
             write(id, Clock(clock.year, clock.at, clock.acceleratorUntil, clock.machines + gift.machines, clock.accelerators + gift.accelerators))
+            addGems(id, gift.gems)
+        }
         clocks.size
     }
 
@@ -77,7 +163,7 @@ class OnlineClockStore(private val store: OnlineStore) {
         store.players().map { player ->
             val clock = clock(player.id)!!
             AdminPlayer(player.id, player.username, player.nation, shown(yearOf(clock, now, settings)), clock.machines,
-                clock.accelerators, clock.acceleratorUntil, player.immuneUntil, inFight(player.id))
+                clock.accelerators, clock.acceleratorUntil, player.immuneUntil, inFight(player.id), gemsOf(player.id))
         }
     }
 
@@ -98,13 +184,14 @@ class OnlineClockStore(private val store: OnlineStore) {
         clock(accountId)
     }
 
-    private fun calendarOf(clock: Clock, now: Long, settings: WorldSettings): MyCalendar {
+    private fun calendarOf(accountId: Long, clock: Clock, now: Long, settings: WorldSettings): MyCalendar {
         val year = yearOf(clock, now, settings)
         val eras = settings.eraYears.map { (era, start) ->
             EraOpening(era, start, OnlineCalendar.whenReaches(start, year, now, clock.acceleratorUntil, settings))
         }
         return MyCalendar(shown(year), OnlineCalendar.end(settings), clock.machines, clock.accelerators, clock.acceleratorUntil,
-            eras, settings.techEras, settings.machineYears, settings.acceleratorSpeed, settings.acceleratorHours, now)
+            eras, settings.techEras, settings.machineYears, settings.acceleratorSpeed, settings.acceleratorHours, now, gemsOf(accountId),
+            freeOf(accountId).first, freeOf(accountId).second)
     }
 
     private fun yearOf(clock: Clock, now: Long, settings: WorldSettings) =
@@ -129,9 +216,24 @@ class OnlineClockStore(private val store: OnlineStore) {
         return clock
     }
 
+    private fun gemsOf(accountId: Long): Int = connection.prepareStatement("SELECT gems FROM clocks WHERE account_id = ?").use {
+        it.setLong(1, accountId)
+        it.executeQuery().use { row -> if (row.next()) row.getInt(1) else 0 }
+    }
+
+    private fun addGems(accountId: Long, gems: Int) {
+        if (gems != 0) connection.prepareStatement("UPDATE clocks SET gems = gems + ? WHERE account_id = ?").use {
+            it.setInt(1, gems)
+            it.setLong(2, accountId)
+            it.executeUpdate()
+        }
+    }
+
+    /** Writes the clock and stocks, keeping the columns other calls own (gems) */
     private fun write(accountId: Long, clock: Clock) {
-        connection.prepareStatement("INSERT OR REPLACE INTO clocks (account_id, year, at, accelerator_until, machines, accelerators) " +
-            "VALUES (?, ?, ?, ?, ?, ?)").use {
+        connection.prepareStatement("INSERT INTO clocks (account_id, year, at, accelerator_until, machines, accelerators) " +
+            "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET year = excluded.year, at = excluded.at, " +
+            "accelerator_until = excluded.accelerator_until, machines = excluded.machines, accelerators = excluded.accelerators").use {
             it.setLong(1, accountId)
             it.setDouble(2, clock.year)
             it.setLong(3, clock.at)
@@ -160,5 +262,7 @@ class OnlineClockStore(private val store: OnlineStore) {
 
     private companion object {
         const val epsilon = 1e-6
+        /** A vassal's free items after a long absence: at most this many days' worth */
+        const val maxFreeDays = 7L
     }
 }

@@ -1,5 +1,9 @@
 package com.unciv.ui.screens.online.land
 
+import com.unciv.logic.online.vassal.LateSupportCheck
+import com.unciv.models.translations.tr
+import com.unciv.logic.online.OnlineLands
+import com.unciv.ui.screens.online.vassal.VassalTexts
 import com.badlogic.gdx.Gdx
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
@@ -52,6 +56,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     private val isHome get() = landId == myId
     /** The computer controllers of my taken lands play after my own land's Next turn, one run at a time */
     private val controllersRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** The tribute I pay my master, in percent, as of the last look */
+    @Volatile private var myTribute = 0
 
     /** My calendar as the server last gave it: its year is the one shown, and its era gate is on the land's game */
     val calendar: MyCalendar? get() = land.calendar
@@ -74,6 +80,9 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
      * shown; no answer counts as true (it is sent again later). Otherwise this mode shows why and reloads or leaves.
      */
     suspend fun afterNextTurn(game: GameInfo): Boolean {
+        // a vassal pays their share of the turn's gold income, counted from the game shown before the turn
+        val goldBefore = screen?.gameInfo?.getCivilization(landId.toString())?.gold
+        if (isHome && myTribute > 0 && goldBefore != null) play.payTribute(land, game, goldBefore, myTribute)
         val answer = play.upload(land, game)
         // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
         if (ended) return false
@@ -166,6 +175,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         screen.shouldUpdate = true
     }
 
+    private val lateSupport = LateSupportCheck { OnlineVassalPlay(client, myId).sendLateSupport() }
+
     /** Looks at the server every [pollMillis] while this land's screen is up */
     private fun startPolling(screen: WorldScreen) {
         polling?.cancel()
@@ -174,6 +185,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
                 delay(pollMillis)
                 if (UncivGame.Current.screen !== screen) continue
                 look(screen)
+                // a master in their land sends their vassals' late support from here too
+                if (isHome) lateSupport.poll(System.currentTimeMillis())
             }
         }
     }
@@ -201,6 +214,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
             for (fight in fights.value.filter { it.state == "Running" && it.currentPlayer == myId })
                 if (alerted.add(fight.id to fight.version)) Concurrency.runOnGLThread { if (this@LandMode.screen === screen) myTurn(fight) }
         }
+        if (isHome) (client.ties() as? OnlineResult.Ok)?.value?.let { myTribute = it.myTribute }
         val yearBefore = land.calendar?.year
         if (play.refreshCalendar(land) is OnlineResult.Ok) Concurrency.runOnGLThread {
             if (this@LandMode.screen !== screen || ended) return@runOnGLThread
@@ -214,7 +228,9 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
             if (!betweenTurns(screen)) return@runOnGLThread
             play.addDeliveries(land, screen.gameInfo, deliveries.value)
             screen.shouldUpdate = true
-            ToastPopup("Your units came home from the fight", screen, 4000)
+            // fights bring units home; a master's tribute and given techs say what they are
+            val texts = deliveries.value.map { VassalTexts.deliveryText(OnlineLands.readResult(it.result)).tr(hideIcons = true) }.distinct()
+            ToastPopup(texts.joinToString("\n"), screen, 4000)
         }
     }
 

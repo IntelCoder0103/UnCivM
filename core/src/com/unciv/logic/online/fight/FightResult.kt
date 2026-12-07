@@ -25,6 +25,8 @@ class PlayerFightResult(
     var goldGained: Int = 0,
     /** IDs in the fight copy of the units the player entered with; for the land's owner these are its real units */
     var enteredIds: ArrayList<Int> = ArrayList(),
+    /** Techs given by a master or holder (tech transfer); not set by fights */
+    var techs: ArrayList<String> = ArrayList(),
 )
 
 class PillageMark(

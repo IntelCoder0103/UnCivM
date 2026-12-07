@@ -2,6 +2,8 @@ package com.unciv.logic.online.fight
 
 import com.unciv.logic.GameInfo
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.Notification.NotificationCategory
+import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
@@ -31,6 +33,10 @@ object FightResultApplier {
         val home = (civ.getCapital() ?: civ.cities.firstOrNull())?.location ?: civ.units.getCivUnits().firstOrNull()?.getTile()?.position
         if (home != null) for (survivor in result.survivors) placeSurvivor(civ, survivor, home)
         civ.addGold(result.goldGained)
+        val newTechs = result.techs.filter { it in civ.gameInfo.ruleset.technologies && !civ.tech.isResearched(it) }
+        for (tech in newTechs) civ.tech.addTechnology(tech, showNotification = false)
+        if (newTechs.isNotEmpty())
+            civ.addNotification("Given to you: [${newTechs.joinToString(", ")}]", NotificationCategory.General, NotificationIcon.Science)
     }
 
     private fun applyToDefender(result: FightResult, defender: Civilization) {

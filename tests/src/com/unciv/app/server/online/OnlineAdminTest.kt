@@ -96,6 +96,19 @@ class OnlineAdminTest {
     }
 
     @Test
+    fun brokenPart2SettingsAreRefused() = testApplication {
+        with(CalendarKit) {
+            server()
+            for (broken in listOf(WorldSettings(maxTributePercent = -1), WorldSettings(maxTributePercent = 101),
+                WorldSettings(supportArmies = 0), WorldSettings(supportArmies = 51), WorldSettings(supportMinutes = 0),
+                WorldSettings(supportMinutes = 10_001), WorldSettings(techGemCost = -1), WorldSettings(techGemCost = 100_001)))
+                assertEquals(broken.toString(), HttpStatusCode.BadRequest, saveSettings(broken).status)
+            assertEquals(HttpStatusCode.OK, saveSettings(WorldSettings(maxTributePercent = 100, supportArmies = 50,
+                supportMinutes = 10_000, techGemCost = 0, freeItems = false)).status)
+        }
+    }
+
+    @Test
     fun giftsGoToOneOrEveryone() = testApplication {
         with(CalendarKit) {
             server()
@@ -108,6 +121,9 @@ class OnlineAdminTest {
             assertEquals(1, calendarOf(bob).accelerators)
             assertEquals(HttpStatusCode.NotFound, give(Gift(999, machines = 1)).status)
             assertEquals(HttpStatusCode.BadRequest, give(Gift(ana.id, machines = -1)).status)
+            give(Gift(ana.id, gems = 30))
+            assertEquals(30, calendarOf(ana).gems)
+            assertEquals(HttpStatusCode.BadRequest, give(Gift(ana.id, gems = 1001)).status)
         }
     }
 
@@ -168,5 +184,16 @@ class OnlineAdminTest {
         val page = response.bodyAsText()
         for (part in listOf("id=\"key\"", "/online/admin/settings", "/online/admin/give", "/online/admin/players", "/reset"))
             assertTrue(part, part in page)
+    }
+
+    @Test
+    fun everySettingHasAnInput() = testApplication {
+        server()
+        val page = client.get("/admin").bodyAsText()
+        val lists = setOf("calendar", "eraYears", "techEras")
+        val descriptor = WorldSettings.serializer().descriptor
+        for (field in (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }.filter { it !in lists })
+            assertTrue(field, "id=\"$field\"" in page)
+        assertTrue("allGems" in page && "gems:" in page)
     }
 }

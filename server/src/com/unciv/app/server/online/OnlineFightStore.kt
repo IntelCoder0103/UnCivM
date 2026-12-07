@@ -54,6 +54,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         vassals.fightProblem(me, defender.id, "Attacker")?.let { return@transaction it }
         vassals.usePermission(me.id, defender.id)
         cancelJoins(defender.id)
+        vassals.supportCancelled(defender.id)
         val settings = store.settings()
         val id = connection.prepareStatement("INSERT INTO fights (defender_id, state, version, current_player, deadline, round, " +
             "save, settings) VALUES (?, 'Running', 1, ?, ?, ?, ?, ?)").use {
@@ -93,17 +94,67 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         unitProblem(me.id, request.unitIds)?.let { return@transaction it }
         vassals.fightProblem(me, defender.id, request.role)?.let { return@transaction it }
         vassals.usePermission(me.id, defender.id)
-        connection.prepareStatement("INSERT INTO pending_joins (fight_id, account_id, role, side, unit_ids) VALUES (?, ?, ?, ?, ?)").use {
-            it.setLong(1, fightId)
-            it.setLong(2, account.id)
-            it.setString(3, request.role)
-            it.setInt(4, request.side)
-            it.setString(5, json.encodeToString(intList, request.unitIds))
-            it.executeUpdate()
-        }
+        addPendingJoin(fightId, account.id, request.role, request.side, request.unitIds)
         // the units stay in the land until the join is applied: only then are they away
         if (request.role == "Attacker" && store.settings().immuneEndsOnAttack) store.endImmunity(me.id)
         FightAnswer.Done(info(fightId)!!)
+    }
+
+    /** A master attacking in fight [fightId] asks their vassal [vassalId] for units, to send within the support time */
+    fun askSupport(account: Account, fightId: Long, vassalId: Long, now: Long): FightAnswer<Ties> = store.transaction {
+        val info = info(fightId) ?: return@transaction FightAnswer.Refused(404, "No such fight")
+        if (info.state != "Running") return@transaction FightAnswer.Refused(409, "The fight is over")
+        if (info.players.none { it.id == account.id && it.role == "Attacker" && !it.left })
+            return@transaction FightAnswer.Refused(403, "You do not attack in this fight")
+        if (!vassals.isMasterOf(account.id, vassalId)) return@transaction FightAnswer.Refused(403, "It is not your vassal")
+        if (vassalId == info.defenderId) return@transaction FightAnswer.Refused(400, "That is the defender")
+        if (vassals.support(fightId, vassalId) != null) return@transaction FightAnswer.Refused(409, "Asked already")
+        vassals.addSupport(SupportRequest(fightId, account.id, vassalId, info.defenderId,
+            now + store.settings().supportMinutes * 60_000L, "Waiting"))
+        FightAnswer.Done(vassals.tiesNow(account.id))
+    }
+
+    /** The vassal sends the support their master asked for: their units join as attackers, from afar too */
+    fun sendSupport(account: Account, fightId: Long, send: SupportSend): FightAnswer<FightInfo> = store.transaction {
+        val request = vassals.support(fightId, account.id) ?: return@transaction FightAnswer.Refused(404, "No support was asked of you")
+        supportJoin(request, send)
+    }
+
+    /** The master sends their vassal's support once the vassal let the time pass: the units their app picked */
+    fun sendLateSupport(account: Account, fightId: Long, vassalId: Long, send: SupportSend, now: Long): FightAnswer<FightInfo> = store.transaction {
+        val request = vassals.support(fightId, vassalId) ?: return@transaction FightAnswer.Refused(404, "No such support request")
+        if (request.masterId != account.id) return@transaction FightAnswer.Refused(403, "It is not your request")
+        if (request.state == "Waiting" && now < request.deadline)
+            return@transaction FightAnswer.Refused(409, "${nameOf(vassalId)} can still send it")
+        supportJoin(request, send)
+    }
+
+    private fun supportJoin(request: SupportRequest, send: SupportSend): FightAnswer<FightInfo> {
+        if (request.state != "Waiting") return FightAnswer.Refused(409, "This support was ${request.state.lowercase()}")
+        val most = store.settings().supportArmies
+        if (send.unitIds.size !in 1..most) return FightAnswer.Refused(400, "Send 1 to [$most] units")
+        if (!isSide(send.side)) return FightAnswer.Refused(400, "A side is a clock position: 2, 4, 6, 8, 10 or 12")
+        val info = info(request.fightId)!!
+        val pending = pendingJoins(request.fightId)
+        if (info.players.any { it.id == request.vassalId } || pending.any { it.playerId == request.vassalId })
+            return FightAnswer.Refused(409, "Already in this fight")
+        if (info.players.count { it.role != "Defender" && !it.left } + pending.size >= maxPlayers) return FightAnswer.Refused(409, "The fight is full")
+        unitProblem(request.vassalId, send.unitIds)?.let { return it }
+        addPendingJoin(request.fightId, request.vassalId, "Attacker", send.side, send.unitIds)
+        vassals.setSupportState(request.fightId, request.vassalId, "Sent")
+        if (store.settings().immuneEndsOnAttack) store.endImmunity(request.vassalId)
+        return FightAnswer.Done(info(request.fightId)!!)
+    }
+
+    private fun addPendingJoin(fightId: Long, accountId: Long, role: String, side: Int, unitIds: List<Int>) {
+        connection.prepareStatement("INSERT INTO pending_joins (fight_id, account_id, role, side, unit_ids) VALUES (?, ?, ?, ?, ?)").use {
+            it.setLong(1, fightId)
+            it.setLong(2, accountId)
+            it.setString(3, role)
+            it.setInt(4, side)
+            it.setString(5, json.encodeToString(intList, unitIds))
+            it.executeUpdate()
+        }
     }
 
     /** Fight [fightId] with its save; [viewer] looked at it at [now] (the stand-in tells absent players by that) */
@@ -291,13 +342,26 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
      * as stored) or while the taker of its capital chooses, when the land moved on, or when it settles a delivery that
      * is not theirs
      */
+    /** My home land's upload; a vassal's [LandUpload.tribute] becomes a delivery for their master with the stored turn */
     fun putLand(account: Account, upload: LandUpload, now: Long): FightAnswer<Land> = store.transaction {
-        writeLand(account.id, upload, now, "Your land")
+        val master = vassals.masterOf(account.id)
+        when {
+            upload.tribute < 0 -> return@transaction FightAnswer.Refused(400, "A tribute cannot be negative")
+            upload.tribute > 0 && master == null -> return@transaction FightAnswer.Refused(400, "You have no master")
+            upload.tribute > 0 && upload.tributeResult == null -> return@transaction FightAnswer.Refused(400, "A tribute needs its delivery")
+        }
+        val written = writeLand(account.id, upload, now, "Your land")
+        if (written is FightAnswer.Done) {
+            if (upload.tribute > 0) store.addDelivery(master!!, 0, upload.tributeResult!!)
+            if (upload.era >= 0) store.setEra(account.id, upload.era)
+        }
+        written
     }
 
     /** A taken land's upload by its holder, with the same checks as their own land's */
     fun putHeldLand(account: Account, landId: Long, upload: LandUpload, now: Long): FightAnswer<Land> = store.transaction {
         if (vassals.holderOf(landId) != account.id) return@transaction FightAnswer.Refused(403, "It is not your land")
+        if (upload.tribute != 0) return@transaction FightAnswer.Refused(400, "A taken land pays no tribute")
         writeLand(landId, upload, now, "That land")
     }
 

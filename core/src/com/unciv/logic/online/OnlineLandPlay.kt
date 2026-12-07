@@ -2,6 +2,9 @@ package com.unciv.logic.online
 
 import com.unciv.logic.GameInfo
 import com.unciv.logic.online.fight.FightResultApplier
+import com.unciv.logic.online.fight.PlayerFightResult
+import com.unciv.logic.online.vassal.TechTransfer
+import com.unciv.logic.online.vassal.Tribute
 import com.unciv.logic.online.time.TechGate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,6 +27,14 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
     internal val sending = Mutex()
     /** The newest save that went out (or tried to) */
     internal var newestSent = 0
+    /** Tribute taken out of this land's turns since it was opened (see [OnlineLandPlay.payTribute]) */
+    @Volatile var takenTribute: Int = 0
+        internal set
+    /** The part of [takenTribute] a stored save has paid: saves carry the total, so two in flight never pay twice */
+    @Volatile var paidTribute: Int = 0
+        internal set
+    /** Tribute taken and not stored yet: the next stored save pays it */
+    val unpaidTribute get() = takenTribute - paidTribute
     /** My calendar as the server last gave it; its era gate is on [game] */
     @Volatile var calendar: MyCalendar? = null
         private set
@@ -38,11 +49,18 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
      * [game] (this land's game, or its copy with the next turn played) saved for sending, with the deliveries it holds.
      * Make it where [game] does not change meanwhile; deliveries added later are settled by a later save.
      */
-    fun saveOf(game: GameInfo) = LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game))
+    fun saveOf(game: GameInfo): LandSave {
+        val era = runCatching { TechTransfer.eraIndex(game.getCurrentPlayerCivilization(), game.techGate) }.getOrDefault(-1)
+        return LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game), takenTribute, era)
+    }
 }
 
-/** A land saved for sending: [order] tells newer saves from older ones; [settled] are the deliveries [text] holds */
-class LandSave(val order: Int, val settled: List<Long>, val text: String)
+/**
+ * A land saved for sending: [order] tells newer saves from older ones; [settled] are the deliveries [text] holds;
+ * [tributeTaken] is all the gold taken out of the land's turns for my master since it was opened (the upload pays
+ * what no stored save paid yet); [era] my gate era's index
+ */
+class LandSave(val order: Int, val settled: List<Long>, val text: String, val tributeTaken: Int = 0, val era: Int = -1)
 
 /** How an upload of a land went */
 sealed class LandAnswer {
@@ -108,6 +126,17 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, v
         return result
     }
 
+    /**
+     * A vassal's tribute for a turn of [land] played in [game]: [percent] of the gold gained since [goldBefore] is taken
+     * out of it and carried by the land's next stored save (a refused one is reloaded, and the gold with it). The amount.
+     */
+    fun payTribute(land: OpenLand, game: GameInfo, goldBefore: Int, percent: Int): Int {
+        if (!isMine) return 0
+        val paid = Tribute.take(game.getCivilization(landId.toString()), goldBefore, percent)
+        land.takenTribute += paid
+        return paid
+    }
+
     /** Sends [game] as [land]'s next version, with the deliveries it now holds */
     suspend fun upload(land: OpenLand, game: GameInfo): LandAnswer = uploadSaved(land, land.saveOf(game))
 
@@ -115,12 +144,15 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, v
     suspend fun uploadSaved(land: OpenLand, save: LandSave): LandAnswer = land.sending.withLock {
         if (save.order < land.newestSent) return@withLock LandAnswer.Superseded
         land.newestSent = save.order
-        val result = if (isMine) client.putLand(save.text, land.version, save.settled)
+        val tribute = (save.tributeTaken - land.paidTribute).coerceAtLeast(0)
+        val result = if (isMine) client.putLand(save.text, land.version, save.settled, tribute,
+            if (tribute > 0) OnlineLands.writeResult(PlayerFightResult(goldGained = tribute)) else null, save.era)
             else client.putHeldLand(landId, save.text, land.version, save.settled)
         when (result) {
             is OnlineResult.Ok -> {
                 land.version = result.value.version
                 land.settled.removeAll(save.settled.toSet())
+                land.paidTribute = maxOf(land.paidTribute, save.tributeTaken)
                 LandAnswer.Stored
             }
             is OnlineResult.Refused -> when (result.status) {

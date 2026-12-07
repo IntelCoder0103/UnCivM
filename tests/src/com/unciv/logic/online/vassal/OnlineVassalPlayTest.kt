@@ -1,5 +1,6 @@
 package com.unciv.logic.online.vassal
 
+import com.unciv.logic.online.fight.PlayerFightResult
 import com.unciv.app.server.online.TestClock
 import com.unciv.app.server.online.onlineServer
 import com.unciv.app.server.online.testWorld
@@ -9,6 +10,7 @@ import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.online.Choice
 import com.unciv.logic.online.HeldLand
+import com.unciv.app.server.online.Gift
 import com.unciv.logic.online.LandAnswer
 import com.unciv.logic.online.Me
 import com.unciv.logic.online.OnlineClient
@@ -225,5 +227,136 @@ class OnlineVassalPlayTest {
         assertEquals(1, cid.vassals.runControllers())
         val land = OnlineLands.open(ok(cid.client.land(held.id)))
         assertTrue(land.getCivilization(held.id.toString()).cities.isNotEmpty())
+    }
+
+    // Part 2: tribute, given techs and support
+
+    private suspend fun ApplicationTestBuilder.gems(side: Side, gems: Int) {
+        client.post("/online/admin/give") {
+            header("X-Admin-Key", "key")
+            contentType(ContentType.Application.Json)
+            setBody(Json.encodeToString(Gift.serializer(), Gift(side.me.id, gems = gems)))
+        }
+    }
+
+    /** [side]'s land learns [tech] and is stored, with what came home from fights */
+    private suspend fun learn(side: Side, tech: String) {
+        val land = ok(side.land.open())
+        land.game.getCivilization(side.me.id.toString()).tech.addTechnology(tech)
+        assertEquals(LandAnswer.Stored, side.land.upload(land, land.game))
+    }
+
+    @Test
+    fun tributeIsPaidOncePerStoredTurn() = testApplication {
+        val (ana, bob) = anaAndBob()
+        ok(bob.vassals.choose(bobTakesAnasCapital(ana, bob), "Vassal", "Greece"))
+        ok(bob.vassals.setTribute(ana.me.id, 50))
+        val land = ok(ana.land.open())
+        val civ = land.game.getCivilization(ana.me.id.toString())
+        val before = civ.gold
+        civ.addGold(10)
+        assertEquals(5, ana.land.payTribute(land, land.game, before, 50))
+        assertEquals(before + 5, civ.gold)
+        val save = land.saveOf(land.game)
+        assertEquals(5, save.tributeTaken)
+        // the upload arrives but its answer is lost: sent again, it is refused as moved on, and paid once
+        ok(ana.client.putLand(save.text, land.version, save.settled, 5, OnlineLands.writeResult(PlayerFightResult(goldGained = 5)), save.era))
+        assertEquals(LandAnswer.MovedOn, ana.land.uploadSaved(land, save))
+        val paid = ok(bob.client.land(bob.me.id)).deliveries.filter { it.fightId == 0L }
+        assertEquals(listOf(5), paid.map { OnlineLands.readResult(it.result).goldGained })
+        // turns not sent yet add up in the next save; a stored one clears them
+        val again = ok(ana.land.open())
+        val anaAgain = again.game.getCivilization(ana.me.id.toString())
+        anaAgain.addGold(4)
+        assertEquals(2, ana.land.payTribute(again, again.game, anaAgain.gold - 4, 50))
+        anaAgain.addGold(6)
+        assertEquals(3, ana.land.payTribute(again, again.game, anaAgain.gold - 6, 50))
+        assertEquals(5, again.unpaidTribute)
+        assertEquals(LandAnswer.Stored, ana.land.upload(again, again.game))
+        assertEquals(0, again.unpaidTribute)
+    }
+
+    @Test
+    fun tributeIsPaidOnceWhenTwoSavesOverlap() = testApplication {
+        val (ana, bob) = anaAndBob()
+        ok(bob.vassals.choose(bobTakesAnasCapital(ana, bob), "Vassal", "Greece"))
+        ok(bob.vassals.setTribute(ana.me.id, 50))
+        val land = ok(ana.land.open())
+        val civ = land.game.getCivilization(ana.me.id.toString())
+        civ.addGold(20)
+        assertEquals(10, ana.land.payTribute(land, land.game, civ.gold - 20, 50))
+        // a save goes out (a poll after a turn with no connection) and the player plays another turn meanwhile
+        val first = land.saveOf(land.game)
+        civ.addGold(10)
+        assertEquals(5, ana.land.payTribute(land, land.game, civ.gold - 10, 50))
+        val second = land.saveOf(land.game)
+        assertEquals(LandAnswer.Stored, ana.land.uploadSaved(land, first))
+        assertEquals(LandAnswer.Stored, ana.land.uploadSaved(land, second))
+        val paid = ok(bob.client.land(bob.me.id)).deliveries.filter { it.fightId == 0L }
+        assertEquals(listOf(10, 5), paid.map { OnlineLands.readResult(it.result).goldGained })
+        assertEquals(0, land.unpaidTribute)
+    }
+
+    @Test
+    fun aGivenTechArrivesInTheVassalsLand() = testApplication {
+        val (ana, bob) = anaAndBob()
+        ok(bob.vassals.choose(bobTakesAnasCapital(ana, bob), "Vassal", "Greece"))
+        gems(bob, 20)
+        learn(bob, "Pottery")
+        val refused = bob.vassals.giveTech(ana.me.id, "Agriculture")
+        assertTrue("$refused", refused is OnlineResult.Refused)
+        assertEquals("They have [Agriculture] already", (refused as OnlineResult.Refused).message)
+        assertEquals(20, ok(bob.client.myCalendar()).gems)
+        assertEquals(listOf("Pottery"), ok(bob.vassals.givable(ana.me.id)))
+        assertEquals(10, ok(bob.vassals.giveTech(ana.me.id, "Pottery")).gems)
+        assertTrue(ok(ana.land.open()).game.getCivilization(ana.me.id.toString()).tech.isResearched("Pottery"))
+    }
+
+    @Test
+    fun aGivenTechArrivesInATakenLand() = testApplication {
+        val (ana, bob) = anaAndBob()
+        ok(bob.vassals.choose(bobTakesAnasCapital(ana, bob), "Deport", "Greece"))
+        val held = ok(bob.vassals.ties()).held.single()
+        gems(bob, 10)
+        learn(bob, "Pottery")
+        ok(bob.vassals.giveTech(held.id, "Pottery"))
+        val land = ok(OnlineLandPlay(bob.client, bob.me.id, held.id).open())
+        assertTrue(land.game.getCivilization(held.id.toString()).tech.isResearched("Pottery"))
+    }
+
+    /** Cid serves Bob; Bob, his units home again, attacks Ana and asks Cid for support: the fight's ID */
+    private suspend fun ApplicationTestBuilder.bobAsksCidForSupport(ana: Side, bob: Side, cid: Side): Long {
+        ok(bob.vassals.choose(takeCapital(bob, cid.player), "Vassal", "Greece"))
+        val bobs = ok(bob.land.open())
+        assertEquals(LandAnswer.Stored, bob.land.upload(bobs, bobs.game))
+        val units = bobs.game.getCivilization(bob.me.id.toString()).units.getCivUnits().map { it.id }.toList()
+        val info = ok(bob.fights.attack(ana.player, bob.player, units))
+        ok(bob.vassals.askSupport(info.id, cid.me.id))
+        return info.id
+    }
+
+    private suspend fun armyOf(side: Side) =
+        ok(side.land.open()).game.getCivilization(side.me.id.toString()).units.getCivUnits().filter { it.isMilitary() }.toList()
+
+    @Test
+    fun supportJoinsTheMastersFight() = testApplication {
+        val (ana, bob, cid) = anaBobAndCid()
+        val fightId = bobAsksCidForSupport(ana, bob, cid)
+        val request = ok(cid.vassals.ties()).supportAsked.single()
+        val army = armyOf(cid).map { it.id }
+        assertTrue(army.isNotEmpty())
+        ok(cid.vassals.sendSupport(request, army, side = 2))
+        assertEquals(listOf(cid.me.id to army), ok(bob.fights.open(fightId)).pendingJoins.map { it.playerId to it.unitIds })
+    }
+
+    @Test
+    fun lateSupportPicksTheVassalsArmy() = testApplication {
+        val (ana, bob, cid) = anaBobAndCid()
+        val fightId = bobAsksCidForSupport(ana, bob, cid)
+        assertEquals(0, bob.vassals.sendLateSupport())
+        clock.now += 11 * 60_000L
+        assertEquals(1, bob.vassals.sendLateSupport())
+        val strongestFirst = armyOf(cid).sortedByDescending { it.baseUnit.strength }.map { it.id }
+        assertEquals(listOf(cid.me.id to strongestFirst), ok(bob.fights.open(fightId)).pendingJoins.map { it.playerId to it.unitIds })
     }
 }

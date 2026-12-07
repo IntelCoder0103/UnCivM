@@ -45,7 +45,7 @@ fun Route.onlineAdminRoutes(store: OnlineStore, clocks: OnlineClockStore, adminK
     post("/admin/give") {
         if (!call.isAdmin(adminKey)) return@post
         val gift = call.receiveSmall(Gift.serializer()) ?: return@post
-        if (gift.machines !in 0..1000 || gift.accelerators !in 0..1000)
+        if (gift.machines !in 0..1000 || gift.accelerators !in 0..1000 || gift.gems !in 0..1000)
             return@post call.respond(HttpStatusCode.BadRequest, Problem("Give 0 to 1000 of each"))
         val given = clocks.give(gift) ?: return@post call.respond(HttpStatusCode.NotFound, Problem("Unknown player"))
         call.respond(mapOf("given" to given))
@@ -97,6 +97,10 @@ internal fun problemWith(settings: WorldSettings): String? {
         settings.acceleratorHours !in 1..10_000 -> "Accelerator: 1 to 10000 hours"
         settings.vassalLockMinutes !in 1..100_000 -> "Vassal lock: 1 to 100000 minutes"
         settings.choiceMinutes !in 1..100_000 -> "Time to choose: 1 to 100000 minutes"
+        settings.maxTributePercent !in 0..100 -> "Most tribute: 0 to 100%"
+        settings.supportArmies !in 1..50 -> "Support: 1 to 50 units"
+        settings.supportMinutes !in 1..10_000 -> "Time to send support: 1 to 10000 minutes"
+        settings.techGemCost !in 0..100_000 -> "A tech's cost: 0 to 100000 gems"
         else -> null
     }
 }

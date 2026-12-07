@@ -179,6 +179,17 @@ class FightResultApplierTest {
     }
 
     @Test
+    fun aDeliveredTechIsLearned() {
+        val land = land("v")
+        val civ = land.getCivilization("v")
+        FightResultApplier.deliver(civ, PlayerFightResult(techs = arrayListOf("Pottery", "Animal Husbandry", "No such tech")))
+        assertTrue(civ.tech.isResearched("Pottery"))
+        assertTrue(civ.tech.isResearched("Animal Husbandry"))
+        // one notice for the gift (the engine may add its own, such as a resource revealed)
+        assertEquals(1, civ.notifications.count { it.text.startsWith("Given to you") })
+    }
+
+    @Test
     fun goldAdded() {
         val fight = startFight()
         val civ = fight.attackerLand.getCivilization("a1")

@@ -32,7 +32,7 @@ class OpenFight(val info: FightInfo, val state: FightState, val pendingJoins: Li
  * The server keeps the fight's save and refuses a turn sent for an old version; the app plays the rules.
  * [myId] is this player's account ID, which is also their civ ID in every land and fight.
  */
-class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) {
+class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long) {
 
     /** Starts a fight on [defender]'s land with [unitIds] of [me]'s land; units that cannot fight there stay home */
     suspend fun attack(defender: Player, me: Player, unitIds: List<Int>): OnlineResult<FightInfo> {

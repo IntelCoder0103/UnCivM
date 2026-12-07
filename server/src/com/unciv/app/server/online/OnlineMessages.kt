@@ -40,7 +40,17 @@ import kotlinx.serialization.Serializable
                                        /** A new vassal cannot revolt for this long */
                                        val vassalLockMinutes: Int = 10,
                                        /** How long the taker of a capital has to choose; then the choice is Vassal */
-                                       val choiceMinutes: Int = 1440)
+                                       val choiceMinutes: Int = 1440,
+                                       /** The most a master may set as a vassal's tribute, in percent of their gold income */
+                                       val maxTributePercent: Int = 50,
+                                       /** The most units a vassal sends to support their master's fight */
+                                       val supportArmies: Int = 10,
+                                       /** How long a vassal has to send support; then the master's app picks the units */
+                                       val supportMinutes: Int = 10,
+                                       /** The gems a tech given to a vassal or a taken land costs */
+                                       val techGemCost: Int = 10,
+                                       /** Vassals behind their master get free time items */
+                                       val freeItems: Boolean = true)
 
 /** A calendar row: from [fromYear] to [toYear] (negative is BC) at [yearsPerDay] a server day */
 @Serializable data class CalendarRow(val fromYear: Int, val toYear: Int, val yearsPerDay: Int)
@@ -77,7 +87,11 @@ val defaultTechEras: Map<String, String> = buildMap {
 /** A unit [unitId] of a land, away in fight [fightId] */
 @Serializable data class AwayUnit(val unitId: Int, val fightId: Long)
 /** [settled]: the deliveries [save] now holds; the server then forgets them and their away units */
-@Serializable data class LandUpload(val save: String, val basedOn: Int, val settled: List<Long> = emptyList())
+@Serializable data class LandUpload(val save: String, val basedOn: Int, val settled: List<Long> = emptyList(),
+                                    /** A vassal's tribute in this turn, in gold, and its delivery for the master */
+                                    val tribute: Int = 0, val tributeResult: String? = null,
+                                    /** My land's gate era, by index in the ruleset's eras (-1: not told) */
+                                    val era: Int = -1)
 @Serializable data class Players(val players: List<Player>)
 
 // Fights. The server keeps each fight's save without reading it; the app plays the turns.
@@ -130,11 +144,24 @@ val defaultTechEras: Map<String, String> = buildMap {
 @Serializable data class Ties(val choicesToMake: List<Choice> = emptyList(), val waitingFor: Choice? = null, val masterId: Long = 0,
                               val lockUntil: Long = 0, val vassals: List<Long> = emptyList(), val held: List<HeldLand> = emptyList(),
                               val requests: List<Permission> = emptyList(), val myRequests: List<Permission> = emptyList(),
-                              val decided: List<Decided> = emptyList())
+                              val decided: List<Decided> = emptyList(),
+                              /** My vassals' tribute, in percent, by vassal; the tribute I pay my master */
+                              val tribute: Map<Long, Int> = emptyMap(), val myTribute: Int = 0,
+                              /** Support my master asked of me, and support I asked of my vassals, in running fights */
+                              val supportAsked: List<SupportRequest> = emptyList(), val supportAsking: List<SupportRequest> = emptyList())
 /** What the taker chose for my capital: Vassal, Deport, Merge, or Freed when the taker lost their own capital first */
 @Serializable data class Decided(val choice: Choice, val made: String)
 @Serializable data class ControllerSwitch(val on: Boolean)
 @Serializable data class PermissionRequest(val targetId: Long)
+@Serializable data class TributeSetting(val percent: Int)
+/** Master [masterId] asks vassal [vassalId] for units in fight [fightId] on [defenderId]'s land; [state]: Waiting, Sent or Dropped */
+@Serializable data class SupportRequest(val fightId: Long, val masterId: Long, val vassalId: Long, val defenderId: Long,
+                                        val deadline: Long, val state: String)
+@Serializable data class SupportAsk(val vassalId: Long)
+/** The units a vassal sends (or their master sends for them, late) and the side they enter from */
+@Serializable data class SupportSend(val side: Int, val unitIds: List<Int>)
+/** A tech given to my vassal or taken land [receiverId]: [result] is the delivery the receiver's app applies */
+@Serializable data class TechGift(val receiverId: Long, val tech: String, val result: String)
 
 // Calendars and time items
 /** When era [era]'s techs open: at year [year], reached at [opensAt] (epoch ms; Long.MAX_VALUE: never) if no item is used */
@@ -145,9 +172,12 @@ val defaultTechEras: Map<String, String> = buildMap {
  */
 @Serializable data class MyCalendar(val year: Int, val end: Int, val machines: Int, val accelerators: Int, val acceleratorUntil: Long,
                                     val eras: List<EraOpening>, val techEras: Map<String, String>, val machineYears: Int,
-                                    val acceleratorSpeed: Int, val acceleratorHours: Int, val now: Long)
+                                    val acceleratorSpeed: Int, val acceleratorHours: Int, val now: Long, val gems: Int = 0,
+                                    /** Items from my master's lead: used first while I am behind them, never past their year */
+                                    val freeMachines: Int = 0, val freeAccelerators: Int = 0)
 /** The admin gives time items to player [playerId], or to everyone when it is null */
-@Serializable data class Gift(val playerId: Long? = null, val machines: Int = 0, val accelerators: Int = 0)
+@Serializable data class Gift(val playerId: Long? = null, val machines: Int = 0, val accelerators: Int = 0, val gems: Int = 0)
 /** A player as the admin page lists them */
 @Serializable data class AdminPlayer(val id: Long, val username: String, val nation: String, val year: Int, val machines: Int,
-                                     val accelerators: Int, val acceleratorUntil: Long, val immuneUntil: Long, val inFight: Boolean)
+                                     val accelerators: Int, val acceleratorUntil: Long, val immuneUntil: Long, val inFight: Boolean,
+                                     val gems: Int = 0)

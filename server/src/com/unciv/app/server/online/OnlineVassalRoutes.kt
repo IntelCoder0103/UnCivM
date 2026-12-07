@@ -47,6 +47,17 @@ fun Route.onlineVassalRoutes(store: OnlineStore, vassals: OnlineVassalStore, fig
         val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
         call.answer(vassals.revolt(account, clock()))
     }
+    post("/vassals/{id}/tribute") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such vassal"))
+        val setting = call.receiveSmall(TributeSetting.serializer()) ?: return@post
+        call.answer(vassals.setTribute(account, id, setting.percent))
+    }
+    post("/techs") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        val gift = call.receiveSmall(TechGift.serializer()) ?: return@post
+        call.answer(vassals.giveTech(account, gift, clock()))
+    }
     /** A taken land, written by its holder like their own land */
     put("/lands/{id}") {
         val account = call.account(store) ?: return@put call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))

@@ -54,8 +54,11 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun myDeliveries() = send(ListSerializer(Delivery.serializer())) { get(url("land/deliveries")) { auth() } }
 
     /** [settled]: the deliveries [save] now holds */
-    suspend fun putLand(save: String, basedOn: Int, settled: List<Long> = emptyList()) =
-        send(Land.serializer()) { put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled)) } }
+    /** My home land; a vassal's [tribute] (gold) goes to their master as [tributeResult]; [era]: my gate era's index */
+    suspend fun putLand(save: String, basedOn: Int, settled: List<Long> = emptyList(), tribute: Int = 0, tributeResult: String? = null,
+                        era: Int = -1) = send(Land.serializer()) {
+        put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled, tribute, tributeResult, era)) }
+    }
 
     suspend fun startFight(start: StartFight) =
         send(FightInfo.serializer()) { post(url("fights")) { auth(); body(StartFight.serializer(), start) } }
@@ -101,6 +104,22 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
         send(Ties.serializer()) { post(url("permissions/$id/${if (approve) "approve" else "deny"}")) { auth() } }
 
     suspend fun revolt() = send(Ties.serializer()) { post(url("revolt")) { auth() } }
+
+    suspend fun setTribute(vassalId: Long, percent: Int) =
+        send(Ties.serializer()) { post(url("vassals/$vassalId/tribute")) { auth(); body(TributeSetting.serializer(), TributeSetting(percent)) } }
+
+    /** Gives [gift]'s tech to my vassal or taken land, paying gems: my calendar after */
+    suspend fun giveTech(gift: TechGift) = send(MyCalendar.serializer()) { post(url("techs")) { auth(); body(TechGift.serializer(), gift) } }
+
+    suspend fun askSupport(fightId: Long, vassalId: Long) =
+        send(Ties.serializer()) { post(url("fights/$fightId/support")) { auth(); body(SupportAsk.serializer(), SupportAsk(vassalId)) } }
+
+    suspend fun sendSupport(fightId: Long, send: SupportSend) =
+        send(FightInfo.serializer()) { post(url("fights/$fightId/support/send")) { auth(); body(SupportSend.serializer(), send) } }
+
+    /** My vassal [vassalId] let the time pass: I send the units my app picked from their land */
+    suspend fun sendLateSupport(fightId: Long, vassalId: Long, send: SupportSend) =
+        send(FightInfo.serializer()) { post(url("fights/$fightId/support/$vassalId/late")) { auth(); body(SupportSend.serializer(), send) } }
 
     /** Taken land [landId], written by its holder */
     suspend fun putHeldLand(landId: Long, save: String, basedOn: Int, settled: List<Long> = emptyList()) =
