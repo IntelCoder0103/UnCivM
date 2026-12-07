@@ -93,6 +93,11 @@ class OnlineClockStore(private val store: OnlineStore) {
         FightAnswer.Done(Unit)
     }
 
+    /** Makes [accountId]'s clock now if it is not made yet (inside a caller's transaction), before their start time moves */
+    internal fun ensureClock(accountId: Long) {
+        clock(accountId)
+    }
+
     private fun calendarOf(clock: Clock, now: Long, settings: WorldSettings): MyCalendar {
         val year = yearOf(clock, now, settings)
         val eras = settings.eraYears.map { (era, start) ->

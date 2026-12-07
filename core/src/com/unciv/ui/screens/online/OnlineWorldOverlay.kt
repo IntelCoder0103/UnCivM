@@ -13,6 +13,7 @@ import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.mapeditorscreen.EditorMapHolder
+import com.unciv.ui.screens.online.vassal.VassalTexts
 
 /**
  * The players' badges (portrait and name) over the online map. The map draws only its own tile layers, so the badges
@@ -33,6 +34,7 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
         names.clear()
         for (group in holder.tileGroups.values) group.layerOverlay.hideHighlight()
         val neighbours = view.neighbours().toSet()
+        val usernames = view.players.associate { it.id to it.username }
         for (player in view.players) {
             val tile = holder.tileMap.getIfTileExistsOrNull(player.x, player.y) ?: continue
             val group = holder.tileGroups[tile] ?: continue
@@ -49,10 +51,13 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
                 player.id in underAttack -> portrait.add(mark(NotificationIcon.War, Color.BLACK, underAttackColor)).padLeft(2f)
                 player.immuneUntil > now -> portrait.add(mark("OtherIcons/Shield", Color.WHITE, protectedColor)).padLeft(2f)
             }
+            // a vassal's chain; a taken land's puppet mark (its badge names the holder)
+            if (player.masterId != 0L) portrait.add(mark("OtherIcons/Link", Color.WHITE, tieColor)).padLeft(2f)
+            if (player.heldBy != 0L) portrait.add(mark("OtherIcons/Puppet", Color.WHITE, tieColor)).padLeft(2f)
             badge.add(portrait).row()
             val name = Table().apply {
                 background = BaseScreen.skinStrings.getUiBackground("OnlineScreen/NameTag", tintColor = nameTagColor)
-                add(badgeName(player.username).toLabel(if (isMe) myColor else Color.WHITE, 14, hideIcons = true)).pad(1f, 5f, 1f, 5f)
+                add(badgeName(VassalTexts.badgeText(player, usernames)).toLabel(if (isMe) myColor else Color.WHITE, 14, hideIcons = true)).pad(1f, 5f, 1f, 5f)
             }
             names += name
             badge.add(name).padTop(2f)
@@ -88,5 +93,6 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
         private val nameTagColor = Color(0f, 0f, 0f, 0.65f)
         private val underAttackColor = Color(0.95f, 0.3f, 0.25f, 1f)
         private val protectedColor = Color(0.08f, 0.2f, 0.45f, 1f)
+        private val tieColor = Color(0.3f, 0.12f, 0.4f, 1f)
     }
 }

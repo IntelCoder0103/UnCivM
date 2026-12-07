@@ -19,7 +19,7 @@ sealed class FightAnswer<out T> {
  * version, the deadline, the players and their sides, pending joins, and which units are away from their lands.
  * Every call is one transaction, alone, so two uploads for one version cannot both count.
  */
-class OnlineFightStore(private val store: OnlineStore, private val world: OnlineWorld) {
+class OnlineFightStore(private val store: OnlineStore, private val world: OnlineWorld, private val vassals: OnlineVassalStore) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val connection get() = store.connection
 
@@ -46,7 +46,13 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (store.isImmune(defender.id, now))
             return@transaction FightAnswer.Refused(403, "${defender.username} is protected until ${dateOf(defender.immuneUntil)}")
         if (runningFightOn(defender.id) != null) return@transaction FightAnswer.Refused(409, "Already under attack: join that fight")
+        vassals.waitingFor(defender.id, now)?.let {
+            return@transaction FightAnswer.Refused(409, "${defender.username} waits for ${nameOf(it.takerId)} to choose")
+        }
+        vassals.waitingFor(me.id, now)?.let { return@transaction FightAnswer.Refused(423, "Wait for ${nameOf(it.takerId)} to choose") }
         unitProblem(me.id, request.unitIds)?.let { return@transaction it }
+        vassals.fightProblem(me, defender.id, "Attacker")?.let { return@transaction it }
+        vassals.usePermission(me.id, defender.id)
         cancelJoins(defender.id)
         val settings = store.settings()
         val id = connection.prepareStatement("INSERT INTO fights (defender_id, state, version, current_player, deadline, round, " +
@@ -67,7 +73,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         FightAnswer.Done(info(id)!!)
     }
 
-    fun join(account: Account, fightId: Long, request: JoinFight): FightAnswer<FightInfo> = store.transaction {
+    fun join(account: Account, fightId: Long, request: JoinFight, now: Long): FightAnswer<FightInfo> = store.transaction {
         val info = info(fightId) ?: return@transaction FightAnswer.Refused(404, "No such fight")
         if (info.state != "Running") return@transaction FightAnswer.Refused(409, "The fight is over")
         if (request.role !in setOf("Attacker", "Helper")) return@transaction FightAnswer.Refused(400, "Join as Attacker or Helper")
@@ -80,8 +86,13 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (inFight >= maxPlayers) return@transaction FightAnswer.Refused(409, "The fight is full")
         val me = store.player(account.id) ?: return@transaction FightAnswer.Refused(400, "Choose a country first")
         val defender = store.player(info.defenderId)!!
-        if (!touching(me, defender)) return@transaction FightAnswer.Refused(400, "You can only join a neighbour's fight")
+        // a master helps their vassal from afar
+        val fromAfar = request.role == "Helper" && vassals.isMasterOf(me.id, defender.id)
+        if (!touching(me, defender) && !fromAfar) return@transaction FightAnswer.Refused(400, "You can only join a neighbour's fight")
+        vassals.waitingFor(me.id, now)?.let { return@transaction FightAnswer.Refused(423, "Wait for ${nameOf(it.takerId)} to choose") }
         unitProblem(me.id, request.unitIds)?.let { return@transaction it }
+        vassals.fightProblem(me, defender.id, request.role)?.let { return@transaction it }
+        vassals.usePermission(me.id, defender.id)
         connection.prepareStatement("INSERT INTO pending_joins (fight_id, account_id, role, side, unit_ids) VALUES (?, ?, ?, ?, ?)").use {
             it.setLong(1, fightId)
             it.setLong(2, account.id)
@@ -190,6 +201,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
                 it.setLong(2, fightId)
                 it.executeUpdate()
             }
+            ending.capitalTakerId?.let { vassals.capitalTaken(fightId, it, info.defenderId, now) }
         }
         FightAnswer.Done(info(fightId)!!)
     }
@@ -219,6 +231,8 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
                 FightAnswer.Refused(400, "An ending writes only the defender's land")
             deliveredTo.any { it !in known || it == info.defenderId } || deliveredTo.size != deliveredTo.toSet().size ->
                 FightAnswer.Refused(400, "The ending delivers to a player outside the fight")
+            upload.ending?.capitalTakerId?.let { taker -> upload.players.none { it.id == taker && it.role == "Attacker" } } == true ->
+                FightAnswer.Refused(400, "Only an attacker takes the capital")
             else -> null
         }
     }
@@ -274,18 +288,32 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
 
     /**
      * [account]'s own land upload: refused while a fight runs on the land (it is frozen: the fight started from the land
-     * as stored), when the land moved on, or when it settles a delivery that is not theirs
+     * as stored) or while the taker of its capital chooses, when the land moved on, or when it settles a delivery that
+     * is not theirs
      */
-    fun putLand(account: Account, upload: LandUpload): FightAnswer<Land> = store.transaction {
-        if (runningFightOn(account.id) != null) return@transaction FightAnswer.Refused(423, "Your land is under attack")
-        val current = store.land(account.id)
-        if ((current?.version ?: 0) != upload.basedOn) return@transaction FightAnswer.Refused(409, "Your land changed, reload it")
-        val mine = current?.deliveries.orEmpty().map { it.id }
-        if (upload.settled.any { it !in mine }) return@transaction FightAnswer.Refused(400, "No such delivery for you")
-        store.writeLand(account.id, upload.save, upload.basedOn + 1)
-        store.settle(account.id, upload.settled)
-        FightAnswer.Done(store.land(account.id)!!)
+    fun putLand(account: Account, upload: LandUpload, now: Long): FightAnswer<Land> = store.transaction {
+        writeLand(account.id, upload, now, "Your land")
     }
+
+    /** A taken land's upload by its holder, with the same checks as their own land's */
+    fun putHeldLand(account: Account, landId: Long, upload: LandUpload, now: Long): FightAnswer<Land> = store.transaction {
+        if (vassals.holderOf(landId) != account.id) return@transaction FightAnswer.Refused(403, "It is not your land")
+        writeLand(landId, upload, now, "That land")
+    }
+
+    private fun writeLand(landId: Long, upload: LandUpload, now: Long, theLand: String): FightAnswer<Land> {
+        if (runningFightOn(landId) != null) return FightAnswer.Refused(423, "$theLand is under attack")
+        vassals.waitingFor(landId, now)?.let { return FightAnswer.Refused(423, "Waiting for ${nameOf(it.takerId)} to choose") }
+        val current = store.land(landId)
+        if ((current?.version ?: 0) != upload.basedOn) return FightAnswer.Refused(409, "$theLand changed, reload it")
+        val mine = current?.deliveries.orEmpty().map { it.id }
+        if (upload.settled.any { it !in mine }) return FightAnswer.Refused(400, "No such delivery for you")
+        store.writeLand(landId, upload.save, upload.basedOn + 1)
+        store.settle(landId, upload.settled)
+        return FightAnswer.Done(store.land(landId)!!)
+    }
+
+    private fun nameOf(accountId: Long) = store.player(accountId)?.username ?: "?"
 
     private fun runningFightOn(defenderId: Long): Long? =
         connection.prepareStatement("SELECT id FROM fights WHERE defender_id = ? AND state = 'Running'").use {

@@ -4,6 +4,7 @@ import com.unciv.logic.map.TileMap
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.FightPlayer
 import com.unciv.logic.online.OnlineWorldView
+import com.unciv.logic.online.Permission
 import com.unciv.logic.online.Player
 import com.unciv.logic.online.WorldSettings
 import com.unciv.models.ruleset.RulesetCache
@@ -32,8 +33,55 @@ class FightChoicesTest {
     private fun fightOn(defender: Player, vararg attackers: Player) = FightInfo(9, defender.id, "Running", 3, defender.id, now + 60_000, 1,
         listOf(FightPlayer(defender.id, "Defender")) + attackers.map { FightPlayer(it.id, "Attacker") }, WorldSettings())
 
-    private fun actions(target: Player, fights: List<FightInfo> = emptyList(), unitsAtHome: Int = 3, players: List<Player> = listOf(ana, bob, cid, eve)) =
-        FightChoices.actionsFor(target, ana, view(players), fights, unitsAtHome, now)
+    private fun actions(target: Player, fights: List<FightInfo> = emptyList(), unitsAtHome: Int = 3, players: List<Player> = listOf(ana, bob, cid, eve),
+                        me: Player = ana, requests: List<Permission> = emptyList(), waiting: Boolean = false) =
+        FightChoices.actionsFor(target, me, view(players), fights, unitsAtHome, now, requests, waiting)
+
+    private val vassalAna = ana.copy(masterId = eve.id)
+    private val vassalWorld = listOf(vassalAna, bob, cid, eve)
+    private fun request(target: Player, state: String) = Permission(1, ana.id, target.id, state)
+
+    @Test
+    fun aLoserWaitingForTheChoiceDoesNothing() {
+        assertEquals(emptyList<FightAction>(), actions(bob, waiting = true))
+        assertEquals(emptyList<FightAction>(), actions(bob, fights = listOf(fightOn(bob, cid)), waiting = true))
+    }
+
+    @Test
+    fun aVassalAsksFirst() {
+        assertEquals(listOf(FightAction.AskToAttack), actions(bob, players = vassalWorld, me = vassalAna))
+        assertEquals(emptyList<FightAction>(), actions(bob, players = vassalWorld, me = vassalAna, requests = listOf(request(bob, "Waiting"))))
+        assertEquals(listOf(FightAction.AskToAttack), actions(bob, players = vassalWorld, me = vassalAna, requests = listOf(request(bob, "Used"))))
+        // never their own master
+        assertEquals(emptyList<FightAction>(), actions(eve, players = vassalWorld, me = vassalAna))
+    }
+
+    @Test
+    fun aVassalWithPermissionAttacks() {
+        val approved = listOf(request(bob, "Approved"))
+        assertEquals(listOf(FightAction.Attack), actions(bob, players = vassalWorld, me = vassalAna, requests = approved))
+        // joins as attacker with it, and never helps
+        assertEquals(listOf(FightAction.JoinAttack), actions(bob, listOf(fightOn(bob, cid)), players = vassalWorld, me = vassalAna, requests = approved))
+        assertEquals(listOf(FightAction.AskToAttack), actions(bob, listOf(fightOn(bob, cid)), players = vassalWorld, me = vassalAna))
+    }
+
+    @Test
+    fun aMasterDoesNotAttackTheirVassal() {
+        val vassalBob = bob.copy(masterId = ana.id)
+        val world = listOf(ana, vassalBob, cid, eve)
+        assertEquals(emptyList<FightAction>(), actions(vassalBob, players = world))
+        assertEquals(listOf(FightAction.Help), actions(vassalBob, listOf(fightOn(vassalBob, cid)), players = world))
+        val heldBob = bob.copy(heldBy = ana.id)
+        assertEquals(emptyList<FightAction>(), actions(heldBob, players = listOf(ana, heldBob, cid, eve)))
+    }
+
+    @Test
+    fun aMasterHelpsFromAfar() {
+        val vassalCid = cid.copy(masterId = ana.id)
+        val world = listOf(ana, bob, vassalCid, eve)
+        assertEquals(listOf(FightAction.Help), actions(vassalCid, listOf(fightOn(vassalCid, bob)), players = world))
+        assertEquals(emptyList<FightAction>(), actions(vassalCid, players = world))
+    }
 
     @Test
     fun attackOnlyTouchingNeighbours() {

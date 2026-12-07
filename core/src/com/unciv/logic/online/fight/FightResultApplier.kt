@@ -27,7 +27,8 @@ object FightResultApplier {
 
     /** An attacker's or helper's [result] coming home to [civ]: survivors next to the capital, and the gold */
     fun deliver(civ: Civilization, result: PlayerFightResult) {
-        val home = (civ.getCapital() ?: civ.cities.firstOrNull())?.location
+        // a player who restarted after a Deport has no town yet: their survivors go to their units
+        val home = (civ.getCapital() ?: civ.cities.firstOrNull())?.location ?: civ.units.getCivUnits().firstOrNull()?.getTile()?.position
         if (home != null) for (survivor in result.survivors) placeSurvivor(civ, survivor, home)
         civ.addGold(result.goldGained)
     }

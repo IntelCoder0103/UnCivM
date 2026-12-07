@@ -32,7 +32,7 @@ fun Route.onlineFightRoutes(store: OnlineStore, fights: OnlineFightStore, clock:
         val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
         val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respond(HttpStatusCode.NotFound, Problem("No such fight"))
         val request = call.receiveSmall(JoinFight.serializer()) ?: return@post
-        call.answer(fights.join(account, id, request))
+        call.answer(fights.join(account, id, request, clock()))
     }
     post("/fights/{id}/turn") {
         val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))

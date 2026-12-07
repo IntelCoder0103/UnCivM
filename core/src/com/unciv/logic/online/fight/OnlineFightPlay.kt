@@ -168,7 +168,8 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
             }
             lines += "$name $lost$gold."
         }
-        if (result.capitalTaken) lines += "The capital fell. The choice of vassal, deport or merge comes later."
+        if (result.capitalTaken)
+            lines += "The capital fell to ${result.capturerId?.let { names[it] ?: it } ?: "?"}, who chooses: vassal, deport or merge."
         return lines.joinToString("\n")
     }
 
@@ -238,7 +239,8 @@ class OnlineFightPlay(private val client: OnlineClient, private val myId: Long) 
         val deliveries = result.players.filterKeys { it != state.defenderId }
             .map { (id, playerResult) -> NewDelivery(id.toLong(), OnlineLands.writeResult(playerResult)) }
         val names = (client.players() as? OnlineResult.Ok)?.value?.players.orEmpty().associate { it.id.toString() to it.username }
-        return FightEnding(resultText(result, names), listOf(EndingLand(defenderId, OnlineLands.save(game), land.version)), deliveries)
+        return FightEnding(resultText(result, names), listOf(EndingLand(defenderId, OnlineLands.save(game), land.version)), deliveries,
+            capitalTakerId = result.capturerId?.takeIf { result.capitalTaken }?.toLong())
     }
 
     /** Everyone in the fight for the server: the land's owner, attackers, helpers, then joins waiting for the next round */

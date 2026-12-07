@@ -86,6 +86,16 @@ class OnlineAdminTest {
     }
 
     @Test
+    fun brokenVassalSettingsAreRefused() = testApplication {
+        with(CalendarKit) {
+            server()
+            for (broken in listOf(WorldSettings(vassalLockMinutes = 0), WorldSettings(choiceMinutes = 0)))
+                assertEquals(broken.toString(), HttpStatusCode.BadRequest, saveSettings(broken).status)
+            assertEquals(HttpStatusCode.OK, saveSettings(WorldSettings(vassalLockMinutes = 1, choiceMinutes = 1)).status)
+        }
+    }
+
+    @Test
     fun giftsGoToOneOrEveryone() = testApplication {
         with(CalendarKit) {
             server()

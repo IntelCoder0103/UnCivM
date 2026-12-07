@@ -8,6 +8,7 @@ import com.unciv.logic.online.LandAnswer
 import com.unciv.logic.online.MyCalendar
 import com.unciv.logic.online.OnlineClient
 import com.unciv.logic.online.OnlineLandPlay
+import com.unciv.logic.online.vassal.OnlineVassalPlay
 import com.unciv.logic.online.OnlineResult
 import com.unciv.logic.online.OpenLand
 import com.unciv.logic.online.fight.OnlineFightPlay
@@ -46,6 +47,12 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** Where leaving the land goes, once it is sent */
     enum class Leave { World, MainMenu, Exit }
 
+    /** The land played: my own, or a taken land I hold */
+    private val landId get() = play.landId
+    private val isHome get() = landId == myId
+    /** The computer controllers of my taken lands play after my own land's Next turn, one run at a time */
+    private val controllersRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+
     /** My calendar as the server last gave it: its year is the one shown, and its era gate is on the land's game */
     val calendar: MyCalendar? get() = land.calendar
 
@@ -70,11 +77,20 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         val answer = play.upload(land, game)
         // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
         if (ended) return false
+        if (answer == LandAnswer.Stored && isHome) runControllers()
         return when (answer) {
             LandAnswer.Stored, LandAnswer.Superseded -> { unsent = false; true }
             // the new turn's screen tells it (attach)
             is LandAnswer.NoConnection -> { unsent = true; true }
             else -> { Concurrency.runOnGLThread { refused(answer) }; false }
+        }
+    }
+
+    /** My taken lands with the controller on play one turn each, in the background */
+    private fun runControllers() {
+        if (!controllersRunning.compareAndSet(false, true)) return
+        Concurrency.run("Controllers") {
+            try { OnlineVassalPlay(client, myId).runControllers() } finally { controllersRunning.set(false) }
         }
     }
 
@@ -116,6 +132,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         if (ended) return
         when (answer) {
             LandAnswer.UnderAttack -> underAttack(null)
+            is LandAnswer.Waiting -> { ended = true; polling?.cancel(); message(answer.message) { exit(Leave.World) } }
             LandAnswer.MovedOn -> message("Your land changed elsewhere: it opens as it is now.") { reopen() }
             is LandAnswer.Refused -> message(answer.message) { reopen() }
             else -> Unit
@@ -172,7 +189,9 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         }
         val fights = client.myFights()
         if (fights is OnlineResult.Ok) {
-            val attack = fights.value.firstOrNull { it.state == "Running" && it.defenderId == myId }
+            // a fight on a taken land does not include me: it is in the world's running fights
+            val onLand = if (isHome) fights.value else (client.runningFights() as? OnlineResult.Ok)?.value.orEmpty()
+            val attack = onLand.firstOrNull { it.state == "Running" && it.defenderId == landId }
             if (attack != null) { Concurrency.runOnGLThread { if (this@LandMode.screen === screen) underAttack(attack) }; return }
             Concurrency.runOnGLThread {
                 val alerts = screen.popups.filterIsInstance<TurnAlert>()
@@ -310,9 +329,9 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         /** The username of the player whose ID is [civId], or [civId] itself */
         fun nameOf(names: Map<Long, String>, civId: String) = civId.toLongOrNull()?.let { names[it] } ?: civId
 
-        /** Opens my land on the world screen */
-        suspend fun enter(client: OnlineClient, myId: Long, names: Map<Long, String>): OnlineResult<Unit> {
-            val play = OnlineLandPlay(client, myId)
+        /** Opens my land, or a taken land I hold ([landId]), on the world screen */
+        suspend fun enter(client: OnlineClient, myId: Long, names: Map<Long, String>, landId: Long = myId): OnlineResult<Unit> {
+            val play = OnlineLandPlay(client, myId, landId)
             return when (val result = play.open()) {
                 is OnlineResult.Ok -> {
                     val mode = LandMode(client, play, result.value, myId, names)

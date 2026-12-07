@@ -94,6 +94,13 @@ class OnlineFightPlayTest {
     }
 
     @Test
+    fun theResultNamesTheCapitalTaker() {
+        val result = FightResult(FightOutcome.AttackersWon, "2", capitalTaken = true)
+        val text = OnlineFightPlay(OnlineClient("http://localhost"), 1).resultText(result, mapOf("2" to "Bob"))
+        assertEquals("The attackers won.\nThe capital fell to Bob, who chooses: vassal, deport or merge.", text)
+    }
+
+    @Test
     fun attackStartsAFightOnTheServer() = testApplication {
         val (ana, bob) = three()
         val info = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))

@@ -10,10 +10,10 @@ class Account(val id: Long, val username: String)
 
 private val settingsJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-sealed class Choice {
-    class Chosen(val player: Player) : Choice()
-    object AlreadyChosen : Choice()
-    object WorldFull : Choice()
+sealed class CountryPick {
+    class Chosen(val player: Player) : CountryPick()
+    object AlreadyChosen : CountryPick()
+    object WorldFull : CountryPick()
 }
 
 /** Accounts, logins and players' countries and hexes of the online game, in one SQLite file. Calls run one at a time. */
@@ -40,6 +40,13 @@ class OnlineStore(dbFile: File) {
                 "fight_id INTEGER NOT NULL, PRIMARY KEY(account_id, unit_id))")
             it.executeUpdate("CREATE TABLE IF NOT EXISTS deliveries (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, " +
                 "fight_id INTEGER NOT NULL, result TEXT NOT NULL)")
+            // a land account holds a taken land: nobody logs in to it (OnlineVassalStore)
+            runCatching { it.executeUpdate("ALTER TABLE accounts ADD COLUMN land_account INTEGER NOT NULL DEFAULT 0") }
+            // read by players(); written by OnlineVassalStore
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS ties (vassal_id INTEGER PRIMARY KEY, master_id INTEGER NOT NULL, " +
+                "since INTEGER NOT NULL, lock_until INTEGER NOT NULL)")
+            it.executeUpdate("CREATE TABLE IF NOT EXISTS held_lands (land_id INTEGER PRIMARY KEY, holder_id INTEGER NOT NULL, " +
+                "controller INTEGER NOT NULL)")
         }
     }
 
@@ -48,9 +55,9 @@ class OnlineStore(dbFile: File) {
      * permanent. Checking and taking happen in one step, so two players never get the same hex.
      */
     @Synchronized
-    fun chooseCountry(account: Account, nation: String, now: Long = System.currentTimeMillis(), pick: (Set<Slot>) -> Slot?): Choice {
-        if (countryOf(account) != null) return Choice.AlreadyChosen
-        val slot = pick(players().map { Slot(it.x, it.y) }.toSet()) ?: return Choice.WorldFull
+    fun chooseCountry(account: Account, nation: String, now: Long = System.currentTimeMillis(), pick: (Set<Slot>) -> Slot?): CountryPick {
+        if (countryOf(account) != null) return CountryPick.AlreadyChosen
+        val slot = pick(players().map { Slot(it.x, it.y) }.toSet()) ?: return CountryPick.WorldFull
         connection.autoCommit = false
         try {
             connection.prepareStatement("INSERT INTO countries (account_id, nation, x, y, chosen_at) VALUES (?, ?, ?, ?, ?)").use {
@@ -68,7 +75,7 @@ class OnlineStore(dbFile: File) {
         } finally {
             connection.autoCommit = true
         }
-        return Choice.Chosen(countryOf(account)!!)
+        return CountryPick.Chosen(countryOf(account)!!)
     }
 
     @Synchronized
@@ -80,14 +87,16 @@ class OnlineStore(dbFile: File) {
     private fun players(onlyAccount: Long?): List<Player> {
         val immuneMillis = settings().immuneHours * 3_600_000L
         val where = if (onlyAccount == null) "" else "WHERE a.id = ?"
-        return connection.prepareStatement("SELECT a.username, c.nation, c.x, c.y, a.id, c.chosen_at, c.immune_ended " +
-            "FROM countries c JOIN accounts a ON a.id = c.account_id $where ORDER BY a.id").use {
+        return connection.prepareStatement("SELECT a.username, c.nation, c.x, c.y, a.id, c.chosen_at, c.immune_ended, " +
+            "t.master_id, h.holder_id, t.lock_until FROM countries c JOIN accounts a ON a.id = c.account_id " +
+            "LEFT JOIN ties t ON t.vassal_id = a.id LEFT JOIN held_lands h ON h.land_id = a.id $where ORDER BY a.id").use {
             if (onlyAccount != null) it.setLong(1, onlyAccount)
             it.executeQuery().use { row ->
                 val players = ArrayList<Player>()
                 while (row.next()) {
                     val immuneUntil = if (row.getInt(7) != 0) 0L else row.getLong(6) + immuneMillis
-                    players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getLong(5), immuneUntil)
+                    players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getLong(5), immuneUntil,
+                        row.getLong(8), row.getLong(9), row.getLong(10))
                 }
                 players
             }
@@ -243,10 +252,34 @@ class OnlineStore(dbFile: File) {
         it.executeQuery().use { row -> if (row.next()) Account(row.getLong(1), row.getString(2)) else null }
     }
 
+    /** A land account (see [createLandAccount]) is never found: nobody logs in to it */
     private fun accountNamed(username: String): Pair<Long, String>? =
-        connection.prepareStatement("SELECT id, password FROM accounts WHERE username = ?").use {
+        connection.prepareStatement("SELECT id, password FROM accounts WHERE username = ? AND land_account = 0").use {
             it.setString(1, username)
             it.executeQuery().use { row -> if (row.next()) row.getLong(1) to row.getString(2) else null }
+        }
+
+    /**
+     * A new land account named [name], or "[name] 2", "[name] 3" and so on when that is taken (ignoring case, land
+     * accounts too); nobody can log in to it. Its ID is the civ ID of a taken land.
+     */
+    internal fun createLandAccount(name: String): Long {
+        val free = generateSequence(1) { it + 1 }.map { if (it == 1) name else "$name $it" }
+            .first { taken -> connection.prepareStatement("SELECT 1 FROM accounts WHERE username = ?").use {
+                it.setString(1, taken)
+                it.executeQuery().use { row -> !row.next() }
+            } }
+        return connection.prepareStatement("INSERT INTO accounts (username, password, land_account) VALUES (?, '-', 1)").use {
+            it.setString(1, free)
+            it.executeUpdate()
+            it.generatedKeys.use { keys -> keys.next(); keys.getLong(1) }
+        }
+    }
+
+    internal fun isLandAccount(accountId: Long): Boolean =
+        connection.prepareStatement("SELECT land_account FROM accounts WHERE id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> row.next() && row.getInt(1) != 0 }
         }
 
     private fun newSession(accountId: Long): String {

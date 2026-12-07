@@ -68,6 +68,11 @@ internal val adminPageHtml = """<!DOCTYPE html>
     <label>Accelerator speed (times) <input id="acceleratorSpeed" type="number"></label>
     <label>Accelerator lasts (hours) <input id="acceleratorHours" type="number"></label>
   </div>
+  <h2>Vassals</h2>
+  <div class="grid">
+    <label>Time to choose after taking a capital (minutes) <input id="choiceMinutes" type="number"></label>
+    <label>A new vassal cannot revolt for (minutes) <input id="vassalLockMinutes" type="number"></label>
+  </div>
   <p><button id="save">Save settings</button></p>
 </section>
 
@@ -86,7 +91,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
 
 <script>
 var settings = null;
-var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours"];
+var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes"];
 function el(id) { return document.getElementById(id); }
 function status(text, good) { var s = el("status"); s.textContent = text; s.className = good ? "good" : "bad"; }
 function yearText(y) { return y < 0 ? (-y) + " BC" : y + " AD"; }

@@ -51,6 +51,8 @@ sealed class LandAnswer {
     object MovedOn : LandAnswer()
     /** A fight runs on the land: it is frozen until the fight ends */
     object UnderAttack : LandAnswer()
+    /** The taker of the land's capital has not chosen yet: it is frozen until they do */
+    class Waiting(val message: String) : LandAnswer()
     /** A newer save of the land was sent already: this one is dropped */
     object Superseded : LandAnswer()
     class Refused(val message: String) : LandAnswer()
@@ -58,15 +60,18 @@ sealed class LandAnswer {
 }
 
 /**
- * Playing my own land online, without a screen: open it, send it after every turn and when leaving, and add what comes
+ * Playing a land online, without a screen: open it, send it after every turn and when leaving, and add what comes
  * home from fights while it is open. Only this app writes the land; the server refuses an upload built on an old version.
+ * [landId] is my own land, or a taken land I hold (its civ ID is the land's ID); either way the era gate is my calendar's.
  */
-class OnlineLandPlay(private val client: OnlineClient, private val myId: Long) {
-    /** My land with my calendar's era gate; a land the admin reset (none on the server) opens as a new starter land */
+class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, val landId: Long = myId) {
+    private val isMine get() = landId == myId
+
+    /** The land with my calendar's era gate; my own land the admin reset (none on the server) opens as a new starter land */
     suspend fun open(): OnlineResult<OpenLand> {
-        val land = when (val result = client.land(myId)) {
+        val land = when (val result = client.land(landId)) {
             is OnlineResult.Ok -> result.value
-            is OnlineResult.Refused -> if (result.status == 404) when (val made = starterLand()) {
+            is OnlineResult.Refused -> if (result.status == 404 && isMine) when (val made = starterLand()) {
                 is OnlineResult.Ok -> made.value
                 is OnlineResult.Refused -> return made
                 is OnlineResult.NoConnection -> return made
@@ -110,14 +115,16 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long) {
     suspend fun uploadSaved(land: OpenLand, save: LandSave): LandAnswer = land.sending.withLock {
         if (save.order < land.newestSent) return@withLock LandAnswer.Superseded
         land.newestSent = save.order
-        when (val result = client.putLand(save.text, land.version, save.settled)) {
+        val result = if (isMine) client.putLand(save.text, land.version, save.settled)
+            else client.putHeldLand(landId, save.text, land.version, save.settled)
+        when (result) {
             is OnlineResult.Ok -> {
                 land.version = result.value.version
                 land.settled.removeAll(save.settled.toSet())
                 LandAnswer.Stored
             }
             is OnlineResult.Refused -> when (result.status) {
-                OnlineLands.underAttack -> LandAnswer.UnderAttack
+                OnlineLands.underAttack -> if (result.message.startsWith("Waiting for")) LandAnswer.Waiting(result.message) else LandAnswer.UnderAttack
                 409 -> LandAnswer.MovedOn
                 else -> LandAnswer.Refused(result.message)
             }
@@ -125,8 +132,9 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long) {
         }
     }
 
-    /** Deliveries waiting on the server that [land] does not hold yet */
-    suspend fun newDeliveries(land: OpenLand): OnlineResult<List<Delivery>> = when (val result = client.myDeliveries()) {
+    /** Deliveries waiting on the server that [land] does not hold yet; a taken land gets none while open */
+    suspend fun newDeliveries(land: OpenLand): OnlineResult<List<Delivery>> = if (!isMine) OnlineResult.Ok(emptyList())
+    else when (val result = client.myDeliveries()) {
         is OnlineResult.Ok -> OnlineResult.Ok(result.value.filter { it.id !in land.added })
         is OnlineResult.Refused -> result
         is OnlineResult.NoConnection -> result
@@ -135,7 +143,7 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long) {
     /** Adds [deliveries] to [game] (the game of [land]); the next upload settles them */
     fun addDeliveries(land: OpenLand, game: GameInfo, deliveries: List<Delivery>) {
         for (delivery in deliveries.filter { it.id !in land.added }) {
-            FightResultApplier.deliver(game.getCivilization(myId.toString()), OnlineLands.readResult(delivery.result))
+            FightResultApplier.deliver(game.getCivilization(landId.toString()), OnlineLands.readResult(delivery.result))
             land.added += delivery.id
             land.settled += delivery.id
         }

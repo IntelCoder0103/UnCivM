@@ -488,4 +488,7 @@ class OnlineSettings {
     /** The last fights whose result this device showed, for [resultsUser]: each result shows once, also after a restart */
     var shownResults = ArrayList<Long>()
     var resultsUser = ""
+    /** The fights whose capital choice this device told the loser [decidedUser] about */
+    var shownDecided = ArrayList<Long>()
+    var decidedUser = ""
 }

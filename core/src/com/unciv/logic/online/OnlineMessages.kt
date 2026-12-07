@@ -8,11 +8,21 @@ import kotlinx.serialization.Serializable
 @Serializable data class Login(val token: String)
 /** [immuneUntil]: until when (epoch ms) the land cannot be attacked; 0 when it can */
 @Serializable data class Me(val username: String, val nation: String? = null, val x: Int? = null, val y: Int? = null, val id: Long = 0,
-                            val immuneUntil: Long = 0)
+                            val immuneUntil: Long = 0,
+                            /** The player's master while they are a vassal, else 0 */
+                            val masterId: Long = 0,
+                            /** For a taken land: the player who holds it, else 0 */
+                            val heldBy: Long = 0)
 @Serializable data class Problem(val message: String)
 @Serializable data class CountryChoice(val nation: String)
 @Serializable data class Player(val username: String, val nation: String, val x: Int, val y: Int, val id: Long = 0,
-                                val immuneUntil: Long = 0)
+                                val immuneUntil: Long = 0,
+                                /** Their master while they are a vassal, else 0 */
+                                val masterId: Long = 0,
+                                /** For a taken land: the player who holds it, else 0 */
+                                val heldBy: Long = 0,
+                                /** A vassal cannot revolt before this time (epoch ms) */
+                                val vassalLockUntil: Long = 0)
 /** The world's settings, changed by the admin; a fight keeps the values it started with */
 @Serializable data class WorldSettings(val rounds: Int = 10, val turnSeconds: Int = 120, val wakeDistance: Int = 3,
                                        val immuneHours: Int = 168, val immuneEndsOnAttack: Boolean = true,
@@ -26,7 +36,11 @@ import kotlinx.serialization.Serializable
                                        val techEras: Map<String, String> = defaultTechEras,
                                        val machineYears: Int = 100,
                                        val acceleratorSpeed: Int = 2,
-                                       val acceleratorHours: Int = 24)
+                                       val acceleratorHours: Int = 24,
+                                       /** A new vassal cannot revolt for this long */
+                                       val vassalLockMinutes: Int = 10,
+                                       /** How long the taker of a capital has to choose; then the choice is Vassal */
+                                       val choiceMinutes: Int = 1440)
 
 /** A calendar row: from [fromYear] to [toYear] (negative is BC) at [yearsPerDay] a server day */
 @Serializable data class CalendarRow(val fromYear: Int, val toYear: Int, val yearsPerDay: Int)
@@ -83,11 +97,44 @@ val defaultTechEras: Map<String, String> = buildMap {
 @Serializable data class AppliedJoin(val playerId: Long, val stayedHome: List<Int>)
 @Serializable data class EndingLand(val playerId: Long, val save: String, val basedOn: Int)
 /** [lands]: the defender's land only; everyone else who entered gets a delivery */
-@Serializable data class FightEnding(val result: String, val lands: List<EndingLand>, val deliveries: List<NewDelivery> = emptyList())
+@Serializable data class FightEnding(val result: String, val lands: List<EndingLand>, val deliveries: List<NewDelivery> = emptyList(),
+                                     /** The attacker whose unit took the defender's capital, when it was taken */
+                                     val capitalTakerId: Long? = null)
 @Serializable data class NewDelivery(val playerId: Long, val result: String)
 @Serializable data class TurnUpload(val basedOn: Int, val save: String, val currentPlayer: Long, val round: Int,
                                     val players: List<FightPlayer>, val appliedJoins: List<AppliedJoin> = emptyList(),
                                     val ending: FightEnding? = null)
+
+// Masters, vassals and taken lands
+/**
+ * [takerId] took [loserId]'s capital in fight [fightId] and chooses until [deadline] (then it is Vassal). [takenLand]: the
+ * loser is a taken land, so there is no Vassal and no restart
+ */
+@Serializable data class Choice(val fightId: Long, val takerId: Long, val loserId: Long, val deadline: Long, val takenLand: Boolean = false)
+/**
+ * The taker's choice: Vassal, Deport or Merge. Deport and Merge of a player carry the taken land's save (civ ID [landId],
+ * from the reserve call) and the loser's restart save; [basedOn] is the loser's land version they were made from
+ */
+@Serializable data class ChoiceMade(val choice: String, val takenSave: String? = null, val restartSave: String? = null,
+                                    val basedOn: Int = 0, val landId: Long? = null)
+/** The land account a Deport or Merge makes: the taken land's civ ID */
+@Serializable data class Reserved(val landId: Long)
+/** A taken land and whether the computer controller plays it */
+@Serializable data class HeldLand(val id: Long, val controller: Boolean)
+/** A vassal's request to attack [targetId]; [state]: Waiting, Approved, Denied or Used */
+@Serializable data class Permission(val id: Long, val vassalId: Long, val targetId: Long, val state: String)
+/**
+ * A player's ties: choices to make and the one they wait for, their master and when they may revolt, their vassals and
+ * taken lands, their vassals' requests ([requests]) and their own ([myRequests])
+ */
+@Serializable data class Ties(val choicesToMake: List<Choice> = emptyList(), val waitingFor: Choice? = null, val masterId: Long = 0,
+                              val lockUntil: Long = 0, val vassals: List<Long> = emptyList(), val held: List<HeldLand> = emptyList(),
+                              val requests: List<Permission> = emptyList(), val myRequests: List<Permission> = emptyList(),
+                              val decided: List<Decided> = emptyList())
+/** What the taker chose for my capital: Vassal, Deport, Merge, or Freed when the taker lost their own capital first */
+@Serializable data class Decided(val choice: Choice, val made: String)
+@Serializable data class ControllerSwitch(val on: Boolean)
+@Serializable data class PermissionRequest(val targetId: Long)
 
 // Calendars and time items
 /** When era [era]'s techs open: at year [year], reached at [opensAt] (epoch ms; Long.MAX_VALUE: never) if no item is used */

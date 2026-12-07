@@ -81,6 +81,31 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
 
     suspend fun useAccelerator() = send(MyCalendar.serializer()) { post(url("calendar/accelerator")) { auth() } }
 
+    /** My choices, master, vassals, taken lands and requests */
+    suspend fun ties() = send(Ties.serializer()) { get(url("ties")) { auth() } }
+
+    /** The land account a Deport or Merge of choice [fightId] makes: the taken land's civ ID */
+    suspend fun reserveLand(fightId: Long) = send(Reserved.serializer()) { post(url("choices/$fightId/reserve")) { auth() } }
+
+    suspend fun choose(fightId: Long, made: ChoiceMade) =
+        send(Ties.serializer()) { post(url("choices/$fightId")) { auth(); body(ChoiceMade.serializer(), made) } }
+
+    suspend fun setController(landId: Long, on: Boolean) =
+        send(Ties.serializer()) { post(url("held/$landId/controller")) { auth(); body(ControllerSwitch.serializer(), ControllerSwitch(on)) } }
+
+    /** A vassal asks their master to attack [targetId] */
+    suspend fun askToAttack(targetId: Long) =
+        send(Ties.serializer()) { post(url("permissions")) { auth(); body(PermissionRequest.serializer(), PermissionRequest(targetId)) } }
+
+    suspend fun answerRequest(id: Long, approve: Boolean) =
+        send(Ties.serializer()) { post(url("permissions/$id/${if (approve) "approve" else "deny"}")) { auth() } }
+
+    suspend fun revolt() = send(Ties.serializer()) { post(url("revolt")) { auth() } }
+
+    /** Taken land [landId], written by its holder */
+    suspend fun putHeldLand(landId: Long, save: String, basedOn: Int, settled: List<Long> = emptyList()) =
+        send(Land.serializer()) { put(url("lands/$landId")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled)) } }
+
     private fun url(path: String) = "${serverUrl.trimEnd('/')}/online/$path"
 
     private fun HttpRequestBuilder.auth() { if (token.isNotEmpty()) header("Authorization", "Bearer $token") }

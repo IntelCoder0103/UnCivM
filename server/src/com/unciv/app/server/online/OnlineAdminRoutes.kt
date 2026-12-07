@@ -95,6 +95,8 @@ internal fun problemWith(settings: WorldSettings): String? {
         settings.machineYears !in 1..2000 -> "Time machine: 1 to 2000 years"
         settings.acceleratorSpeed !in 2..100 -> "Accelerator: 2 to 100 times faster"
         settings.acceleratorHours !in 1..10_000 -> "Accelerator: 1 to 10000 hours"
+        settings.vassalLockMinutes !in 1..100_000 -> "Vassal lock: 1 to 100000 minutes"
+        settings.choiceMinutes !in 1..100_000 -> "Time to choose: 1 to 100000 minutes"
         else -> null
     }
 }

@@ -22,6 +22,15 @@ object StarterLand {
     private val startingUnits = listOf("Warrior", "Warrior", "Archer")
 
     fun create(nationName: String, playerId: String, seed: Long): GameInfo {
+        val (game, civ) = startGame(nationName, playerId, seed)
+        foundCity(civ)
+        for (name in startingUnits) civ.units.placeUnitNearTile(civ.cities.first().location, name)
+        // a round trip rebuilds every transient field from the saved IDs
+        return UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = true))
+    }
+
+    /** The engine's new game for a starter land, its civ already called [playerId], before any town */
+    internal fun startGame(nationName: String, playerId: String, seed: Long): Pair<GameInfo, Civilization> {
         val parameters = GameParameters().apply {
             baseRuleset = BaseRuleset.Civ_V_Vanilla.fullName
             numberOfCityStates = 0
@@ -37,10 +46,7 @@ object StarterLand {
         val game = GameStarter.startNewGame(GameSetupInfo(parameters, mapParameters))
         val civ = game.civilizations.first { it.isMajorCiv }
         renameCiv(game, civ, playerId)
-        foundCity(civ)
-        for (name in startingUnits) civ.units.placeUnitNearTile(civ.cities.first().location, name)
-        // a round trip rebuilds every transient field from the saved IDs
-        return UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = true))
+        return game to civ
     }
 
     /** The admin's reset: a fresh land, the same as [create] */

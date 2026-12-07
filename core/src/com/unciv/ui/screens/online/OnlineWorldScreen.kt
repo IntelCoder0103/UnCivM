@@ -37,6 +37,14 @@ import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
 import com.unciv.logic.online.pollWhile
+import com.unciv.logic.online.Choice
+import com.unciv.logic.online.Ties
+import com.unciv.logic.online.vassal.OnlineVassalPlay
+import com.unciv.ui.screens.online.vassal.ChoicePopup
+import com.unciv.ui.screens.online.vassal.Decisions
+import com.unciv.ui.screens.online.vassal.VassalActions
+import com.unciv.ui.screens.online.vassal.VassalTexts
+import com.unciv.ui.screens.online.vassal.VassalsPopup
 
 /** The shared online world: every player's hex, mine and my neighbours marked. Look only; no attacks in v1. */
 class OnlineWorldScreen : BaseScreen() {
@@ -53,6 +61,10 @@ class OnlineWorldScreen : BaseScreen() {
     /** Attacks on my land already announced */
     private val alerted = HashSet<Long>()
     private val fightsPanel = MyFightsPanel { openFight(it) }
+    /** My choices, master, vassals and taken lands as the server last gave them */
+    private var ties = Ties()
+    /** Capital choices already offered here: Later closes one until the screen opens again */
+    private val offeredChoices = HashSet<Long>()
     private var disposed = false
     private val shown get() = !disposed && game.screen === this
     var view: OnlineWorldView? = null
@@ -123,8 +135,10 @@ class OnlineWorldScreen : BaseScreen() {
                 val client = OnlineEntry.client(online)
                 val mine = client.myFights()
                 val all = client.runningFights()
+                val ties = client.ties()
                 launchOnGLThread {
                     if (shown && mine is OnlineResult.Ok && all is OnlineResult.Ok) showFights(mine.value, all.value)
+                    if (shown && ties is OnlineResult.Ok) showTies(ties.value)
                 }
             }
             look()
@@ -152,17 +166,92 @@ class OnlineWorldScreen : BaseScreen() {
         for (fight in results) FightResultPopup(this, fight.result ?: "The fight is over.") {}.open()
     }
 
+    private fun names() = view?.players.orEmpty().associate { it.id to it.username }
+
+    /** New ties: a capital I took offers its choice once */
+    private fun showTies(ties: Ties) {
+        this.ties = ties
+        for (choice in ties.choicesToMake) if (offeredChoices.add(choice.fightId)) offerChoice(choice)
+        // what the takers of my capital chose, each told once
+        val remembered = online.decidedUser to online.shownDecided.toList()
+        val decided = Decisions.toShow(ties.decided, online)
+        if (remembered != online.decidedUser to online.shownDecided.toList()) game.settings.save()
+        for (decision in decided) FightResultPopup(this, VassalTexts.decidedText(decision, names())) {}.open()
+    }
+
+    /** Later closes the popup; the choice stays in the Vassals popup until made or late */
+    private fun offerChoice(choice: Choice) =
+        ChoicePopup(this, choice, names(), System.currentTimeMillis()) { choose(choice, it) }.open()
+
+    private fun choose(choice: Choice, what: String) {
+        val me = view?.myPlayer ?: return
+        val waiting = waiting("Sending your choice...")
+        Concurrency.run("Choose") {
+            val client = OnlineEntry.client(online)
+            val result = OnlineVassalPlay(client, me.id).choose(choice, what, me.nation)
+            val players = client.players()
+            launchOnGLThread {
+                waiting.close()
+                if (result is OnlineResult.Ok) showTies(result.value) else {
+                    // offered again at the next look, while it is still open
+                    offeredChoices.remove(choice.fightId)
+                    say(result)
+                }
+                if (players is OnlineResult.Ok && shown) refresh(players.value.players)
+            }
+        }
+    }
+
+    /** A call that answers with my ties: shown, or its refusal told */
+    private fun tiesCall(text: String, done: String? = null, call: suspend (com.unciv.logic.online.OnlineClient) -> OnlineResult<Ties>) {
+        val waiting = waiting(text)
+        Concurrency.run("Ties") {
+            val client = OnlineEntry.client(online)
+            val result = call(client)
+            val players = client.players()
+            launchOnGLThread {
+                waiting.close()
+                if (result is OnlineResult.Ok) {
+                    showTies(result.value)
+                    if (done != null) ToastPopup(done, this@OnlineWorldScreen, 4000)
+                } else say(result)
+                if (players is OnlineResult.Ok && shown) refresh(players.value.players)
+            }
+        }
+    }
+
+    private fun openVassals() {
+        VassalsPopup(this, ties, names(), System.currentTimeMillis(), object : VassalActions {
+            override fun revolt() = tiesCall("Revolting...") { it.revolt() }
+            override fun answer(requestId: Long, approve: Boolean) = tiesCall("Sending your answer...") { it.answerRequest(requestId, approve) }
+            override fun setController(landId: Long, on: Boolean) = tiesCall("Sending...") { it.setController(landId, on) }
+            override fun openHeld(landId: Long) = openLand(landId)
+            override fun choose(choice: Choice) = offerChoice(choice)
+        }).open()
+    }
+
     /** Plays my own land; while it is under attack, the fight opens instead (the land waits until it ends) */
     private fun openMyLand() {
         val view = view ?: return
         val me = view.myPlayer ?: return
+        ties.waitingFor?.let { return say(OnlineResult.Refused(423, VassalTexts.waitingText(it, names()))) }
         running.firstOrNull { it.defenderId == me.id }?.let { attack ->
             ToastPopup("Your land is under attack: it waits until the fight ends", this, 3000)
             return openFight(attack)
         }
-        val waiting = waiting("Opening your land...")
+        openLand(me.id)
+    }
+
+    /** Opens my own land or a taken land I hold ([landId]) */
+    private fun openLand(landId: Long) {
+        val view = view ?: return
+        val me = view.myPlayer ?: return
+        running.firstOrNull { it.defenderId == landId && landId != me.id }?.let {
+            return say(OnlineResult.Refused(423, "That land is under attack: it waits until the fight ends"))
+        }
+        val waiting = waiting(if (landId == me.id) "Opening your land..." else "Opening the land...")
         Concurrency.run("OpenLand") {
-            val result = LandMode.enter(OnlineEntry.client(online), me.id, view.players.associate { it.id to it.username })
+            val result = LandMode.enter(OnlineEntry.client(online), me.id, view.players.associate { it.id to it.username }, landId)
             launchOnGLThread {
                 waiting.close()
                 if (result !is OnlineResult.Ok) say(result)
@@ -188,6 +277,10 @@ class OnlineWorldScreen : BaseScreen() {
     private fun act(action: FightAction, target: Player, land: GameInfo) {
         val view = view ?: return
         val me = view.myPlayer ?: return
+        if (action == FightAction.AskToAttack)
+            return tiesCall("Asking your master...", "Asked [${names()[me.masterId] ?: "?"}] to let you attack [${target.username}]") {
+                it.askToAttack(target.id)
+            }
         ChooseUnitsPopup(this, land, me.id.toString()) { unitIds ->
             val waiting = waiting(if (action == FightAction.Attack) "Starting the fight..." else "Joining the fight...")
             Concurrency.run("FightAction") {
@@ -276,6 +369,7 @@ class OnlineWorldScreen : BaseScreen() {
         add("Back".toTextButton().apply { onActivation { game.popScreen() } })
         add("My country".toTextButton().apply { onActivation { view?.let { centreOn(it.myPosition()) } } })
         add("My land".toTextButton().apply { onActivation { openMyLand() } })
+        add("Vassals".toTextButton().apply { onActivation { openVassals() } })
         pack()
         setPosition(0f, this@OnlineWorldScreen.stage.height - height)
     }
@@ -293,7 +387,8 @@ class OnlineWorldScreen : BaseScreen() {
             launchOnGLThread {
                 if (!shown) return@launchOnGLThread
                 val atHome = game?.let { ChooseUnitsPopup.canFight(it, me.id.toString()).size } ?: 0
-                val actions = FightChoices.actionsFor(player, me, view, running, atHome, System.currentTimeMillis())
+                val actions = FightChoices.actionsFor(player, me, view, running, atHome, System.currentTimeMillis(), ties.myRequests,
+                    ties.waitingFor != null)
                 PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }).open()
             }
         }
@@ -311,7 +406,10 @@ class OnlineWorldScreen : BaseScreen() {
         init {
             val nation = RulesetCache.getVanillaRuleset().nations[player.nation]
             if (nation != null) add(ImageGetter.getNationPortrait(nation, 60f)).padBottom(8f).row()
-            add(player.username.toLabel(fontSize = 26, hideIcons = true)).row()
+            val names = view.players.associate { it.id to it.username }
+            add(VassalTexts.heldLabel(player, names).toLabel(fontSize = 26, hideIcons = true)).row()
+            if (player.masterId != 0L) add("Vassal of [${names[player.masterId] ?: "?"}]".toLabel(Color.LIGHT_GRAY, 16)).row()
+            if (player.heldBy != 0L) add("A taken land: the computer defends it".toLabel(Color.LIGHT_GRAY, 16)).row()
             add("Country: [${player.nation}]".toLabel()).row()
             nation?.cities?.firstOrNull()?.let { add("Capital: [$it]".toLabel()).row() }
             val distance = view.distanceTo(player)
@@ -330,6 +428,7 @@ class OnlineWorldScreen : BaseScreen() {
                     FightAction.Attack -> "Attack"
                     FightAction.JoinAttack -> "Join the attack"
                     FightAction.Help -> "Help defend"
+                    FightAction.AskToAttack -> "Ask to attack"
                 }
                 add(text.toTextButton().apply { onActivation { close(); onAction(action) } }).growX().padTop(6f).row()
             }

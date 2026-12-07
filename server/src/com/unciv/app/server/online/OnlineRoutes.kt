@@ -30,8 +30,9 @@ private val json = Json { ignoreUnknownKeys = true }
 /** The online game's calls, all under /online. A logged-in call sends `Authorization: Bearer <token>`. */
 fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String? = null,
                        clock: () -> Long = System::currentTimeMillis) {
-    val fights = OnlineFightStore(store, world)
     val clocks = OnlineClockStore(store)
+    val vassals = OnlineVassalStore(store, world, clocks)
+    val fights = OnlineFightStore(store, world, vassals)
     get("/admin") { call.respondText(adminPageHtml, ContentType.Text.Html) }
     route("/online") {
         post("/register") {
@@ -60,9 +61,9 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
             val nation = call.receiveSmall(CountryChoice.serializer())?.nation ?: return@post
             if (nation !in world.nations) return@post call.respond(HttpStatusCode.BadRequest, Problem("Unknown country"))
             when (store.chooseCountry(account, nation, clock(), world::nextSlot)) {
-                is Choice.Chosen -> call.respond(me(store, account))
-                Choice.AlreadyChosen -> call.respond(HttpStatusCode.Conflict, Problem("You already have a country"))
-                Choice.WorldFull -> call.respond(HttpStatusCode.ServiceUnavailable, Problem("The world is full"))
+                is CountryPick.Chosen -> call.respond(me(store, account))
+                CountryPick.AlreadyChosen -> call.respond(HttpStatusCode.Conflict, Problem("You already have a country"))
+                CountryPick.WorldFull -> call.respond(HttpStatusCode.ServiceUnavailable, Problem("The world is full"))
             }
         }
         get("/lands/{id}") {
@@ -81,12 +82,13 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
             val account = call.account(store)
                 ?: return@put call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
             val upload = call.receiveSmall(LandUpload.serializer(), maxSaveBodyBytes) ?: return@put
-            when (val answer = fights.putLand(account, upload)) {
+            when (val answer = fights.putLand(account, upload, clock())) {
                 is FightAnswer.Done -> call.respond(answer.value)
                 is FightAnswer.Refused -> call.respond(HttpStatusCode.fromValue(answer.status), Problem(answer.message))
             }
         }
         onlineFightRoutes(store, fights, clock)
+        onlineVassalRoutes(store, vassals, fights, clock)
         get("/settings") { call.respond(store.settings()) }
         onlineCalendarRoutes(store, clocks, clock)
         onlineAdminRoutes(store, clocks, adminKey, clock)
@@ -100,7 +102,8 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
 
 private fun me(store: OnlineStore, account: Account): Me {
     val country = store.countryOf(account)
-    return Me(account.username, country?.nation, country?.x, country?.y, account.id, country?.immuneUntil ?: 0)
+    return Me(account.username, country?.nation, country?.x, country?.y, account.id, country?.immuneUntil ?: 0,
+        country?.masterId ?: 0, country?.heldBy ?: 0)
 }
 
 private fun problemWith(credentials: Credentials): String? = when {
