@@ -74,6 +74,13 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun uploadTurn(id: Long, upload: TurnUpload) =
         send(FightInfo.serializer()) { post(url("fights/$id/turn")) { auth(); body(TurnUpload.serializer(), upload) } }
 
+    /** My calendar: the year, the time items in stock, when each era opens */
+    suspend fun myCalendar() = send(MyCalendar.serializer()) { get(url("calendar")) { auth() } }
+
+    suspend fun useTimeMachine() = send(MyCalendar.serializer()) { post(url("calendar/machine")) { auth() } }
+
+    suspend fun useAccelerator() = send(MyCalendar.serializer()) { post(url("calendar/accelerator")) { auth() } }
+
     private fun url(path: String) = "${serverUrl.trimEnd('/')}/online/$path"
 
     private fun HttpRequestBuilder.auth() { if (token.isNotEmpty()) header("Authorization", "Bearer $token") }

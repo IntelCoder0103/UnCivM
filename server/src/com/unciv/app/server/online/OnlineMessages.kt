@@ -15,7 +15,39 @@ import kotlinx.serialization.Serializable
                                 val immuneUntil: Long = 0)
 /** The world's settings, changed by the admin; a fight keeps the values it started with */
 @Serializable data class WorldSettings(val rounds: Int = 10, val turnSeconds: Int = 120, val wakeDistance: Int = 3,
-                                       val immuneHours: Int = 168, val immuneEndsOnAttack: Boolean = true)
+                                       val immuneHours: Int = 168, val immuneEndsOnAttack: Boolean = true,
+                                       /** Each player's calendar: rows in order, each starting where the last ended */
+                                       val calendar: List<CalendarRow> = defaultCalendar,
+                                       /** The length of a server day, in minutes */
+                                       val dayMinutes: Int = 1440,
+                                       /** The year each era's techs open, by the ruleset's era name */
+                                       val eraYears: Map<String, Int> = defaultEraYears,
+                                       /** The gate era of techs whose ruleset era is not the one gated (Vanilla's late techs) */
+                                       val techEras: Map<String, String> = defaultTechEras,
+                                       val machineYears: Int = 100,
+                                       val acceleratorSpeed: Int = 2,
+                                       val acceleratorHours: Int = 24)
+
+/** A calendar row: from [fromYear] to [toYear] (negative is BC) at [yearsPerDay] a server day */
+@Serializable data class CalendarRow(val fromYear: Int, val toYear: Int, val yearsPerDay: Int)
+
+/** The owner's table: 4000 BC to 2020 AD in 1,040 days */
+val defaultCalendar = listOf(CalendarRow(-4000, -2500, 15), CalendarRow(-2500, 500, 10), CalendarRow(500, 1350, 5),
+    CalendarRow(1350, 1750, 2), CalendarRow(1750, 2020, 1))
+
+val defaultEraYears = linkedMapOf("Ancient era" to -4000, "Classical era" to -2500, "Medieval era" to 250,
+    "Renaissance era" to 1275, "Industrial era" to 1710, "Modern era" to 1918, "Atomic era" to 1950,
+    "Information era" to 2001, "Future era" to 2020)
+
+/** Vanilla's late techs get the eras Gods & Kings gives them, for the gate only */
+val defaultTechEras: Map<String, String> = buildMap {
+    for (tech in listOf("Plastics", "Electronics", "Mass Media")) put(tech, "Modern era")
+    for (tech in listOf("Pharmaceuticals", "Radar", "Atomic Theory", "Ecology", "Computers", "Rocketry", "Nuclear Fission"))
+        put(tech, "Atomic era")
+    for (tech in listOf("Lasers", "Globalization", "Robotics", "Satellites", "Stealth", "Advanced Ballistics"))
+        put(tech, "Information era")
+    for (tech in listOf("Particle Physics", "Nuclear Fusion", "Nanotechnology", "Future Tech")) put(tech, "Future era")
+}
 /**
  * A player's land save; [away] are the IDs of its units that are in fights, to leave out when it is opened, and
  * [awayIn] says which fight each of them is in
@@ -56,3 +88,19 @@ import kotlinx.serialization.Serializable
 @Serializable data class TurnUpload(val basedOn: Int, val save: String, val currentPlayer: Long, val round: Int,
                                     val players: List<FightPlayer>, val appliedJoins: List<AppliedJoin> = emptyList(),
                                     val ending: FightEnding? = null)
+
+// Calendars and time items
+/** When era [era]'s techs open: at year [year], reached at [opensAt] (epoch ms; Long.MAX_VALUE: never) if no item is used */
+@Serializable data class EraOpening(val era: String, val year: Int, val opensAt: Long)
+/**
+ * A player's calendar: [year] now (negative is BC), [end] where it stops, the time items in stock, until when a running
+ * accelerator lasts, when each era opens, and the settings the app shows; [now] is the server's time
+ */
+@Serializable data class MyCalendar(val year: Int, val end: Int, val machines: Int, val accelerators: Int, val acceleratorUntil: Long,
+                                    val eras: List<EraOpening>, val techEras: Map<String, String>, val machineYears: Int,
+                                    val acceleratorSpeed: Int, val acceleratorHours: Int, val now: Long)
+/** The admin gives time items to player [playerId], or to everyone when it is null */
+@Serializable data class Gift(val playerId: Long? = null, val machines: Int = 0, val accelerators: Int = 0)
+/** A player as the admin page lists them */
+@Serializable data class AdminPlayer(val id: Long, val username: String, val nation: String, val year: Int, val machines: Int,
+                                     val accelerators: Int, val acceleratorUntil: Long, val immuneUntil: Long, val inFight: Boolean)

@@ -129,7 +129,10 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         }
 
         turnsLabel.onClick {
-            if (worldScreen.selectedCiv.isLongCountDisplay()) {
+            val land = worldScreen.land
+            if (land != null) {
+                land.openCalendar()
+            } else if (worldScreen.selectedCiv.isLongCountDisplay()) {
                 val gameInfo = worldScreen.selectedCiv.gameInfo
                 MayaCalendar.openPopup(worldScreen, worldScreen.selectedCiv, gameInfo.getYear())
             } else {
@@ -169,7 +172,9 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         faithLabel.setText(civInfo.religionManager.storedFaith.tr())
         faithPerTurnLabel.setText(rateLabel(nextTurnStats.faith))
 
-        val yearText = YearTextUtil.toYearText(civInfo.gameInfo.getYear(), civInfo.isLongCountDisplay())
+        // in my online land the year is my calendar's
+        val year = worldScreen.land?.calendar?.year ?: civInfo.gameInfo.getYear()
+        val yearText = YearTextUtil.toYearText(year, civInfo.isLongCountDisplay())
         turnsLabel.setText(Fonts.turn + "\u2004" + civInfo.gameInfo.turns.tr() + "\u2004|\u2004" + yearText) // U+2004: Three-Per-Em Space
 
         scaleToWidth(worldScreen.stage.width)

@@ -5,11 +5,13 @@ import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.LandAnswer
+import com.unciv.logic.online.MyCalendar
 import com.unciv.logic.online.OnlineClient
 import com.unciv.logic.online.OnlineLandPlay
 import com.unciv.logic.online.OnlineResult
 import com.unciv.logic.online.OpenLand
 import com.unciv.logic.online.fight.OnlineFightPlay
+import com.unciv.logic.online.time.TechGate
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.popups.ToastPopup
 import com.unciv.ui.popups.popups
@@ -44,6 +46,9 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** Where leaving the land goes, once it is sent */
     enum class Leave { World, MainMenu, Exit }
 
+    /** My calendar as the server last gave it: its year is the one shown, and its era gate is on the land's game */
+    val calendar: MyCalendar? get() = land.calendar
+
     /** The username for a civ of this land ([civId] is the player's ID), as the top bar shows it */
     fun nameOf(civId: String) = nameOf(names, civId)
 
@@ -51,6 +56,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     fun attach(screen: WorldScreen) {
         this.screen = screen
         screen.land = this
+        // a Next turn's copy carries the gate it was made with: give it the newest
+        land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
         if (unsent) ToastPopup(notSent, screen, 4000)
         startPolling(screen)
     }
@@ -115,6 +122,33 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         }
     }
 
+    /** My calendar, with the time items to use */
+    fun openCalendar() {
+        val screen = screen ?: return
+        CalendarPopup(screen, this).open()
+    }
+
+    /** Uses a time machine ([machine]) or an accelerator; [then] gets the server's refusal, or null once the calendar moved */
+    fun useItem(machine: Boolean, then: (String?) -> Unit) {
+        Concurrency.run("UseTimeItem") {
+            val result = if (machine) play.useTimeMachine(land) else play.useAccelerator(land)
+            launchOnGLThread {
+                when (result) {
+                    is OnlineResult.Ok -> { calendarChanged(); then(null) }
+                    is OnlineResult.Refused -> then(result.message)
+                    is OnlineResult.NoConnection -> then("No connection: try again later")
+                }
+            }
+        }
+    }
+
+    /** The calendar moved: the screen's game gets the new gate, and the top bar the new year */
+    private fun calendarChanged() {
+        val screen = screen ?: return
+        land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
+        screen.shouldUpdate = true
+    }
+
     /** Looks at the server every [pollMillis] while this land's screen is up */
     private fun startPolling(screen: WorldScreen) {
         polling?.cancel()
@@ -147,6 +181,12 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
             }
             for (fight in fights.value.filter { it.state == "Running" && it.currentPlayer == myId })
                 if (alerted.add(fight.id to fight.version)) Concurrency.runOnGLThread { if (this@LandMode.screen === screen) myTurn(fight) }
+        }
+        val yearBefore = land.calendar?.year
+        if (play.refreshCalendar(land) is OnlineResult.Ok) Concurrency.runOnGLThread {
+            if (this@LandMode.screen !== screen || ended) return@runOnGLThread
+            land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
+            if (land.calendar?.year != yearBefore) screen.shouldUpdate = true
         }
         val deliveries = play.newDeliveries(land)
         if (deliveries is OnlineResult.Ok && deliveries.value.isNotEmpty()) Concurrency.runOnGLThread {

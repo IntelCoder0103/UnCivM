@@ -18,6 +18,8 @@ import com.unciv.models.ruleset.tech.Technology
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions
+import com.unciv.ui.components.YearTextUtil
+import com.unciv.ui.screens.online.land.CalendarText
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.components.extensions.darken
@@ -422,6 +424,16 @@ class TechPickerScreen(
         }
 
         if (!GUI.isAllowedChangeState()) {
+            rightSideButton.disable()
+            return
+        }
+
+        // an online land's era gate: the tech's era has not opened on the player's calendar yet
+        val gate = civInfo.gameInfo.techGate
+        if (gate != null && !gate.isOpen(tech)) {
+            val opens = "Opens " + YearTextUtil.toYearText(gate.opensIn(tech)!!, false)
+            val wait = gate.opensAt[gate.gateEra(tech)]?.let { " · " + CalendarText.waitText(gate.now, it) } ?: ""
+            rightSideButton.setText(opens + wait)
             rightSideButton.disable()
             return
         }

@@ -1,5 +1,6 @@
 package com.unciv.app.server.online
 
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.contentLength
@@ -30,6 +31,8 @@ private val json = Json { ignoreUnknownKeys = true }
 fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String? = null,
                        clock: () -> Long = System::currentTimeMillis) {
     val fights = OnlineFightStore(store, world)
+    val clocks = OnlineClockStore(store)
+    get("/admin") { call.respondText(adminPageHtml, ContentType.Text.Html) }
     route("/online") {
         post("/register") {
             val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post
@@ -85,15 +88,8 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
         }
         onlineFightRoutes(store, fights, clock)
         get("/settings") { call.respond(store.settings()) }
-        post("/admin/settings") {
-            if (adminKey == null) return@post call.respond(HttpStatusCode.NotFound, Problem("Admin calls are off"))
-            if (call.request.headers["X-Admin-Key"] != adminKey)
-                return@post call.respond(HttpStatusCode.Forbidden, Problem("Wrong admin key"))
-            val settings = call.receiveSmall(WorldSettings.serializer()) ?: return@post
-            problemWith(settings)?.let { return@post call.respond(HttpStatusCode.BadRequest, Problem(it)) }
-            store.saveSettings(settings)
-            call.respond(store.settings())
-        }
+        onlineCalendarRoutes(store, clocks, clock)
+        onlineAdminRoutes(store, clocks, adminKey, clock)
         route("/world") {
             get("/map") { call.respondText(world.mapText) }
             get("/nations") { call.respond(world.nations) }
@@ -132,14 +128,6 @@ internal suspend fun <T> ApplicationCall.receiveSmall(serializer: KSerializer<T>
         respond(HttpStatusCode.BadRequest, Problem("Unreadable request"))
         null
     }
-}
-
-private fun problemWith(settings: WorldSettings): String? = when {
-    settings.rounds !in 1..100 -> "Rounds: 1 to 100"
-    settings.turnSeconds !in 10..3600 -> "Turn time: 10 to 3600 seconds"
-    settings.wakeDistance !in 1..10 -> "Waking distance: 1 to 10 hexes"
-    settings.immuneHours !in 0..10_000 -> "Immune period: 0 to 10000 hours"
-    else -> null
 }
 
 internal fun ApplicationCall.account(store: OnlineStore): Account? {

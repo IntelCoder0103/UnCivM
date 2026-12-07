@@ -19,6 +19,7 @@ import com.unciv.logic.civilization.managers.TechManager
 import com.unciv.logic.civilization.managers.TurnManager
 import com.unciv.logic.civilization.managers.VictoryManager
 import com.unciv.logic.github.Github.repoNameToFolderName
+import com.unciv.logic.online.time.TechGate
 import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.tile.Tile
@@ -198,6 +199,10 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     @Transient
     var spaceResources = HashSet<String>()
 
+    /** The era gate of an online land (its player's calendar), or null: offline and in fights nothing is gated */
+    @Transient
+    var techGate: TechGate? = null
+
     //endregion
     //region Pure functions
 
@@ -224,6 +229,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.contentVersion = contentVersion
+        toReturn.techGate = techGate
 
         return toReturn
     }

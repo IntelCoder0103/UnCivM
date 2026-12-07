@@ -167,6 +167,7 @@ class TechManager : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun isUnresearchable(tech: Technology): Boolean {
+        if (civInfo.gameInfo.techGate?.isOpen(tech) == false) return true
         if (tech.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals).any { !it.conditionalsApply(civInfo.state) })
             return true
         if (tech.hasUnique(UniqueType.Unavailable, civInfo.state)) return true
@@ -223,6 +224,8 @@ class TechManager : IsPartOfGameInfoSerialization {
 
     @Readonly
     private fun limitOverflowScience(overflowScience: Int): Int {
+        // an online land keeps all the science made while its era gate left nothing to research
+        if (civInfo.gameInfo.techGate != null) return overflowScience
         // http://www.civclub.net/bbs/forum.php?mod=viewthread&tid=123976
         // Apparently yes, we care about the absolute tech cost, not the actual calculated-for-this-player tech cost,
         //  so don't change to costOfTech()

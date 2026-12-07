@@ -2,6 +2,7 @@ package com.unciv.logic.online
 
 import com.unciv.logic.GameInfo
 import com.unciv.logic.online.fight.FightResultApplier
+import com.unciv.logic.online.time.TechGate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
@@ -23,6 +24,15 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
     internal val sending = Mutex()
     /** The newest save that went out (or tried to) */
     internal var newestSent = 0
+    /** My calendar as the server last gave it; its era gate is on [game] */
+    @Volatile var calendar: MyCalendar? = null
+        private set
+
+    /** Takes [calendar] as mine now: [game] gets its era gate */
+    fun setCalendar(calendar: MyCalendar) {
+        this.calendar = calendar
+        game.techGate = TechGate.of(calendar)
+    }
 
     /**
      * [game] (this land's game, or its copy with the next turn played) saved for sending, with the deliveries it holds.
@@ -52,10 +62,45 @@ sealed class LandAnswer {
  * home from fights while it is open. Only this app writes the land; the server refuses an upload built on an old version.
  */
 class OnlineLandPlay(private val client: OnlineClient, private val myId: Long) {
-    suspend fun open(): OnlineResult<OpenLand> = when (val result = client.land(myId)) {
-        is OnlineResult.Ok -> OnlineResult.Ok(OpenLand(OnlineLands.open(result.value), result.value.version, OnlineLands.settled(result.value)))
-        is OnlineResult.Refused -> result
-        is OnlineResult.NoConnection -> result
+    /** My land with my calendar's era gate; a land the admin reset (none on the server) opens as a new starter land */
+    suspend fun open(): OnlineResult<OpenLand> {
+        val land = when (val result = client.land(myId)) {
+            is OnlineResult.Ok -> result.value
+            is OnlineResult.Refused -> if (result.status == 404) when (val made = starterLand()) {
+                is OnlineResult.Ok -> made.value
+                is OnlineResult.Refused -> return made
+                is OnlineResult.NoConnection -> return made
+            } else return result
+            is OnlineResult.NoConnection -> return result
+        }
+        val calendar = when (val result = client.myCalendar()) {
+            is OnlineResult.Ok -> result.value
+            is OnlineResult.Refused -> return result
+            is OnlineResult.NoConnection -> return result
+        }
+        val open = OpenLand(OnlineLands.open(land), land.version, OnlineLands.settled(land))
+        open.setCalendar(calendar)
+        // no screen plays it yet
+        TechGate.of(calendar).install(open.game)
+        return OnlineResult.Ok(open)
+    }
+
+    private suspend fun starterLand(): OnlineResult<Land> = when (val me = client.me()) {
+        is OnlineResult.Ok -> OnlineLands.ensureMyLand(client, me.value)
+        is OnlineResult.Refused -> me
+        is OnlineResult.NoConnection -> me
+    }
+
+    /** My calendar as it is now, taken by [land] */
+    suspend fun refreshCalendar(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.myCalendar())
+
+    suspend fun useTimeMachine(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.useTimeMachine())
+
+    suspend fun useAccelerator(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.useAccelerator())
+
+    private fun taken(land: OpenLand, result: OnlineResult<MyCalendar>): OnlineResult<MyCalendar> {
+        if (result is OnlineResult.Ok) land.setCalendar(result.value)
+        return result
     }
 
     /** Sends [game] as [land]'s next version, with the deliveries it now holds */
