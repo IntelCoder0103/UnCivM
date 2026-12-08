@@ -49,7 +49,7 @@ class OnlineWorldOverlay(private val holder: EditorMapHolder) : Group() {
             // the game's war mark (black) on a bright red disc for a land under attack; a white shield on dark blue for a protected one
             when {
                 player.id in underAttack -> portrait.add(mark(NotificationIcon.War, Color.BLACK, underAttackColor)).padLeft(2f)
-                player.immuneUntil > now -> portrait.add(mark("OtherIcons/Shield", Color.WHITE, protectedColor)).padLeft(2f)
+                player.immuneUntil > now || player.clearing -> portrait.add(mark("OtherIcons/Shield", Color.WHITE, protectedColor)).padLeft(2f)
             }
             // a vassal's chain; a taken land's puppet mark (its badge names the holder)
             if (player.masterId != 0L) portrait.add(mark("OtherIcons/Link", Color.WHITE, tieColor)).padLeft(2f)

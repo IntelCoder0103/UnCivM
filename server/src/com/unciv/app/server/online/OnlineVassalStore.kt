@@ -310,8 +310,10 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
             ?: return FightAnswer.Refused(503, "The world is full")
         // made now, counting from the old start, before the start moves
         clocks.ensureClock(loser.id)
-        update("UPDATE countries SET x = ?, y = ?, chosen_at = ?, immune_ended = 0 WHERE account_id = ?", slot.x, slot.y, now, loser.id)
-        update("INSERT INTO countries (account_id, nation, x, y, chosen_at, immune_ended) VALUES (?, ?, ?, ?, ?, 1)",
+        // the restart land has its own barbarians to clear; the taken land is clear (its holder fights for it)
+        update("UPDATE countries SET x = ?, y = ?, chosen_at = ?, immune_ended = 0, cleared = 0, camps_left = -1, barbarian_units = -1 " +
+            "WHERE account_id = ?", slot.x, slot.y, now, loser.id)
+        update("INSERT INTO countries (account_id, nation, x, y, chosen_at, immune_ended, cleared) VALUES (?, ?, ?, ?, ?, 1, 1)",
             landId, taker.nation, loser.x, loser.y, now)
         store.writeLand(landId, takenSave, 1)
         store.writeLand(loser.id, restartSave, version + 1)

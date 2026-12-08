@@ -25,6 +25,8 @@ class GameParameters : IsPartOfGameInfoSerialization { // Default values are the
 
     var noCityRazing = false
     var noBarbarians = false
+    /** Barbarian camps only as placed when the game was made, never new ones (online lands) */
+    var barbarianCampsAtStartOnly = false
     var ragingBarbarians = false
     var oneCityChallenge = false
     var godMode = false
@@ -86,6 +88,7 @@ class GameParameters : IsPartOfGameInfoSerialization { // Default values are the
         parameters.randomNationsPool = ArrayList(randomNationsPool)
         parameters.noCityRazing = noCityRazing
         parameters.noBarbarians = noBarbarians
+        parameters.barbarianCampsAtStartOnly = barbarianCampsAtStartOnly
         parameters.ragingBarbarians = ragingBarbarians
         parameters.oneCityChallenge = oneCityChallenge
         // godMode intentionally reset on clone

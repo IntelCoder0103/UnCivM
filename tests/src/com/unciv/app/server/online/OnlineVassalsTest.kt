@@ -15,6 +15,7 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -37,7 +38,7 @@ class OnlineVassalsTest {
         val token = json.decodeFromString(Login.serializer(),
             client.postJson("/online/register", """{"username":"$name","password":"secret1"}""").bodyAsText()).token
         val me = json.decodeFromString(Me.serializer(), client.postJson("/online/country", """{"nation":"Rome"}""", token).bodyAsText())
-        put(token, "/online/land", LandUpload("land of $name", 0))
+        put(token, "/online/land", LandUpload("land of $name", 0, campsLeft = 0, barbarianUnits = 0))
         return P(token, me)
     }
 
@@ -47,8 +48,8 @@ class OnlineVassalsTest {
         setBody(json.encodeToString(LandUpload.serializer(), upload))
     }
 
-    private suspend fun ApplicationTestBuilder.world(): List<P> {
-        onlineServer(db, world, "key", clock)
+    private suspend fun ApplicationTestBuilder.world(clearBarbariansFirst: Boolean = false): List<P> {
+        onlineServer(db, world, "key", clock, clearBarbariansFirst)
         val players = listOf("Ana", "Bob", "Cleo", "Dan").map { player(it) }
         clock.now += 8 * day
         return players
@@ -152,6 +153,7 @@ class OnlineVassalsTest {
     @Test
     fun deportMovesTheLoser() = testApplication {
         val (ana, bob) = world()
+        settings(WorldSettings(immuneHours = 168))
         val before = players()
         val oldHex = before.first { it.id == ana.id }.let { it.x to it.y }
         val fightId = takeCapital(bob, ana.id)
@@ -202,6 +204,17 @@ class OnlineVassalsTest {
         val fightId = takeCapital(cleo, taken.id)
         assertTrue(ties(cleo).choicesToMake.single().takenLand)
         assertEquals(HttpStatusCode.BadRequest, choose(cleo, fightId, ChoiceMade("Vassal")).status)
+    }
+
+    @Test
+    fun aDeportedPlayerClearsTheirNewLand() = testApplication {
+        val (ana, bob) = world(clearBarbariansFirst = true)
+        assertFalse(players().single { it.id == ana.id }.clearing)
+        val fightId = takeCapital(bob, ana.id)
+        assertEquals(HttpStatusCode.OK, deport(bob, fightId, ana.id).status)
+        val after = players()
+        assertTrue(after.single { it.id == ana.id }.clearing)
+        assertFalse(after.single { it.heldBy == bob.id }.clearing)
     }
 
     @Test

@@ -56,8 +56,9 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     /** [settled]: the deliveries [save] now holds */
     /** My home land; a vassal's [tribute] (gold) goes to their master as [tributeResult]; [era]: my gate era's index */
     suspend fun putLand(save: String, basedOn: Int, settled: List<Long> = emptyList(), tribute: Int = 0, tributeResult: String? = null,
-                        era: Int = -1) = send(Land.serializer()) {
-        put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled, tribute, tributeResult, era)) }
+                        era: Int = -1, barbarians: BarbarianCount? = null) = send(Land.serializer()) {
+        put(url("land")) { auth(); body(LandUpload.serializer(), LandUpload(save, basedOn, settled, tribute, tributeResult, era,
+            barbarians?.camps ?: -1, barbarians?.units ?: -1)) }
     }
 
     suspend fun startFight(start: StartFight) =

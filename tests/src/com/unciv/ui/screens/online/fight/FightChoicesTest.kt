@@ -91,6 +91,19 @@ class FightChoicesTest {
     }
 
     @Test
+    fun noAttackOnALandStillClearingItsBarbarians() {
+        val clearingBob = bob.copy(clearing = true)
+        assertEquals(emptyList<FightAction>(), actions(clearingBob, players = listOf(ana, clearingBob, cid, eve)))
+    }
+
+    @Test
+    fun nothingWhileMyOwnLandHasBarbarians() {
+        val clearingAna = ana.copy(clearing = true)
+        assertEquals(emptyList<FightAction>(), actions(bob, me = clearingAna, players = listOf(clearingAna, bob, cid, eve)))
+        assertEquals(emptyList<FightAction>(), actions(bob, listOf(fightOn(bob, cid)), me = clearingAna, players = listOf(clearingAna, bob, cid, eve)))
+    }
+
+    @Test
     fun noAttackOnImmuneOrBusyLand() {
         val immuneBob = bob.copy(immuneUntil = now + 1)
         assertEquals(emptyList<FightAction>(), actions(immuneBob, players = listOf(ana, immuneBob, cid, eve)))

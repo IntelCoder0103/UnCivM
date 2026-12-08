@@ -17,7 +17,11 @@ sealed class CountryPick {
 }
 
 /** Accounts, logins and players' countries and hexes of the online game, in one SQLite file. Calls run one at a time. */
-class OnlineStore(dbFile: File) {
+/**
+ * [clearBarbariansFirst]: a player whose home land still has barbarians can neither fight on the world map nor be attacked
+ * (on in the real server; tests that are not about it turn it off)
+ */
+class OnlineStore(dbFile: File, val clearBarbariansFirst: Boolean = true) {
     internal val connection: Connection = DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}")
     private val random = SecureRandom()
 
@@ -44,6 +48,12 @@ class OnlineStore(dbFile: File) {
             runCatching { it.executeUpdate("ALTER TABLE accounts ADD COLUMN land_account INTEGER NOT NULL DEFAULT 0") }
             // a home land's gate era, as its app reports it with each upload (for vassals' free items)
             runCatching { it.executeUpdate("ALTER TABLE countries ADD COLUMN era INTEGER NOT NULL DEFAULT -1") }
+            // barbarians in the home land, as its app last told; cleared (1) is for good
+            // added now: every country made before barbarians has a land without them, so it is clear
+            if (runCatching { it.executeUpdate("ALTER TABLE countries ADD COLUMN cleared INTEGER NOT NULL DEFAULT 0") }.isSuccess)
+                it.executeUpdate("UPDATE countries SET cleared = 1")
+            for (column in listOf("camps_left", "barbarian_units"))
+                runCatching { it.executeUpdate("ALTER TABLE countries ADD COLUMN $column INTEGER NOT NULL DEFAULT -1") }
             // read by players(); written by OnlineVassalStore
             it.executeUpdate("CREATE TABLE IF NOT EXISTS ties (vassal_id INTEGER PRIMARY KEY, master_id INTEGER NOT NULL, " +
                 "since INTEGER NOT NULL, lock_until INTEGER NOT NULL)")
@@ -94,7 +104,7 @@ class OnlineStore(dbFile: File) {
         val immuneMillis = settings().immuneHours * 3_600_000L
         val where = if (onlyAccount == null) "" else "WHERE a.id = ?"
         return connection.prepareStatement("SELECT a.username, c.nation, c.x, c.y, a.id, c.chosen_at, c.immune_ended, " +
-            "t.master_id, h.holder_id, t.lock_until FROM countries c JOIN accounts a ON a.id = c.account_id " +
+            "t.master_id, h.holder_id, t.lock_until, c.cleared FROM countries c JOIN accounts a ON a.id = c.account_id " +
             "LEFT JOIN ties t ON t.vassal_id = a.id LEFT JOIN held_lands h ON h.land_id = a.id $where ORDER BY a.id").use {
             if (onlyAccount != null) it.setLong(1, onlyAccount)
             it.executeQuery().use { row ->
@@ -102,7 +112,7 @@ class OnlineStore(dbFile: File) {
                 while (row.next()) {
                     val immuneUntil = if (row.getInt(7) != 0) 0L else row.getLong(6) + immuneMillis
                     players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getLong(5), immuneUntil,
-                        row.getLong(8), row.getLong(9), row.getLong(10))
+                        row.getLong(8), row.getLong(9), row.getLong(10), clearBarbariansFirst && row.getInt(11) == 0)
                 }
                 players
             }
@@ -195,6 +205,27 @@ class OnlineStore(dbFile: File) {
         }
 
     /** [accountId]'s home land is in gate era [era] (an index in the ruleset's eras) */
+    /** What [accountId]'s home land told of its barbarians; none left clears it for good */
+    internal fun setBarbarians(accountId: Long, camps: Int, units: Int) {
+        connection.prepareStatement("UPDATE countries SET camps_left = ?, barbarian_units = ?, " +
+            "cleared = CASE WHEN ? = 0 AND ? = 0 THEN 1 ELSE cleared END WHERE account_id = ?").use {
+            it.setInt(1, camps)
+            it.setInt(2, units)
+            it.setInt(3, camps)
+            it.setInt(4, units)
+            it.setLong(5, accountId)
+            it.executeUpdate()
+        }
+    }
+
+    /** Barbarian camps and units [accountId]'s home land last told (-1: not told) */
+    @Synchronized
+    fun barbariansOf(accountId: Long): Pair<Int, Int> =
+        connection.prepareStatement("SELECT camps_left, barbarian_units FROM countries WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> if (row.next()) row.getInt(1) to row.getInt(2) else -1 to -1 }
+        }
+
     internal fun setEra(accountId: Long, era: Int) {
         connection.prepareStatement("UPDATE countries SET era = ? WHERE account_id = ?").use {
             it.setInt(1, era)

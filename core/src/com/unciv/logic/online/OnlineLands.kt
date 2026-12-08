@@ -43,7 +43,7 @@ object OnlineLands {
         if (stored !is OnlineResult.Refused || stored.status != 404) return stored
         val nation = me.nation ?: return OnlineResult.Refused(409, "Choose a country first")
         val starter = StarterLand.create(nation, me.id.toString(), seed = me.id)
-        val uploaded = client.putLand(save(starter), basedOn = 0)
+        val uploaded = client.putLand(save(starter), basedOn = 0, barbarians = OnlineBarbarians.count(starter))
         // another of my devices made it first: use that one
         return if (uploaded is OnlineResult.Refused && uploaded.status == 409) client.land(me.id) else uploaded
     }
@@ -56,7 +56,8 @@ object OnlineLands {
         repeat(2) {
             val land = client.land(myId)
             if (land !is OnlineResult.Ok || land.value.deliveries.isEmpty()) return land
-            val uploaded = client.putLand(save(open(land.value)), land.value.version, settled(land.value))
+            val game = open(land.value)
+            val uploaded = client.putLand(save(game), land.value.version, settled(land.value), barbarians = OnlineBarbarians.count(game))
             if (uploaded is OnlineResult.Refused && uploaded.status == underAttack) return land
             if (uploaded !is OnlineResult.Refused || uploaded.status != 409) return uploaded
         }

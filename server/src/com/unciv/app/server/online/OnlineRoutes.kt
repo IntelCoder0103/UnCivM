@@ -102,8 +102,9 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
 
 private fun me(store: OnlineStore, account: Account): Me {
     val country = store.countryOf(account)
+    val (camps, units) = store.barbariansOf(account.id)
     return Me(account.username, country?.nation, country?.x, country?.y, account.id, country?.immuneUntil ?: 0,
-        country?.masterId ?: 0, country?.heldBy ?: 0)
+        country?.masterId ?: 0, country?.heldBy ?: 0, country?.clearing ?: false, camps, units)
 }
 
 private fun problemWith(credentials: Credentials): String? = when {

@@ -12,7 +12,11 @@ import kotlinx.serialization.Serializable
                             /** The player's master while they are a vassal, else 0 */
                             val masterId: Long = 0,
                             /** For a taken land: the player who holds it, else 0 */
-                            val heldBy: Long = 0)
+                            val heldBy: Long = 0,
+                            /** My home land still has barbarians: I cannot fight on the world map nor be attacked yet */
+                            val clearing: Boolean = false,
+                            /** Barbarian camps and units my home land last told (-1: not told) */
+                            val campsLeft: Int = -1, val barbarianUnits: Int = -1)
 @Serializable data class Problem(val message: String)
 @Serializable data class CountryChoice(val nation: String)
 @Serializable data class Player(val username: String, val nation: String, val x: Int, val y: Int, val id: Long = 0,
@@ -22,10 +26,12 @@ import kotlinx.serialization.Serializable
                                 /** For a taken land: the player who holds it, else 0 */
                                 val heldBy: Long = 0,
                                 /** A vassal cannot revolt before this time (epoch ms) */
-                                val vassalLockUntil: Long = 0)
+                                val vassalLockUntil: Long = 0,
+                                /** Their home land still has barbarians: they cannot be attacked yet */
+                                val clearing: Boolean = false)
 /** The world's settings, changed by the admin; a fight keeps the values it started with */
 @Serializable data class WorldSettings(val rounds: Int = 10, val turnSeconds: Int = 120, val wakeDistance: Int = 3,
-                                       val immuneHours: Int = 168, val immuneEndsOnAttack: Boolean = true,
+                                       val immuneHours: Int = 0, val immuneEndsOnAttack: Boolean = true,
                                        /** Each player's calendar: rows in order, each starting where the last ended */
                                        val calendar: List<CalendarRow> = defaultCalendar,
                                        /** The length of a server day, in minutes */
@@ -91,7 +97,9 @@ val defaultTechEras: Map<String, String> = buildMap {
                                     /** A vassal's tribute in this turn, in gold, and its delivery for the master */
                                     val tribute: Int = 0, val tributeResult: String? = null,
                                     /** My land's gate era, by index in the ruleset's eras (-1: not told) */
-                                    val era: Int = -1)
+                                    val era: Int = -1,
+                                    /** Barbarian camps and units left in my home land (-1: not told) */
+                                    val campsLeft: Int = -1, val barbarianUnits: Int = -1)
 @Serializable data class Players(val players: List<Player>)
 
 // Fights. The server keeps each fight's save without reading it; the app plays the turns.

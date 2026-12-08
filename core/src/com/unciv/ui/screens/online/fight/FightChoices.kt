@@ -22,7 +22,8 @@ object FightChoices {
      */
     fun actionsFor(target: Player, me: Player, view: OnlineWorldView, fights: List<FightInfo>, unitsAtHome: Int, now: Long,
                    myRequests: List<Permission> = emptyList(), waitingForAChoice: Boolean = false): List<FightAction> {
-        if (target.id == me.id || unitsAtHome <= 0 || waitingForAChoice) return emptyList()
+        // a player whose home land still has barbarians stays out of world fights
+        if (target.id == me.id || unitsAtHome <= 0 || waitingForAChoice || me.clearing) return emptyList()
         val running = fights.filter { it.state == "Running" }
         if (running.any { it.defenderId == me.id }) return emptyList()
         val onTarget = running.firstOrNull { it.defenderId == target.id }
@@ -39,7 +40,7 @@ object FightChoices {
             myRequests.any { it.targetId == target.id && it.state == "Waiting" } -> null
             else -> FightAction.AskToAttack
         }
-        if (onTarget == null) return if (target.immuneUntil > now) emptyList() else listOfNotNull(attack)
+        if (onTarget == null) return if (target.immuneUntil > now || target.clearing) emptyList() else listOfNotNull(attack)
         if (!canEnter) return emptyList()
         val join = if (attack == FightAction.Attack) FightAction.JoinAttack else attack
         return listOfNotNull(join, FightAction.Help.takeIf { !isVassal })

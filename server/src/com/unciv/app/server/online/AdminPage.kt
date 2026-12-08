@@ -46,7 +46,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
     <label>Fight rounds <input id="rounds" type="number"></label>
     <label>Fight turn (seconds) <input id="turnSeconds" type="number"></label>
     <label>Defenders wake at (hexes) <input id="wakeDistance" type="number"></label>
-    <label>New players protected (hours) <input id="immuneHours" type="number"></label>
+    <label>Extra protection for new players, on top of clearing their barbarians (hours) <input id="immuneHours" type="number"></label>
     <label>Protection ends when they attack <input id="immuneEndsOnAttack" type="checkbox"></label>
   </div>
   <h2>Calendar</h2>

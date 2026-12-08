@@ -1,5 +1,7 @@
 package com.unciv.ui.screens.online
 
+import com.unciv.logic.online.Me
+import com.unciv.ui.screens.online.land.BarbarianText
 import com.unciv.models.translations.tr
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.graphics.Color
@@ -477,7 +479,14 @@ class OnlineWorldScreen : BaseScreen() {
         val player = view.playerAt(tile.position) ?: return
         val me = view.myPlayer
         if (me == null) return PlayerPopup(this, player, view).open()
-        if (player == me) return PlayerPopup(this, player, view, onMyLand = { openMyLand() }).open()
+        if (player == me) {
+            // my line about my land's barbarians needs the counts my land last told
+            Concurrency.run("MyStatus") {
+                val note = (OnlineEntry.client(online).me() as? OnlineResult.Ok)?.value?.let { BarbarianText.mine(it) }
+                launchOnGLThread { if (shown) PlayerPopup(this@OnlineWorldScreen, player, view, onMyLand = { openMyLand() }, note = note).open() }
+            }
+            return
+        }
         // what I can do there depends on the units I have at home
         Concurrency.run("PlayerActions") {
             val land = OnlineEntry.client(online).land(me.id)
@@ -487,7 +496,9 @@ class OnlineWorldScreen : BaseScreen() {
                 val atHome = game?.let { ChooseUnitsPopup.canFight(it, me.id.toString()).size } ?: 0
                 val actions = FightChoices.actionsFor(player, me, view, running, atHome, System.currentTimeMillis(), ties.myRequests,
                     ties.waitingFor != null)
-                PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }).open()
+                // while my own land has barbarians, the popup says why there is nothing to do
+                val note = if (me.clearing) BarbarianText.mine(Me(me.username, clearing = true)) else null
+                PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }, note = note).open()
             }
         }
     }
@@ -500,7 +511,7 @@ class OnlineWorldScreen : BaseScreen() {
 
     private class PlayerPopup(screen: BaseScreen, player: Player, view: OnlineWorldView,
                               actions: List<FightAction> = emptyList(), onAction: (FightAction) -> Unit = {},
-                              onMyLand: (() -> Unit)? = null) : Popup(screen) {
+                              onMyLand: (() -> Unit)? = null, note: String? = null) : Popup(screen) {
         init {
             val nation = RulesetCache.getVanillaRuleset().nations[player.nation]
             if (nation != null) add(ImageGetter.getNationPortrait(nation, 60f)).padBottom(8f).row()
@@ -519,6 +530,9 @@ class OnlineWorldScreen : BaseScreen() {
             add(where.toLabel()).padTop(6f).row()
             if (player.immuneUntil > System.currentTimeMillis() && player != view.myPlayer)
                 add("Protected: new countries cannot be attacked in their first days".toLabel(Color.LIGHT_GRAY, 14)).padTop(4f).row()
+            if (player.clearing && player != view.myPlayer)
+                add(BarbarianText.theirs.toLabel(Color.LIGHT_GRAY, 14).apply { wrap = true }).width(360f).padTop(4f).row()
+            if (note != null) add(note.toLabel(fontSize = 16).apply { wrap = true; setAlignment(com.badlogic.gdx.utils.Align.center) }).width(360f).padTop(6f).row()
             if (onMyLand != null)
                 add("Open my land".toTextButton().apply { onActivation { close(); onMyLand() } }).growX().padTop(6f).row()
             for (action in actions) {

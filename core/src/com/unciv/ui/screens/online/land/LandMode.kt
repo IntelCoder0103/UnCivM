@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online.land
 
+import com.unciv.logic.online.OnlineBarbarians
 import com.unciv.logic.online.vassal.LateSupportCheck
 import com.unciv.models.translations.tr
 import com.unciv.logic.online.OnlineLands
@@ -56,6 +57,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     private val isHome get() = landId == myId
     /** The computer controllers of my taken lands play after my own land's Next turn, one run at a time */
     private val controllersRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** My home land still had barbarians when opened or at the last turn: its clearing is told once */
+    @Volatile private var hadBarbarians = isHome && !OnlineBarbarians.count(land.game).clear
     /** The tribute I pay my master, in percent, as of the last look */
     @Volatile private var myTribute = 0
 
@@ -83,10 +86,16 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         // a vassal pays their share of the turn's gold income, counted from the game shown before the turn
         val goldBefore = screen?.gameInfo?.getCivilization(landId.toString())?.gold
         if (isHome && myTribute > 0 && goldBefore != null) play.payTribute(land, game, goldBefore, myTribute)
+        // the last camp destroyed: barbarian units left anywhere flee, so the land is clear
+        if (isHome) OnlineBarbarians.fleeWithoutCamps(game)
         val answer = play.upload(land, game)
         // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
         if (ended) return false
         if (answer == LandAnswer.Stored && isHome) runControllers()
+        if (hadBarbarians && OnlineBarbarians.count(game).clear) {
+            hadBarbarians = false
+            Concurrency.runOnGLThread { screen?.let { ToastPopup(BarbarianText.cleared, it, 5000) } }
+        }
         return when (answer) {
             LandAnswer.Stored, LandAnswer.Superseded -> { unsent = false; true }
             // the new turn's screen tells it (attach)

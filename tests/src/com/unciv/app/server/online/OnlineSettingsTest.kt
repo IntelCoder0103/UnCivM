@@ -32,13 +32,13 @@ class OnlineSettingsTest {
     @Test
     fun settingsHaveDefaults() = testApplication {
         onlineServer(db)
-        assertEquals(WorldSettings(rounds = 10, turnSeconds = 120, wakeDistance = 3, immuneHours = 168, immuneEndsOnAttack = true), settings())
+        assertEquals(WorldSettings(rounds = 10, turnSeconds = 120, wakeDistance = 3, immuneHours = 0, immuneEndsOnAttack = true), settings())
     }
 
     @Test
     fun adminChangesSettings() = testApplication {
         onlineServer(db, adminKey = "k3y")
-        val changed = WorldSettings(rounds = 5, turnSeconds = 60, wakeDistance = 2, immuneHours = 0, immuneEndsOnAttack = false)
+        val changed = WorldSettings(rounds = 5, turnSeconds = 60, wakeDistance = 2, immuneHours = 12, immuneEndsOnAttack = false)
         val response = admin("k3y", changed)
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals(changed, settings())
@@ -71,6 +71,7 @@ class OnlineSettingsTest {
     @Test
     fun newCountryIsImmuneForTheSetTime() = testApplication {
         val clock = TestClock(1_000_000L)
+        OnlineStore(db, clearBarbariansFirst = false).saveSettings(WorldSettings(immuneHours = 168))
         onlineServer(db, clock = clock)
         val token = Json.decodeFromString(Login.serializer(),
             client.postJson("/online/register", """{"username":"Ana","password":"secret1"}""").bodyAsText()).token

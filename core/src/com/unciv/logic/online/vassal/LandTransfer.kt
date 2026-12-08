@@ -5,6 +5,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.online.OnlineBarbarians
 import com.unciv.logic.online.fight.StarterLand
 import com.unciv.models.ruleset.unique.UniqueType
 
@@ -65,6 +66,7 @@ object LandTransfer {
         for (unit in pack.units)
             game.ruleset.units[unit.name]?.let { civ.units.placeUnitNearTile(start, it) }?.let { copyState(it, unit) }
         for (tech in pack.techs) civ.tech.addTechnology(tech, showNotification = false)
+        OnlineBarbarians.placeStartingCamps(game, game.tileMap[start])
         civ.popupAlerts.clear()
         civ.notifications.clear()
         return copyOf(game)

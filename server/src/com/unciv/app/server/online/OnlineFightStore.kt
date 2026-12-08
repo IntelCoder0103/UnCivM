@@ -43,6 +43,8 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (defender.id == me.id) return@transaction FightAnswer.Refused(400, "You cannot attack yourself")
         if (!isSide(request.side)) return@transaction FightAnswer.Refused(400, "A side is a clock position: 2, 4, 6, 8, 10 or 12")
         if (!touching(me, defender)) return@transaction FightAnswer.Refused(400, "You can only attack a neighbour")
+        clearProblem(me)?.let { return@transaction it }
+        if (defender.clearing) return@transaction FightAnswer.Refused(403, "${defender.username} is still clearing their land of barbarians")
         if (store.isImmune(defender.id, now))
             return@transaction FightAnswer.Refused(403, "${defender.username} is protected until ${dateOf(defender.immuneUntil)}")
         if (runningFightOn(defender.id) != null) return@transaction FightAnswer.Refused(409, "Already under attack: join that fight")
@@ -86,6 +88,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         val inFight = info.players.count { it.role != "Defender" && !it.left } + pending.size
         if (inFight >= maxPlayers) return@transaction FightAnswer.Refused(409, "The fight is full")
         val me = store.player(account.id) ?: return@transaction FightAnswer.Refused(400, "Choose a country first")
+        clearProblem(me)?.let { return@transaction it }
         val defender = store.player(info.defenderId)!!
         // a master helps their vassal from afar
         val fromAfar = request.role == "Helper" && vassals.isMasterOf(me.id, defender.id)
@@ -139,12 +142,17 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (info.players.any { it.id == request.vassalId } || pending.any { it.playerId == request.vassalId })
             return FightAnswer.Refused(409, "Already in this fight")
         if (info.players.count { it.role != "Defender" && !it.left } + pending.size >= maxPlayers) return FightAnswer.Refused(409, "The fight is full")
+        store.player(request.vassalId)?.let { vassal -> clearProblem(vassal)?.let { return it } }
         unitProblem(request.vassalId, send.unitIds)?.let { return it }
         addPendingJoin(request.fightId, request.vassalId, "Attacker", send.side, send.unitIds)
         vassals.setSupportState(request.fightId, request.vassalId, "Sent")
         if (store.settings().immuneEndsOnAttack) store.endImmunity(request.vassalId)
         return FightAnswer.Done(info(request.fightId)!!)
     }
+
+    /** A player whose home land still has barbarians stays out of world fights */
+    private fun clearProblem(player: Player): FightAnswer.Refused? =
+        if (player.clearing) FightAnswer.Refused(403, "Clear your land of barbarians first") else null
 
     private fun addPendingJoin(fightId: Long, accountId: Long, role: String, side: Int, unitIds: List<Int>) {
         connection.prepareStatement("INSERT INTO pending_joins (fight_id, account_id, role, side, unit_ids) VALUES (?, ?, ?, ?, ?)").use {
@@ -354,6 +362,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (written is FightAnswer.Done) {
             if (upload.tribute > 0) store.addDelivery(master!!, 0, upload.tributeResult!!)
             if (upload.era >= 0) store.setEra(account.id, upload.era)
+            if (upload.campsLeft >= 0 && upload.barbarianUnits >= 0) store.setBarbarians(account.id, upload.campsLeft, upload.barbarianUnits)
         }
         written
     }

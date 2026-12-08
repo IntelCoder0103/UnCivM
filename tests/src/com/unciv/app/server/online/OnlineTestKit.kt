@@ -18,10 +18,10 @@ import java.io.File
 
 /** The online routes as the real server installs them, on [db] and [world] */
 fun ApplicationTestBuilder.onlineServer(db: File, world: File = testWorld(), adminKey: String? = null,
-                                       clock: () -> Long = System::currentTimeMillis) {
+                                       clock: () -> Long = System::currentTimeMillis, clearBarbariansFirst: Boolean = false) {
     application {
         install(ContentNegotiation) { json() }
-        routing { onlineRoutes(OnlineStore(db), OnlineWorld(world), adminKey, clock) }
+        routing { onlineRoutes(OnlineStore(db, clearBarbariansFirst), OnlineWorld(world), adminKey, clock) }
     }
 }
 

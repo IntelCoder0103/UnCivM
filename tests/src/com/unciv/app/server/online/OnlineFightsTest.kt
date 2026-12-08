@@ -121,6 +121,8 @@ class OnlineFightsTest {
 
     @Test
     fun immuneLandCannotBeAttacked() = testApplication {
+        // the timed protection is off by default (protection is clearing the land's barbarians); the admin can add it
+        OnlineStore(db, clearBarbariansFirst = false).saveSettings(WorldSettings(immuneHours = 168))
         onlineServer(db, world, clock = clock)
         val ana = player("Ana")
         val bob = player("Bob")

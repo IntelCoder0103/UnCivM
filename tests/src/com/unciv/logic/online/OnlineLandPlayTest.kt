@@ -74,6 +74,28 @@ class OnlineLandPlayTest {
     }
 
     @Test
+    fun aHomeUploadTellsItsBarbarians() = testApplication {
+        val (ana, _) = anaAndBob()
+        val land = ok(ana.land.open())
+        val count = OnlineBarbarians.count(land.game)
+        assertTrue(count.camps > 0)
+        assertEquals(LandAnswer.Stored, ana.land.upload(land, land.game))
+        val me = ok(ana.client.me())
+        assertEquals(count.camps, me.campsLeft)
+        assertEquals(count.units, me.barbarianUnits)
+    }
+
+    @Test
+    fun aNewLandTellsItsBarbarians() = testApplication {
+        onlineServer(db, testWorld(), "key", clock)
+        val client = OnlineClient("http://localhost", "", client)
+        client.token = ok(client.register("Ana", "secret1")).token
+        val me = ok(client.chooseCountry("Rome"))
+        ok(OnlineLands.ensureMyLand(client, me))
+        assertTrue(ok(client.me()).campsLeft > 0)
+    }
+
+    @Test
     fun nextTurnIsStored() = testApplication {
         val (ana, _) = anaAndBob()
         val land = ok(ana.land.open())

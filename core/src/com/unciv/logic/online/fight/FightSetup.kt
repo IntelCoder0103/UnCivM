@@ -1,5 +1,6 @@
 package com.unciv.logic.online.fight
 
+import com.unciv.logic.online.OnlineBarbarians
 import com.unciv.Constants
 import com.unciv.logic.GameInfo
 import com.unciv.logic.civilization.Civilization
@@ -39,6 +40,8 @@ object FightSetup {
         val defender = game.getCivilization(defenderId)
         // a ruin would pay out in the copy and still stand in the real land
         for (tile in game.tileMap.values.filter { it.tileImprovement?.isAncientRuinsEquivalent() == true }) tile.removeImprovement()
+        // a defender's land is clear of barbarians; an older save may not be, and barbarians do not fight in fights
+        OnlineBarbarians.removeAll(game)
         return FightState().also {
             it.defenderId = defenderId
             it.settings = settings

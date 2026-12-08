@@ -7,6 +7,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.map.MapParameters
+import com.unciv.logic.online.OnlineBarbarians
 import com.unciv.logic.map.MapSize
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameParameters
@@ -16,7 +17,7 @@ import com.unciv.models.ruleset.unique.UniqueType
 
 /**
  * A new online player's land: the engine's Small map with Vanilla rules, one human civ whose ID is the player's
- * account ID (so two players may share a nation), one city, 2 Warriors and 1 Archer.
+ * account ID (so two players may share a nation), one city, 2 Warriors and 1 Archer, and barbarian camps placed once.
  */
 object StarterLand {
     private val startingUnits = listOf("Warrior", "Warrior", "Archer")
@@ -25,6 +26,7 @@ object StarterLand {
         val (game, civ) = startGame(nationName, playerId, seed)
         foundCity(civ)
         for (name in startingUnits) civ.units.placeUnitNearTile(civ.cities.first().location, name)
+        OnlineBarbarians.placeStartingCamps(game, civ.cities.first().getCenterTile())
         // a round trip rebuilds every transient field from the saved IDs
         return UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = true))
     }
@@ -34,7 +36,8 @@ object StarterLand {
         val parameters = GameParameters().apply {
             baseRuleset = BaseRuleset.Civ_V_Vanilla.fullName
             numberOfCityStates = 0
-            noBarbarians = true
+            // barbarians as offline, but only the camps placed with the land (OnlineBarbarians)
+            barbarianCampsAtStartOnly = true
             players.clear()
             players.add(Player(nationName, PlayerType.Human))
         }

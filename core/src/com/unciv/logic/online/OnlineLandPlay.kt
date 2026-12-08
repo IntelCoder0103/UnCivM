@@ -51,7 +51,7 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
      */
     fun saveOf(game: GameInfo): LandSave {
         val era = runCatching { TechTransfer.eraIndex(game.getCurrentPlayerCivilization(), game.techGate) }.getOrDefault(-1)
-        return LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game), takenTribute, era)
+        return LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game), takenTribute, era, OnlineBarbarians.count(game))
     }
 }
 
@@ -60,7 +60,9 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
  * [tributeTaken] is all the gold taken out of the land's turns for my master since it was opened (the upload pays
  * what no stored save paid yet); [era] my gate era's index
  */
-class LandSave(val order: Int, val settled: List<Long>, val text: String, val tributeTaken: Int = 0, val era: Int = -1)
+class LandSave(val order: Int, val settled: List<Long>, val text: String, val tributeTaken: Int = 0, val era: Int = -1,
+               /** Barbarians left in the land: a home land's upload tells them (none left opens world fights) */
+               val barbarians: BarbarianCount? = null)
 
 /** How an upload of a land went */
 sealed class LandAnswer {
@@ -146,7 +148,7 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, v
         land.newestSent = save.order
         val tribute = (save.tributeTaken - land.paidTribute).coerceAtLeast(0)
         val result = if (isMine) client.putLand(save.text, land.version, save.settled, tribute,
-            if (tribute > 0) OnlineLands.writeResult(PlayerFightResult(goldGained = tribute)) else null, save.era)
+            if (tribute > 0) OnlineLands.writeResult(PlayerFightResult(goldGained = tribute)) else null, save.era, save.barbarians)
             else client.putHeldLand(landId, save.text, land.version, save.settled)
         when (result) {
             is OnlineResult.Ok -> {
