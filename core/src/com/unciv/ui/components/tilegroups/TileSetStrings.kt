@@ -59,6 +59,11 @@ class TileSetStrings(
     val hexagonList by lazy { listOf(hexagon) } // since it's orFallback, needs to be lazy
     val crosshatchHexagon by lazy { orFallback { tileSetLocation + "CrosshatchHexagon" } }
     val unexploredTile by lazy { orFallback { tileSetLocation + "UnexploredTile" } }
+    /** [unexploredTile] and its variants `UnexploredTile2`, `UnexploredTile3`... (e.g. differently shaped fog clouds) */
+    val unexploredTiles: List<String> by lazy {
+        listOf(unexploredTile) + generateSequence(2) { it + 1 }.map { unexploredTile + it }
+            .takeWhile { ImageGetter.imageExists(it) }
+    }
     val crosshair by lazy { orFallback { getString(tileSetLocation, "Crosshair") } }
     val highlight by lazy { orFallback { getString(tileSetLocation, "Highlight") } }
     val roadsMap = RoadStatus.entries

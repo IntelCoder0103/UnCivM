@@ -20,6 +20,9 @@ class TileSetConfig {
     /** Size N (even) of the landscape light pattern: N x N images `LandscapeLight/<column>-<row>` of soft sunlit and
      *  shaded patches that cross tile borders, multiplied over the terrain. 0 = none. See [com.unciv.ui.components.tilegroups.layers.LandscapeLight]. */
     var landscapeLight = 0
+    /** Width of the unexplored-tile images against the hex's. Above 1 their soft rims overlap each other and reach over
+     *  the explored tiles at the boundary, like fog. A tileset may give several: `UnexploredTile`, `UnexploredTile2`... */
+    var unexploredScale = 1f
 
     fun clone(): TileSetConfig {
         val toReturn = TileSetConfig()
@@ -32,6 +35,7 @@ class TileSetConfig {
         toReturn.ruleVariants.putAll(ruleVariants.map { Pair(it.key, it.value.clone()) })
         toReturn.variantColoring = variantColoring
         toReturn.landscapeLight = landscapeLight
+        toReturn.unexploredScale = unexploredScale
         return toReturn
     }
 
@@ -43,6 +47,7 @@ class TileSetConfig {
         tileScale = other.tileScale
         variantColoring = other.variantColoring
         landscapeLight = other.landscapeLight
+        unexploredScale = other.unexploredScale
         for ((tileString, scale) in other.tileScales) {
             tileScales[tileString] = scale
         }

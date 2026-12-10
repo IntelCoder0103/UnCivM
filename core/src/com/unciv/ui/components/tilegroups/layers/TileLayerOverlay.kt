@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.unciv.view.CivView
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.unciv.models.tilesets.TileSetCache
 import com.unciv.ui.images.ImageGetter
 
 class TileLayerOverlay(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
@@ -20,7 +21,32 @@ class TileLayerOverlay(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     private fun getFog() = ImageGetter.getImage(strings.crosshatchHexagon).setHexagonSize().apply {
         color = Color.WHITE.cpy().apply { a = 0.2f }
     }
-    private fun getUnexplored() = ImageGetter.getImage(strings.unexploredTile).setHexagonSize()
+    /** One of the tileset's unexplored images, [TileSetConfig.unexploredScale] times the hex's width, centred on the
+     *  hex and turned, so fog clouds overlap without repeating. Owner 2026-12-09: "make boundaries blurry/smooth? like
+     *  fog? it's too straight" */
+    private fun getUnexplored(): Image {
+        val position = tileGroup.tileView.position()
+        val (index, rotation) = unexploredVariant(strings.unexploredTiles.size, position.x.toInt(), position.y.toInt())
+        val image = ImageGetter.getImage(strings.unexploredTiles[index])
+        val width = tileGroup.hexagonImageWidth * TileSetCache.getCurrent().config.unexploredScale
+        image.setSize(width, image.height * width / image.width)
+        image.setOrigin(image.width / 2f, image.height / 2f)
+        image.x = tileX + tileGroup.hexagonImagePosition.first + tileGroup.hexagonImageOriginX - image.width / 2f
+        image.y = tileY + tileGroup.hexagonImagePosition.second + tileGroup.hexagonImageOriginY - image.height / 2f
+        image.rotation = rotation
+        return image
+    }
+
+    companion object {
+        /** (image index, rotation) of tile ([x], [y])'s unexplored image among [count]: the rotation's sixth comes from
+         *  (2x - y) mod 3, which differs between any two neighbours, so neighbours never look the same */
+        fun unexploredVariant(count: Int, x: Int, y: Int): Pair<Int, Float> {
+            val hash = (x * 73856093) xor (y * 19349663)
+            val index = Math.floorMod(hash, count.coerceAtLeast(1))
+            val sixth = 2 * Math.floorMod(2 * x - y, 3) + Math.floorMod(hash ushr 7, 2)
+            return index to sixth * 60f
+        }
+    }
 
     fun showCrosshair(alpha: Float = 1f) {
         if (crosshair == null) {

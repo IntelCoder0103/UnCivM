@@ -223,5 +223,6 @@
             "MountainGround",
             "Uluru"
         ]
-    }
+    },
+    "unexploredScale": 1.8
 }
