@@ -46,6 +46,11 @@ class SkinConfig(initialCapacity: Int) {
          *  its own. Only for the panels that check it (see [SkinStrings.hasFramedArt]); a skin must opt in, so mod
          *  skins that already ship an image for such a slot keep their layout */
         val frame: Boolean? = null
+        /** Image (in this skin's folder) tiled across the middle of a button, between its frame's ends, in place of
+         *  the frame's stretched middle - see [com.unciv.ui.components.BandedButtonDrawable] */
+        val band: String? = null
+        /** Tile the [band] at its own width and cut the last tile off, instead of fitting whole tiles: for wide bands */
+        val bandCrop: Boolean? = null
     }
 
     fun clone() = SkinConfig(skinVariants.size).also { it.updateConfig(this) }

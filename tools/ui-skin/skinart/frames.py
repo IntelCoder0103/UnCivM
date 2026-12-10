@@ -30,6 +30,8 @@ class Material:
     scale: float = 1.0        # piece pixels -> art pixels
     like: str | None = None   # first resized to this material's piece, so a widget's pieces line up
     tone: float = 1.0         # brightness factor, so the labels on it reach 4.5:1 contrast
+    rim: float = 1.0          # the caps (frame) drawn this much wider, the middle narrower; the piece keeps its size
+    outline: bool = True      # False: a painted piece's dark outline cut away, its bevel is the edge
 
 
 _BUTTON_CAPS = (20, 16, 20, 20)   # the design button: chamfered corners, bevel band, bottom lip
@@ -42,6 +44,9 @@ _TOPBAR_RIVET_ROWS = (40, 78)
 _TOPBAR_RIVET_COLS = ((16, 45), (15, 42))  # (from, to) columns counted from the piece's left end, then its right end
 _TOPBAR_SEAM = 4                   # rows of sand each half keeps to stretch
 _CHECK_SCALE = 62 / 109       # 109 px piece -> 62 art px -> 31 px on screen, as Minimal's check box
+
+CAST_METALS = ("whitesilver", "bronze", "gold", "silver", "steel", "emerald", "crimson", "brightsilver", "chromesilver")
+CAST_STATES = ("normal", "hover", "pressed", "disabled")  # each painted; other states come from code as before
 
 MATERIALS: dict[str, Material] = {
     "window": Material("sandmetal/window.png", (48, 48, 48, 48), "flat"),
@@ -60,6 +65,14 @@ MATERIALS: dict[str, Material] = {
     # Owner: "border of buttons is not same as design" - every kind wears the design sheet's button frame
     "bronze": Material("sandmetal/button.png", _BUTTON_CAPS),
     **{kind: Material(None, _BUTTON_CAPS) for kind in _KIND_TONES},
+    # the buttons in the relief icons' cast metal, every state painted by Codex (owner 2026-12-09: "redesign buttons
+    # again with similar way - various metals", "all art work, use codex"): ~/Documents/unciv-ui-design/cast-buttons/
+    # metals.py; 322 x 123 -> 262 x 100 art px; caps: chamfer, outline, bevel. "cast_<metal>@<state>" per state
+    # brightsilver is the main menu's: owner 2026-12-10 "border is too thin when it rendered on main screen"
+    **{f"cast_{metal}{at}": Material(f"buttons/cast/{metal}_{state}.png", (20, 13, 20, 14), "none", 100 / 123,
+                                     rim=1.8 if metal == "brightsilver" else 1.0,
+                                     outline=metal != "brightsilver")   # owner: "but why see black outline?"
+       for metal in CAST_METALS for state in CAST_STATES for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
     "slider_track": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_fill": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_knob": Material(None, (18, 21, 18, 21), "none"),
@@ -81,12 +94,14 @@ LIST_EDGE = (170, 126, 74)       # its thin bronze edge, 4 art px = 2 px on scre
 def frame_margins(kind: str) -> tuple:
     """(left, top, right, bottom) art pixels that never stretch: the nine-patch's corners and edges"""
     m = MATERIALS[kind]
-    return tuple(round(c * m.scale) for c in m.caps)
+    return tuple(round(round(c * m.rim) * m.scale) for c in m.caps)
 
 
 def compose(kind: str, size: tuple | None = None, state: str = "normal") -> Image.Image:
     """The frame of material `kind` in `state`, its stretchable middle resampled so the image is `size` (w, h)
     art pixels; None keeps the piece's own size"""
+    if kind.startswith("cast_") and "@" not in kind and state in CAST_STATES:  # Codex painted this state itself
+        kind, state = f"{kind}@{state}", "normal"
     img = _prepared(kind)
     if size is not None:
         img = fit_middle(img, frame_margins(kind), size)
@@ -109,8 +124,63 @@ def defringe(img: Image.Image) -> Image.Image:
     return Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
 
 
+def solid_outline(img: Image.Image, width: int = 3) -> Image.Image:
+    """A Codex-painted piece cut from magenta with an even dark outline: the outer `width` pixels of its shape take the
+    outline's own dark ink, fully opaque, and the soft fringe outside fades in that ink. Codex lights the art from the
+    upper left, so its left and top outline is thin, and keying out the magenta left it half see-through and pink"""
+    a = np.asarray(img.convert("RGBA"), float).copy()
+    alpha = np.clip(a[..., 3] * 2, 0, 255)
+    inside = alpha >= 128
+    ring = inside & ~ndimage.binary_erosion(inside, iterations=width)
+    lum = a[..., :3].mean(2)
+    dark = ring & (lum < 60) & (a[..., 3] >= 250)
+    ink = np.median(a[..., :3][dark], axis=0) if dark.sum() >= 20 else np.array([8.0, 6.0, 6.0])
+    ink = np.full(3, ink.mean())   # neutral: the painted edge carries some of the keyed-out magenta
+    a[..., :3][ring | ~inside] = ink
+    a[..., 3] = np.where(inside, 255, alpha)
+    return Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+
+
+def without_outline(img: Image.Image, most: int = 6) -> Image.Image:
+    """`img` with its dark outline cut away: layer after layer of its shape's edge, while the layer is dark, becomes
+    see-through (at most `most` layers), so the painted bevel inside is the edge; then fitted back to the full size"""
+    a = np.asarray(img.convert("RGBA"), float).copy()
+    lum = a[..., :3].mean(2)
+    for _ in range(most):
+        inside = a[..., 3] >= 128
+        layer = inside & ~ndimage.binary_erosion(inside)
+        if not layer.any() or np.median(lum[layer]) >= 60:
+            break
+        a[..., 3][layer & (lum < 70)] = 0
+        a[..., 3][~inside] = 0
+    out = Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+    box = out.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
+    return out.crop(box).resize(img.size, Image.LANCZOS) if box else out
+
+
+def wider_rim(img: Image.Image, caps: tuple, factor: float) -> Image.Image:
+    """`img` with its caps (left, top, right, bottom) resampled `factor` times wider and its middle narrower, same
+    size: a nine-slice fit of the painted frame, nothing repainted"""
+    w, h = img.size
+    l, t, r, b = caps
+    nl, nt, nr, nb = (round(c * factor) for c in caps)
+    cols = ((0, l, nl), (l, w - r, w - nl - nr), (w - r, w, nr))
+    rows = ((0, t, nt), (t, h - b, h - nt - nb), (h - b, h, nb))
+    out = Image.new("RGBA", (w, h))
+    y = 0
+    for y0, y1, nh in rows:
+        x = 0
+        for x0, x1, nw in cols:
+            out.paste(img.crop((x0, y0, x1, y1)).resize((nw, nh), Image.LANCZOS), (x, y))
+            x += nw
+        y += nh
+    return out
+
+
 def _load(file: str, tone: float = 1.0) -> Image.Image:
     img = defringe(Image.open(MATERIALS_DIR / file))
+    if file.startswith("buttons/cast/"):   # Codex's cast metals: their outline evened out, the art inside as painted
+        img = solid_outline(img)
     return img if tone == 1.0 else _with_rgb(img, np.asarray(img, float)[..., :3] * tone)
 
 
@@ -295,6 +365,10 @@ def _prepared(kind: str) -> Image.Image:
         img = _special(kind)
     else:
         img = _load(m.file, m.tone)
+        if not m.outline:
+            img = without_outline(img)
+        if m.rim != 1.0:
+            img = wider_rim(img, m.caps, m.rim)
         if m.like is not None:
             img = img.resize(_load(MATERIALS[m.like].file).size, Image.LANCZOS)
     img = _scaled(img, m.scale)

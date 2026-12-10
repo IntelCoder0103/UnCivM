@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
+import com.unciv.models.skins.SkinConfig.SkinElement
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -45,6 +46,9 @@ object ButtonIcons {
      *  gold apart at 12 px), else [icon] itself */
     fun todaysIcon(icon: Image): Image =
         todaysName(icon, ImageGetter::imageExists)?.let { ImageGetter.getImage(it).apply { setSize(icon.width, icon.height) } } ?: icon
+
+    /** The colour for a plain symbol (no disc) on buttons of skin element [element], if its skin gives one */
+    fun plainColour(element: SkinElement?): Color? = element?.iconColor
 
     /** [icon] as a button shows it: a redrawn icon becomes a [ButtonIcon], any other is kept */
     fun forButton(icon: Actor?): Actor? {

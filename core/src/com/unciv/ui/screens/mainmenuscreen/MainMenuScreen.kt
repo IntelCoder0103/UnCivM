@@ -108,8 +108,14 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
             skinStrings.roundedEdgeRectangleShape,
             skinStrings.skinConfig.baseColor
         )
-        table.add(ButtonIcons.forButton(ImageGetter.getImage(icon))).size(50f).padRight(20f)
-        table.add(text.toLabel(fontSize = 30, alignment = Align.left)).expand().left().minWidth(200f)
+        // Owner 2026-12-09: a skin that gives these buttons an icon colour gets the plain symbol in it, no disc
+        val plainColour = ButtonIcons.plainColour(skinStrings.skinConfig.skinVariants["MainMenuScreen/MenuButton"])
+        val iconActor = if (plainColour == null) ButtonIcons.forButton(ImageGetter.getImage(icon))
+            else ImageGetter.getImage(ButtonIcons.flatName(icon, ImageGetter::imageExists)).apply { color = plainColour }
+        table.add(iconActor).size(if (plainColour == null) 50f else 40f).padRight(20f)
+        // The skin's label colour for these buttons (dark on a light skin button), else white as before
+        val labelColour = skinStrings.getUIFontColor("MainMenuScreen/MenuButton") ?: Color.WHITE
+        table.add(text.toLabel(fontColor = labelColour, fontSize = 30, alignment = Align.left)).expand().left().minWidth(200f)
             .padTopDescent()
 
         table.touchable = Touchable.enabled

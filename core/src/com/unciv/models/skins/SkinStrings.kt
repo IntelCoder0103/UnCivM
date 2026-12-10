@@ -3,6 +3,7 @@ package com.unciv.models.skins
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable
 import com.unciv.UncivGame
+import com.unciv.ui.components.BandedButtonDrawable
 import com.unciv.ui.components.PaperPaneDrawable
 import com.unciv.ui.images.ImageGetter
 
@@ -71,8 +72,9 @@ class SkinStrings(skin: String = UncivGame.Current.settings.skin) {
         
         if (location != null) {
             val scale = ninePatchScaleFor(path)
-            return PaperPaneDrawable.decorate(ImageGetter.getNinePatch(location, tint, scale), skinVariant,
-                { ImageGetter.getDrawableOrNull(skinLocation + it)?.region }, scale)
+            val image = { name: String -> ImageGetter.getDrawableOrNull(skinLocation + name)?.region }
+            val frame = BandedButtonDrawable.decorate(ImageGetter.getNinePatch(location, tint, scale), skinVariant, image, scale)
+            return PaperPaneDrawable.decorate(frame, skinVariant, image, scale)
         }
 
         val fallbackLocationForDefault = fallbackSkinLocation + default
@@ -113,7 +115,9 @@ class SkinStrings(skin: String = UncivGame.Current.settings.skin) {
         val location = listOfNotNull(skinVariant?.image?.let { skinLocation + it }, skinLocation + path)
             .firstOrNull { ImageGetter.ninePatchImageExists(it) } ?: return null
         val tint = skinVariant?.tint?.let { if (skinVariant.alpha == null) it else it.cpy().apply { a = skinVariant.alpha } }
-        return ImageGetter.getNinePatch(location, tint, ninePatchScaleFor(path))
+        val scale = ninePatchScaleFor(path)
+        return BandedButtonDrawable.decorate(ImageGetter.getNinePatch(location, tint, scale), skinVariant,
+            { ImageGetter.getDrawableOrNull(skinLocation + it)?.region }, scale)
     }
 
     /** Location of this skin's own plain image (not a nine-patch) for [path], e.g. `General/CloseButton`; null if none */

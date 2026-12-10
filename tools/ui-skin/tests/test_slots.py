@@ -4,8 +4,10 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 import cli
+from skinart import surface
 from skinart.build import build, config
 from skinart.frames import frame_margins
 from skinart.ninepatch import read_ninepatch
@@ -56,7 +58,8 @@ class SlotsTest(unittest.TestCase):
 
     def test_every_slot_built(self):
         from skinart.slots import PLAIN_IMAGES
-        self.assertEqual(len(SLOTS) + len(PLAIN_IMAGES), len(self.files))
+        bands = sum(1 for recipe in SLOTS.values() if recipe.surface)
+        self.assertEqual(len(SLOTS) + len(PLAIN_IMAGES) + bands, len(self.files))
         for slot in SLOTS:
             self.assertTrue((self.out / f"{slot}.9.png").exists(), slot)
 
@@ -66,8 +69,9 @@ class SlotsTest(unittest.TestCase):
 
     def test_stretch_is_the_frame(self):
         for slot, recipe in SLOTS.items():
-            _, stretch, _ = read_ninepatch(self.out / f"{slot}.9.png")
-            self.assertEqual(frame_margins(recipe.kind), stretch, slot)
+            img, stretch, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            want = surface.stretch(recipe.kind, img.height) if recipe.surface else frame_margins(recipe.kind)
+            self.assertEqual(want, stretch, slot)
 
     def test_text_clears_the_frame(self):
         """Owner: "add paddings to buttons/tabs ... originally it was pure solid but now it is image with borders, so
@@ -81,7 +85,70 @@ class SlotsTest(unittest.TestCase):
             _, stretch, pad = read_ninepatch(self.out / f"{slot}.9.png")
             for side in range(4):
                 self.assertGreaterEqual(pad[side], 2 * minimal[side], (slot, side))
-                self.assertGreaterEqual(pad[side], stretch[side] + 4, (slot, side))
+                # a surfaced button's ends are wider than its metal border: the text clears the border itself
+                border = frame_margins(SLOTS[slot].kind) if SLOTS[slot].surface else stretch
+                self.assertGreaterEqual(pad[side], border[side] + 4, (slot, side))
+
+    def test_framed_panels_keep_their_opt_in(self):
+        """Panels whose art is the whole panel opt in with "frame" (SkinStrings.hasFramedArt); a rebuild keeps it"""
+        variants = config()["skinVariants"]
+        for slot in ("WorldScreen/UnitTable", "WorldScreen/BattleTable", "CityScreen/CityConstructionTable/Header",
+                     "CityScreen/CityConstructionTable/ConstructionsQueueTable",
+                     "CityScreen/CityConstructionTable/AvailableConstructionsTable"):
+            self.assertTrue(variants[slot].get("frame"), slot)
+        self.assertNotIn("frame", variants["General/Button"])
+
+    def test_surfaced_buttons_tile_their_band(self):
+        """Owner's brushed buttons: each one's middle is a band the game tiles (config key "band"), as tall as its
+        frame, with the frame's middle see-through so the band shows there"""
+        variants = config()["skinVariants"]
+        surfaced = [slot for slot, recipe in SLOTS.items() if recipe.surface]
+        for slot in ENGINE_STATE_SLOTS[:24] + ["General/SmallButton", "MainMenuScreen/MenuButton"]:
+            self.assertIn(slot, surfaced)
+        for slot in surfaced:
+            frame, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            band = Image.open(self.out / f"{slot}Band.png")
+            self.assertEqual((surface.tile(SLOTS[slot].kind), frame.height), band.size, slot)
+            self.assertEqual(slot + "Band", variants[slot]["band"], slot)
+            # the bars' wide wood is tiled at its own width and cut off; buttons fit whole tiles
+            self.assertEqual(SLOTS[slot].kind in surface.BAR_KINDS, variants[slot].get("bandCrop", False), slot)
+            cap = surface.cap(SLOTS[slot].kind)
+            self.assertEqual(0, np.asarray(frame)[:, cap:cap + 2, 3].max(), slot)
+
+    def test_main_menu_buttons_are_cast_silver(self):
+        """Owner 2026-12-09: "can we design for buttons here separately? (... use dark plain icon, rather than current
+        brown metalic icon)", then the relief icons' material, "same shape": its own cast-silver kind, dark text, and
+        an icon colour (MainMenuScreen then shows the plain symbol in it, no disc), both reading on the face"""
+        recipe = SLOTS["MainMenuScreen/MenuButton"]
+        self.assertEqual("cast_brightsilver", recipe.kind)   # owner 2026-12-10: "more brigher and shiner", picked bright polished
+        entry = config()["skinVariants"]["MainMenuScreen/MenuButton"]
+        band = Image.open(self.out / "MainMenuScreen/MenuButtonBand.png")
+        for key in ("foregroundColor", "iconColor"):
+            colour = _rgb(entry[key])
+            self.assertLess(max(colour), 80, key)
+            self.assertGreaterEqual(_contrast(surface.face_colour(band, tuple(colour)), colour), 4.5, key)
+
+    def test_buttons_are_codex_cast_metal(self):
+        """Owner: "redesign buttons again with similar way - various metals (similar to icon material)", "all art work,
+        use codex": every button slot uses a Codex-painted cast metal, in its own state"""
+        metals = {"General/Button": "bronze", "General/SmallButton": "bronze", "General/ButtonPositive": "emerald",
+                  "General/ButtonNegative": "crimson", "General/ButtonGold": "gold", "General/ButtonSilver": "silver",
+                  "General/ButtonSteel": "steel"}
+        for prefix, metal in metals.items():
+            for name in ("", "Hover", "Pressed", "Disabled"):
+                self.assertEqual("cast_" + metal, SLOTS[prefix + name].kind, prefix + name)
+
+    def test_surfaced_labels_read(self):
+        """Mobile clarity: a brushed button's label reads 4.5:1 on most of its surface (surface.face_colour). Normal
+        states, as test_button_text_colours: some hover and pressed faces read under 4.5 the same way without the
+        surface (the surface costs about 0.1)"""
+        variants = config()["skinVariants"]
+        for slot, recipe in SLOTS.items():
+            if not recipe.surface or recipe.state != "normal" or recipe.text is None:  # bars: test_top_bar_...
+                continue
+            text = _rgb(variants[slot]["foregroundColor"])
+            colour = surface.face_colour(Image.open(self.out / f"{slot}Band.png"), tuple(text))
+            self.assertGreaterEqual(_contrast(colour, text), 4.5, slot)
 
     def test_min_size_matches_minimal(self):
         """A nine-patch's minimum size is its whole image; keep Minimal's so widgets don't shrink or grow"""
@@ -130,6 +197,8 @@ class SlotsTest(unittest.TestCase):
         self.assertEqual(INK, SLOTS["CivilopediaScreen/EntryButtonSelected"].text)
         for slot in ("CivilopediaScreen/EntryButton", "CivilopediaScreen/EntryButtonSelected"):
             img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            if SLOTS[slot].surface:  # the frame's middle is see-through: test_surfaced_labels_read
+                continue
             face = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
             self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
             self.assertLessEqual(img.height * 0.5, 60, slot)  # the rows are 75 px tall
@@ -147,8 +216,11 @@ class SlotsTest(unittest.TestCase):
         paper = _rgb(config()["paperColor"])
         for slot in ("StatsTable", "ResourceTable", "StatsTableOnly"):
             self.assertIn("inkColor", v[f"WorldScreen/TopBar/{slot}"])
-            img, _, _ = read_ninepatch(self.out / f"WorldScreen/TopBar/{slot}.9.png")
-            centre = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
+            band = Image.open(self.out / f"WorldScreen/TopBar/{slot}Band.png")  # the frame's middle is see-through
+            grain = surface.face_colour(band, (0, 0, 0))  # the darker side of the brushed sand: the ink reads on it
+            self.assertGreaterEqual(_contrast(grain, _rgb(v[f"WorldScreen/TopBar/{slot}"]["inkColor"])), 4.5, slot)
+            b = np.asarray(band, float)
+            centre = b[: b.shape[0] // 2, :, :3].reshape(-1, 3).mean(0)  # the sand's own tone (top half: no metal)
             self.assertGreaterEqual(_contrast(centre, [0, 0, 0]) + 0.5, _contrast(paper, [0, 0, 0]), slot)
         # The bar's height comes from its padding, not from the art: the whole piece would make it 57 px tall (and
         # 559 px wide, wider than a phone held upright)
@@ -215,7 +287,7 @@ class SlotsTest(unittest.TestCase):
         padding top and bottom, instead of Minimal's blue tinted shape"""
         for state in ("", "Hover", "Pressed", "Disabled"):
             small, big = SLOTS["General/SmallButton" + state], SLOTS["General/Button" + state]
-            self.assertEqual("bronze", small.kind)
+            self.assertEqual(big.kind, small.kind)  # the same metal (now cast bronze)
             self.assertEqual(big.state, small.state)
             self.assertEqual(big.text, small.text)
             self.assertLessEqual(small.pad[1] + small.pad[3], big.pad[1] + big.pad[3] - 20)
@@ -225,7 +297,8 @@ class SlotsTest(unittest.TestCase):
         buttons and separators, are bronze instead of Minimal's blue; light text reads on each"""
         colours = config()["skinColors"]
         self.assertEqual({"color", "pressed", "highlight", "disabled", "selection", "promotion-default",
-                          "promotion-selected", "promotion-path", "promotion-prerequisite", "promotion-pickable"},
+                          "promotion-selected", "promotion-path", "promotion-prerequisite", "promotion-pickable",
+                          "icon-disc", "icon-symbol"},
                          set(colours))
         rgbs = {name: tuple(round(c[k] * 255) for k in "rgb") for name, c in colours.items()}
         promotion = [rgbs[n] for n in colours if n.startswith("promotion-")]
@@ -236,7 +309,9 @@ class SlotsTest(unittest.TestCase):
                 self.assertGreater(rgb[1], rgb[0], name)
             else:
                 self.assertGreaterEqual(rgb[0], rgb[2], name)  # warm, not blue
-            if name != "highlight":  # hover only
+            if name == "icon-symbol":  # the light symbol itself, on the disc
+                self.assertGreaterEqual(_contrast(rgb, rgbs["icon-disc"]), 4.5, name)
+            elif name != "highlight":  # hover only
                 self.assertGreaterEqual(_contrast(LIGHT, rgb), 4.5, name)
 
     def test_city_screen_panels_rows_and_headers(self):
@@ -444,6 +519,8 @@ class SlotsTest(unittest.TestCase):
         for slot in ("General/Button", "General/ButtonGold", "General/ButtonSilver", "General/ButtonSteel",
                      "General/ButtonPositive", "General/ButtonNegative", "General/Tab", "General/TabSelected"):
             img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+            if SLOTS[slot].surface:  # the frame's middle is see-through: test_surfaced_labels_read
+                continue
             face = np.asarray(img.convert("RGB"), float)[img.height // 2, img.width // 2]
             self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
 

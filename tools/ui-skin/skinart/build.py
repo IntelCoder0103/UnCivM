@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from . import surface
 from .frames import compose, frame_margins
 from .ninepatch import write_ninepatch
 from .slots import COLOUR_SLOTS, NINE_PATCH_SCALE, PAPER_IMAGE, PLAIN_IMAGES, SKIN_KEYS, SLOTS, _art_size
@@ -13,10 +14,20 @@ def slot_image(slot: str):
 
 
 def build(out_dir: Path) -> list[Path]:
-    """Writes every slot's image to out_dir/<slot>.9.png and returns the paths"""
+    """Writes every slot's image to out_dir/<slot>.9.png (and a surfaced button's band to <slot>Band.png) and
+    returns the paths"""
     written = []
     for slot, recipe in SLOTS.items():
         path = out_dir / f"{slot}.9.png"
+        if recipe.surface:
+            height = _art_size(recipe.min_size, recipe.scale)[1]
+            frame, band = surface.split(surface.piece(recipe.kind, recipe.state, height), surface.cap(recipe.kind),
+                                        surface.tile(recipe.kind))
+            write_ninepatch(frame, surface.stretch(recipe.kind, height), recipe.pad, path)
+            band_path = out_dir / f"{slot}Band.png"
+            band.save(band_path)
+            written += [path, band_path]
+            continue
         write_ninepatch(slot_image(slot), frame_margins(recipe.kind), recipe.pad, path)
         written.append(path)
     for name, make in PLAIN_IMAGES.items():
@@ -52,6 +63,8 @@ def config() -> dict:
             entry["scale"] = recipe.scale
         if recipe.text is not None:
             entry["foregroundColor"] = _colour(recipe.text)
+        if recipe.icon is not None:
+            entry["iconColor"] = _colour(recipe.icon)
         if recipe.ink is not None:
             entry["inkColor"] = _colour(recipe.ink)
         if recipe.paper:
@@ -59,6 +72,12 @@ def config() -> dict:
             entry["vignette"] = PAPER_IMAGE + "Vignette"
         if recipe.ornament:
             entry["ornament"] = PAPER_IMAGE
+        if recipe.surface:
+            entry["band"] = slot + "Band"
+            if recipe.kind in surface.BAR_KINDS:  # the wide wood: tiled at its own width, the last tile cut off
+                entry["bandCrop"] = True
+        if recipe.frame:
+            entry["frame"] = True
         if entry:
             variants[slot] = entry
     for slot, keys in COLOUR_SLOTS.items():

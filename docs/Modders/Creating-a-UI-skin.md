@@ -308,6 +308,9 @@ A color defined with normalized RGBA values. Default value: null
 
 The color this UI element should use for its icons. Overrides the `foregroundColor` for icons if specified.
 
+On `MainMenuScreen/MenuButton` it also changes the icons: each button shows its plain symbol in this colour instead
+of the symbol on a disc.
+
 ### ninePatchScale
 
 A float value. Default value: null (1)
@@ -336,7 +339,7 @@ This skin's own shared colours. They replace the colours of the same name in the
 `highlight`, `pressed`, `disabled`, `selection`), which code uses for small buttons, sliders and separators. Two more
 are read directly: `icon-disc` and `icon-symbol`, the disc and symbol of [icons on buttons](#icons-on-buttons).
 
-### SkinElement: scale, inkColor, paper, vignette and ornament
+### SkinElement: scale, inkColor, paper, vignette, ornament, frame and band
 
 A skinVariant can also have:
 - `scale`: the nine-patch scale for this element only (see ninePatchScale).
@@ -353,3 +356,13 @@ A skinVariant can also have:
   padding or inner layer of its own. It applies to `WorldScreen/BattleTable`, `WorldScreen/UnitTable` and the city
   screen's `ConstructionsQueueTable`, `AvailableConstructionsTable` and `Header`. Without it, an image for those
   panels gets the same border and padding as before.
+- `band`: an image in this skin's folder, tiled across the middle of a button between its nine-patch's left and
+  right ends, instead of the nine-patch's stretched middle. Use it for textured buttons whose grain and
+  outline must not smear when a button is wide: make the nine-patch's middle see-through, give the band the
+  nine-patch's height (it is split into the same top, middle and bottom rows), and make it repeat without a jump,
+  with the ends continuing it. Whole tiles fill the middle, each a little wider or narrower than the image. It works
+  on the button slots (`General/Button`, its kinds and states, `General/SmallButton...`) and other elements drawn
+  with their own nine-patch, such as `MainMenuScreen/MenuButton`.
+- `bandCrop`: `true` to tile the `band` at its own width and cut the last tile off where the middle ends, instead
+  of fitting whole tiles. Use it for wide bands (a long grain, such as wood on the top bar) that would look squeezed
+  or stretched otherwise. The band then only needs to repeat without a jump, the ends needn't continue it.

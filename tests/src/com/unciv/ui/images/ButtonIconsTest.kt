@@ -3,6 +3,8 @@ package com.unciv.ui.images
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
+import com.unciv.json.json
+import com.unciv.models.skins.SkinConfig.SkinElement
 import com.unciv.testing.GdxTestRunner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -50,5 +52,15 @@ class ButtonIconsTest {
         assertEquals("FlatIcons/StatIcons/Food", ButtonIcons.todaysName(redrawn) { true })
         assertNull(ButtonIcons.todaysName(redrawn) { false })  // no saved copy: keep the new icon
         assertNull(ButtonIcons.todaysName(Image(plain)) { true })  // a mod's own icon stays
+    }
+
+    /** Owner 2026-12-09, main menu: "use dark plain icon, rather than current brown metalic icon" - a skin that gives
+     *  the menu buttons an icon colour gets the plain symbol in it; without one, the disc as before */
+    @Test
+    fun plainSymbolOnlyWhereTheSkinGivesAnIconColour() {
+        val withColour = json().fromJson(SkinElement::class.java, "{iconColor: {r: 0.1, g: 0.2, b: 0.3, a: 1}}")
+        assertEquals(0.2f, ButtonIcons.plainColour(withColour)!!.g, 0.001f)
+        assertNull(ButtonIcons.plainColour(json().fromJson(SkinElement::class.java, "{foregroundColor: {r: 1, g: 1, b: 1, a: 1}}")))
+        assertNull(ButtonIcons.plainColour(null))
     }
 }
