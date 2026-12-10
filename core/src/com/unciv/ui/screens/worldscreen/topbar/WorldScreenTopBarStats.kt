@@ -6,8 +6,6 @@ import com.unciv.Constants
 import com.unciv.logic.civilization.Civilization
 import com.unciv.models.stats.Stats
 import com.unciv.models.translations.tr
-import com.unciv.ui.components.MayaCalendar
-import com.unciv.ui.components.YearTextUtil
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.components.extensions.setFontColor
 import com.unciv.ui.components.extensions.toLabel
@@ -21,7 +19,6 @@ import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewScreen
 import com.unciv.ui.screens.pickerscreens.PolicyPickerScreen
 import com.unciv.ui.screens.pickerscreens.TechPickerScreen
-import com.unciv.ui.screens.victoryscreen.VictoryScreen
 import com.unciv.utils.Concurrency
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -39,9 +36,6 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
     private val faithLabel = "0".toLabel(colorFromRGB(168, 196, 241)) // #a8c4f1
     private val faithPerTurnLabel = "+0"
         .toLabel(colorFromRGB(168, 196, 241), 14)
-
-    // Turn and year, at the end of this row so the top bar stays one row until there are resources to show
-    private val turnsLabel = "Turns: 0/400".toLabel()
 
     private val happinessContainer = Group()
 
@@ -128,18 +122,6 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
             addPerTurnLabel(faithPerTurnLabel)
         }
 
-        turnsLabel.onClick {
-            val land = worldScreen.land
-            if (land != null) {
-                land.openCalendar()
-            } else if (worldScreen.selectedCiv.isLongCountDisplay()) {
-                val gameInfo = worldScreen.selectedCiv.gameInfo
-                MayaCalendar.openPopup(worldScreen, worldScreen.selectedCiv, gameInfo.getYear())
-            } else {
-                worldScreen.game.pushScreen { VictoryScreen(worldScreen) }
-            }
-        }
-        add(turnsLabel)
 
 
     }
@@ -171,11 +153,6 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
 
         faithLabel.setText(civInfo.religionManager.storedFaith.tr())
         faithPerTurnLabel.setText(rateLabel(nextTurnStats.faith))
-
-        // in my online land the year is my calendar's
-        val year = worldScreen.land?.calendar?.year ?: civInfo.gameInfo.getYear()
-        val yearText = YearTextUtil.toYearText(year, civInfo.isLongCountDisplay())
-        turnsLabel.setText(Fonts.turn + "\u2004" + civInfo.gameInfo.turns.tr() + "\u2004|\u2004" + yearText) // U+2004: Three-Per-Em Space
 
         scaleToWidth(worldScreen.stage.width)
     }

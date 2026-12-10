@@ -62,6 +62,7 @@ import com.unciv.ui.screens.worldscreen.status.NextTurnButton
 import com.unciv.ui.screens.worldscreen.status.NextTurnProgress
 import com.unciv.ui.screens.worldscreen.status.SmallUnitButton
 import com.unciv.ui.screens.worldscreen.status.StatusButtons
+import com.unciv.ui.screens.worldscreen.topbar.TurnDateTable
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBar
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBar.OverviewAndSupplyTable
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBar.SelectedCivilizationTable
@@ -185,6 +186,8 @@ class WorldScreen(
     private val zoomController = ZoomButtonPair(mapHolder)
     internal val minimapWrapper = MinimapHolder(mapHolder)
     internal val bottomTileInfoTable = TileInfoTable(this)
+    /** The turn and the year, above the tile info (owner: out of the top bar, which wrapped on phones) */
+    private val turnDateTable = TurnDateTable(this)
     internal val notificationsScroll = NotificationsScroll(this)
     internal val nextTurnButton = NextTurnButton(this)
     internal val statusButtons = StatusButtons(nextTurnButton)
@@ -228,6 +231,7 @@ class WorldScreen(
         stage.addActor(bottomUnitTable)
         stage.addActor(unitActionsTable)
         stage.addActor(bottomTileInfoTable)
+        stage.addActor(turnDateTable)
         stage.addActor(minimapWrapper)
         battleTable.width = stage.width / 3
         battleTable.x = stage.width / 3
@@ -369,6 +373,7 @@ class WorldScreen(
         techPolicyAndDiplomacy.isVisible = uiEnabled
         tutorialTaskTable.isVisible = uiEnabled
         bottomTileInfoTable.isVisible = uiEnabled
+        turnDateTable.isVisible = uiEnabled
         unitActionsTable.isVisible = uiEnabled
         notificationsScroll.isVisible = uiEnabled
         minimapWrapper.isVisible = uiEnabled
@@ -451,6 +456,9 @@ class WorldScreen(
             bottomTileInfoTable.update(getGameViewConsideringForOfWar().civView, mapHolder.selectedTile)
             bottomTileInfoTable.x = stage.width - bottomTileInfoTable.width
             bottomTileInfoTable.y = if (game.settings.showMinimap) minimapWrapper.height + 5f else 0f
+            turnDateTable.update(selectedCiv)
+            turnDateTable.setPosition(stage.width - turnDateTable.width - 5f,
+                bottomTileInfoTable.y + bottomTileInfoTable.height + 5f)
 
             battleTable.update()
         }
@@ -520,7 +528,8 @@ class WorldScreen(
 
         // in a fight the fight bar stands where the status buttons would
         val coveredNotificationsTop = stage.height - (fight?.barBottom() ?: statusButtons.y)
-        val coveredNotificationsBottom = (bottomTileInfoTable.height + bottomTileInfoTable.y)
+        val coveredNotificationsBottom = if (turnDateTable.isVisible) turnDateTable.y + turnDateTable.height
+            else bottomTileInfoTable.height + bottomTileInfoTable.y
 //                (if (game.settings.showMinimap) minimapWrapper.height else 0f)
         notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom)
 

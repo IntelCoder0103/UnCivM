@@ -79,6 +79,9 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     private var baseHeight = 0f
     private val statsBackground: Drawable?
     private val statsOnlyBackground: Drawable?
+    private val resourceBackground: Drawable?
+    /** The stats and the resources on one row, while both fit */
+    private val oneRow = Table()
 
     companion object {
         /** When the "fillers" are used, this is added to the required height, alleviating the "gap" problem a little. */
@@ -87,6 +90,11 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         /** The civ's name sits on the stats row and takes its ink; in a fight that row is hidden and the name sits on
          *  the dark map, so it stays white */
         fun civNameInk(inFight: Boolean, statsInk: Color?): Color? = if (inFight) null else statsInk
+
+        /** Whether the resources sit on the stats row: there are some, and both fit between the civ's name and the
+         *  Overview button (each about [sideWidth]). Owner 2026-12-09: "top bar is wrapped" */
+        fun resourcesInline(targetWidth: Float, statsWidth: Float, resourceWidth: Float, sideWidth: Float): Boolean =
+            resourceWidth > 0f && statsWidth + resourceWidth + 2f * sideWidth <= targetWidth
     }
     //endregion
 
@@ -100,7 +108,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         statsBackground = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/StatsTable", tintColor = backColor)
         // The stats row alone, while there are no resources to show: a skin may frame it as the whole bar
         statsOnlyBackground = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/StatsTableOnly", tintColor = backColor)
-        resourceTable.background = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/ResourceTable", tintColor = backColor)
+        resourceBackground = BaseScreen.skinStrings.getUiBackground("WorldScreen/TopBar/ResourceTable", tintColor = backColor)
         // A skin may make the bar light paper: then its text takes the ink. The civ's name sits on the stats row
         statsTable.setInkFor("WorldScreen/TopBar/StatsTable")
         resourceTable.setInkFor("WorldScreen/TopBar/ResourceTable")
@@ -135,8 +143,12 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     /** Performs the layout tricks mentioned in the class Kdoc */
     private fun updateLayout() {
         val targetWidth = stage.width
-        val statsWidth = statsTable.prefWidth
-        val showResources = resourceTable.hasResources
+        val resourceWidthIfShown = if (resourceTable.hasResources) resourceTable.prefWidth else 0f
+        val inline = resourcesInline(targetWidth, statsTable.prefWidth, resourceWidthIfShown,
+            max(selectedCivTable.minWidth, overviewButton.minWidth))
+        // on one row the resources count as part of the stats row
+        val statsWidth = statsTable.prefWidth + if (inline) resourceWidthIfShown else 0f
+        val showResources = resourceTable.hasResources && !inline
         val resourceWidth = if (showResources) resourceTable.prefWidth else 0f
         val overviewWidth = overviewButton.minWidth
         val overviewHeight = overviewButton.minHeight
@@ -150,8 +162,19 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         clear()
         // Without the explicit cell width, a 'stats' line wider than the stage can force the Table to
         // misbehave and place the filler actors out of bounds, even if Table.width is correct.
-        statsTable.background = if (showResources) statsBackground else statsOnlyBackground
-        add(statsTable).colspan(3).growX().width(targetWidth).row()
+        oneRow.clearChildren()
+        if (inline) {
+            statsTable.background = null
+            resourceTable.background = null
+            oneRow.background = statsOnlyBackground
+            oneRow.add(statsTable)
+            oneRow.add(resourceTable).padLeft(20f)
+            add(oneRow).colspan(3).growX().width(targetWidth).row()
+        } else {
+            statsTable.background = if (showResources) statsBackground else statsOnlyBackground
+            resourceTable.background = resourceBackground
+            add(statsTable).colspan(3).growX().width(targetWidth).row()
+        }
         // Probability of a too-wide resources line is low in Vanilla, but mods may have lots more...
         if (showResources) add(resourceTable).colspan(3).growX().width(targetWidth).row()
         layout()  // force rowHeight calculation - validate is not enough - Table quirks
