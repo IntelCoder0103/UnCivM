@@ -483,7 +483,10 @@ class OnlineWorldScreen : BaseScreen() {
             // my line about my land's barbarians needs the counts my land last told
             Concurrency.run("MyStatus") {
                 val note = (OnlineEntry.client(online).me() as? OnlineResult.Ok)?.value?.let { BarbarianText.mine(it) }
-                launchOnGLThread { if (shown) PlayerPopup(this@OnlineWorldScreen, player, view, onMyLand = { openMyLand() }, note = note).open() }
+                launchOnGLThread {
+                    if (shown) PlayerPopup(this@OnlineWorldScreen, player, view, onMyLand = { openMyLand() }, note = note,
+                        onChangeCountry = { game.pushScreen { ChooseCountryScreen(changingFrom = player.nation) } }).open()
+                }
             }
             return
         }
@@ -511,7 +514,8 @@ class OnlineWorldScreen : BaseScreen() {
 
     private class PlayerPopup(screen: BaseScreen, player: Player, view: OnlineWorldView,
                               actions: List<FightAction> = emptyList(), onAction: (FightAction) -> Unit = {},
-                              onMyLand: (() -> Unit)? = null, note: String? = null) : Popup(screen) {
+                              onMyLand: (() -> Unit)? = null, note: String? = null,
+                              onChangeCountry: (() -> Unit)? = null) : Popup(screen) {
         init {
             val nation = RulesetCache.getVanillaRuleset().nations[player.nation]
             if (nation != null) add(ImageGetter.getNationPortrait(nation, 60f)).padBottom(8f).row()
@@ -535,6 +539,8 @@ class OnlineWorldScreen : BaseScreen() {
             if (note != null) add(note.toLabel(fontSize = 16).apply { wrap = true; setAlignment(com.badlogic.gdx.utils.Align.center) }).width(360f).padTop(6f).row()
             if (onMyLand != null)
                 add("Open my land".toTextButton().apply { onActivation { close(); onMyLand() } }).growX().padTop(6f).row()
+            if (onChangeCountry != null)
+                add("Change country".toTextButton().apply { onActivation { close(); onChangeCountry() } }).growX().padTop(6f).row()
             for (action in actions) {
                 val text = when (action) {
                     FightAction.Attack -> "Attack"

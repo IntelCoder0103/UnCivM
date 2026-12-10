@@ -66,6 +66,16 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
                 CountryPick.WorldFull -> call.respond(HttpStatusCode.ServiceUnavailable, Problem("The world is full"))
             }
         }
+        post("/country/change") {
+            val account = call.account(store)
+                ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+            val nation = call.receiveSmall(CountryChoice.serializer())?.nation ?: return@post
+            if (nation !in world.nations) return@post call.respond(HttpStatusCode.BadRequest, Problem("Unknown country"))
+            when (val answer = clocks.changeCountry(account, nation)) {
+                is FightAnswer.Done -> call.respond(me(store, account))
+                is FightAnswer.Refused -> call.respond(HttpStatusCode.fromValue(answer.status), Problem(answer.message))
+            }
+        }
         get("/lands/{id}") {
             val id = call.parameters["id"]?.toLongOrNull()
                 ?: return@get call.respond(HttpStatusCode.BadRequest, Problem("Unknown player"))

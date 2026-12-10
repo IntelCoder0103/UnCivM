@@ -19,16 +19,24 @@ import com.unciv.ui.screens.pickerscreens.PickerScreen
 import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 
-/** Pick the nation to play in the online world. The server places the player; the choice is permanent. */
-class ChooseCountryScreen : PickerScreen() {
+/**
+ * Pick the nation to play in the online world. The server places the player. With [changingFrom] (my nation now), the
+ * player pays gems for another one instead: the server takes them and the land becomes that nation when next opened.
+ */
+class ChooseCountryScreen(private val changingFrom: String? = null) : PickerScreen() {
     private val online = game.settings.online
+    /** The gems a change costs, as the server last said (null: not known) */
+    private var price: Int? = null
+    private val priceLabel = "".toLabel(Color.LIGHT_GRAY, 18)
     private val grid = Table().apply { defaults().pad(6f) }
     private val cards = HashMap<String, Table>()
     private var chosen: Nation? = null
 
     init {
         setDefaultCloseAction()
-        topTable.add("Choose your country".toLabel(fontSize = 30)).padTop(16f).padBottom(8f).row()
+        val title = if (changingFrom == null) "Choose your country" else "Change your country"
+        topTable.add(title.toLabel(fontSize = 30)).padTop(16f).padBottom(8f).row()
+        if (changingFrom != null) topTable.add(priceLabel).padBottom(8f).row()
         topTable.add(grid).row()
         rightSideButton.setText("Choose a country".tr())
         rightSideButton.disable()
@@ -38,8 +46,18 @@ class ChooseCountryScreen : PickerScreen() {
 
     private fun loadNations() {
         Concurrency.run("OnlineNations") {
-            val result = OnlineEntry.client(online).nations()
+            val client = OnlineEntry.client(online)
+            val result = client.nations()
+            // what a change costs and what I have, for the line under the title
+            val settings = if (changingFrom == null) null else client.settings()
+            val calendar = if (changingFrom == null) null else client.myCalendar()
             launchOnGLThread {
+                if (settings is OnlineResult.Ok) {
+                    price = settings.value.countryChangeGems
+                    val gems = (calendar as? OnlineResult.Ok)?.value?.gems
+                    priceLabel.setText(if (gems == null) "Changing costs [${price}] gems".tr()
+                        else "Changing costs [${price}] gems. You have [$gems].".tr())
+                }
                 if (game.screen !== this@ChooseCountryScreen) return@launchOnGLThread
                 when (result) {
                     is OnlineResult.Ok -> showNations(result.value)
@@ -77,8 +95,14 @@ class ChooseCountryScreen : PickerScreen() {
         return Table().apply {
             pad(3f)
             add(inner).width(210f).minHeight(70f)
-            touchable = Touchable.enabled
-            onClick { select(nation) }
+            if (nation.name == changingFrom) {
+                // my nation now: shown, not chosen
+                color.a = 0.35f
+                touchable = Touchable.disabled
+            } else {
+                touchable = Touchable.enabled
+                onClick { select(nation) }
+            }
         }
     }
 
@@ -87,12 +111,17 @@ class ChooseCountryScreen : PickerScreen() {
         for ((name, card) in cards)
             card.background = if (name == nation.name) BaseScreen.skinStrings.getUiBackground("OnlineScreen/NationCardChosen", tintColor = Color.GOLD) else null
         descriptionLabel.setText("${nation.getLeaderDisplayName().tr()}\n${nation.uniqueName.tr()}")
-        rightSideButton.setText("Choose [${nation.name}]".tr())
+        rightSideButton.setText((if (changingFrom == null) "Choose [${nation.name}]" else "Change to [${nation.name}]").tr())
         rightSideButton.enable() // pick() only enables it on a world turn
     }
 
     private fun confirm(nation: Nation) {
-        ConfirmPopup(this, "This choice is permanent. Choose [${nation.name}]?", "Choose", isConfirmPositive = true) {
+        val question = when {
+            changingFrom == null -> "Choose [${nation.name}]? You can change it later for gems."
+            price == null -> "Change to [${nation.name}]?"
+            else -> "Change to [${nation.name}] for [$price] gems?"
+        }
+        ConfirmPopup(this, question, if (changingFrom == null) "Choose" else "Change", isConfirmPositive = true) {
             send(nation)
         }.open()
     }
@@ -100,14 +129,19 @@ class ChooseCountryScreen : PickerScreen() {
     private fun send(nation: Nation) {
         rightSideButton.isDisabled = true
         Concurrency.run("OnlineChooseCountry") {
-            val result = OnlineEntry.client(online).chooseCountry(nation.name)
+            val client = OnlineEntry.client(online)
+            val result = if (changingFrom == null) client.chooseCountry(nation.name) else client.changeCountry(nation.name)
             launchOnGLThread {
                 if (game.screen !== this@ChooseCountryScreen) return@launchOnGLThread // the server has the choice; Online shows it next time
                 rightSideButton.isDisabled = false
                 when (result) {
-                    is OnlineResult.Ok -> game.replaceCurrentScreen { OnlineEntry.worldScreen() }
+                    is OnlineResult.Ok -> if (changingFrom == null) game.replaceCurrentScreen { OnlineEntry.worldScreen() } else {
+                        // back to a fresh world map: its loading converts and uploads my land
+                        game.popScreen()
+                        game.replaceCurrentScreen { OnlineEntry.worldScreen() }
+                    }
                     is OnlineResult.Refused ->
-                        if (result.status == 409) game.replaceCurrentScreen { OnlineEntry.worldScreen() } // chosen already, elsewhere
+                        if (result.status == 409 && changingFrom == null) game.replaceCurrentScreen { OnlineEntry.worldScreen() } // chosen already, elsewhere
                         else message(result.message)
                     is OnlineResult.NoConnection -> NoConnectionPopup(this@ChooseCountryScreen) { send(nation) }.open(force = true)
                 }

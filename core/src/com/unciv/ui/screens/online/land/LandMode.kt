@@ -58,7 +58,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** The computer controllers of my taken lands play after my own land's Next turn, one run at a time */
     private val controllersRunning = java.util.concurrent.atomic.AtomicBoolean(false)
     /** My home land still had barbarians when opened or at the last turn: its clearing is told once */
-    @Volatile private var hadBarbarians = isHome && !OnlineBarbarians.count(land.game).clear
+    @Volatile private var hadBarbarians = isHome && OnlineBarbarians.report(land.game)?.clear != true
     /** The tribute I pay my master, in percent, as of the last look */
     @Volatile private var myTribute = 0
 
@@ -92,7 +92,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
         if (ended) return false
         if (answer == LandAnswer.Stored && isHome) runControllers()
-        if (hadBarbarians && OnlineBarbarians.count(game).clear) {
+        if (hadBarbarians && OnlineBarbarians.report(game)?.clear == true) {
             hadBarbarians = false
             Concurrency.runOnGLThread { screen?.let { ToastPopup(BarbarianText.cleared, it, 5000) } }
         }

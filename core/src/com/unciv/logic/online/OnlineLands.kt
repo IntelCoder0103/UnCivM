@@ -22,8 +22,27 @@ object OnlineLands {
         if (land.away.isNotEmpty()) FightSetup.removeSentUnits(game, playerId, land.away)
         if (withDeliveries) for (delivery in land.deliveries)
             FightResultApplier.deliver(game.getCivilization(playerId), readResult(delivery.result))
+        if (needsNation(game, land)) {
+            // after the deliveries, so units that come home are converted too; opened again for fresh transients
+            NationChange.convert(game, game.getCivilization(playerId), land.nation!!)
+            return UncivFiles.gameInfoFromString(save(game))
+        }
+        // units home from a fight fought under an earlier nation take this one's version
+        if (withDeliveries && land.deliveries.isNotEmpty() && NationChange.fit(game, game.getCivilization(playerId)))
+            return UncivFiles.gameInfoFromString(save(game))
         return game
     }
+
+    /** [land]'s save is of another nation than the server holds for it: the player changed country */
+    private fun needsNation(game: GameInfo, land: Land): Boolean {
+        val nation = land.nation ?: return false
+        val civ = game.civilizations.firstOrNull { it.civID == land.playerId.toString() } ?: return false
+        return civ.civName != nation && nation in game.ruleset.nations
+    }
+
+    /** [land]'s save is of another nation than the server holds: opening it converts it, so it wants uploading */
+    fun changedNation(land: Land): Boolean =
+        land.nation != null && runCatching { needsNation(UncivFiles.gameInfoFromString(land.save), land) }.getOrDefault(false)
 
     /** The deliveries [open] added to [land]: an upload of it settles them */
     fun settled(land: Land): List<Long> = land.deliveries.map { it.id }
@@ -43,7 +62,7 @@ object OnlineLands {
         if (stored !is OnlineResult.Refused || stored.status != 404) return stored
         val nation = me.nation ?: return OnlineResult.Refused(409, "Choose a country first")
         val starter = StarterLand.create(nation, me.id.toString(), seed = me.id)
-        val uploaded = client.putLand(save(starter), basedOn = 0, barbarians = OnlineBarbarians.count(starter))
+        val uploaded = client.putLand(save(starter), basedOn = 0, barbarians = OnlineBarbarians.report(starter))
         // another of my devices made it first: use that one
         return if (uploaded is OnlineResult.Refused && uploaded.status == 409) client.land(me.id) else uploaded
     }
@@ -55,9 +74,9 @@ object OnlineLands {
     suspend fun settle(client: OnlineClient, myId: Long): OnlineResult<Land> {
         repeat(2) {
             val land = client.land(myId)
-            if (land !is OnlineResult.Ok || land.value.deliveries.isEmpty()) return land
+            if (land !is OnlineResult.Ok || land.value.deliveries.isEmpty() && !changedNation(land.value)) return land
             val game = open(land.value)
-            val uploaded = client.putLand(save(game), land.value.version, settled(land.value), barbarians = OnlineBarbarians.count(game))
+            val uploaded = client.putLand(save(game), land.value.version, settled(land.value), barbarians = OnlineBarbarians.report(game))
             if (uploaded is OnlineResult.Refused && uploaded.status == underAttack) return land
             if (uploaded !is OnlineResult.Refused || uploaded.status != 409) return uploaded
         }

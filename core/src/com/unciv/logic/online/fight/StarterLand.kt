@@ -17,16 +17,21 @@ import com.unciv.models.ruleset.unique.UniqueType
 
 /**
  * A new online player's land: the engine's Small map with Vanilla rules, one human civ whose ID is the player's
- * account ID (so two players may share a nation), one city, 2 Warriors and 1 Archer, and barbarian camps placed once.
+ * account ID (so two players may share a nation), a Settler (the player founds their capital), 2 Warriors and 1 Archer,
+ * and barbarian camps placed once around the Settler's start.
  */
 object StarterLand {
     private val startingUnits = listOf("Warrior", "Warrior", "Archer")
 
     fun create(nationName: String, playerId: String, seed: Long): GameInfo {
         val (game, civ) = startGame(nationName, playerId, seed)
-        foundCity(civ)
-        for (name in startingUnits) civ.units.placeUnitNearTile(civ.cities.first().location, name)
-        OnlineBarbarians.placeStartingCamps(game, civ.cities.first().getCenterTile())
+        val settler = civ.units.getCivUnits().first { it.hasUnique(UniqueType.FoundCity) }
+        val start = settler.getTile()
+        // the engine's other starting units go: every land starts with the same army
+        for (unit in civ.units.getCivUnits().toList()) if (unit !== settler) unit.destroy()
+        for (name in startingUnits) civ.units.placeUnitNearTile(start.position, name)
+        OnlineBarbarians.placeStartingCamps(game, start)
+        civ.popupAlerts.clear()
         // a round trip rebuilds every transient field from the saved IDs
         return UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = true))
     }
@@ -55,13 +60,15 @@ object StarterLand {
     /** The admin's reset: a fresh land, the same as [create] */
     fun reset(nationName: String, playerId: String, seed: Long): GameInfo = create(nationName, playerId, seed)
 
-    private fun foundCity(civ: Civilization) {
+    /** [playerId]'s Settler founds the capital where it stands, as the player would on their first turn (tests' lands) */
+    fun foundCapital(game: GameInfo, playerId: String) {
+        val civ = game.getCivilization(playerId)
         val settler = civ.units.getCivUnits().first { it.hasUnique(UniqueType.FoundCity) }
         val tile = settler.getTile()
+        settler.destroy()
         civ.addCity(tile.position)
         if (tile.ruleset.tileImprovements.containsKey(Constants.cityCenter))
             tile.setImprovement(Constants.cityCenter)
-        for (unit in civ.units.getCivUnits().toList()) unit.destroy()
     }
 
     /** [GameStarter] makes the civ ID the nation's name; every place that stores it gets [newId] instead. Runs before
@@ -72,7 +79,10 @@ object StarterLand {
         for (tile in explored) tile.setExplored(civ, false)
         civ.civID = newId
         for (tile in explored) tile.setExplored(civ, true)
-        for (unit in civ.units.getCivUnits()) unit.owner = newId
+        for (unit in civ.units.getCivUnits()) {
+            unit.owner = newId
+            if (unit.originalOwner == oldId) unit.originalOwner = newId
+        }
         if (game.currentPlayer == oldId) game.currentPlayer = newId
         // no city-states and no barbarians: no other civ has met this one, so no diplomacy holds the old ID
         check(game.civilizations.none { it != civ && it.isAlive() && oldId in it.diplomacy })

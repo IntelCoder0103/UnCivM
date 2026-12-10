@@ -972,6 +972,12 @@ class Civilization : IsPartOfGameInfoSerialization {
                 ?: throw MissingNationException("Nation $civName is not found!", gameInfo.ruleset.mods))
     }
 
+    /** The civ becomes [nation] for good (online: the player paid to change country). Its things are the caller's. */
+    fun changeNation(nation: Nation) {
+        civName = nation.name
+        setNation(nation)
+    }
+
     fun setNation(nation: Nation) {
         this.nation = nation
         isMajorCiv = nation.isMajorCiv

@@ -76,6 +76,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
     <label>Most units a vassal sends as support <input id="supportArmies" type="number"></label>
     <label>Time to send support (minutes) <input id="supportMinutes" type="number"></label>
     <label>A given tech costs (gems) <input id="techGemCost" type="number"></label>
+    <label>Changing country costs (gems) <input id="countryChangeGems" type="number"></label>
     <label>Vassals behind their master get free time items <input id="freeItems" type="checkbox"></label>
   </div>
   <p><button id="save">Save settings</button></p>
@@ -97,7 +98,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
 
 <script>
 var settings = null;
-var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost"];
+var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost", "countryChangeGems"];
 function el(id) { return document.getElementById(id); }
 function status(text, good) { var s = el("status"); s.textContent = text; s.className = good ? "good" : "bad"; }
 function yearText(y) { return y < 0 ? (-y) + " BC" : y + " AD"; }

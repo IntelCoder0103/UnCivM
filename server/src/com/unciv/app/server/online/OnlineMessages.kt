@@ -55,6 +55,8 @@ import kotlinx.serialization.Serializable
                                        val supportMinutes: Int = 10,
                                        /** The gems a tech given to a vassal or a taken land costs */
                                        val techGemCost: Int = 10,
+                                       /** The gems changing to another country costs */
+                                       val countryChangeGems: Int = 100,
                                        /** Vassals behind their master get free time items */
                                        val freeItems: Boolean = true)
 
@@ -85,7 +87,9 @@ val defaultTechEras: Map<String, String> = buildMap {
 @Serializable data class Land(val playerId: Long, val save: String, val version: Int, val away: List<Int> = emptyList(),
                               val awayIn: List<AwayUnit> = emptyList(),
                               /** What came home from fights and is not in [save] yet */
-                              val deliveries: List<Delivery> = emptyList())
+                              val deliveries: List<Delivery> = emptyList(),
+                              /** The nation the server holds for the land; a save of another nation is converted when opened */
+                              val nation: String? = null)
 
 /** Survivors and gold coming home from fight [fightId]: [result] is the app's own text (a PlayerFightResult) */
 @Serializable data class Delivery(val id: Long, val fightId: Long, val result: String)

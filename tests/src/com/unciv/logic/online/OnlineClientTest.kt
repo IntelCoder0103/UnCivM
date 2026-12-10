@@ -123,6 +123,6 @@ class OnlineClientTest {
         assertEquals(1, first.version)
         assertEquals(1, second.version)
         val land = OnlineLands.open(second)
-        assertEquals(3, land.getCivilization(me.id.toString()).units.getCivUnits().count())
+        assertEquals(4, land.getCivilization(me.id.toString()).units.getCivUnits().count()) // a Settler and 3 fighters
     }
 }

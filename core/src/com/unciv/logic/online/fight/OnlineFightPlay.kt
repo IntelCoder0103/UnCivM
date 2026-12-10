@@ -43,6 +43,9 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
         }
         // a defender's deliveries are still on their way home: not in this fight
         val defenderLand = openLand(defender.id, withDeliveries = false) { return it }
+        // a land with only its Settler has nothing to take yet
+        if (defenderLand.getCivilization(defender.id.toString()).getCapital() == null)
+            return OnlineResult.Refused(409, "[${defender.username}] has not founded a capital yet")
         // my deliveries first: the units I send must have their lasting IDs
         val myLand = when (val settled = OnlineLands.settle(client, me.id)) {
             is OnlineResult.Ok -> OnlineLands.open(settled.value)

@@ -67,8 +67,8 @@ class OnlineStore(dbFile: File, val clearBarbariansFirst: Boolean = true) {
     }
 
     /**
-     * [account] takes [nation] and the hex [pick] gives for the hexes already taken. Once only: the choice is
-     * permanent. Checking and taking happen in one step, so two players never get the same hex.
+     * [account] takes [nation] and the hex [pick] gives for the hexes already taken. Once only (a later change of nation
+     * is paid for: OnlineClockStore.changeCountry). Checking and taking happen in one step, so two players never get the same hex.
      */
     @Synchronized
     fun chooseCountry(account: Account, nation: String, now: Long = System.currentTimeMillis(), pick: (Set<Slot>) -> Slot?): CountryPick {
@@ -166,9 +166,13 @@ class OnlineStore(dbFile: File, val clearBarbariansFirst: Boolean = true) {
 
     /** [accountId]'s land with its units away in fights, or null before the first upload */
     @Synchronized
-    fun land(accountId: Long): Land? = connection.prepareStatement("SELECT save, version FROM lands WHERE account_id = ?").use {
+    fun land(accountId: Long): Land? = connection.prepareStatement("SELECT l.save, l.version, c.nation FROM lands l " +
+        "LEFT JOIN countries c ON c.account_id = l.account_id WHERE l.account_id = ?").use {
         it.setLong(1, accountId)
-        it.executeQuery().use { row -> if (row.next()) Land(accountId, row.getString(1), row.getInt(2), awayUnits(accountId), awayIn(accountId), deliveries(accountId)) else null }
+        it.executeQuery().use { row ->
+            if (row.next()) Land(accountId, row.getString(1), row.getInt(2), awayUnits(accountId), awayIn(accountId),
+                deliveries(accountId), row.getString(3)) else null
+        }
     }
 
     /** Stores [save] as [accountId]'s land if [basedOn] is its stored version (0 for none yet); false if it moved on */

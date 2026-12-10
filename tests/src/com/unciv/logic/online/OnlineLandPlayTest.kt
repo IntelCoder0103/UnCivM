@@ -86,12 +86,17 @@ class OnlineLandPlayTest {
     }
 
     @Test
-    fun aNewLandTellsItsBarbarians() = testApplication {
+    fun aNewLandTellsItsBarbariansOnceItsCapitalStands() = testApplication {
         onlineServer(db, testWorld(), "key", clock)
         val client = OnlineClient("http://localhost", "", client)
         client.token = ok(client.register("Ana", "secret1")).token
         val me = ok(client.chooseCountry("Rome"))
-        ok(OnlineLands.ensureMyLand(client, me))
+        val land = ok(OnlineLands.ensureMyLand(client, me))
+        // only a Settler: nothing told, so the land counts as still clearing
+        assertEquals(-1, ok(client.me()).campsLeft)
+        val game = OnlineLands.open(land)
+        com.unciv.logic.online.fight.StarterLand.foundCapital(game, me.id.toString())
+        ok(client.putLand(OnlineLands.save(game), land.version, barbarians = OnlineBarbarians.report(game)))
         assertTrue(ok(client.me()).campsLeft > 0)
     }
 

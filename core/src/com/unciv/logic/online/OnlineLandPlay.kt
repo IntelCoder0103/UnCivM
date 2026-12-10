@@ -51,7 +51,7 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
      */
     fun saveOf(game: GameInfo): LandSave {
         val era = runCatching { TechTransfer.eraIndex(game.getCurrentPlayerCivilization(), game.techGate) }.getOrDefault(-1)
-        return LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game), takenTribute, era, OnlineBarbarians.count(game))
+        return LandSave(saves.incrementAndGet(), settled.toList(), OnlineLands.save(game), takenTribute, era, OnlineBarbarians.report(game))
     }
 }
 

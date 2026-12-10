@@ -20,17 +20,28 @@ class StarterLandTest {
     @After fun tearDown() = FightTestKit.restore()
 
     @Test
-    fun createGivesOneCityAndThreeUnits() {
+    fun createGivesASettlerAndThreeUnitsButNoCity() {
         val land = StarterLand.create("Rome", "p1", 1L)
         val majors = land.civilizations.filter { it.isMajorCiv }
         assertEquals(1, majors.size)
         val civ = majors.first()
         assertEquals("p1", civ.civID)
         assertEquals("Rome", civ.nation.name)
-        assertEquals(1, civ.cities.size)
+        assertEquals(0, civ.cities.size)
         val units = civ.units.getCivUnits().toList()
-        assertEquals(listOf("Archer", "Warrior", "Warrior"), units.map { it.name }.sorted())
+        assertEquals(listOf("Archer", "Settler", "Warrior", "Warrior"), units.map { it.name }.sorted())
         assertTrue(units.all { it.owner == "p1" })
+        assertTrue(civ.popupAlerts.isEmpty())
+    }
+
+    @Test
+    fun foundCapitalBuildsTheCityWhereTheSettlerStood() {
+        val land = StarterLand.create("Rome", "p1", 1L)
+        val settlerAt = land.getCivilization("p1").units.getCivUnits().first { it.name == "Settler" }.getTile().position
+        StarterLand.foundCapital(land, "p1")
+        val civ = land.getCivilization("p1")
+        assertEquals(settlerAt, civ.getCapital()!!.location)
+        assertEquals(listOf("Archer", "Warrior", "Warrior"), civ.units.getCivUnits().map { it.name }.sorted().toList())
     }
 
     @Test
@@ -39,7 +50,6 @@ class StarterLandTest {
         val loaded = UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(land, forceZip = true))
         val before = land.getCivilization("p1")
         val after = loaded.getCivilization("p1")
-        assertEquals(before.cities.first().name, after.cities.first().name)
         assertEquals(before.units.getCivUnits().map { it.name }.sorted().toList(), after.units.getCivUnits().map { it.name }.sorted().toList())
         assertEquals(before.gold, after.gold)
     }

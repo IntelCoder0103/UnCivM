@@ -25,10 +25,10 @@ class OnlineBarbariansTest {
     private fun camps(game: com.unciv.logic.GameInfo) = game.tileMap.values.filter { it.isBarbarianEncampment() }
 
     @Test
-    fun aStarterLandHasCampsTheCapitalCanWalkTo() {
+    fun aStarterLandHasCampsTheSettlerCanWalkTo() {
         for (seed in 1L..4L) {
             val land = StarterLand.create("Rome", "p1", seed)
-            val capital = land.getCivilization("p1").getCapital()!!.getCenterTile()
+            val capital = land.getCivilization("p1").units.getCivUnits().first { it.name == "Settler" }.getTile()
             val camps = camps(land)
             assertTrue("seed $seed: ${camps.size} camps", camps.isNotEmpty())
             for (camp in camps) {
@@ -88,8 +88,18 @@ class OnlineBarbariansTest {
     }
 
     @Test
+    fun aLandWithoutATownTellsNoCountSoItStaysClearing() {
+        val land = StarterLand.create("Rome", "p1", 1L)
+        for (tile in camps(land)) tile.removeImprovement()
+        assertTrue(OnlineBarbarians.count(land).clear)
+        assertEquals(null, OnlineBarbarians.report(land))
+        StarterLand.foundCapital(land, "p1")
+        assertTrue(OnlineBarbarians.report(land)!!.clear)
+    }
+
+    @Test
     fun aFightCopyHasNoBarbarians() {
-        val land = StarterLand.create("Rome", "d", 1L)
+        val land = FightTestKit.land("d")
         val state = FightSetup.start(land, "d", FightSettings())
         assertTrue(camps(state.game).isEmpty())
         assertTrue(state.game.civilizations.filter { it.isBarbarian }.all { it.units.getCivUnits().none() })

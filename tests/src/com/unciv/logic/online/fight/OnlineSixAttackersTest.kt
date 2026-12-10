@@ -48,8 +48,9 @@ class OnlineSixAttackersTest {
 
         for (bot in bots) {
             val waiting = ok(bot.client.land(bot.id))
-            // the defender's land is written once, at the end; the others moved on once when their units left
-            assertEquals(2, waiting.version)
+            // version 2 is each bot's founded capital; then the defender's land is written once, at the end, and the
+            // others moved on once when their units left
+            assertEquals(3, waiting.version)
             if (bot.id != info.defenderId) {
                 assertEquals("${bot.me.username}: a delivery waits", 1, waiting.deliveries.size)
                 ok(OnlineLands.settle(bot.client, bot.id))

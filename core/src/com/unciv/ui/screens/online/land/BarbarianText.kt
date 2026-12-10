@@ -7,7 +7,8 @@ object BarbarianText {
     /** My own line while my home land still has barbarians, else null */
     fun mine(me: Me): String? = when {
         !me.clearing -> null
-        me.campsLeft < 0 || me.barbarianUnits < 0 -> "Clear your land of barbarians to fight on the world map"
+        // nothing told yet: the land has no town
+        me.campsLeft < 0 || me.barbarianUnits < 0 -> "Found your capital and clear your land of barbarians to fight on the world map"
         else -> "Clear your land of barbarians to fight on the world map: [${me.campsLeft}] camps and [${me.barbarianUnits}] units left"
     }
 

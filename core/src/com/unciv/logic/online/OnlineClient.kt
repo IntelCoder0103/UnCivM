@@ -42,6 +42,10 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun chooseCountry(nation: String) =
         send(Me.serializer()) { post(url("country")) { auth(); body(CountryChoice.serializer(), CountryChoice(nation)) } }
 
+    /** Pays the admin's price in gems for another country; the land is converted when the app next opens it */
+    suspend fun changeCountry(nation: String) =
+        send(Me.serializer()) { post(url("country/change")) { auth(); body(CountryChoice.serializer(), CountryChoice(nation)) } }
+
     suspend fun players() = send(Players.serializer()) { get(url("world/players")) }
 
     suspend fun worldMap(): OnlineResult<String> = send(null) { get(url("world/map")) }

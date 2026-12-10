@@ -31,7 +31,8 @@ object FightTestKit {
     /** A fresh starter land of [nation] for [playerId] */
     fun land(playerId: String, nation: String = "Rome", seed: Long = 1L): GameInfo {
         val saved = lands.getOrPut("$playerId/$nation/$seed") {
-            UncivFiles.gameInfoToString(StarterLand.create(nation, playerId, seed), forceZip = true)
+            // a land played a little: its capital founded
+            UncivFiles.gameInfoToString(StarterLand.create(nation, playerId, seed).also { StarterLand.foundCapital(it, playerId) }, forceZip = true)
         }
         return UncivFiles.gameInfoFromString(saved)
     }

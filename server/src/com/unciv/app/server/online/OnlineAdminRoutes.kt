@@ -101,6 +101,7 @@ internal fun problemWith(settings: WorldSettings): String? {
         settings.supportArmies !in 1..50 -> "Support: 1 to 50 units"
         settings.supportMinutes !in 1..10_000 -> "Time to send support: 1 to 10000 minutes"
         settings.techGemCost !in 0..100_000 -> "A tech's cost: 0 to 100000 gems"
+        settings.countryChangeGems !in 0..100_000 -> "Changing country: 0 to 100000 gems"
         else -> null
     }
 }

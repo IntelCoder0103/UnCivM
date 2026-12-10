@@ -44,6 +44,13 @@ object OnlineBarbarians {
         }
     }
 
+    /**
+     * What an upload tells the server: the [count], or null (nothing told) while the land's player has no town yet. A land
+     * is clear for world fights only once its capital stands, so a player is never attacked or attacking without one.
+     */
+    fun report(game: GameInfo): BarbarianCount? =
+        if (game.civilizations.none { it.isMajorCiv && it.cities.isNotEmpty() }) null else count(game)
+
     fun count(game: GameInfo) = BarbarianCount(game.tileMap.values.count { it.isBarbarianEncampment() },
         game.civilizations.filter { it.isBarbarian }.sumOf { it.units.getCivUnits().count() })
 

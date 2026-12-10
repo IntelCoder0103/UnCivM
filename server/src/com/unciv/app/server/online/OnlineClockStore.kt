@@ -167,6 +167,26 @@ class OnlineClockStore(private val store: OnlineStore) {
         }
     }
 
+    /**
+     * [account] pays the admin's price in gems and their country becomes [nation] (known to the world): both or neither.
+     * Not during a fight. Only their own country row changes: lands they took keep their nation. The app converts the
+     * land when it next opens it ([Land.nation]).
+     */
+    fun changeCountry(account: Account, nation: String): FightAnswer<Unit> = store.transaction {
+        val player = store.player(account.id) ?: return@transaction FightAnswer.Refused(409, "Choose a country first")
+        if (player.nation == nation) return@transaction FightAnswer.Refused(409, "It is your country already")
+        if (inFight(account.id)) return@transaction FightAnswer.Refused(409, "Not during a fight")
+        ensureClock(account.id)
+        val cost = store.settings().countryChangeGems
+        if (!spendGems(account.id, cost)) return@transaction FightAnswer.Refused(409, "You need [$cost] gems")
+        connection.prepareStatement("UPDATE countries SET nation = ? WHERE account_id = ?").use {
+            it.setString(1, nation)
+            it.setLong(2, account.id)
+            it.executeUpdate()
+        }
+        FightAnswer.Done(Unit)
+    }
+
     /** The admin sends [accountId] back to a starter land: the app makes one when the server has none. Not during a fight. */
     fun resetLand(accountId: Long): FightAnswer<Unit> = store.transaction {
         val player = store.player(accountId) ?: return@transaction FightAnswer.Refused(404, "Unknown player")

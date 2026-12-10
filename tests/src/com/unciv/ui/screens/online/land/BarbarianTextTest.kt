@@ -10,7 +10,8 @@ class BarbarianTextTest {
     fun myLandTellsWhatIsLeft() {
         assertEquals("Clear your land of barbarians to fight on the world map: [3] camps and [2] units left",
             BarbarianText.mine(Me("Ana", clearing = true, campsLeft = 3, barbarianUnits = 2)))
-        assertEquals("Clear your land of barbarians to fight on the world map",
+        // nothing told yet: the land has no town
+        assertEquals("Found your capital and clear your land of barbarians to fight on the world map",
             BarbarianText.mine(Me("Ana", clearing = true)))
         assertNull(BarbarianText.mine(Me("Ana", clearing = false, campsLeft = 0, barbarianUnits = 0)))
     }

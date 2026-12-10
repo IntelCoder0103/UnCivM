@@ -94,6 +94,15 @@ class OnlineFightPlayTest {
     }
 
     @Test
+    fun aLandWithoutACapitalCannotBeAttacked() = testApplication {
+        val (ana, bob) = three()
+        // Bob has only his Settler: he has not founded his capital
+        ok(bob.client.putLand(OnlineLands.save(StarterLand.create("Rome", bob.me.id.toString(), bob.me.id)), 1))
+        val result = ana.play.attack(bob.player, ana.player, allUnitIds(ana))
+        assertTrue("$result", result is OnlineResult.Refused && result.message == "[Bob] has not founded a capital yet")
+    }
+
+    @Test
     fun theResultNamesTheCapitalTaker() {
         val result = FightResult(FightOutcome.AttackersWon, "2", capitalTaken = true)
         val text = OnlineFightPlay(OnlineClient("http://localhost"), 1).resultText(result, mapOf("2" to "Bob"))

@@ -6,6 +6,7 @@ import com.unciv.UncivGame
 import com.unciv.logic.files.UncivFiles
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.Me
+import com.unciv.logic.online.OnlineBarbarians
 import com.unciv.logic.online.OnlineClient
 import com.unciv.logic.online.OnlineLands
 import com.unciv.logic.online.OnlineResult
@@ -55,7 +56,13 @@ class OnlineBot(val client: OnlineClient, val me: Me) {
             val login = client.register(name, password).let { if (it is OnlineResult.Ok) it else client.login(name, password) }
             client.token = ok(login).token
             val me = ok(client.me()).let { if (it.nation != null) it else ok(client.chooseCountry(nation)) }
-            ok(OnlineLands.ensureMyLand(client, me))
+            val land = ok(OnlineLands.ensureMyLand(client, me))
+            // a bot founds its capital at once, as a player does on their first turn
+            val game = OnlineLands.open(land)
+            if (game.getCivilization(me.id.toString()).cities.isEmpty()) {
+                StarterLand.foundCapital(game, me.id.toString())
+                ok(client.putLand(OnlineLands.save(game), land.version, barbarians = OnlineBarbarians.report(game)))
+            }
             return OnlineBot(client, ok(client.me()))
         }
 
