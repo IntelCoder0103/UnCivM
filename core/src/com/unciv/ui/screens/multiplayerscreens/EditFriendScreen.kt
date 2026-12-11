@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.multiplayerscreens
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -22,7 +23,7 @@ class EditFriendScreen(selectedFriend: FriendList.Friend) : PickerScreen() {
         val friendNameTextField = UncivTextField("Please input a name for your friend!", selectedFriend.name)
         val pastePlayerIDButton = "Player ID from clipboard".toTextButton()
         val playerIDTextField = UncivTextField("Please input a player ID for your friend!", selectedFriend.playerID)
-        val deleteFriendButton = "Delete".toTextButton()
+        val deleteFriendButton = "Delete".toTextButton(ButtonPurpose.Danger.style())
         val friendlist = FriendList()
 
         topTable.add("Friend name".toLabel()).row()

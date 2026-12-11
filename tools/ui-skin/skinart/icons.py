@@ -36,7 +36,9 @@ ORDER = list(FOLDERS)
 EXCLUDED = {("StatIcons", "Circle"), ("OtherIcons", "Circle"), ("OtherIcons", "Hexagon"),
             ("OtherIcons", "HexagonOutline"), ("OtherIcons", "Triangle"), ("OtherIcons", "Pentagon"),
             ("OtherIcons", "Corner"), ("OtherIcons", "Camera"), ("OtherIcons", "whiteDot"),
-            ("OtherIcons", "Politics-diagram-bg"), ("OtherIcons", "Discord"), ("OtherIcons", "Github")}
+            ("OtherIcons", "Politics-diagram-bg"), ("OtherIcons", "Discord"), ("OtherIcons", "Github"),
+            # painted new in today's look, not redrawn from an original (~/Documents/unciv-ui-design/menu-icons)
+            ("OtherIcons", "Offline")}
 BATCH_SIZE = 16
 
 WHITE_MAX_SATURATION = 0.12  # mean saturation of a white-role icon's opaque pixels

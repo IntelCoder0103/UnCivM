@@ -43,7 +43,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-private enum class PolicyColors(
+enum class PolicyColors(
     val default: Color
 ) {
     // The getUIColor comments are picked up by UiElementDocsWriter, the actual call is not.
@@ -64,6 +64,9 @@ private enum class PolicyColors(
     BranchBGCompleted(colorFromRGB(255,205,0)),           // getUIColor("PolicyScreen/Colors/BranchBGCompleted", colorFromRGB(255,205,0))
     BranchBGNotAdopted(colorFromRGB(5,45,65)),            // getUIColor("PolicyScreen/Colors/BranchBGNotAdopted", colorFromRGB(5,45,65))
     BranchBGAdopted(colorFromRGB(50,45,5)),               // getUIColor("PolicyScreen/Colors/BranchBGAdopted", colorFromRGB(50,45,5))
+
+    BranchAdoptPickable(colorFromRGB(32,46,64)),          // getUIColor("PolicyScreen/Colors/BranchAdoptPickable", colorFromRGB(32,46,64))
+    BranchAdoptNotPickable(colorFromRGB(20,20,20)),       // getUIColor("PolicyScreen/Colors/BranchAdoptNotPickable", colorFromRGB(20,20,20))
 
     BranchHeaderBG(colorFromRGB(47,90,92)),               // getUIColor("PolicyScreen/Colors/BranchHeaderBG", colorFromRGB(47,90,92))
 
@@ -629,8 +632,8 @@ class PolicyPickerScreen(
 
         }
         table.bgColor = when {
-            isPickable -> PolicyColors.ButtonBGPickable
-            else -> PolicyColors.ButtonBGNotPickable
+            isPickable -> PolicyColors.BranchAdoptPickable
+            else -> PolicyColors.BranchAdoptNotPickable
         }.color
         table.borderSize = 3f
 

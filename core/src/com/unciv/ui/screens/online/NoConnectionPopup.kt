@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online
 
+import com.unciv.ui.components.ButtonPurpose
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.basescreen.BaseScreen
 
@@ -10,7 +11,7 @@ import com.unciv.ui.screens.basescreen.BaseScreen
 class NoConnectionPopup(screen: BaseScreen, onBack: () -> Unit = {}, retry: () -> Unit) : Popup(screen) {
     init {
         addGoodSizedLabel("Cannot reach the online server.").colspan(2).row()
-        addButton("Back") {
+        addButton("Back", style = ButtonPurpose.Leave.style()) {
             close()
             onBack()
         }

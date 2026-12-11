@@ -1,5 +1,6 @@
 package com.unciv.ui.components.widgets
 
+import com.unciv.models.skins.SkinConfig
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton
 import com.unciv.ui.components.UncivTooltip
@@ -16,10 +17,11 @@ class IconCircleButton(
     circleColor: Color,
     overColor: Color,
     disabledColor: Color = Color.GRAY,
-    circleImage: String = "OtherIcons/Circle"
+    circleImage: String = "OtherIcons/Circle",
+    iconColor: Color = Color.WHITE
 ) : IconCircleGroup<ImageButton>(
     circleSize,
-    getButton(texturePath, iconSize, overColor, disabledColor),
+    getButton(texturePath, iconSize, overColor, disabledColor, iconColor),
     false,
     circleColor,
     circleImage
@@ -53,6 +55,10 @@ class IconCircleButton(
         /** The skin image that, if the skin has it, is the close button's plate */
         const val closePlate = "General/CloseButton"
 
+        /** The X's colour on the skin's close plate: its `iconColor` (dark on Modern's silver), else white */
+        fun closeIconColor(config: SkinConfig): Color = config.skinVariants[closePlate]?.iconColor ?: Color.WHITE
+
+
         fun getCloseButton(
             size: Float = 50f,
             iconSize: Float = size - 20f,
@@ -63,16 +69,18 @@ class IconCircleButton(
             // A skin's close plate (Modern's octagon) replaces the tinted circle; the X stays the game's
             val plate = BaseScreen.skinStrings.getUiImageLocation(closePlate)
             val closeButton = if (plate == null) IconCircleButton("OtherIcons/Close", iconSize, size, circleColor, overColor)
-                else IconCircleButton("OtherIcons/Close", iconSize, size, Color.WHITE, overColor, circleImage = plate)
+                else IconCircleButton("OtherIcons/Close", iconSize, size, Color.WHITE, overColor, circleImage = plate,
+                    iconColor = closeIconColor(BaseScreen.skinStrings.skinConfig))
             closeButton.onActivation(action)
             closeButton.keyShortcuts.add(KeyCharAndCode.BACK)
             return closeButton
         }
 
-        private fun getButton(texturePath: String, iconSize: Float, overColor: Color, disabledColor: Color): ImageButton {
+        private fun getButton(texturePath: String, iconSize: Float, overColor: Color, disabledColor: Color,
+                              iconColor: Color = Color.WHITE): ImageButton {
             val style = ImageButton.ImageButtonStyle()
             val image = ImageGetter.getDrawable(texturePath)
-            style.imageUp = image
+            style.imageUp = if (iconColor == Color.WHITE) image else image.tint(iconColor)
             style.imageOver = image.tint(overColor)
             style.disabled = image.tint(disabledColor)
             val button = ImageButton(style)

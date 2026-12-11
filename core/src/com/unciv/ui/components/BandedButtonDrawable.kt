@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable
 import com.unciv.models.skins.SkinConfig.SkinElement
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /** A button whose middle is a band of art tiled across it at about its own size, instead of the nine-patch's
  *  stretched middle: rough or textured plates keep their grain and outline at any width.
@@ -41,27 +42,31 @@ class BandedButtonDrawable(
     private val bandColour = Color()
 
     override fun draw(batch: Batch, x: Float, y: Float, width: Float, height: Float) {
-        super.draw(batch, x, y, width, height)
+        // A button much taller than its art draws frame and band larger (owner: "for large buttons, make border thick
+        // relatively"): the frame at 1/k of the size, scaled up k times
+        val k = if (crop) 1f else rimGrowth(height, band.regionHeight * scale)
+        if (k == 1f) super.draw(batch, x, y, width, height)
+        else patch.draw(batch, x, y, 0f, 0f, width / k, height / k, k, k, 0f)
         // One pixel into each end: the ends' inner texels are filtered with the frame's see-through middle, which
         // would show as a faint line; the band continues the ends there anyway
-        val left = patch.leftWidth - joinOverlap
-        val bandWidth = width - left - patch.rightWidth + joinOverlap
-        val artWidth = band.regionWidth * scale
+        val left = patch.leftWidth * k - joinOverlap
+        val bandWidth = width - left - patch.rightWidth * k + joinOverlap
+        val artWidth = band.regionWidth * scale * k
         val (count, tileWidth, last) =
             if (crop) croppedTiles(bandWidth, artWidth).let { (n, cut) -> Triple(n, artWidth, cut) }
             else tiles(bandWidth, artWidth).let { (n, w) -> Triple(n, w, 0f) }
         if (count == 0 && last <= 0f) return
         batchColour.set(batch.color)
         batch.color = bandColour.set(batchColour).mul(patch.color)
-        for (i in 0 until count) drawTile(batch, x + left + i * tileWidth, y, tileWidth, height, 1f)
-        if (last > 0f) drawTile(batch, x + left + count * tileWidth, y, last, height, last / artWidth)
+        for (i in 0 until count) drawTile(batch, x + left + i * tileWidth, y, tileWidth, height, 1f, k)
+        if (last > 0f) drawTile(batch, x + left + count * tileWidth, y, last, height, last / artWidth, k)
         batch.color = batchColour
     }
 
-    /** One tile at [tx], [share] of the band's width across (the rest cut off) */
-    private fun drawTile(batch: Batch, tx: Float, y: Float, tileWidth: Float, height: Float, share: Float) {
-        val top = patch.topHeight
-        val bottom = patch.bottomHeight
+    /** One tile at [tx], [share] of the band's width across (the rest cut off), its rows [k] times the frame's */
+    private fun drawTile(batch: Batch, tx: Float, y: Float, tileWidth: Float, height: Float, share: Float, k: Float) {
+        val top = patch.topHeight * k
+        val bottom = patch.bottomHeight * k
         val middle = height - top - bottom
         if (middle < 0f) {  // lower than its art: the whole band, squeezed
             drawPart(batch, band, tx, y, tileWidth, height, share)
@@ -81,6 +86,14 @@ class BandedButtonDrawable(
 
     companion object {
         private const val joinOverlap = 1f
+
+        /** How many times larger a button [height] tall draws its frame, for art [artHeight] tall: 1 up to a little
+         *  taller than the art, then the square root of the ratio, at most 1.8 */
+        fun rimGrowth(height: Float, artHeight: Float): Float {
+            if (artHeight <= 0f) return 1f
+            val ratio = height / artHeight
+            return if (ratio <= 1.15f) 1f else sqrt(ratio).coerceAtMost(1.8f)
+        }
 
         /** How many tiles of about [tileWidth] fill [width] exactly, and the width each gets */
         fun tiles(width: Float, tileWidth: Float): Pair<Int, Float> {

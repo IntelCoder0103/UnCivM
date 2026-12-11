@@ -40,6 +40,10 @@ class SkinConfig(initialCapacity: Int) {
         val paper: String? = null
         /** Image stretched over the inside of the frame, e.g. aged edges */
         val vignette: String? = null
+        /** Image drawn as the frame instead of its nine-patch, at the same size and border widths: its corners as
+         *  they are, its edges repeated along each side (never stretched), e.g. a torn paper edge. The nine-patch
+         *  still sets padding and minimum size */
+        val edges: String? = null
         /** Prefix of the header/footer images `<prefix>GlyphBand`, `<prefix>Seal` and `<prefix>Corner` */
         val ornament: String? = null
         /** The image is the whole panel, frame and padding included: code adds no border, padding or inner layer of

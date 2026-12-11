@@ -70,7 +70,8 @@ import yairm210.purity.annotations.Pure
 import kotlin.math.ceil
 
 
-class MainMenuScreen: BaseScreen(), RecreateOnResize {
+/** @param startOffline open on the offline items ("Play offline"), e.g. when recreated on resize while they showed */
+class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnResize {
     private val backgroundStack = Stack()
     private val singleColumn = isCrampedPortrait()
 
@@ -80,7 +81,17 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
     private var backgroundMapGenerationJob: Job? = null
     private var backgroundMapExists = false
 
+    /** Holds the buttons; "Play offline" swaps the main menu's for the offline ones over the same background map */
+    private val menuScroll = AutoScrollPane(Table())
+    /** Shown with the offline items: back arrow and title */
+    private var offlineBar: Table? = null
+    private val offlineShown get() = offlineBar != null
+
     companion object {
+        /** Top, left, bottom, right around a menu button's icon and label: a skin's framed plate (its ornaments,
+         *  its height) brings its own (null), other skins today's */
+        fun menuButtonPadding(framed: Boolean): FloatArray? = if (framed) null else floatArrayOf(15f, 30f, 15f, 30f)
+
         const val mapFadeTime = 1.3f
         const val mapFirstFadeTime = 0.3f
         const val mapReplaceDelay = 20f
@@ -100,9 +111,14 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         text: String,
         icon: String,
         binding: KeyboardBinding,
+        large: Boolean = false,
+        keepsBackgroundMap: Boolean = false,
         function: () -> Unit
     ): Table {
-        val table = Table().pad(15f, 30f, 15f, 30f)
+        val scale = if (large) MainMenuLayout.onlineScale else 1f
+        val table = Table()
+        menuButtonPadding(skinStrings.hasFramedArt("MainMenuScreen/MenuButton"))
+            ?.let { (top, left, bottom, right) -> table.pad(top, left, bottom, right) }
         table.background = skinStrings.getUiBackground(
             "MainMenuScreen/MenuButton",
             skinStrings.roundedEdgeRectangleShape,
@@ -112,15 +128,17 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         val plainColour = ButtonIcons.plainColour(skinStrings.skinConfig.skinVariants["MainMenuScreen/MenuButton"])
         val iconActor = if (plainColour == null) ButtonIcons.forButton(ImageGetter.getImage(icon))
             else ImageGetter.getImage(ButtonIcons.flatName(icon, ImageGetter::imageExists)).apply { color = plainColour }
-        table.add(iconActor).size(if (plainColour == null) 50f else 40f).padRight(20f)
+        table.add(iconActor).size((if (plainColour == null) 50f else 40f) * scale).padRight(20f * scale)
         // The skin's label colour for these buttons (dark on a light skin button), else white as before
         val labelColour = skinStrings.getUIFontColor("MainMenuScreen/MenuButton") ?: Color.WHITE
-        table.add(text.toLabel(fontColor = labelColour, fontSize = 30, alignment = Align.left)).expand().left().minWidth(200f)
+        val fontSize = if (large) MainMenuLayout.onlineFontSize else MainMenuLayout.fontSize
+        table.add(text.toLabel(fontColor = labelColour, fontSize = fontSize, alignment = Align.left)).expand().left()
+            .minWidth(200f * scale)
             .padTopDescent()
 
         table.touchable = Touchable.enabled
         table.onActivation(binding = binding) {
-            stopBackgroundMapGeneration()
+            if (!keepsBackgroundMap) stopBackgroundMapGeneration()
             function()
         }
 
@@ -157,69 +175,17 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         if (game.settings.tileSet in TileSetCache)
             startBackgroundMapGeneration()
 
-        val column1 = Table().apply { defaults().pad(10f).fillX() }
-        val column2 = if (singleColumn) column1 else Table().apply { defaults().pad(10f).fillX() }
-
-        if (game.files.autosaves.autosaveExists()) {
-            val resumeTable = getMenuButton("Resume","OtherIcons/Resume", KeyboardBinding.Resume)
-                { resumeGame() }
-            column1.add(resumeTable).row()
-        }
-
-        val quickstartTable = getMenuButton("Quickstart", "OtherIcons/Quickstart", KeyboardBinding.Quickstart)
-            { quickstartNewGame() }
-        column1.add(quickstartTable).row()
-
-        val newGameButton = getMenuButton("Start new game", "OtherIcons/New", KeyboardBinding.StartNewGame) {
-            game.pushScreen { NewGameScreen() } 
-        }
-        column1.add(newGameButton).row()
-
-        val loadGameTable = getMenuButton("Load game", "OtherIcons/Load", KeyboardBinding.MainMenuLoad) {
-            game.pushScreen { LoadGameScreen() }
-        }
-        column1.add(loadGameTable).row()
-
-        val multiplayerTable = getMenuButton("Online", "OtherIcons/Multiplayer", KeyboardBinding.Multiplayer) {
-            if (game.supportsOnlineMultiplayer) OnlineEntry.open(this)
-            else ToastPopup("Online play is unavailable in the browser preview.", this)
-        }
-        column2.add(multiplayerTable).row()
-
-        val mapEditorScreenTable = getMenuButton("Map editor", "OtherIcons/MapEditor", KeyboardBinding.MapEditor) {
-            game.pushScreen { MapEditorScreen() }
-        }
-        column2.add(mapEditorScreenTable).row()
-
-        if (!PinnedRuleset.active) {
-            val modsTable = getMenuButton("Mods", "OtherIcons/Mods", KeyboardBinding.ModManager) {
-                game.pushScreen { ModManagementScreen() }
-            }
-            column2.add(modsTable).row()
-        }
-
-        val optionsTable = getMenuButton("Options", "OtherIcons/Options", KeyboardBinding.MainMenuOptions)
-            { openOptionsPopup() }
-        optionsTable.onLongPress { openOptionsPopup(withDebug = true) }
-        column2.add(optionsTable).row()
-
-
-        val table = Table().apply { defaults().pad(10f) }
-        table.add(column1)
-        if (!singleColumn) table.add(column2)
-        table.pack()
-
-        val scrollPane = AutoScrollPane(table)
-        scrollPane.setFillParent(true)
-        stage.addActor(scrollPane)
-        table.center(scrollPane)
+        menuScroll.setFillParent(true)
+        stage.addActor(menuScroll)
+        if (startOffline) showOffline() else showMain()
 
         globalShortcuts.add(KeyboardBinding.QuitMainMenu) {
             if (hasOpenPopups()) {
                 closeAllPopups()
                 return@add
             }
-            game.popScreen()
+            if (offlineShown) showMain()
+            else game.popScreen()
         }
 
         val civilopediaButton = "?".toLabel(fontSize = 48)
@@ -235,22 +201,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         civilopediaButton.setPosition(buttonsPosFromEdge, buttonsPosFromEdge)
         stage.addActor(civilopediaButton)
 
-        val rightSideButtons = Table().apply { defaults().space(10f) }
-        val discordButton = ImageGetter.getImage("OtherIcons/Discord")
-            .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
-            .surroundWithThinCircle(Color.WHITE)
-            .onActivation { Gdx.net.openURI("https://discord.gg/bjrB4Xw") }
-        rightSideButtons.add(discordButton)
-
-        val githubButton = ImageGetter.getImage("OtherIcons/Github")
-            .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
-            .surroundWithThinCircle(Color.WHITE)
-            .onActivation { Gdx.net.openURI(Constants.uncivRepoURL) }
-        rightSideButtons.add(githubButton)
-
-        rightSideButtons.pack()
-        rightSideButtons.setPosition(stage.width - buttonsPosFromEdge, buttonsPosFromEdge, Align.bottomRight)
-        stage.addActor(rightSideButtons)
+        if (MainMenuLayout.showCommunityLinks) addCommunityLinks()
 
         val versionLabel = "{Version} ${UncivGame.VERSION.text}".toLabel()
         versionLabel.setAlignment(Align.center)
@@ -269,6 +220,26 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
             popup.open()
         }
         stage.addActor(versionTable)
+    }
+
+    /** The original project's Discord and GitHub, kept for skins of that project ([MainMenuLayout.showCommunityLinks]) */
+    private fun addCommunityLinks() {
+        val rightSideButtons = Table().apply { defaults().space(10f) }
+        val discordButton = ImageGetter.getImage("OtherIcons/Discord")
+            .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
+            .surroundWithThinCircle(Color.WHITE)
+            .onActivation { Gdx.net.openURI("https://discord.gg/bjrB4Xw") }
+        rightSideButtons.add(discordButton)
+
+        val githubButton = ImageGetter.getImage("OtherIcons/Github")
+            .surroundWithCircle(buttonsSize, color = skinStrings.skinConfig.baseColor)
+            .surroundWithThinCircle(Color.WHITE)
+            .onActivation { Gdx.net.openURI(Constants.uncivRepoURL) }
+        rightSideButtons.add(githubButton)
+
+        rightSideButtons.pack()
+        rightSideButtons.setPosition(stage.width - buttonsPosFromEdge, buttonsPosFromEdge, Align.bottomRight)
+        stage.addActor(rightSideButtons)
     }
 
     private fun startBackgroundMapGeneration() {
@@ -411,7 +382,77 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
 
     override fun recreate(): BaseScreen {
         stopBackgroundMapGeneration()
-        return MainMenuScreen()
+        return MainMenuScreen(startOffline = offlineShown)
+    }
+
+    private fun button(item: MainMenuLayout.Item): Table = when (item) {
+        MainMenuLayout.Item.PlayOnline -> getMenuButton("Play online", "OtherIcons/Multiplayer",
+            KeyboardBinding.Multiplayer, large = true) {
+            if (game.supportsOnlineMultiplayer) OnlineEntry.open(this)
+            else ToastPopup("Online play is unavailable in the browser preview.", this)
+        }
+        MainMenuLayout.Item.PlayOffline -> getMenuButton("Play offline", "OtherIcons/Offline", KeyboardBinding.None,
+            keepsBackgroundMap = true) { showOffline() }
+        MainMenuLayout.Item.Options -> getMenuButton("Options", "OtherIcons/Options", KeyboardBinding.MainMenuOptions)
+            { openOptionsPopup() }.apply { onLongPress { openOptionsPopup(withDebug = true) } }
+        MainMenuLayout.Item.Resume -> getMenuButton("Resume", "OtherIcons/Resume", KeyboardBinding.Resume)
+            { resumeGame() }
+        MainMenuLayout.Item.Quickstart -> getMenuButton("Quickstart", "OtherIcons/Quickstart", KeyboardBinding.Quickstart)
+            { quickstartNewGame() }
+        MainMenuLayout.Item.NewGame -> getMenuButton("Start new game", "OtherIcons/New", KeyboardBinding.StartNewGame)
+            { game.pushScreen { NewGameScreen() } }
+        MainMenuLayout.Item.LoadGame -> getMenuButton("Load game", "OtherIcons/Load", KeyboardBinding.MainMenuLoad)
+            { game.pushScreen { LoadGameScreen() } }
+        MainMenuLayout.Item.MapEditor -> getMenuButton("Map editor", "OtherIcons/MapEditor", KeyboardBinding.MapEditor)
+            { game.pushScreen { MapEditorScreen() } }
+        MainMenuLayout.Item.Mods -> getMenuButton("Mods", "OtherIcons/Mods", KeyboardBinding.ModManager)
+            { game.pushScreen { ModManagementScreen() } }
+    }
+
+    private fun setMenu(table: Table) {
+        table.pack()
+        menuScroll.actor = table
+        menuScroll.layout()
+        table.center(menuScroll)
+    }
+
+    /** Layout A2: a larger "Play online", then "Play offline" and Options */
+    private fun showMain() {
+        offlineBar?.remove()
+        offlineBar = null
+        val (online, others) = MainMenuLayout.mainItems.map { button(it) }.let { it.first() to it.drop(1) }
+        val width = others.maxOf { it.prefWidth }
+        val height = others.maxOf { it.prefHeight }
+        val column = Table().apply { defaults().pad(10f) }
+        column.add(online).size(width * MainMenuLayout.onlineScale, height * MainMenuLayout.onlineScale).row()
+        for (button in others) column.add(button).size(width, height).row()
+        setMenu(column)
+    }
+
+    /** What "Play offline" opens: the offline items in two columns (one when cramped), a bar with a way back */
+    private fun showOffline() {
+        val items = MainMenuLayout.offlineItems(game.files.autosaves.autosaveExists(), showMods = !PinnedRuleset.active)
+        val (left, right) = if (singleColumn) items to emptyList() else MainMenuLayout.columns(items)
+        val table = Table().apply { defaults().pad(10f).top() }
+        for (column in listOf(left, right).filter { it.isNotEmpty() })
+            table.add(Table().apply {
+                defaults().pad(10f).fillX()
+                for (item in column) add(button(item)).row()
+            })
+        setMenu(table)
+
+        if (offlineBar != null) return
+        val bar = Table()
+        bar.background = ImageGetter.getWhiteDotDrawable().tint(Color(0.08f, 0.08f, 0.09f, 0.85f))
+        val back = ImageGetter.getImage("OtherIcons/BackArrow").apply { color = Color.WHITE }
+        back.onActivation { showMain() }
+        bar.add(back).size(36f).pad(14f, 24f, 14f, 0f)
+        bar.add("Play offline".toLabel(fontSize = MainMenuLayout.fontSize)).expandX().center()
+        bar.add().size(36f).padRight(24f)   // balances the arrow, so the title is centred on the screen
+        bar.setSize(stage.width, 64f)
+        bar.setPosition(0f, stage.height, Align.topLeft)
+        stage.addActor(bar)
+        offlineBar = bar
     }
 
     override fun resume() {

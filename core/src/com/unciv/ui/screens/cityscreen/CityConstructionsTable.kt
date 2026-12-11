@@ -230,8 +230,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             // The first entry is already displayed as "Current construction"
             if (i != 0) {
                 queueExpander.innerTable.add(getQueueEntry(queue, i, constructionName))
-                    .expandX().fillX().row()
-                if (i != queue.lastIndex) {
+                    .expandX().fillX().padTop(if (i == 1) 0f else rowGap(queueRowsFramed)).row()
+                if (i != queue.lastIndex && !queueRowsFramed) {
                     queueExpander.innerTable.addSeparator()
                 }
             }
@@ -420,7 +420,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         val cityConstructions = cityView.constructions
 
         val table = Table()
-        table.align(Align.left).pad(5f)
+        table.align(Align.left)
+        rowPadding(queueRowsFramed)?.let { table.pad(it) }
         highlightQueueEntry(table, constructionQueueIndex == selectedQueueEntry)
 
         val construction = cityConstructions.getConstruction(constructionName)
@@ -518,7 +519,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         val construction = constructionButtonDTO.construction
         val pickConstructionButton = Table().apply {
             isTransform = false
-            align(Align.left).pad(5f)
+            align(Align.left)
+            rowPadding(rowsFramed)?.let { pad(it) }
             touchable = Touchable.enabled
         }
 
@@ -531,7 +533,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         val constructionTable = Table().apply { isTransform = false }
         val resourceTable = Table().apply { isTransform = false }
 
-        val textColor = if (constructionButtonDTO.rejectionReason == null) Color.WHITE else Color.RED
+        val textColor = if (constructionButtonDTO.rejectionReason == null) Color.WHITE else rejectedTextColor
 
         val statIcons = if (construction is Building)
             " " + Stat.entries.filter { cityView.isStatRelated(it, construction) }.map { it.character }.joinToString("")
@@ -546,14 +548,14 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         if (constructionButtonDTO.resourcesRequired != null) {
             for ((resource, amount) in constructionButtonDTO.resourcesRequired) {
                 val color = if (constructionButtonDTO.rejectionReason?.type == RejectionReasonType.ConsumesResources)
-                    Color.RED else Color.WHITE
+                    rejectedTextColor else Color.WHITE
                 resourceTable.add(amount.tr().toLabel(fontColor = color)).expandX().left().padLeft(5f)
                 resourceTable.add(ImageGetter.getResourcePortrait(resource, 15f)).padBottom(1f)
             }
         }
         for ((resourceName, amount) in cityView.getStockpiledResourceRequirements(constructionButtonDTO.construction)) {
             val color = if (constructionButtonDTO.rejectionReason?.type == RejectionReasonType.ConsumesResources)
-                Color.RED else Color.WHITE
+                rejectedTextColor else Color.WHITE
             resourceTable.add(ColorMarkupLabel(amount.toString(), color)).expandX().left().padLeft(5f)
             resourceTable.add(ImageGetter.getResourcePortrait(resourceName, 15f)).padBottom(1f)
         }
@@ -579,7 +581,7 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             icon.color.a = 0.5f
             if (constructionButtonDTO.rejectionReason.type != RejectionReasonType.ConsumesResources) {
                 pickConstructionButton.add(
-                    ColorMarkupLabel(constructionButtonDTO.rejectionReason.errorMessage, Color.RED)
+                    ColorMarkupLabel(constructionButtonDTO.rejectionReason.errorMessage, rejectedTextColor)
                         .apply { wrap = true })
                     .colspan(pickConstructionButton.columns)
                     .width(cityScreen.stage.width/4).fillX().left().padTop(2f)
@@ -834,10 +836,24 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
             onChange = { resizeAvailableConstructionsScrollPane() }
         ) {
             for (table in list) {
-                it.addSeparator(colSpan = 1)
-                it.add(table).left().row()
+                if (!rowsFramed) it.addSeparator(colSpan = 1)
+                it.add(table).left().padTop(rowGap(rowsFramed)).row()
             }
         }
         add(expander).prefWidth(prefWidth).growX().row()
+    }
+
+    companion object {
+        /** Text of a construction the city cannot build, on the bronze row: a pale red that reads at 4.5:1 */
+        val rejectedTextColor = Color(1f, 0.76f, 0.68f, 1f)
+
+        /** Room between two rows: a skin's framed row plates stand apart, other skins keep the 1 px separator */
+        fun rowGap(framed: Boolean) = if (framed) 6f else 0f
+
+        /** Room around a row's content: a skin's framed row art brings its own (null: keep it), else 5 px */
+        fun rowPadding(framed: Boolean): Float? = if (framed) null else 5f
+
+        private val rowsFramed get() = BaseScreen.skinStrings.hasFramedArt("CityScreen/CityConstructionTable/PickConstructionButton")
+        private val queueRowsFramed get() = BaseScreen.skinStrings.hasFramedArt("CityScreen/CityConstructionTable/QueueEntry")
     }
 }

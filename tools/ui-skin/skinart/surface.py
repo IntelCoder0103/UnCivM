@@ -25,7 +25,7 @@ from PIL import Image
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter
 
-from .frames import MATERIALS_DIR, _STATE_FNS, compose, frame_margins
+from .frames import FANTASY_PIECE, MATERIALS, MATERIALS_DIR, _STATE_FNS, compose, frame_margins
 
 HEIGHT = 100       # Minimal's button height (50 on screen), so buttons keep their size
 CAP = 51           # each end: with the two see-through columns the frame is 104 art px, Minimal's 52 on screen
@@ -40,6 +40,7 @@ SHEEN = 0.16       # the soft light across the top of the face
 CALM = 0.45        # how much quieter the surface is behind the label (the middle rows)
 INSET = 8          # the face starts ~10 px inside the outline (border and bevel); never closer than this
 BAR_KINDS = ("topbar", "topbar_top", "topbar_bottom")
+FANTASY_GAP = 80   # see-through columns of a fantasy plate's frame (gap())
 BAR_CAP = 1        # the bar's ends: one column each, the bar has no sides any more
 BAR_TILE = 320     # one wood tile (160 on screen): the whole photo, at the scale of the preview the owner chose
 BAR_HEIGHT = 64    # the wood detail's rows: the tallest bar piece (topbar); the shorter ones take its top rows
@@ -113,7 +114,7 @@ def cast_kind(metal: str) -> str:
 
 def painted(kind: str) -> bool:
     """Codex art used as painted, every state its own image"""
-    return kind.startswith("cast_")
+    return kind.startswith(("cast_", "fantasy_"))
 
 
 def detail_name(kind: str) -> str:
@@ -180,12 +181,22 @@ def dress(img: Image.Image, detail: np.ndarray | None = None) -> Image.Image:
 
 
 def cap(kind: str) -> int:
-    """Width of each end of `kind`'s frame, in art px"""
+    """Width of each end of `kind`'s frame, in art px (a fantasy plate's: its ornamented end, never stretched)"""
+    if kind.startswith("fantasy_"):
+        return frame_margins(kind)[0]
     return BAR_CAP if kind in BAR_KINDS else CAP
 
 
+def gap(kind: str) -> int:
+    """See-through columns between a frame's ends (the game draws the band there): a fantasy plate's leave room for
+    the padding that keeps its label clear of the ornamented ends (a nine-patch's padding must fit inside it)"""
+    return FANTASY_GAP if kind.startswith("fantasy_") else 2
+
+
 def tile(kind: str) -> int:
-    """Width of `kind`'s band tile, in art px"""
+    """Width of `kind`'s band tile, in art px (a fantasy plate's: its whole painted middle, not resampled)"""
+    if kind.startswith("fantasy_"):
+        return round(FANTASY_PIECE[0] * MATERIALS[kind].scale) - 2 * cap(kind)
     return BAR_TILE if kind in BAR_KINDS else TILE
 
 
@@ -245,16 +256,16 @@ def piece(kind: str, state: str, height: int = HEIGHT, dressed: bool = True) -> 
     return img if state == "normal" else _STATE_FNS[state](img, frame_margins(kind))
 
 
-def split(img: Image.Image, cap: int = CAP, tile: int = TILE) -> tuple[Image.Image, Image.Image]:
-    """(frame, band) of a piece: the frame is the left end, two see-through columns and the right end; the band is
+def split(img: Image.Image, cap: int = CAP, tile: int = TILE, gap: int = 2) -> tuple[Image.Image, Image.Image]:
+    """(frame, band) of a piece: the frame is the left end, `gap` see-through columns and the right end; the band is
     the `tile` columns right after the left end. The surface repeats every `tile`, so tiles and ends join"""
     a = np.asarray(img.convert("RGBA"))
     w = a.shape[1]
     if w != 2 * cap + tile:
         raise ValueError(f"piece {w} px wide: want two ends and one band tile, {2 * cap + tile}")
-    frame = np.zeros((a.shape[0], 2 * cap + 2, 4), np.uint8)
+    frame = np.zeros((a.shape[0], 2 * cap + gap, 4), np.uint8)
     frame[:, :cap] = a[:, :cap]
-    frame[:, cap + 2:] = a[:, cap + tile:]
+    frame[:, cap + gap:] = a[:, cap + tile:]
     return Image.fromarray(frame, "RGBA"), Image.fromarray(a[:, cap:cap + tile].copy(), "RGBA")
 
 
@@ -265,7 +276,7 @@ def stretch(kind: str, height: int = HEIGHT) -> tuple:
         plain = np.asarray(piece(kind, "normal", height, dressed=False))
         return BAR_CAP, 0, BAR_CAP, height - bar_sand_rows(plain)
     _, top, _, bottom = frame_margins(kind)
-    return CAP, top, CAP, bottom
+    return cap(kind), top, cap(kind), bottom
 
 
 def face_colour(band: Image.Image, text: tuple) -> np.ndarray:

@@ -42,7 +42,7 @@ class SkinWidgetStylesTest {
     }
 
     private fun skinWithTodaysStyles() = Skin().apply {
-        for (name in listOf("default", "positive", "negative", "disabled", "gold", "silver", "steel"))
+        for (name in listOf("default", "positive", "negative", "disabled", "gold", "silver", "steel", "darkbronze"))
             add(name, TextButtonStyle(shape, shape, shape, null).apply { over = shape; disabled = shape; fontColor = Color.WHITE })
         add("default", ButtonStyle(shape, shape, shape).apply { over = shape })
         add("default", CheckBoxStyle().apply { checkboxOn = shape; checkboxOff = shape; checkboxOnDisabled = shape; checkboxOffDisabled = shape })
@@ -205,11 +205,11 @@ class SkinWidgetStylesTest {
     @Test
     fun metalButtonStylesUseOwnSlots() {
         val skin = skinWithTodaysStyles()
-        val slots = listOf("Gold", "Silver", "Steel").flatMap { kind ->
+        val slots = listOf("Gold", "Silver", "Steel", "DarkBronze").flatMap { kind ->
             listOf("", "Hover", "Pressed", "Disabled").map { "General/Button$kind$it" }
         }
         SkinWidgetStyles.apply(skin, images(*slots.toTypedArray())) { if (it == "General/ButtonGold") Color.BROWN else null }
-        for ((style, kind) in listOf("gold" to "Gold", "silver" to "Silver", "steel" to "Steel")) {
+        for ((style, kind) in listOf("gold" to "Gold", "silver" to "Silver", "steel" to "Steel", "darkbronze" to "DarkBronze")) {
             val button = skin.textButton(style)
             assertEquals("General/Button$kind", name(button.up))
             assertEquals("General/Button${kind}Hover", name(button.over))
@@ -236,7 +236,7 @@ class SkinWidgetStylesTest {
         val styles = JsonReader().parse(Gdx.files.internal("Skin.json"))
             .get("com.badlogic.gdx.scenes.scene2d.ui.TextButton\$TextButtonStyle")
         val default = styles.get("default")
-        for (name in listOf("gold", "silver", "steel")) {
+        for (name in listOf("gold", "silver", "steel", "darkbronze")) {
             val style = styles.get(name)
             assertTrue(name, style != null)
             for (field in listOf("font", "up", "down", "over")) // without skin art they look like today's buttons

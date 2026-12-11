@@ -13,14 +13,37 @@ import com.unciv.models.skins.SkinConfig.SkinElement
  *  inside) and - on panes with room for them - a header and footer of glyph bands with a seal, and corner marks.
  *
  *  Layout (padding, minimum size) is the frame's; the paper never stretches, so it looks the same at any size.
- *  Built by [decorate] from a skin element's `paper`, `vignette` and `ornament` keys. */
+ *  Built by [decorate] from a skin element's `paper`, `vignette`, `ornament` and `edges` keys (`edges`: a torn or
+ *  rough border drawn in place of the frame, its edges repeated so they never smear). */
 class PaperPaneDrawable(
     frame: NinePatchDrawable,
     private val paper: TextureRegion?,
     private val vignette: TextureRegion?,
     private val ornaments: Ornaments?,
-    private val scale: Float
+    private val scale: Float,
+    private val edges: TextureRegion? = null
 ) : NinePatchDrawable(frame) {
+
+    /** Drawn with [edges] in place of the frame's stretched nine-patch */
+    val hasEdges get() = edges != null
+
+    /** Where the frame's border goes on screen: corners (top left, top right, bottom left, bottom right) and the edges
+     *  between them (top, bottom, left, right) */
+    class EdgeLayout(val corners: List<Rectangle>, val edges: List<Rectangle>)
+
+    /** The same pieces in the [edges] image: x, y, width, height in its pixels, counted from its top left */
+    class EdgePieces(val corners: List<List<Int>>, val edges: List<List<Int>>)
+
+    /** Left, top, right, bottom: the [edges] image's border in its own pixels */
+    val edgeBorder: List<Int> = frame.patch.run { listOf(leftWidth, topHeight, rightWidth, bottomHeight) }
+        .map { Math.round(it / scale) }   // the patch's border, where draw() puts them - not the content padding
+
+    private val edgeRegions: Pair<List<TextureRegion>, List<TextureRegion>>? = edges?.let { image ->
+        val (left, top, right, bottom) = edgeBorder
+        val pieces = edgePieces(image.regionWidth, image.regionHeight, left, top, right, bottom)
+        val region = { r: List<Int> -> TextureRegion(image, r[0], r[1], r[2], r[3]) }
+        pieces.corners.map(region) to pieces.edges.map(region)
+    }
 
     class Ornaments(val band: TextureRegion, val seal: TextureRegion, val corner: TextureRegion)
 
@@ -36,7 +59,9 @@ class PaperPaneDrawable(
     private var layout: OrnamentLayout? = null
 
     override fun draw(batch: Batch, x: Float, y: Float, width: Float, height: Float) {
-        super.draw(batch, x, y, width, height)
+        val regions = edgeRegions
+        if (regions == null) super.draw(batch, x, y, width, height)
+        else drawEdges(batch, regions, x, y, width, height)
         val left = patch.leftWidth
         val bottom = patch.bottomHeight
         val innerWidth = width - left - patch.rightWidth
@@ -47,6 +72,17 @@ class PaperPaneDrawable(
         paper?.let { TiledDrawable.draw(batch, it, ix, iy, innerWidth, innerHeight, scale, Align.topLeft) }
         vignette?.let { batch.draw(it, ix, iy, innerWidth, innerHeight) }
         ornaments?.let { drawOrnaments(batch, it, ix, iy, innerWidth, innerHeight) }
+    }
+
+    private fun drawEdges(batch: Batch, regions: Pair<List<TextureRegion>, List<TextureRegion>>,
+                          x: Float, y: Float, width: Float, height: Float) {
+        val layout = edgeLayout(Rectangle(x, y, width, height), patch.leftWidth, patch.rightWidth, patch.topHeight, patch.bottomHeight)
+        val old = batch.color.cpy()
+        batch.color = old.cpy().mul(patch.color)
+        for ((r, region) in layout.edges.zip(regions.second))
+            if (r.width > 0f && r.height > 0f) TiledDrawable.draw(batch, region, r.x, r.y, r.width, r.height, scale, Align.topLeft)
+        for ((r, region) in layout.corners.zip(regions.first)) batch.draw(region, r.x, r.y, r.width, r.height)
+        batch.color = old
     }
 
     private fun drawOrnaments(batch: Batch, o: Ornaments, ix: Float, iy: Float, width: Float, height: Float) {
@@ -68,7 +104,7 @@ class PaperPaneDrawable(
     }
 
     override fun tint(tint: Color): NinePatchDrawable =
-        PaperPaneDrawable(super.tint(tint), paper, vignette, ornaments, scale)
+        PaperPaneDrawable(super.tint(tint), paper, vignette, ornaments, scale, edges)
 
     companion object {
         private const val minOrnateWidth = 300f
@@ -87,8 +123,35 @@ class PaperPaneDrawable(
                 val corner = image(prefix + "Corner")
                 if (band == null || seal == null || corner == null) null else Ornaments(band, seal, corner)
             }
-            if (paper == null && vignette == null && ornaments == null) return frame
-            return PaperPaneDrawable(frame, paper, vignette, ornaments, scale)
+            val edges = variant.edges?.let(image)
+            if (paper == null && vignette == null && ornaments == null && edges == null) return frame
+            return PaperPaneDrawable(frame, paper, vignette, ornaments, scale, edges)
+        }
+
+        /** The border of a pane at [pane] whose frame is [left], [right], [top] and [bottom] wide (screen units) */
+        fun edgeLayout(pane: Rectangle, left: Float, right: Float, top: Float, bottom: Float): EdgeLayout {
+            val x2 = pane.x + pane.width - right
+            val yTop = pane.y + pane.height - top
+            val innerWidth = (pane.width - left - right).coerceAtLeast(0f)
+            val innerHeight = (pane.height - top - bottom).coerceAtLeast(0f)
+            return EdgeLayout(
+                listOf(Rectangle(pane.x, yTop, left, top), Rectangle(x2, yTop, right, top),
+                    Rectangle(pane.x, pane.y, left, bottom), Rectangle(x2, pane.y, right, bottom)),
+                listOf(Rectangle(pane.x + left, yTop, innerWidth, top), Rectangle(pane.x + left, pane.y, innerWidth, bottom),
+                    Rectangle(pane.x, pane.y + bottom, left, innerHeight), Rectangle(x2, pane.y + bottom, right, innerHeight))
+            )
+        }
+
+        /** The pieces of an edges image [width] x [height] px whose border is [left], [top], [right], [bottom] px */
+        fun edgePieces(width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int): EdgePieces {
+            val midW = width - left - right
+            val midH = height - top - bottom
+            return EdgePieces(
+                listOf(listOf(0, 0, left, top), listOf(width - right, 0, right, top),
+                    listOf(0, height - bottom, left, bottom), listOf(width - right, height - bottom, right, bottom)),
+                listOf(listOf(left, 0, midW, top), listOf(left, height - bottom, midW, bottom),
+                    listOf(0, top, left, midH), listOf(width - right, top, right, midH))
+            )
         }
 
         /** Header and footer rows inside [inner]: a seal in the middle, glyph bands between it and the corner marks.

@@ -50,8 +50,20 @@ open class BasicTileInfo(
         )
         add(innerTable).pad(borderWidth).fill()
         background = BaseScreen.skinStrings.getUiBackground(borderTexture, tintColor = borderTint)
-        innerTable.pad(5f)
+        padInside(innerTable, 5f)
         innerTable.defaults().space(5f)
+    }
+
+    companion object {
+        /** [table] padded [min] on each side, or more where its background's own padding asks for it (a framed plate,
+         *  owner 2026-12-11 M3: the text kept clear of the gold rim and its leaf corners) */
+        fun padInside(table: Table, min: Float) {
+            val bg = table.background
+            table.pad(
+                maxOf(min, bg?.topHeight ?: 0f), maxOf(min, bg?.leftWidth ?: 0f),
+                maxOf(min, bg?.bottomHeight ?: 0f), maxOf(min, bg?.rightWidth ?: 0f)
+            )
+        }
     }
 
     fun update(civView: CivView, tileView: TileView?) {

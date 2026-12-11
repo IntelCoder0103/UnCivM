@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.diplomacyscreen
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
@@ -258,7 +259,7 @@ class MajorCivDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
             demandsTable.add(button).row()
         }
 
-        demandsTable.add(Constants.close.toTextButton().onClick { diplomacyScreen.updateRightSide(otherCiv) })
+        demandsTable.add(Constants.close.toTextButton(ButtonPurpose.Leave.style()).onClick { diplomacyScreen.updateRightSide(otherCiv) })
         return demandsTable
     }
 }

@@ -34,6 +34,16 @@ class OptionsPopup(
 
     companion object {
         val defaultPage = OptionsPopupPages.Gameplay
+
+        /**
+         * The pages' least and greatest width: always the greatest. The pages make their content only when first
+         * shown, so the window cannot grow to fit them; at a narrower least width, wide pages were cut off (owner,
+         * 10 Dec 2026: "it should fit").
+         */
+        fun pagerWidths(stageWidth: Float, portrait: Boolean): Pair<Float, Float> {
+            val max = if (portrait) stageWidth - 10f else 0.8f * stageWidth
+            return max to max
+        }
     }
 
     init {
@@ -48,8 +58,9 @@ class OptionsPopup(
         val tabMaxHeight: Float
         screen.run {
             rightWidgetMinWidth = if (stage.width < 600f) 200f else 240f
-            tabMaxWidth = if (isPortrait()) stage.width - 10f else 0.8f * stage.width
-            tabMinWidth = 0.6f * stage.width
+            val (min, max) = pagerWidths(stage.width, isPortrait())
+            tabMinWidth = min
+            tabMaxWidth = max
             tabMaxHeight = 0.8f * stage.height
         }
         // Since all pages now initialize their content late, on activation, we can't measure their preferred size anymore -> use tabMaxHeight for tabMinHeight

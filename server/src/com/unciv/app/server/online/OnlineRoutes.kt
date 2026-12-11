@@ -34,6 +34,8 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
     val vassals = OnlineVassalStore(store, world, clocks)
     val fights = OnlineFightStore(store, world, vassals)
     get("/admin") { call.respondText(adminPageHtml, ContentType.Text.Html) }
+    // no login: counts only, read from the database, so a broken database fails here too
+    get("/health") { call.respond(Health("ok", store.players().size, fights.running().size, clock())) }
     route("/online") {
         post("/register") {
             val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post

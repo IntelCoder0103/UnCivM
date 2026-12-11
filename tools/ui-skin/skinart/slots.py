@@ -15,7 +15,6 @@ LIGHT_HOVER = (255, 230, 172)
 LIGHT_OFF = (176, 166, 152)    # disabled, on the greyed metal
 GOLD_TEXT = (58, 38, 10)       # on gold
 SILVER_TEXT = (34, 40, 46)     # on silver
-SILVER_INK = (30, 34, 40)      # cool charcoal on cast silver: the main menu's labels and plain icons
 TAB_TEXT = (66, 44, 28)        # on the light sand tab
 INK = (52, 36, 24)             # text on sand windows
 
@@ -31,6 +30,11 @@ ORNATE_PANE_PAD = (40, 96, 40, 96)  # + room for the glyph bands and seal at the
 NOTE_PAD = (28, 18, 28, 18)       # notifications: Minimal (12, 7, 13, 7) + the rim
 ROW_BUTTON_PAD = (16, 10, 16, 14)  # rows and bars that pad their own content: just clear of the bevel
 ROW_PAD = (24, 12, 24, 14)        # list rows with their own spacing inside (Civilopedia entries, 75 px tall)
+CITY_ROW_PAD = (36, 20, 32, 20)   # the city's build list and queue: owner "add paddings, looks too tight"
+# the city's parchment panels: clear of their torn edge (owner "what about frames padding i said earlier?")
+CITY_PANEL_PAD = (44, 44, 44, 44)
+CITY_PAPER_IMAGE = "General/Parchment"   # the parchment tiled inside them
+CITY_EDGES_IMAGE = "General/ParchmentEdges"   # their torn edge, repeated along each side (a stretched one smears)
 NO_PAD = (0, 0, 0, 0)
 
 # Minimal's minimum sizes (its whole images), kept so widgets neither shrink nor grow
@@ -55,15 +59,32 @@ class Recipe:
     tint_white: bool = True       # draw the art's own colours (False: code tints it)
     text: tuple | None = None     # foregroundColor: text drawn on this element
     ink: tuple | None = None      # inkColor: the element is sand, light text on it turns into this ink
-    paper: bool = False           # parchment tiled inside, aged edges (paper, vignette keys)
+    paper: bool | str = False     # True: parchment tiled inside, aged edges (paper, vignette keys); a name: that
+                                  # image (PLAIN_IMAGES) tiled inside, no aged edges
     ornament: bool = False        # the glyph header/footer, seal and corner marks (ornament key)
     surface: bool = False         # brushed metal on the face (surface.py): ends + a band the game tiles (band key)
     frame: bool = False           # the art is the whole panel: code adds no border or padding (SkinStrings.hasFramedArt)
     icon: tuple | None = None     # iconColor: icons drawn on this element (main menu: the plain symbol, no disc)
+    edges: str | None = None      # an image (PLAIN_IMAGES) drawn as the frame, its edges repeated, never stretched
 
 
 def _art_size(min_size, scale=None):
     return None if min_size is None else tuple(round(v / (scale or NINE_PATCH_SCALE)) for v in min_size)
+
+
+# The main menu's fantasy plate on trial: "darkscroll" (2a: dark face, dark scrollwork) or "goldkey" (3b: gold face, key band)
+MENU_PLATE = "darkkey"
+MENU_PLATE_TEXT = {"darkscroll": LIGHT, "goldkey": INK, "darkkey": LIGHT}
+MENU_PLATE_SIZE = (150, 116)   # on screen; owner: "increase height, as border became thicker" (88 left no room)
+
+
+def _menu_plate(name):
+    """The menu button in fantasy plate `name`: framed, its padding clear of the ornamented ends, 24 px above and below"""
+    from .frames import FANTASY_HEIGHT, FANTASY_PIECE, FANTASY_PLATES
+    end = round(FANTASY_PLATES[name][0] * FANTASY_HEIGHT / FANTASY_PIECE[1])
+    pad = (end + 28, 48, end + 28, 48)
+    return Recipe(f"fantasy_{name}", pad=pad, min_size=MENU_PLATE_SIZE, text=MENU_PLATE_TEXT[name], surface=True,
+                  frame=True, icon=MENU_PLATE_TEXT[name])
 
 
 def _button(prefix, kind, text, hover_text, off_text, pad=BUTTON_PAD):
@@ -93,6 +114,8 @@ SLOTS: dict[str, Recipe] = {
     **_button("General/ButtonGold", "cast_gold", GOLD_TEXT, GOLD_TEXT, (96, 88, 74)),
     **_button("General/ButtonSilver", "cast_silver", SILVER_TEXT, SILVER_TEXT, (92, 96, 100)),
     **_button("General/ButtonSteel", "cast_steel", LIGHT, LIGHT_HOVER, LIGHT_OFF),
+    # leaving (ButtonPurpose.Leave): owner 2026-12-10 "don't use silver button", picked dark bronze
+    **_button("General/ButtonDarkBronze", "cast_darkbronze", LIGHT, LIGHT_HOVER, LIGHT_OFF),
     # Check boxes are drawn at their own size: 62 art px = 31 on screen, as Minimal's
     **_states("General/CheckBox", "check", [("", "normal"), ("Checked", "normal", "check_on"), ("Disabled", "disabled"),
                                             ("CheckedDisabled", "disabled", "check_on")]),
@@ -110,10 +133,12 @@ SLOTS: dict[str, Recipe] = {
     "General/ListBackground": Recipe("list_background", pad=(8, 8, 8, 8), min_size=(32, 32)),
     "General/ListFill": Recipe("list_fill"),  # the list inside the drop-down's frame: no second frame
     # Owner: "make all tabs solid as default, and highlight when selected"
-    "General/Tab": Recipe("tab_active", pad=TAB_PAD, min_size=BUTTON_SIZE, text=LIGHT),
-    "General/TabHover": Recipe("tab_active", "hover", TAB_PAD, BUTTON_SIZE, text=LIGHT_HOVER),
+    # Owner 2026-12-10 "review all screens which doesn't have newer button style": tabs in cast bronze...
+    "General/Tab": Recipe("cast_bronze", pad=TAB_PAD, min_size=BUTTON_SIZE, text=LIGHT, surface=True),
+    "General/TabHover": Recipe("cast_bronze", "hover", TAB_PAD, BUTTON_SIZE, text=LIGHT_HOVER, surface=True),
     # Owner's pick (highlight B): the selected tab is the light sand tab with dark text
-    "General/TabSelected": Recipe("tab", pad=TAB_PAD, min_size=BUTTON_SIZE, text=TAB_TEXT),
+    # ...the selected one still light with dark text: cast gold
+    "General/TabSelected": Recipe("cast_gold", pad=TAB_PAD, min_size=BUTTON_SIZE, text=GOLD_TEXT, surface=True),
 
     # Sand windows: popups' own 20 px content padding keeps text inside the ~9 px metal frame and corner plates
     "General/Popup/InnerTable": Recipe("window", pad=(40, 40, 40, 40), min_size=WINDOW_SIZE, ink=INK),
@@ -121,8 +146,9 @@ SLOTS: dict[str, Recipe] = {
     # Owner 2026-12-09: "can we have silver button for main menu", then "can we design for buttons here separately?
     # (style is silver-steel metalic, white gray - use dark plain icon, rather than current brown metalic icon)",
     # then the relief icons' material ("materials i want is like this, what you did for icons"), "same shape"
-    "MainMenuScreen/MenuButton": Recipe("cast_brightsilver", pad=BUTTON_PAD, min_size=BUTTON_SIZE, text=SILVER_INK,
-                                        surface=True, icon=SILVER_INK),
+    # then owner 2026-12-10: "can we have dark button on the main menu? with white icon and label?", mock-ups of
+    # "very fantasy" borders, taller buttons, "2a and 3b looks good", "try those": a Codex fantasy plate (MENU_PLATE)
+    "MainMenuScreen/MenuButton": _menu_plate(MENU_PLATE),
     # The version label at the bottom: a small sand card with ink, as the notifications (it sits on the busy map)
     "MainMenuScreen/Version": Recipe("inner", pad=NOTE_PAD, min_size=NOTE_SIZE, ink=INK),
     "General/KeyCapturingButton": Recipe("field", pad=(20, 4, 20, 4), min_size=SMALL_SIZE),
@@ -132,12 +158,11 @@ SLOTS: dict[str, Recipe] = {
     # Step 4, text windows: the plain sand pane (light sand, thin bronze rim) with dark ink
     # Owner's pick (paper look 2 + B): parchment with aged edges; the glyph header/footer on the big pane only
     "CivilopediaScreen/EntryPane": Recipe("paper_frame", pad=ORNATE_PANE_PAD, min_size=(60, 120), ink=INK, paper=True, ornament=True),
-    "PickerScreen/Description": Recipe("paper_frame", pad=TEXT_PANE_PAD, min_size=PANE_SIZE, ink=INK, paper=True),
     "CityScreen/ConstructionInfoTable/SelectedConstructionTable": Recipe("paper_frame", pad=TEXT_PANE_PAD, min_size=PANE_SIZE, ink=INK, paper=True),
     "OverviewScreen/ReligionOverviewTab/BeliefDescription": Recipe("paper_frame", pad=TEXT_PANE_PAD, min_size=PANE_SIZE, ink=INK, paper=True),
     # Step 5. Owner: "what about sidebar" - the Civilopedia's entry rows; the selected one a light sand plate with
     # dark ink (highlight B), like the paper page it opens
-    "CivilopediaScreen/EntryButton": Recipe("bronze", pad=ROW_PAD, min_size=BUTTON_SIZE, text=LIGHT),
+    "CivilopediaScreen/EntryButton": Recipe("cast_bronze", pad=ROW_PAD, min_size=BUTTON_SIZE, text=LIGHT, surface=True),
     "CivilopediaScreen/EntryButtonSelected": Recipe("inner", pad=ROW_PAD, min_size=BUTTON_SIZE, text=INK),
     # Step 5, the world screen's top bar: light sand in a metal frame with dark ink, as the approved mock-up. Its two
     # rows take the two halves of the bar, so they read as one; the fillers beside them (on narrow screens) show the
@@ -148,13 +173,14 @@ SLOTS: dict[str, Recipe] = {
     "WorldScreen/TopBar/ResourceTable": Recipe("topbar_bottom", pad=(0, 0, 0, 16), min_size=BAR_HALF_SIZE, ink=INK, surface=True),
     # Owner: "place above so header looks thinner" - the turn and year sit in the stats row, and until there are
     # resources to show, that row is the whole bar
-    # About 62 px: the Overview button (45 px) clears the frame; the row's own padding is 8 above, 3 below the text
-    "WorldScreen/TopBar/StatsTableOnly": Recipe("topbar", pad=(0, 26, 0, 36), min_size=BAR_SIZE, ink=INK, surface=True),
+    # Owner 2026-12-10: "so that top bar becomes slim" (S2: Overview a text link, numbers 24 px): padded only to clear
+    # the metal band (7 px on screen) below and keep 4 px of sand above; the row pads itself 2 above, 3 below
+    "WorldScreen/TopBar/StatsTableOnly": Recipe("topbar", pad=(0, 8, 0, 22), min_size=BAR_SIZE, ink=INK, surface=True),
     "WorldScreen/TopBar/LeftAttachment": Recipe("topbar", min_size=BAR_SIZE, ink=INK, surface=True),
     "WorldScreen/TopBar/RightAttachment": Recipe("topbar", min_size=BAR_SIZE, ink=INK, surface=True),
     # The world screen's tech button (the current tech, or "Pick a tech!"): a bronze plate, as the mock-up, instead
     # of the code's teal. Its padding only clears the frame: the code pads the content itself
-    "WorldScreen/PickTechButton": Recipe("bronze", pad=(20, 16, 20, 20), min_size=BUTTON_SIZE, text=LIGHT),
+    "WorldScreen/PickTechButton": Recipe("cast_bronze", pad=(20, 16, 20, 20), min_size=BUTTON_SIZE, text=LIGHT, surface=True),
     # The tutorial card on the map ("Move a unit!"): light sand with dark ink, as the text panes. The code pads its
     # content and fits the card between the other widgets, so its own padding only clears the thin rim
     "WorldScreen/TutorialTaskTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK),
@@ -164,27 +190,33 @@ SLOTS: dict[str, Recipe] = {
     "WorldScreen/UnitTable": Recipe("window", pad=(24, 22, 24, 22), min_size=WINDOW_SIZE, ink=INK, frame=True),
     # The battle preview above it: the same window (the code drops its white border and padding for skin art)
     "WorldScreen/BattleTable": Recipe("window", pad=(24, 22, 24, 22), min_size=WINDOW_SIZE, ink=INK, frame=True),
-    "WorldScreen/TileInfoTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK),
+    # M3 "dark and gold" (owner 2026-12-11), shared by the date plate: cream text on the dark field, clear of the rim
+    "WorldScreen/TileInfoTable": Recipe("dark_gold", pad=(32, 16, 32, 16), min_size=(48, 44), text=LIGHT),
+    # the country screen's cards: the golden filigree frame (owner 2026-12-10, G1), light text on its dark middle
+    "OnlineScreen/NationCard": Recipe("nation_card", pad=(24, 16, 24, 16), min_size=(72, 60), ink=LIGHT),
     "WorldScreen/TileInfoTableBorder": Recipe("plain", tint_white=False),  # made invisible in COLOUR_SLOTS
-    "WorldScreen/Minimap/Border": Recipe("window", pad=(8, 8, 8, 8), min_size=WINDOW_SIZE),
+    "WorldScreen/Minimap/Border": Recipe("m1_frame", pad=(18, 18, 18, 18), min_size=WINDOW_SIZE),  # M1 below M3
     # The city screen: sand panels with ink, bronze rows, the selected row sand with ink (highlight B), the header the
     # design's title plate. Rows pad their own content, so their art only clears the frame
-    "CityScreen/CityConstructionTable/ConstructionsQueueTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK, frame=True),
-    "CityScreen/CityConstructionTable/AvailableConstructionsTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK, frame=True),
-    "CityScreen/CityConstructionTable/QueueEntry": Recipe("bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE),
-    "CityScreen/CityConstructionTable/QueueEntrySelected": Recipe("inner", pad=ROW_BUTTON_PAD, min_size=SMALL_SIZE, ink=INK),
-    "CityScreen/CityConstructionTable/PickConstructionButton": Recipe("bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE),
-    "CityScreen/CityConstructionTable/PickConstructionButtonSelected": Recipe("inner", pad=ROW_BUTTON_PAD, min_size=SMALL_SIZE, ink=INK),
-    "CityScreen/CityConstructionTable/Header": Recipe("title", pad=(32, 14, 32, 14), min_size=(84, 52), ink=INK, frame=True),
+    "CityScreen/CityConstructionTable/ConstructionsQueueTable": Recipe("parchment", pad=CITY_PANEL_PAD, min_size=(48, 48), ink=INK, paper=CITY_PAPER_IMAGE, edges=CITY_EDGES_IMAGE, frame=True),
+    "CityScreen/CityConstructionTable/AvailableConstructionsTable": Recipe("parchment", pad=CITY_PANEL_PAD, min_size=(48, 48), ink=INK, paper=CITY_PAPER_IMAGE, edges=CITY_EDGES_IMAGE, frame=True),
+    "CityScreen/CityConstructionTable/QueueEntry": Recipe("cast_bronze", pad=CITY_ROW_PAD, min_size=BUTTON_SIZE, surface=True, frame=True),
+    "CityScreen/CityConstructionTable/QueueEntrySelected": Recipe("inner", pad=CITY_ROW_PAD, min_size=BUTTON_SIZE, ink=INK, frame=True),
+    "CityScreen/CityConstructionTable/PickConstructionButton": Recipe("cast_bronze", pad=CITY_ROW_PAD, min_size=BUTTON_SIZE, surface=True, frame=True),
+    "CityScreen/CityConstructionTable/PickConstructionButtonSelected": Recipe("inner", pad=CITY_ROW_PAD, min_size=BUTTON_SIZE, ink=INK, frame=True),
+    "CityScreen/CityConstructionTable/Header": Recipe("parchment_band", pad=(24, 14, 24, 14), min_size=(84, 52), ink=INK, frame=True),
     "CityScreen/CityStatsTable/Background": Recipe("plain", tint_white=False),      # hidden in COLOUR_SLOTS
-    "CityScreen/CityStatsTable/InnerTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK),
+    "CityScreen/CityStatsTable/InnerTable": Recipe("parchment", pad=CITY_PANEL_PAD, min_size=(48, 48), ink=INK, paper=CITY_PAPER_IMAGE, edges=CITY_EDGES_IMAGE),
     "CityScreen/CityScreenTileTable/Background": Recipe("plain", tint_white=False),  # hidden in COLOUR_SLOTS
     "CityScreen/ConstructionInfoTable/Background": Recipe("plain", tint_white=False),  # hidden: the paper pane has its rim
-    "CityScreen/CityScreenTileTable/InnerTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK),
+    "CityScreen/CityScreenTileTable/InnerTable": Recipe("parchment", pad=CITY_PANEL_PAD, min_size=(48, 48), ink=INK, paper=CITY_PAPER_IMAGE, edges=CITY_EDGES_IMAGE),
     # The nation picker's description: sand with ink instead of navy (its title row and border keep nation colours)
     "NewGameScreen/NationTable/RightInnerTable": Recipe("inner", pad=(8, 8, 8, 8), min_size=SMALL_SIZE, ink=INK),
     # Expander bars (city screen categories, Civilopedia, overview): bronze plates, as buttons - they toggle
-    "General/ExpanderTab": Recipe("bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE),
+    "General/ExpanderTab": Recipe("cast_bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE, surface=True),
+    # A policy branch's "Adopt" bar: the cast plate, its own rim instead of the code's border (hidden in COLOUR_SLOTS)
+    "PolicyScreen/PolicyBranchAdoptButton": Recipe("cast_bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE, surface=True),
+    "PolicyScreen/PolicyBranchAdoptButtonBorder": Recipe("plain", tint_white=False),
     # Notifications and tooltips already draw dark text. Notifications keep the code's tint, which marks highlights
     "WorldScreen/Notification": Recipe("inner", pad=NOTE_PAD, min_size=NOTE_SIZE, tint_white=False),
     "OverviewScreen/NotificationOverviewTable/Notification": Recipe("inner", pad=NOTE_PAD, min_size=NOTE_SIZE, tint_white=False),
@@ -194,12 +226,13 @@ SLOTS: dict[str, Recipe] = {
 # Slots the skin only colours (no image): {slot: {config key: RGBA}}
 COLOUR_SLOTS = {
     "General/Popup/Background": {"tint": (24, 14, 8, 128)},  # the dim behind popups: warm instead of grey
+    "General/CloseButton": {"iconColor": LIGHT},  # the game's X on the dark bronze close plate
     "WorldScreen/TileInfoTableBorder": {"tint": (255, 255, 255, 0)},  # the sand card has its own rim
-    "CityScreen/CityStatsTable/Background": {"tint": (255, 255, 255, 0)},  # the sand panel has its own rim
+    "CityScreen/CityStatsTable/Background": {"tint": (255, 255, 255, 0)},  # the sand panel needs no border
     "CityScreen/CityScreenTileTable/Background": {"tint": (255, 255, 255, 0)},
     "CityScreen/ConstructionInfoTable/Background": {"tint": (255, 255, 255, 0)},
     # The policy screen's colours (read with getUIColor): bronze and umber instead of navy and teal. Icon colours
-    # (white, faded, gold) and a completed branch's gold stay: they mark a policy's state
+    # (white, faded, gold) stay: they mark a policy's state; a completed branch keeps a (darker) gold
     **{"PolicyScreen/Colors/" + name: {"tint": colour} for name, colour in {
         "ButtonBGPickable": (96, 64, 38),
         "ButtonBGPickableSelected": (138, 96, 50),
@@ -210,9 +243,17 @@ COLOUR_SLOTS = {
         "BranchBGNotAdopted": (46, 33, 23),
         "BranchBGAdopted": (64, 50, 20),
         "BranchHeaderBG": (104, 70, 42),
+        # the "Adopt" bar's tint over its cast plate: the art as painted, or dimmed while the branch is out of reach
+        "BranchAdoptPickable": (255, 255, 255),
+        "BranchAdoptNotPickable": (150, 150, 150),
+        "BranchLabelNotPickable": (205, 195, 180),   # still dimmer than white, but reads on the dimmed plate
+        # an adopted branch: a cream label that reads on the plate and on a darker gold progress fill
+        "BranchLabelAdopted": (255, 240, 210),
+        "BranchBGCompleted": (135, 98, 15),
     }.items()},
     **{f"PolicyScreen/{table}Border": {"tint": (150, 108, 60)} for table in
-       ("PolicyBranchBackground", "PolicyBranchHeader", "PolicyButton", "PolicyBranchAdoptButton")},
+       ("PolicyBranchBackground", "PolicyBranchHeader", "PolicyButton")},
+    "PolicyScreen/PolicyBranchAdoptButtonBorder": {"tint": (255, 255, 255, 0)},  # the cast plate has its own rim
     "PromotionScreen/PromotionButtonBorder": {"tint": (150, 108, 60)},
     "CityScreen/DetailedStatsPopup/Total": {"tint": (104, 70, 42)},  # the stats popup's total rows: bronze, not blue
     "WorldScreen/Notification/CategoryLine": {"tint": (150, 108, 60)},  # lines beside a notification group name
@@ -247,7 +288,8 @@ SKIN_KEYS = {
 
 # Plain images (not nine-patches) the engine tiles, stretches or places: {skin path: maker}
 from .paper import corner, glyph_band, paper_texture, seal, vignette  # noqa: E402
-from .frames import close_plate, icon_disc, icon_ring  # noqa: E402
+from .frames import MATERIALS_DIR, close_plate, icon_disc, icon_ring, nation_shield, nation_shield_field  # noqa: E402
+from PIL import Image  # noqa: E402
 
 PAPER_IMAGE = "General/Paper"   # also the prefix of the ornament images
 PLAIN_IMAGES = {
@@ -256,7 +298,11 @@ PLAIN_IMAGES = {
     PAPER_IMAGE + "GlyphBand": glyph_band,
     PAPER_IMAGE + "Seal": seal,
     PAPER_IMAGE + "Corner": corner,
-    "General/CloseButton": close_plate,  # the octagonal plate; the game draws the X
+    CITY_PAPER_IMAGE: lambda: Image.open(MATERIALS_DIR / "panels/parchment_tile.png").convert("RGBA"),
+    CITY_EDGES_IMAGE: lambda: Image.open(MATERIALS_DIR / "panels/parchment.png").convert("RGBA"),
+    "General/CloseButton": close_plate,  # the dark bronze plate; the game draws the X
     "General/IconDisc": icon_disc,  # round icons: a white disc the code tints...
     "General/IconRing": icon_ring,  # ...under the design's bronze ring
+    "OnlineScreen/NationShieldField": nation_shield_field,  # country cards: a field the code tints in the nation's colour...
+    "OnlineScreen/NationShield": nation_shield,  # ...under the painted bronze shield's rim
 }

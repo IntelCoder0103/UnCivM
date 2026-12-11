@@ -90,7 +90,9 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
 
         val stack = Stack()
         stack.add(wrappedMinimap)
-        stack.addInTable(getCornerHandleIcon()).size(20f).pad(8f).top().left()
+        // on the map's corner, clear of a framed border's ornaments (M3's leaf corners)
+        val handleInset = maxOf(8f, wrappedMinimap.background?.leftWidth ?: 0f)
+        stack.addInTable(getCornerHandleIcon()).size(20f).pad(handleInset).top().left()
         val alignment = if (worldScreen.game.settings.androidCutout) Align.topRight else Align.bottomRight
         stack.addInTable(getMaximizeToggleButton(civInfo, alignment)).size(40f).align(alignment) // more click area
         add(stack).bottom()

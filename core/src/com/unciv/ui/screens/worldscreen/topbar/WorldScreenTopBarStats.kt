@@ -23,37 +23,40 @@ import com.unciv.utils.Concurrency
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() {
+class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() {
 
-    private val goldLabel = "0".toLabel(colorFromRGB(225, 217, 71)) // #ed1947
+    private val goldLabel = "0".toLabel(colorFromRGB(225, 217, 71), numberFontSize) // #ed1947
     private val goldPerTurnLabel = "+0"
-        .toLabel(colorFromRGB(225, 217, 71), 14)
+        .toLabel(colorFromRGB(225, 217, 71), perTurnFontSize)
 
-    private val scienceLabel = "0".toLabel(colorFromRGB(78, 140, 151)) // #4e8c97
-    private val happinessLabel = "0".toLabel()
-    private val cultureLabel = "0".toLabel(colorFromRGB(210, 94, 210)) // #d25ed2
+    private val scienceLabel = "0".toLabel(colorFromRGB(78, 140, 151), numberFontSize) // #4e8c97
+    private val happinessLabel = "0".toLabel(fontSize = numberFontSize)
+    private val cultureLabel = "0".toLabel(colorFromRGB(210, 94, 210), numberFontSize) // #d25ed2
 
-    private val faithLabel = "0".toLabel(colorFromRGB(168, 196, 241)) // #a8c4f1
+    private val faithLabel = "0".toLabel(colorFromRGB(168, 196, 241), numberFontSize) // #a8c4f1
     private val faithPerTurnLabel = "+0"
-        .toLabel(colorFromRGB(168, 196, 241), 14)
+        .toLabel(colorFromRGB(168, 196, 241), perTurnFontSize)
 
     private val happinessContainer = Group()
 
     // These are all to improve performance IE reduce update time (was 150 ms on my phone, which is a lot!)
     private val malcontentColor = colorFromRGB(239,83,80) // Color.valueOf("ef5350")
     private val happinessColor = colorFromRGB(92, 194, 77) // Color.valueOf("8cc24d")
-    private val malcontentImage = ImageGetter.getStatIcon("Malcontent")
-    private val happinessImage = ImageGetter.getStatIcon("Happiness")
+    private val malcontentImage = ImageGetter.getStatIcon("Malcontent").apply { setSize(defaultImageSize, defaultImageSize) }
+    private val happinessImage = ImageGetter.getStatIcon("Happiness").apply { setSize(defaultImageSize, defaultImageSize) }
 
     private val worldScreen = topbar.worldScreen
 
 
     companion object {
-        const val defaultImageSize = 20f
+        const val defaultImageSize = 30f   // owner 2026-12-10: "can we make these icons bigger?" (was 20)
+        /** Owner 2026-12-10: "and make numbers bigger" (were the default 18 and 14) */
+        const val numberFontSize = 24
+        const val perTurnFontSize = 18
         const val defaultHorizontalPad = 3f
-        const val defaultTopPad = 8f
+        const val defaultTopPad = 2f   // was 8; owner: "so that top bar becomes slim"
         const val defaultBottomPad = 3f
-        const val defaultImageBottomPad = 6f
+        const val defaultImageBottomPad = 2f
         const val padRightBetweenStats = 20f
     }
 
@@ -95,7 +98,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
 
         fun addPerTurnLabel(label: Label) {
             add(label).padRight(padRightBetweenStats)
-                .height(Constants.defaultFontSize.toFloat()).top()
+                .height(numberFontSize.toFloat()).top()
         }
 
 

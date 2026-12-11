@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.cityscreen
 
+import com.unciv.ui.components.ButtonPurpose
 import com.unciv.logic.automation.Automation
 import com.unciv.view.location
 import com.badlogic.gdx.graphics.Color
@@ -99,7 +100,7 @@ class CityScreen(
     private var cityPickerTable = CityScreenCityPickerTable(this)
 
     /** Button for exiting the city - sits on BOTTOM CENTER */
-    private val exitCityButton = "Exit city".toTextButton().apply {
+    private val exitCityButton = "Exit city".toTextButton(ButtonPurpose.Leave.style()).apply {
         labelCell.pad(10f)
         keyShortcuts.add(KeyCharAndCode.BACK)
         onActivation {
@@ -320,7 +321,7 @@ class CityScreen(
             if (!canChangeState) annexCityButton.disable()
             razeCityButtonHolder.add(annexCityButton) //.colspan(cityPickerTable.columns)
         } else if (!cityView.isBeingRazed()) {
-            val razeCityButton = "Raze city".toTextButton()
+            val razeCityButton = "Raze city".toTextButton(ButtonPurpose.Danger.style())
             razeCityButton.labelCell.pad(10f)
             razeCityButton.onClick { cityView.trySetRazing(true); updateAsync() }
             if (!canChangeState || !cityView.canBeDestroyed() || !canAnnex) {

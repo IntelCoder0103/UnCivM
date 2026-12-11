@@ -45,7 +45,21 @@ _TOPBAR_RIVET_COLS = ((16, 45), (15, 42))  # (from, to) columns counted from the
 _TOPBAR_SEAM = 4                   # rows of sand each half keeps to stretch
 _CHECK_SCALE = 62 / 109       # 109 px piece -> 62 art px -> 31 px on screen, as Minimal's check box
 
+SAND_BAND_TONE = 0.86          # a header band on the sand panels: darker sand, ink still reads
+
 CAST_METALS = ("whitesilver", "bronze", "gold", "silver", "steel", "emerald", "crimson", "brightsilver", "chromesilver")
+MENU_METALS = {"menusteel": "steel"}
+# Leaving (close, back, exit, cancel): owner 2026-12-10 "don't use silver button, doesn't look good", then picked L4
+# of the mock-ups (~/Documents/unciv-ui-design/leave-buttons): Codex's cast bronze, every state, only darker
+LEAVE_TONE = 0.62
+# The main menu's fantasy plates (owner 2026-12-10: "make all borders very fantasy", taller buttons, "2a and 3b looks
+# good", "try those"): Codex painted every state (~/Documents/unciv-ui-design/cast-buttons/fantasy.py), cut to
+# FANTASY_PIECE px; name -> (each ornamented end, the border band at top and bottom) in piece px
+FANTASY_PIECE = (642, 176)   # cut at the art size, so nothing here resamples (and rings at) their edges
+# darkkey (owner, after mock-ups: "dark plate plus gold key frame recolored to dark", "use K1 border + D0 content
+# color"): goldkey's painted frame in gunmetal around darkscroll's painted face, recombined by fantasy.py darkkey
+FANTASY_PLATES = {"darkscroll": (110, 37), "goldkey": (92, 39), "darkkey": (92, 39)}
+FANTASY_HEIGHT = 176   # art px: 88 on screen, today's menu button is 68   # main menu cuts of a painted metal: {kind name: metal}
 CAST_STATES = ("normal", "hover", "pressed", "disabled")  # each painted; other states come from code as before
 
 MATERIALS: dict[str, Material] = {
@@ -73,6 +87,18 @@ MATERIALS: dict[str, Material] = {
                                      rim=1.8 if metal == "brightsilver" else 1.0,
                                      outline=metal != "brightsilver")   # owner: "but why see black outline?"
        for metal in CAST_METALS for state in CAST_STATES for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
+    # the dark main menu (owner 2026-12-10: "can we have dark button on the main menu? with white icon and label?"):
+    # Codex's painted steel, its rim as wide as the silver menu's; the dark outline kept, it edges the plate on the map
+    **{f"cast_{menu}{at}": Material(f"buttons/cast/{metal}_{state}.png", (20, 13, 20, 14), "none", 100 / 123, rim=1.8)
+       for menu, metal in MENU_METALS.items() for state in CAST_STATES
+       for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
+    **{f"cast_darkbronze{at}": Material(f"buttons/cast/bronze_{state}.png", (20, 13, 20, 14), "none", 100 / 123,
+                                        tone=LEAVE_TONE)
+       for state in CAST_STATES for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
+    **{f"fantasy_{name}{at}": Material(f"buttons/fantasy/{name}_{state}.png", (end, band, end, band), "none",
+                                       FANTASY_HEIGHT / FANTASY_PIECE[1])
+       for name, (end, band) in FANTASY_PLATES.items() for state in CAST_STATES
+       for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
     "slider_track": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_fill": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_knob": Material(None, (18, 21, 18, 21), "none"),
@@ -84,6 +110,19 @@ MATERIALS: dict[str, Material] = {
     "list_selection": Material(None, (2, 2, 2, 2), "none"),
     "list_background": Material(None, (6, 6, 6, 6), "none"),
     "list_fill": Material(None, (2, 2, 2, 2), "none"),
+    "sand": Material(None, (2, 2, 2, 2), "none"),       # the inner panel's sand with its rim cut away
+    "sand_band": Material(None, (2, 2, 2, 2), "none"),  # the same sand, darker: a header band without a rim
+    # the city's panels (owner 2026-12-10: "ruff boundaries", "textures like wood or paper", picked P1 parchment):
+    # Codex's parchment with its torn edge kept whole; the paper inside is tiled by the game (slots.CITY_PAPER_IMAGE)
+    "parchment": Material("panels/parchment.png", (48, 48, 48, 48), "none"),
+    # the country cards: Codex's golden frame with filigree corners (owner 2026-12-10 picked G1 of four), corners whole
+    "nation_card": Material("cards/gold_filigree.png", (84, 72, 84, 72), "none", 0.8),
+    "parchment_band": Material(None, (2, 2, 2, 2), "none"),  # its middle, darker: the header band inside a panel
+    # the map screen's corner (owner 2026-12-11 "keep M3, and just change bottom for M1"): the plates M3 "dark and
+    # gold", the tech cards' gold plate (Codex, materials/techtree), its leaf-sprig corners whole, at a third of the
+    # size; the minimap in M1's cast bronze frame (Codex, cut in minimap.py)
+    "dark_gold": Material(None, (120, 120, 120, 120), "none", 1 / 3),
+    "m1_frame": Material(None, (90, 90, 90, 90), "none", 0.33),  # owner: "make frame border thiner" (was 0.55)
 }
 
 LIST_HIGHLIGHT = (128, 90, 54)   # the chosen option: a flat bronze bar (light text reads 5:1 on it)
@@ -100,7 +139,7 @@ def frame_margins(kind: str) -> tuple:
 def compose(kind: str, size: tuple | None = None, state: str = "normal") -> Image.Image:
     """The frame of material `kind` in `state`, its stretchable middle resampled so the image is `size` (w, h)
     art pixels; None keeps the piece's own size"""
-    if kind.startswith("cast_") and "@" not in kind and state in CAST_STATES:  # Codex painted this state itself
+    if kind.startswith(("cast_", "fantasy_")) and "@" not in kind and state in CAST_STATES:  # Codex painted this state
         kind, state = f"{kind}@{state}", "normal"
     img = _prepared(kind)
     if size is not None:
@@ -205,6 +244,12 @@ def _special(kind: str) -> Image.Image:
     """Parts cut from a piece: the slider's groove, gold fill and gem knob, and a small bar for scroll knobs"""
     if kind in _KIND_TONES:
         return _framed(kind, "bronze")
+    if kind == "dark_gold":
+        from .techtree import BOXES, GOLD, _keyed, cast
+        return cast(_keyed(BOXES["card"]), GOLD)
+    if kind == "m1_frame":
+        from . import minimap
+        return minimap.frame()
     if kind == "list_selection":
         return Image.new("RGBA", (8, 8), LIST_HIGHLIGHT + (255,))
     if kind == "list_fill":
@@ -222,6 +267,18 @@ def _special(kind: str) -> Image.Image:
         t, b = _TOPBAR_CAPS[1], _TOPBAR_CAPS[3]
         box = (0, 0, bar.width, t + _TOPBAR_SEAM) if kind == "topbar_top" else (0, bar.height - b - _TOPBAR_SEAM, bar.width, bar.height)
         return bar.crop(box)
+    if kind == "parchment_band":  # the parchment's calm middle, toned like the sand band so the ink still reads
+        piece = _load(MATERIALS["parchment"].file)
+        w, h = piece.size
+        a = np.asarray(piece.crop((w // 2 - 100, h // 2 - 40, w // 2 + 100, h // 2 + 40)).convert("RGBA"), float)
+        a[..., :3] *= SAND_BAND_TONE
+        return Image.fromarray(np.clip(np.round(a), 0, 255).astype(np.uint8), "RGBA")
+    if kind in ("sand", "sand_band"):  # owner: panels "has same border as button" -> the sand alone
+        inner = _prepared("inner")
+        rgb = np.asarray(inner, float)[inner.height // 2, inner.width // 2, :3]
+        if kind == "sand_band":
+            rgb = rgb * SAND_BAND_TONE
+        return Image.new("RGBA", (8, 8), tuple(int(round(c)) for c in rgb) + (255,))
     if kind == "plain":
         return Image.new("RGBA", (6, 6), (255, 255, 255, 255))
     if kind == "scroll_knob":
@@ -456,24 +513,10 @@ _STATE_FNS = {"normal": _normal, "hover": _hover, "pressed": _pressed, "disabled
 
 
 def close_plate() -> Image.Image:
-    """The octagonal close plate without its X: the game draws its own X on it (red on hover). The flat face inside
-    the bevel is repainted with its own colour row by row (each row's median: the X covers less than half a row),
-    smoothed from top to bottom, and blended into the bevel over a few pixels"""
-    img = _load("sandmetal/close.png")
-    a = np.asarray(img, float).copy()
-    opaque = a[..., 3] > 200
-    face = ndimage.binary_erosion(opaque, iterations=17)
-    rgb = a[..., :3]
-    rows = np.zeros((a.shape[0], 3))
-    for y in np.flatnonzero(face.any(axis=1)):
-        rows[y] = np.median(rgb[y][face[y]], axis=0)
-    covered = face.any(axis=1)
-    ys = np.flatnonzero(covered)
-    rows[~covered] = rows[ys[np.abs(np.arange(len(rows))[:, None] - ys).argmin(axis=1)]][~covered]
-    rows = ndimage.gaussian_filter1d(rows, sigma=4, axis=0)
-    blend = np.clip(ndimage.distance_transform_edt(face) / 3, 0, 1)[..., None]
-    rgb[:] = rgb * (1 - blend) + rows[:, None, :] * blend
-    return _with_rgb(img, rgb)
+    """The close plate: the Leave buttons' dark bronze fitted square (a nine-slice fit, nothing repainted), without an
+    X of its own: the game draws its X on top in the skin's iconColor, red on hover. Owner 2026-12-10: "review all
+    screens which doesn't have newer button style", then "don't use silver button" - leaving is dark bronze"""
+    return compose("cast_darkbronze", (100, 100))
 
 
 _DISC_SIZE = 192
@@ -500,3 +543,38 @@ def icon_disc() -> Image.Image:
     a = np.full((_DISC_SIZE, _DISC_SIZE, 4), 255, np.uint8)
     a[..., 3] = alpha.round().astype(np.uint8)
     return Image.fromarray(a, "RGBA")
+
+
+_SHIELD_HEIGHT = 192
+
+
+def _shield_parts() -> tuple[np.ndarray, np.ndarray]:
+    """Codex's blank bronze shield (country screen C2) and the mask of its empty dark middle, found by filling the
+    dark from the centre outwards"""
+    from PIL import ImageDraw, ImageFilter
+    img = _load("cards/shield.png")
+    img = img.resize((round(img.width * _SHIELD_HEIGHT / img.height), _SHIELD_HEIGHT), Image.LANCZOS)
+    a = np.asarray(img, float)
+    dark = ((a[..., :3].mean(2) < 75) & (a[..., 3] > 200)).astype(np.uint8) * 255
+    fill = Image.fromarray(dark, "L").copy()   # fromarray shares the array: the fill writes its own copy
+    ImageDraw.floodfill(fill, (img.width // 2, img.height // 2), 128)
+    middle = Image.fromarray(((np.asarray(fill) == 128) * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(3))
+    return a, np.asarray(middle) > 0
+
+
+def nation_shield() -> Image.Image:
+    """The shield's bronze rim, open in the middle: drawn over the nation-coloured field"""
+    a, middle = _shield_parts()
+    a = a.copy()
+    a[middle, 3] = 0
+    return Image.fromarray(a.round().astype(np.uint8), "RGBA")
+
+
+def nation_shield_field() -> Image.Image:
+    """A white field the game tints in the nation's colour, reaching 2 px under the rim so no gap shows"""
+    from PIL import ImageFilter
+    a, middle = _shield_parts()
+    grown = np.asarray(Image.fromarray((middle * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(5))) > 0
+    out = np.zeros(a.shape, np.uint8)
+    out[grown] = (255, 255, 255, 255)
+    return Image.fromarray(out, "RGBA")

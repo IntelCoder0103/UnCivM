@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.diplomacyscreen
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -347,7 +348,7 @@ class CityStateDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
             if (viewingCiv.gold < giftAmount || diplomacyScreen.isNotPlayersTurn()) giftButton.disable()
         }
 
-        val backButton = "Back".toTextButton()
+        val backButton = "Back".toTextButton(ButtonPurpose.Leave.style())
         backButton.onClick {
             diplomacyScreen.rightSideTable.clear()
             diplomacyScreen.rightSideTable.add(ScrollPane(getCityStateDiplomacyTable(otherCiv)))
@@ -393,7 +394,7 @@ class CityStateDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
             }
         }
 
-        val backButton = "Back".toTextButton()
+        val backButton = "Back".toTextButton(ButtonPurpose.Leave.style())
         backButton.onClick {
             diplomacyScreen.rightSideTable.clear()
             diplomacyScreen.rightSideTable.add(ScrollPane(getCityStateDiplomacyTable(otherCiv)))
@@ -438,7 +439,7 @@ class CityStateDiplomacyTable(private val diplomacyScreen: DiplomacyScreen) {
         diplomacyTable.add(demandWorkerButton).row()
         if (otherCiv.cityStateFunctions.getTributeWillingness(viewingCiv, demandingWorker = true) < 0)    demandWorkerButton.disable()
 
-        val backButton = "Back".toTextButton()
+        val backButton = "Back".toTextButton(ButtonPurpose.Leave.style())
         backButton.onClick {
             diplomacyScreen.rightSideTable.clear()
             diplomacyScreen.rightSideTable.add(ScrollPane(getCityStateDiplomacyTable(otherCiv)))

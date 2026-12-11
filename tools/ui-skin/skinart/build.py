@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from . import surface
+from . import minimap, surface, techtree
 from .frames import compose, frame_margins
 from .ninepatch import write_ninepatch
 from .slots import COLOUR_SLOTS, NINE_PATCH_SCALE, PAPER_IMAGE, PLAIN_IMAGES, SKIN_KEYS, SLOTS, _art_size
@@ -22,7 +22,7 @@ def build(out_dir: Path) -> list[Path]:
         if recipe.surface:
             height = _art_size(recipe.min_size, recipe.scale)[1]
             frame, band = surface.split(surface.piece(recipe.kind, recipe.state, height), surface.cap(recipe.kind),
-                                        surface.tile(recipe.kind))
+                                        surface.tile(recipe.kind), surface.gap(recipe.kind))
             write_ninepatch(frame, surface.stretch(recipe.kind, height), recipe.pad, path)
             band_path = out_dir / f"{slot}Band.png"
             band.save(band_path)
@@ -30,7 +30,11 @@ def build(out_dir: Path) -> list[Path]:
             continue
         write_ninepatch(slot_image(slot), frame_margins(recipe.kind), recipe.pad, path)
         written.append(path)
-    for name, make in PLAIN_IMAGES.items():
+    for state in techtree.STATES:  # the tech tree's cards, one per state's metal
+        path = out_dir / f"TechPickerScreen/TechCard/{state}.9.png"
+        write_ninepatch(techtree.card(state), techtree.card_stretch(), techtree.CARD_PAD, path)
+        written.append(path)
+    for name, make in {**PLAIN_IMAGES, **techtree.plain_images(), **minimap.plain_images()}.items():
         path = out_dir / f"{name}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         make().save(path)
@@ -67,9 +71,13 @@ def config() -> dict:
             entry["iconColor"] = _colour(recipe.icon)
         if recipe.ink is not None:
             entry["inkColor"] = _colour(recipe.ink)
-        if recipe.paper:
+        if recipe.paper is True:
             entry["paper"] = PAPER_IMAGE
             entry["vignette"] = PAPER_IMAGE + "Vignette"
+        elif recipe.paper:   # its own paper, tiled, without the aged edges
+            entry["paper"] = recipe.paper
+        if recipe.edges:
+            entry["edges"] = recipe.edges
         if recipe.ornament:
             entry["ornament"] = PAPER_IMAGE
         if recipe.surface:

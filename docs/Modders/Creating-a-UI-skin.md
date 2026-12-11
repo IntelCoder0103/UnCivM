@@ -93,6 +93,8 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | NewGameScreen/NationTable/ | Title | null | |
 | NewGameScreen/PlayerPickerTable/ | PlayerTable | null | |
 | NotificationScroll/ | OneTimeNotificationColor | "#fceea8" | |
+| OnlineLoginScreen/ | Plate | null | |
+| OnlineLoginScreen/ | PlateEdge | null | |
 | OnlineScreen/ | FightBar | null | |
 | OnlineScreen/ | MyFightsPanel | null | |
 | OnlineScreen/ | NameTag | null | |
@@ -114,6 +116,8 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | PolicyScreen/ | PolicyBranchBackgroundBorder | rectangleWithOutline | |
 | PolicyScreen/ | PolicyBranchHeader | rectangleWithOutline | |
 | PolicyScreen/ | PolicyBranchHeaderBorder | rectangleWithOutline | |
+| PolicyScreen/Colors/ | BranchAdoptNotPickable | 20,20,20 | |
+| PolicyScreen/Colors/ | BranchAdoptPickable | 32,46,64 | |
 | PolicyScreen/Colors/ | BranchBGAdopted | 50,45,5 | |
 | PolicyScreen/Colors/ | BranchBGCompleted | 255,205,0 | |
 | PolicyScreen/Colors/ | BranchBGNotAdopted | 5,45,65 | |
@@ -185,7 +189,7 @@ name (e.g. `General/ButtonHover`).
 |---|---|
 | General/Button | Text buttons; `General/ButtonDisabled` when they can't be pressed |
 | General/ButtonPositive, General/ButtonNegative | Confirm and cancel buttons, and the button to press next |
-| General/ButtonGold, General/ButtonSilver, General/ButtonSteel | Extra metal finishes for buttons; without them they look like `General/Button` |
+| General/ButtonGold, General/ButtonSilver, General/ButtonSteel, General/ButtonDarkBronze | Extra metal finishes for buttons (DarkBronze: close, back, exit and cancel); without them they look like `General/Button` |
 | General/SmallButton | Small buttons, e.g. in specialist allocation, espionage and some menus |
 | General/CloseButton | The round close button of windows (a plain image, not a nine-patch) |
 | General/Tab | Tabs, e.g. in Options; a selected tab uses `General/TabSelected` |
@@ -339,7 +343,7 @@ This skin's own shared colours. They replace the colours of the same name in the
 `highlight`, `pressed`, `disabled`, `selection`), which code uses for small buttons, sliders and separators. Two more
 are read directly: `icon-disc` and `icon-symbol`, the disc and symbol of [icons on buttons](#icons-on-buttons).
 
-### SkinElement: scale, inkColor, paper, vignette, ornament, frame and band
+### SkinElement: scale, inkColor, paper, vignette, edges, ornament, frame and band
 
 A skinVariant can also have:
 - `scale`: the nine-patch scale for this element only (see ninePatchScale).
@@ -350,6 +354,11 @@ A skinVariant can also have:
   menu version label.
 - `paper`: an image in this skin's folder, tiled inside the element's frame (e.g. parchment).
 - `vignette`: an image stretched over the inside of the frame (e.g. aged edges).
+- `edges`: an image drawn as the frame instead of the element's nine-patch, for a rough or torn border (e.g. torn
+  parchment). Its border is cut at the nine-patch's border widths: the corners are drawn as they are and the edges
+  repeat along each side, so they never smear when the panel is big. The nine-patch still sets the padding and
+  minimum size. Make the image at the nine-patch's scale, with an irregular edge that repeats without an obvious
+  jump; use `paper` for the inside.
 - `ornament`: the start of the names of the header and footer images `<ornament>GlyphBand`, `<ornament>Seal` and
   `<ornament>Corner`. They are drawn only on panels at least 300 x 200 inside the frame.
 - `frame`: `true` when the image is the whole panel, frame and padding included, so the game adds no border,

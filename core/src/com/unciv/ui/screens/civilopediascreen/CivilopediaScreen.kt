@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Button
+import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.SplitPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.UncivGame
@@ -172,9 +173,8 @@ class CivilopediaScreen private constructor(
 
         stage.addActor(splitPane)
 
-        entrySelectScroll = ScrollPane(entrySelectTable)
+        entrySelectScroll = entryListScroll(entrySelectTable)
         entrySelectTable.top()
-        entrySelectScroll.setOverscroll(false, false)
         val descriptionTable = Table()
         descriptionTable.add(flavourTable).padTop(7f).padBottom(5f).row()  // 2f of that 7f is used up by Portrait painting e.g. a Nation's outer border *outside its bounds*
         flavourScroll = ScrollPane(descriptionTable)
@@ -341,7 +341,8 @@ class CivilopediaScreen private constructor(
                     entryButton.add(entry.image).padLeft(20f).padRight(10f)
                 else
                     entryButton.add(entry.image).padLeft(10f)
-            entryButton.left().add(entry.name.toLabel(Color.WHITE, 25, hideIcons = true)).pad(10f)
+            entryButton.left()
+            addEntryName(entryButton, entry.name.toLabel(Color.WHITE, 25, hideIcons = true))
             entryButton.onClick { navigateEntry(entry) }
             entryButton.name = entry.name  // mark button so updateEntry can color the selected one
             entryButtons += entryButton
@@ -352,7 +353,7 @@ class CivilopediaScreen private constructor(
                 currentSubCategory = entry.subCategory
             }
 
-            entrySelectTable.add(entryButton).height(75f).growX()
+            entrySelectTable.add(entryButton).minHeight(entryRowHeight).growX()
             entrySelectTable.row()
             newEntryIndex[entry.name] = entry
         }
@@ -445,6 +446,21 @@ class CivilopediaScreen private constructor(
     }
 
     companion object {
+        /** The least height of a row in the entry list; a long name that wraps makes its row taller */
+        const val entryRowHeight = 75f
+
+        /** The entry list scrolls down only, so its rows take the sidebar's width and never run under the entry pane */
+        fun entryListScroll(list: Table) = ScrollPane(list).apply {
+            setScrollingDisabled(true, false)
+            setOverscroll(false, false)
+        }
+
+        /** Puts an entry's [name] in its [row]: a long name wraps onto more lines inside the row rather than widening it */
+        fun addEntryName(row: Table, name: Label) {
+            name.wrap = true
+            row.add(name).pad(10f).growX()
+        }
+
         /** Test whether to show Religion-specific items, does not require a game to be running
          *  - Do not make public - use IHasUniques.isHiddenFromCivilopedia if possible!
          */

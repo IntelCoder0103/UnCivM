@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online
 
+import com.unciv.ui.components.ButtonPurpose
 import com.unciv.logic.online.Me
 import com.unciv.ui.screens.online.land.BarbarianText
 import com.unciv.models.translations.tr
@@ -110,7 +111,7 @@ class OnlineWorldScreen : BaseScreen() {
             is OnlineResult.NoConnection -> NoConnectionPopup(this, onBack = { game.popScreen() }) { load() }.open(force = true)
             is OnlineResult.Refused -> Popup(this).apply {
                 addGoodSizedLabel(result.message).row()
-                addButton("Back") { game.popScreen() }
+                addButton("Back", style = ButtonPurpose.Leave.style()) { game.popScreen() }
                 open(force = true)
             }
             is OnlineResult.Ok -> Unit
@@ -466,7 +467,7 @@ class OnlineWorldScreen : BaseScreen() {
 
     private fun buttons() = Table().apply {
         defaults().pad(10f)
-        add("Back".toTextButton().apply { onActivation { game.popScreen() } })
+        add("Back".toTextButton(ButtonPurpose.Leave.style()).apply { onActivation { game.popScreen() } })
         add("My country".toTextButton().apply { onActivation { view?.let { centreOn(it.myPosition()) } } })
         add("My land".toTextButton().apply { onActivation { openMyLand() } })
         add("Vassals".toTextButton().apply { onActivation { openVassals() } })

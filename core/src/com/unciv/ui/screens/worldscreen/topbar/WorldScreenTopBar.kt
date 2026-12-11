@@ -17,7 +17,6 @@ import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
 import com.unciv.ui.components.extensions.setFontSize
 import com.unciv.ui.components.extensions.toLabel
-import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.ClickableCircle
 import com.unciv.ui.components.applyInk
@@ -26,6 +25,7 @@ import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onRightClick
+import com.unciv.ui.images.ButtonIcons
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
@@ -84,6 +84,13 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     private val oneRow = Table()
 
     companion object {
+        /** Owner 2026-12-10: "make menu icon smaller, and darker" (was 36) */
+        const val menuIconSize = 24f
+        /** The flat menu glyph, which takes the bar's dark ink (a redrawn metal icon keeps its own colours) */
+        fun menuIconName(exists: (String) -> Boolean): String = ButtonIcons.flatName("OtherIcons/MenuIcon", exists)
+        /** Overview as a text link (owner: "maybe we can use text button rather than contained", picked S2) */
+        const val overviewFontSize = 22
+
         /** When the "fillers" are used, this is added to the required height, alleviating the "gap" problem a little. */
         const val gapFillingExtraHeight = 1f
 
@@ -225,13 +232,24 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
                 worldScreen.openEmpireOverview(EmpireOverviewCategories.Units)
             }
 
-            val overviewButton = "Overview".toTextButton()
-            overviewButton.onActivation(binding = KeyboardBinding.EmpireOverview) {
+            // a thin divider, then the underlined word and an arrow, in the bar's ink (white on a dark bar)
+            val ink = BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable") ?: Color.WHITE
+            val word = Table()
+            word.add("Overview".toLabel(ink, overviewFontSize)).row()
+            word.add(ImageGetter.getWhiteDot().apply { color = ink }).height(2f).growX()
+            val overviewLink = Table()
+            overviewLink.add(ImageGetter.getWhiteDot().apply { color = ink.cpy().apply { a = 0.5f } })
+                .width(2f).height(26f).padRight(14f)
+            overviewLink.add(word)
+            overviewLink.add("\u203A".toLabel(ink, overviewFontSize)).padLeft(6f)
+            overviewLink.touchable = Touchable.enabled
+            overviewLink.onActivation(binding = KeyboardBinding.EmpireOverview) {
                 worldScreen.openEmpireOverview()
             }
 
             unitSupplyCell = add()
-            add(overviewButton).pad(10f)
+            // centred on the whole bar, metal band included: 7 px more below lifts it onto the stats' line
+            add(overviewLink).pad(6f, 10f, 13f, 16f)
             pack()
         }
 
@@ -253,7 +271,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         private val selectedCivIconCell: Cell<Group>
         private val selectedCivLabel = "".toLabel()
 
-        private val menuButton = ImageGetter.getImage("OtherIcons/MenuIcon")
+        private val menuButton = ImageGetter.getImage(menuIconName(ImageGetter::imageExists))
         private val menuButtonWrapper = Container(menuButton)
         private val menuButtonHitArea = ClickableCircle(Constants.headingFontSize * 2.25f)
 
@@ -262,7 +280,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             pad(10f)
 
             menuButton.touchable = Touchable.disabled
-            menuButtonWrapper.size(Constants.headingFontSize * 1.5f)
+            menuButtonWrapper.size(menuIconSize)
             menuButtonWrapper.center()
             menuButtonHitArea.onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }
             menuButtonHitArea.onRightClick { WorldScreenMenuPopup(worldScreen, true) }

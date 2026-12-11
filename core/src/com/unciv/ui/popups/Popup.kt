@@ -1,5 +1,6 @@
 package com.unciv.ui.popups
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -362,7 +363,7 @@ open class Popup(
     ): Cell<TextButton> {
         clickBehindToClose = true
         onCloseCallback = action
-        val cell = addButton(text, additionalKey, style) {
+        val cell = addButton(text, additionalKey, style ?: ButtonPurpose.Leave.style()) {
             close()
             action?.invoke()
         }
@@ -386,7 +387,7 @@ open class Popup(
         validate: (() -> Boolean) = { true },
         action: (() -> Unit),
     ): Cell<TextButton> {
-        val cell = addButton(text, additionalKey, style) {
+        val cell = addButton(text, additionalKey, style ?: ButtonPurpose.Confirm.style()) {
             if (validate()) {
                 close()
                 action()

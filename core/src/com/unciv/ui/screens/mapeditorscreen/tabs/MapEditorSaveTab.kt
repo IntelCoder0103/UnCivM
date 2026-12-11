@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.mapeditorscreen.tabs
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -42,7 +43,7 @@ class MapEditorSaveTab(
 
     private val saveButton = "Save map".toTextButton()
     private val deleteButton = "Delete map".toTextButton()
-    private val quitButton = "Exit map editor".toTextButton()
+    private val quitButton = "Exit map editor".toTextButton(ButtonPurpose.Leave.style())
 
     private val mapNameTextField = UncivTextField("Map Name")
 

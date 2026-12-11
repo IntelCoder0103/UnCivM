@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.mapeditorscreen.tabs
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -156,7 +157,7 @@ class MapEditorViewTab(
         row()
 
         addSeparator()
-        add("Exit map editor".toTextButton().apply { onClick(editorScreen::closeEditor) }).row()
+        add("Exit map editor".toTextButton(ButtonPurpose.Leave.style()).apply { onClick(editorScreen::closeEditor) }).row()
 
         invalidateHierarchy()  //todo - unsure this helps
         validate()

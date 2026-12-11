@@ -193,3 +193,6 @@ val defaultTechEras: Map<String, String> = buildMap {
 @Serializable data class AdminPlayer(val id: Long, val username: String, val nation: String, val year: Int, val machines: Int,
                                      val accelerators: Int, val acceleratorUntil: Long, val immuneUntil: Long, val inFight: Boolean,
                                      val gems: Int = 0)
+
+/** GET /health, for a browser: the server answers and its database can be read */
+@Serializable data class Health(val status: String, val players: Int, val runningFights: Int, val serverTime: Long)

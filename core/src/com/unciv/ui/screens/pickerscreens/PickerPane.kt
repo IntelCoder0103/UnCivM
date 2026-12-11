@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.pickerscreens
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.unciv.ui.components.setInkFor
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -23,7 +24,7 @@ class PickerPane(
 ) : Table() {
     /** The close button on the lower left of [bottomTable], see [PickerScreen.setDefaultCloseAction].
      *  Note if you don't use that helper, you'll need to do both click and keyboard support yourself. */
-    val closeButton = Constants.close.toTextButton()
+    val closeButton = Constants.close.toTextButton(ButtonPurpose.Leave.style())
     /** A scrollable wrapped Label you can use to show descriptions in the [bottomTable], starts empty */
     val descriptionLabel = DescriptionLabel()
     /** Wraps descriptionLabel - a subclass may replace the content, but beware: zero padding around this */
@@ -31,7 +32,7 @@ class PickerPane(
     /** A wrapper containing [rightSideButton]. You can add buttons, they will be arranged vertically */
     val rightSideGroup = VerticalGroup()
     /** A button on the lower right of [bottomTable] you can use for a "OK"-type action, starts disabled */
-    val rightSideButton = "".toTextButton()
+    val rightSideButton = "".toTextButton(ButtonPurpose.Confirm.style())
 
     private val screenSplit = 0.85f
     private val maxBottomTableHeight = 150f     // about 7 lines of normal text

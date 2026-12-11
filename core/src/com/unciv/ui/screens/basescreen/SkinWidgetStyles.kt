@@ -36,11 +36,12 @@ object SkinWidgetStyles {
     private const val disabled = "General/ButtonDisabled"
     private const val tab = "General/Tab"
 
-    /** TextButton style name to its slot. "gold", "silver" and "steel" are extra metal finishes a skin can give
-     *  (Modern does); without their images they look like "default". */
+    /** TextButton style name to its slot. "gold", "silver", "steel" and "darkbronze" are extra metal finishes a skin
+     *  can give (Modern does; darkbronze is ButtonPurpose.Leave's); without their images they look like "default". */
     private val textButtonSlots = listOf(
         "default" to button, "positive" to positive, "negative" to negative,
-        "gold" to "General/ButtonGold", "silver" to "General/ButtonSilver", "steel" to "General/ButtonSteel"
+        "gold" to "General/ButtonGold", "silver" to "General/ButtonSilver", "steel" to "General/ButtonSteel",
+        "darkbronze" to "General/ButtonDarkBronze"
     )
 
     /** Skin.json's [skinJson] text with a skin's own shared [colors] (its config's `skinColors`) in place of its colours

@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.online.fight
 
+import com.unciv.ui.components.ButtonPurpose
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.logic.online.fight.FightRole
@@ -24,7 +25,7 @@ class FightBar(private val mode: FightMode, private val screen: WorldScreen) : T
     private val noteLabel = "".toLabel(fontColor = Color.ORANGE, fontSize = 16, hideIcons = true)
     private val endTurnButton = "End turn".toTextButton()
     private val switchButton = "Switch side".toTextButton()
-    private val leaveButton = "Leave".toTextButton()
+    private val leaveButton = "Leave".toTextButton(ButtonPurpose.Leave.style())
     private var shownSeconds = -1L
 
     init {

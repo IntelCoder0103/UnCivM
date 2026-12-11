@@ -11,13 +11,13 @@ from skinart import surface
 from skinart.build import build, config
 from skinart.frames import frame_margins
 from skinart.ninepatch import read_ninepatch
-from skinart.slots import COLOUR_SLOTS, INK, LIGHT, SKIN_NAME, SLOTS, TAB_TEXT
+from skinart.slots import CITY_EDGES_IMAGE, CITY_PAPER_IMAGE, NINE_PATCH_SCALE, COLOUR_SLOTS, GOLD_TEXT, INK, LIGHT, PLAIN_IMAGES, SKIN_NAME, SLOTS
 
 MINIMAL = Path(__file__).resolve().parents[3] / "android/Images.Skin/Skins/Minimal"
 
 # The state slots the engine reads (SkinWidgetStyles.kt); the art must use exactly these names
 ENGINE_STATE_SLOTS = [
-    *(f"General/Button{kind}{state}" for kind in ("", "Positive", "Negative", "Gold", "Silver", "Steel")
+    *(f"General/Button{kind}{state}" for kind in ("", "Positive", "Negative", "Gold", "Silver", "Steel", "DarkBronze")
       for state in ("", "Hover", "Pressed", "Disabled")),
     "General/CheckBox", "General/CheckBoxChecked", "General/CheckBoxDisabled", "General/CheckBoxCheckedDisabled",
     "General/SelectBox", "General/SelectBoxHover", "General/SelectBoxOpen", "General/SelectBoxDisabled",
@@ -58,8 +58,12 @@ class SlotsTest(unittest.TestCase):
 
     def test_every_slot_built(self):
         from skinart.slots import PLAIN_IMAGES
+        from skinart import techtree
         bands = sum(1 for recipe in SLOTS.values() if recipe.surface)
-        self.assertEqual(len(SLOTS) + len(PLAIN_IMAGES) + bands, len(self.files))
+        from skinart import minimap
+        tech_tree = len(techtree.STATES) + len(techtree.plain_images())  # cards, rings (test_techtree)
+        tech_tree += len(minimap.plain_images())  # the minimap's toggles (test_minimap)
+        self.assertEqual(len(SLOTS) + len(PLAIN_IMAGES) + bands + tech_tree, len(self.files))
         for slot in SLOTS:
             self.assertTrue((self.out / f"{slot}.9.png").exists(), slot)
 
@@ -78,7 +82,8 @@ class SlotsTest(unittest.TestCase):
         buttons looks too tight". Content padding = at least today's (2x Minimal at the 0.5 scale) AND clear of the
         metal frame (its corners and edges) by 4 art px"""
         for slot in ("General/Button", "General/ButtonPositive", "General/ButtonNegative", "General/ButtonGold",
-                     "General/ButtonSilver", "General/ButtonSteel", "General/Tab", "General/TabSelected",
+                     "General/ButtonSilver", "General/ButtonSteel", "General/ButtonDarkBronze", "General/Tab",
+                     "General/TabSelected",
                      "General/TextField", "General/SelectBox", "MainMenuScreen/MenuButton"):
             shape = "select-box" if slot == "General/SelectBox" else "roundedEdgeRectangle"
             _, _, minimal = read_ninepatch(MINIMAL / f"{shape}.9.png")
@@ -103,7 +108,7 @@ class SlotsTest(unittest.TestCase):
         frame, with the frame's middle see-through so the band shows there"""
         variants = config()["skinVariants"]
         surfaced = [slot for slot, recipe in SLOTS.items() if recipe.surface]
-        for slot in ENGINE_STATE_SLOTS[:24] + ["General/SmallButton", "MainMenuScreen/MenuButton"]:
+        for slot in ENGINE_STATE_SLOTS[:28] + ["General/SmallButton", "MainMenuScreen/MenuButton"]:
             self.assertIn(slot, surfaced)
         for slot in surfaced:
             frame, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
@@ -120,20 +125,19 @@ class SlotsTest(unittest.TestCase):
         brown metalic icon)", then the relief icons' material, "same shape": its own cast-silver kind, dark text, and
         an icon colour (MainMenuScreen then shows the plain symbol in it, no disc), both reading on the face"""
         recipe = SLOTS["MainMenuScreen/MenuButton"]
-        self.assertEqual("cast_brightsilver", recipe.kind)   # owner 2026-12-10: "more brigher and shiner", picked bright polished
+        # owner 2026-12-10: "dark button on the main menu? with white icon and label?", then fantasy plates on trial
+        # (test_fantasy checks the plate, its padding and its colours)
+        self.assertTrue(recipe.kind.startswith("fantasy_"))
         entry = config()["skinVariants"]["MainMenuScreen/MenuButton"]
-        band = Image.open(self.out / "MainMenuScreen/MenuButtonBand.png")
         for key in ("foregroundColor", "iconColor"):
-            colour = _rgb(entry[key])
-            self.assertLess(max(colour), 80, key)
-            self.assertGreaterEqual(_contrast(surface.face_colour(band, tuple(colour)), colour), 4.5, key)
+            self.assertIn(key, entry)
 
     def test_buttons_are_codex_cast_metal(self):
         """Owner: "redesign buttons again with similar way - various metals (similar to icon material)", "all art work,
         use codex": every button slot uses a Codex-painted cast metal, in its own state"""
         metals = {"General/Button": "bronze", "General/SmallButton": "bronze", "General/ButtonPositive": "emerald",
                   "General/ButtonNegative": "crimson", "General/ButtonGold": "gold", "General/ButtonSilver": "silver",
-                  "General/ButtonSteel": "steel"}
+                  "General/ButtonSteel": "steel", "General/ButtonDarkBronze": "darkbronze"}
         for prefix, metal in metals.items():
             for name in ("", "Hover", "Pressed", "Disabled"):
                 self.assertEqual("cast_" + metal, SLOTS[prefix + name].kind, prefix + name)
@@ -151,10 +155,11 @@ class SlotsTest(unittest.TestCase):
             self.assertGreaterEqual(_contrast(colour, text), 4.5, slot)
 
     def test_min_size_matches_minimal(self):
-        """A nine-patch's minimum size is its whole image; keep Minimal's so widgets don't shrink or grow"""
+        """A nine-patch's minimum size is its whole image; keep Minimal's so widgets don't shrink or grow (not the main
+        menu's plate: owner 2026-12-10 "we need to increase button height", see test_fantasy)"""
         for slot, minimal_shape in (("General/Button", "roundedEdgeRectangle"), ("General/ButtonGold", "roundedEdgeRectangle"),
                                     ("General/Tab", "roundedEdgeRectangle"), ("General/TabSelected", "roundedEdgeRectangle"),
-                                    ("General/TextField", "roundedEdgeRectangle"), ("MainMenuScreen/MenuButton", "roundedEdgeRectangle"),
+                                    ("General/TextField", "roundedEdgeRectangle"),
                                     ("General/SelectBox", "select-box"), ("General/KeyCapturingButton", "roundedEdgeRectangle-small")):
             img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
             want, _, _ = read_ninepatch(MINIMAL / f"{minimal_shape}.9.png")
@@ -182,17 +187,18 @@ class SlotsTest(unittest.TestCase):
         self.assertGreaterEqual(pad[0], 16)
 
     def test_tabs_solid_and_the_selected_one_sand(self):
-        """Owner picked highlight B: the selected tab is the light sand tab with dark text"""
-        self.assertEqual("tab_active", SLOTS["General/Tab"].kind)
-        self.assertEqual("tab_active", SLOTS["General/TabHover"].kind)
-        self.assertEqual("tab", SLOTS["General/TabSelected"].kind)
-        self.assertEqual(TAB_TEXT, SLOTS["General/TabSelected"].text)
+        """Owner picked highlight B: the selected tab is light with dark text - since 2026-12-10 in cast metal: the
+        tabs cast bronze, the selected one cast gold"""
+        self.assertEqual("cast_bronze", SLOTS["General/Tab"].kind)
+        self.assertEqual("cast_bronze", SLOTS["General/TabHover"].kind)
+        self.assertEqual("cast_gold", SLOTS["General/TabSelected"].kind)
+        self.assertEqual(GOLD_TEXT, SLOTS["General/TabSelected"].text)
 
     def test_civilopedia_sidebar_rows(self):
         """Owner: "what about sidebar" - Civilopedia entries are bronze rows; highlight B: the selected one is a light
         sand plate with dark ink, like the paper page it opens"""
         v = config()["skinVariants"]
-        self.assertEqual("bronze", SLOTS["CivilopediaScreen/EntryButton"].kind)
+        self.assertEqual("cast_bronze", SLOTS["CivilopediaScreen/EntryButton"].kind)
         self.assertEqual("inner", SLOTS["CivilopediaScreen/EntryButtonSelected"].kind)
         self.assertEqual(INK, SLOTS["CivilopediaScreen/EntryButtonSelected"].text)
         for slot in ("CivilopediaScreen/EntryButton", "CivilopediaScreen/EntryButtonSelected"):
@@ -233,7 +239,7 @@ class SlotsTest(unittest.TestCase):
         """Step 5: the world screen's tech button ("Pottery", "Pick a tech!") is a bronze plate with light text, as
         the mock-up, instead of the code's teal; its own padding stays small (the code pads its content)"""
         r = SLOTS["WorldScreen/PickTechButton"]
-        self.assertEqual("bronze", r.kind)
+        self.assertEqual("cast_bronze", r.kind)
         self.assertTrue(r.tint_white)
         self.assertEqual(LIGHT, r.text)
         self.assertLessEqual(max(r.pad), 24)
@@ -264,23 +270,39 @@ class SlotsTest(unittest.TestCase):
         self.assertEqual(("window", INK), (r.kind, r.ink))
         self.assertEqual(SLOTS["WorldScreen/UnitTable"].pad, r.pad)
 
-    def test_tile_info_is_a_sand_card_without_the_white_border(self):
-        """Step 5: the tile info box (bottom right) is a light sand card with ink, like the tutorial card; the code's
-        1 px white border around it is made invisible, as the card has its own bronze rim"""
-        r = SLOTS["WorldScreen/TileInfoTable"]
-        self.assertEqual("inner", r.kind)
-        self.assertEqual(INK, r.ink)
-        self.assertIn("inkColor", config()["skinVariants"]["WorldScreen/TileInfoTable"])
-        self.assertEqual(0, config()["skinVariants"]["WorldScreen/TileInfoTableBorder"]["tint"]["a"])
-        # the colour only applies to the skin's own image: without one the engine takes Minimal's, tinted white
-        self.assertEqual("plain", SLOTS["WorldScreen/TileInfoTableBorder"].kind)
+    def _centre(self, slot):
+        img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+        return img, img.getpixel((img.width // 2, img.height // 2))
 
-    def test_minimap_sits_in_a_bronze_frame(self):
-        """Step 5: the minimap gets the window's riveted bronze frame; with the code's own 5 px gap the map starts at
-        the inner edge of the metal (9 px on screen), so no sand shows around it"""
+    def test_tile_info_and_date_are_dark_gold_plates(self):
+        """Owner 2026-12-11 "keep M3, and just change bottom for M1": the tile info box and the date plate (which
+        shares its slot) stay M3 "dark and gold", dark plates in the tech cards' gold rim, cream text, no ink; the
+        code's 1 px white border around them stays invisible"""
+        r = SLOTS["WorldScreen/TileInfoTable"]
+        self.assertEqual(("dark_gold", LIGHT, None), (r.kind, r.text, r.ink))
+        self.assertNotIn("inkColor", config()["skinVariants"]["WorldScreen/TileInfoTable"])
+        self.assertEqual(0, config()["skinVariants"]["WorldScreen/TileInfoTableBorder"]["tint"]["a"])
+        self.assertEqual("plain", SLOTS["WorldScreen/TileInfoTableBorder"].kind)
+        img, centre = self._centre("WorldScreen/TileInfoTable")
+        self.assertLess(sum(centre[:3]) / 3, 50, "a dark field")
+        self.assertLessEqual(img.height * NINE_PATCH_SCALE, 48, "small enough for the one-line date plate")
+
+    def test_the_date_shares_the_tile_info_plate(self):
+        """M3 has no date plate of its own: the code falls back to the tile info's"""
+        self.assertNotIn("WorldScreen/TurnDatePlate", SLOTS)
+        self.assertFalse((self.out / "WorldScreen/TurnDatePlate.9.png").exists())
+
+    def test_minimap_sits_in_a_riveted_cast_bronze_frame(self):
+        """M1 below the M3 plates (owner 2026-12-11): the minimap in Codex's thick cast bronze frame with a rivet in each corner; with the code's own 5 px gap
+        the map starts inside the metal"""
         r = SLOTS["WorldScreen/Minimap/Border"]
-        self.assertEqual("window", r.kind)
-        self.assertTrue(all(p * 0.5 + 5 == 9 for p in r.pad))
+        self.assertEqual("m1_frame", r.kind)
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/Minimap/Border.9.png")
+        from skinart.minimap import LEATHER  # the metal across the middle of the left side, up to the flat field
+        metal = next(x for x in range(img.width)
+                     if max(abs(c - f) for c, f in zip(img.getpixel((x, img.height // 2)), LEATHER)) < 4)
+        self.assertLessEqual(metal * NINE_PATCH_SCALE, 9, "owner 2026-12-11: make the frame border thinner")
+        self.assertTrue(all(p >= metal for p in r.pad), "the map starts inside the metal")
 
     def test_small_buttons_are_bronze_and_lower(self):
         """Step 5: the small buttons (world menu, unit context menu, Buy, specialists) are the bronze button with less
@@ -316,17 +338,18 @@ class SlotsTest(unittest.TestCase):
 
     def test_city_screen_panels_rows_and_headers(self):
         """Step 5 sweep: the city screen's construction panels are sand with ink, their rows bronze and the selected
-        row sand with ink (highlight B), the "Current construction" header the design's title plate; expander bars
+        row sand with ink (highlight B), the "Current construction" header a darker sand band (owner 2026-12-10: no
+        button-like rim on panels); expander bars
         (Units, Buildings, ...) bronze plates; the stats panel sand, its outer border hidden"""
         city = "CityScreen/CityConstructionTable/"
         for slot in (city + "ConstructionsQueueTable", city + "AvailableConstructionsTable",
                      "CityScreen/CityStatsTable/InnerTable", "CityScreen/CityScreenTileTable/InnerTable"):
-            self.assertEqual(("inner", INK), (SLOTS[slot].kind, SLOTS[slot].ink), slot)
+            self.assertEqual(("parchment", INK), (SLOTS[slot].kind, SLOTS[slot].ink), slot)
         for row in ("QueueEntry", "PickConstructionButton"):
-            self.assertEqual("bronze", SLOTS[city + row].kind)
+            self.assertEqual("cast_bronze", SLOTS[city + row].kind)
             self.assertEqual(("inner", INK), (SLOTS[city + row + "Selected"].kind, SLOTS[city + row + "Selected"].ink))
-        self.assertEqual(("title", INK), (SLOTS[city + "Header"].kind, SLOTS[city + "Header"].ink))
-        self.assertEqual("bronze", SLOTS["General/ExpanderTab"].kind)
+        self.assertEqual(("parchment_band", INK), (SLOTS[city + "Header"].kind, SLOTS[city + "Header"].ink))
+        self.assertEqual("cast_bronze", SLOTS["General/ExpanderTab"].kind)
         variants = config()["skinVariants"]
         for hidden in ("CityScreen/CityStatsTable/Background", "CityScreen/CityScreenTileTable/Background",
                        "CityScreen/ConstructionInfoTable/Background"):
@@ -357,9 +380,9 @@ class SlotsTest(unittest.TestCase):
             self.assertGreater(r, b, name)  # warm, not navy or teal
             self.assertGreaterEqual(_contrast(LIGHT, (r, g, b)), 4.5, name)  # white icons and labels read
         self.assertNotEqual(rgb("PolicyScreen/Colors/ButtonBGPickable"), rgb("PolicyScreen/Colors/ButtonBGPickableSelected"))
-        for name in ("ButtonIconPickable", "ButtonIconAdopted", "BranchBGCompleted", "BranchLabelPickable"):
+        for name in ("ButtonIconPickable", "ButtonIconAdopted", "BranchLabelPickable"):
             self.assertNotIn("PolicyScreen/Colors/" + name, v)
-        for border in ("PolicyBranchBackground", "PolicyBranchHeader", "PolicyButton", "PolicyBranchAdoptButton"):
+        for border in ("PolicyBranchBackground", "PolicyBranchHeader", "PolicyButton"):
             r, g, b = rgb(f"PolicyScreen/{border}Border")
             self.assertGreater(r, b + 40, border)  # bronze, not white
 
@@ -420,12 +443,12 @@ class SlotsTest(unittest.TestCase):
     def test_text_panes_are_sand_with_ink(self):
         """Step 4: text-heavy panes are the plain sand pane, with dark ink, and small enough for short texts"""
         c = config()
-        for slot in ("CivilopediaScreen/EntryPane", "PickerScreen/Description",
+        for slot in ("CivilopediaScreen/EntryPane",
                      "CityScreen/ConstructionInfoTable/SelectedConstructionTable",
                      "OverviewScreen/ReligionOverviewTab/BeliefDescription"):
             self.assertEqual("paper_frame", SLOTS[slot].kind, slot)  # the plain pane with a burnt edge (owner's pick)
             self.assertIn("inkColor", c["skinVariants"][slot], slot)
-        for slot in ("PickerScreen/Description", "WorldScreen/Notification",
+        for slot in ("WorldScreen/Notification",
                      "OverviewScreen/NotificationOverviewTable/Notification", "General/Tooltip"):
             img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
             self.assertLessEqual(max(img.size) * 0.5, 50, slot)  # the whole image is the minimum size
@@ -442,9 +465,57 @@ class SlotsTest(unittest.TestCase):
             self.assertTrue(path.exists(), name)
             self.assertEqual("RGBA", Image.open(path).mode, name)
 
+    def test_top_bar_is_slim(self):
+        """Owner 2026-12-10: "so that top bar becomes slim" (S2 of the mock-ups): until there are resources the stats
+        row is the whole bar, padded only to clear the frame's metal band (14 art px) at the bottom"""
+        top, bottom = SLOTS["WorldScreen/TopBar/StatsTableOnly"].pad[1::2]
+        self.assertLessEqual(top, 8)
+        self.assertLessEqual(bottom, 24)
+        self.assertGreaterEqual(bottom, 14 + 4)
+
+    def test_picker_descriptions_have_no_frame(self):
+        """Owner 2026-12-10, the tech picker's "Buildings enabled" text cut off in its sand frame: "better to remove
+        frame here so it looks natural". No slot: the game leaves the description see-through, light text on the bar"""
+        self.assertNotIn("PickerScreen/Description", SLOTS)
+        self.assertNotIn("PickerScreen/Description", config()["skinVariants"])
+        self.assertFalse((self.out / "PickerScreen/Description.9.png").exists())
+
+    def test_nation_cards_wear_the_golden_filigree_frame(self):
+        """Owner 2026-12-10, country screen: picked C2 and "can we design a fantasy golden frame for each country box",
+        then G1 filigree corners of Codex's four: the card is that painted frame, untinted, dark inside for light text"""
+        from PIL import Image
+        self.assertEqual("nation_card", SLOTS["OnlineScreen/NationCard"].kind)
+        self.assertTrue(SLOTS["OnlineScreen/NationCard"].tint_white)  # gold, not the nation's colour
+        a = np.asarray(Image.open(self.out / "OnlineScreen/NationCard.9.png").convert("RGBA"), float)[1:-1, 1:-1]
+        h, w = a.shape[:2]
+        corner = a[: h // 4, : w // 6]
+        gold = (corner[..., 3] > 200) & (corner[..., 0] > 110) & (corner[..., 0] > corner[..., 2] + 40)
+        self.assertGreater(gold.mean(), 0.05, "filigree in the corner")
+        middle = a[h // 3: 2 * h // 3, w // 3: 2 * w // 3, :3] @ np.array([0.299, 0.587, 0.114])
+        self.assertLess(middle.mean(), 45, "dark inside, for light text")
+
+    def test_nation_shield_is_a_rim_round_a_field_the_game_colours(self):
+        """C2's shield emblems: the painted bronze shield's empty middle is cut out as a white field the game tints in
+        the nation's colour; the rim goes on top, the nation's emblem on that"""
+        from PIL import Image
+        for name in ("OnlineScreen/NationShield", "OnlineScreen/NationShieldField"):
+            self.assertIn(name, PLAIN_IMAGES)
+        rim = np.asarray(Image.open(self.out / "OnlineScreen/NationShield.png").convert("RGBA"), float)
+        field = np.asarray(Image.open(self.out / "OnlineScreen/NationShieldField.png").convert("RGBA"), float)
+        self.assertEqual(rim.shape, field.shape)
+        h, w = rim.shape[:2]
+        self.assertEqual(0, rim[h // 2, w // 2, 3], "the rim is open in the middle")
+        self.assertEqual(255, field[h // 2, w // 2, 3], "the field fills the middle")
+        self.assertTrue((field[field[..., 3] > 0][:, :3] > 250).all(), "the field is white, for tinting")
+        # rim and field together cover the shield with no gap
+        inside = field[..., 3] > 0
+        covered = (rim[..., 3] > 0) | inside
+        self.assertGreater(covered[h // 4: 3 * h // 4, w // 4: 3 * w // 4].mean(), 0.999)
+
     def test_close_plate_without_its_x(self):
-        """Step 5: the close button is the octagonal bronze plate of the mock-up. The art's own X is painted out, as
-        the game draws its X on top (and turns it red on hover): two X's would not line up"""
+        """The close plate is the dark bronze (owner 2026-12-10: "don't use silver button, doesn't look good", picked
+        L4 dark bronze of the mock-ups), square, cut corners, no X of its own: the game draws its X in the skin's
+        light iconColor on top (red on hover)"""
         from PIL import Image
         img = np.asarray(Image.open(self.out / "General/CloseButton.png").convert("RGBA"), float)
         h, w = img.shape[:2]
@@ -452,8 +523,132 @@ class SlotsTest(unittest.TestCase):
         self.assertLess(img[1, 1, 3], 20)  # cut corners
         middle = img[h * 3 // 10:h * 7 // 10, w * 3 // 10:w * 7 // 10]
         self.assertTrue((middle[..., 3] > 200).all())
-        lum = middle[..., :3] @ np.array([0.299, 0.587, 0.114])
-        self.assertLess(lum.max(), 110)  # dark bronze only, no cream X
+        rgb = middle[..., :3].reshape(-1, 3)
+        self.assertLess((rgb @ np.array([0.299, 0.587, 0.114])).mean(), 70)  # dark, no X painted in
+        r, g, b = rgb.mean(0)
+        self.assertGreater(r - b, 6)  # warm bronze, not grey silver
+        x = _rgb(config()["skinVariants"]["General/CloseButton"]["iconColor"])
+        self.assertGreaterEqual(_contrast(tuple(rgb.mean(0)), x), 4.5)
+
+    def test_leave_buttons_are_dark_bronze_not_silver(self):
+        """Owner 2026-12-10: "don't use silver button, doesn't look good"; picked L4: the bronze of every other button,
+        darker, light text. Same painted pieces, only darker"""
+        from PIL import Image
+        for state in ("", "Hover", "Pressed", "Disabled"):
+            self.assertEqual("cast_darkbronze", SLOTS["General/ButtonDarkBronze" + state].kind, state)
+
+        def face(slot):
+            a = np.asarray(Image.open(self.out / f"{slot}Band.png").convert("RGBA"), float)
+            a = a[a[..., 3] > 200][:, :3]
+            return a @ np.array([0.299, 0.587, 0.114])
+        self.assertLess(face("General/ButtonDarkBronze").mean(), 0.8 * face("General/Button").mean())
+
+    def test_old_bronze_plates_are_cast_metal(self):
+        """Owner 2026-12-10: "review all screens which doesn't have newer button style, fix it": rows, expander bars,
+        the tech button and tabs wear the Codex cast bronze; the selected tab is cast gold with dark text"""
+        for slot in ("CivilopediaScreen/EntryButton", "WorldScreen/PickTechButton", "General/ExpanderTab",
+                     "CityScreen/CityConstructionTable/QueueEntry",
+                     "CityScreen/CityConstructionTable/PickConstructionButton", "General/Tab", "General/TabHover"):
+            self.assertEqual("cast_bronze", SLOTS[slot].kind, slot)
+            self.assertTrue(SLOTS[slot].surface, slot)
+        selected = SLOTS["General/TabSelected"]
+        self.assertEqual("cast_gold", selected.kind)
+        self.assertLess(max(selected.text), 100)   # dark text on the light gold
+
+    def test_policy_adopt_bar_is_a_cast_plate(self):
+        """Owner 2026-12-10 screen review: a policy branch's "Adopt" bar is the cast bronze plate, not a thin outlined
+        bar; the plate has its own rim, so the code's border is hidden, and the code's tint keeps the art's colours
+        (white) when the branch can be adopted and dims it when it cannot"""
+        r = SLOTS["PolicyScreen/PolicyBranchAdoptButton"]
+        self.assertEqual("cast_bronze", r.kind)
+        self.assertTrue(r.surface)
+        v = config()["skinVariants"]
+        self.assertEqual(0, v["PolicyScreen/PolicyBranchAdoptButtonBorder"]["tint"]["a"])
+        self.assertEqual("plain", SLOTS["PolicyScreen/PolicyBranchAdoptButtonBorder"].kind)
+        def rgb(slot):
+            c = v[slot]["tint"]
+            return tuple(round(c[k] * 255) for k in "rgb")
+        self.assertEqual((255, 255, 255), rgb("PolicyScreen/Colors/BranchAdoptPickable"))
+        dim = rgb("PolicyScreen/Colors/BranchAdoptNotPickable")
+        self.assertTrue(all(100 <= c < 255 for c in dim), dim)
+        # the label of a branch out of reach, on that dimmed plate (measured 4.4:1 with the engine's half-white)
+        dimmed_face = tuple(round(f * d / 255) for f, d in zip((106, 85, 59), dim))
+        self.assertGreaterEqual(_contrast(rgb("PolicyScreen/Colors/BranchLabelNotPickable"), dimmed_face), 4.5)
+        # an adopted branch's label sits on the plate and, as the branch fills, on the gold progress: it reads on both
+        label = rgb("PolicyScreen/Colors/BranchLabelAdopted")
+        progress = rgb("PolicyScreen/Colors/BranchBGCompleted")
+        self.assertGreaterEqual(_contrast(label, (106, 85, 59)), 4.5)   # brightest part of the bronze face
+        self.assertGreaterEqual(_contrast(label, progress), 4.5)
+        self.assertGreater(progress[0], progress[2] + 80)   # still gold
+
+    def test_city_rows_have_room(self):
+        """Owner 2026-12-10 (city build list): "add paddings, looks too tight". The rows' own art carries the room
+        around their content (frame: the code then adds no 5 px padding of its own), at least 14 px at the sides and
+        8 px above and below on screen, clear of the bronze bevel"""
+        for slot in ("PickConstructionButton", "PickConstructionButtonSelected", "QueueEntry", "QueueEntrySelected"):
+            r = SLOTS["CityScreen/CityConstructionTable/" + slot]
+            self.assertTrue(r.frame, slot)
+            left, top, right, bottom = (p * NINE_PATCH_SCALE for p in r.pad)
+            self.assertGreaterEqual(min(left, right), 14, slot)
+            self.assertGreaterEqual(min(top, bottom), 8, slot)
+
+    CITY_PANELS = ("CityScreen/CityConstructionTable/ConstructionsQueueTable",
+                   "CityScreen/CityConstructionTable/AvailableConstructionsTable",
+                   "CityScreen/CityStatsTable/InnerTable", "CityScreen/CityScreenTileTable/InnerTable")
+
+    def _art(self, slot):
+        return np.asarray(Image.open(self.out / (slot + ".9.png")).convert("RGBA"), float)[1:-1, 1:-1]
+
+    @staticmethod
+    def _rough_depth(a):
+        """How deep (art px) the torn edge reaches in from the image's sides, along the middle row and column"""
+        h, w = a.shape[:2]
+        row, col = a[h // 2, :, 3] > 250, a[:, w // 2, 3] > 250
+        return max(np.argmax(row), np.argmax(row[::-1]), np.argmax(col), np.argmax(col[::-1]))
+
+    def test_city_panels_are_torn_parchment(self):
+        """Owner 2026-12-10: "with no border, it looks bit simple, can we make it have ruff boundaries then? add some
+        textures like wood or paper?", then picked P1 parchment from Codex's mock-ups: the panels' edges are torn
+        (see-through in places, irregular), their middle the parchment tiled (never stretched) with no aged-edge
+        overlay; the header a darker band of the same parchment that still holds its ink at 4.5:1"""
+        variants = config()["skinVariants"]
+        for slot in self.CITY_PANELS:
+            a = self._art(slot)
+            edge = np.concatenate([a[0, :, 3], a[-1, :, 3], a[:, 0, 3], a[:, -1, 3]])
+            self.assertGreater((edge < 128).mean(), 0.2, slot)        # the torn edge lets the screen show through
+            w = a.shape[1]
+            starts = np.argmax(a[:, w // 4:3 * w // 4, 3] > 128, axis=0)   # where the paper starts, column by column
+            self.assertGreater(starts.std(), 1.0, slot)               # irregular, not a straight cut
+            self.assertEqual(255, a[a.shape[0] // 2, a.shape[1] // 2, 3], slot)
+            self.assertEqual(CITY_PAPER_IMAGE, variants[slot]["paper"], slot)
+            self.assertNotIn("vignette", variants[slot], slot)
+            self.assertEqual(CITY_EDGES_IMAGE, variants[slot]["edges"], slot)
+        # the torn edge all along every side, not only at the corners: the game repeats these edges, never stretches
+        edges = np.asarray(Image.open(self.out / (CITY_EDGES_IMAGE + ".png")).convert("RGBA"), float)
+        h, w = edges.shape[:2]
+        sides = (edges[h // 4:3 * h // 4, :60, 3],                        # left: where the paper starts, row by row
+                 edges[h // 4:3 * h // 4, ::-1][:, :60, 3],
+                 edges[:60, w // 4:3 * w // 4, 3].T, edges[::-1][:60, w // 4:3 * w // 4, 3].T)
+        for side in sides:
+            self.assertGreater(np.argmax(side > 128, axis=1).std(), 1.0)
+        tile = np.asarray(Image.open(self.out / (CITY_PAPER_IMAGE + ".png")).convert("RGB"), float)
+        self.assertLess(np.abs(tile[:, 0] - tile[:, -1]).mean(), 4)   # repeats without a seam
+        self.assertLess(np.abs(tile[0] - tile[-1]).mean(), 4)
+        self.assertGreater(tile.mean(2).std(), 1.0)                     # a texture, not a flat colour
+        worst = min(_contrast(INK, tuple(px)) for px in tile.reshape(-1, 3)[::53])
+        self.assertGreaterEqual(worst, 4.5)
+        header = self._art("CityScreen/CityConstructionTable/Header")
+        self.assertEqual(255, header[..., 3].min())
+        self.assertLess(header[..., :3].mean(), tile.mean() - 10)      # a band, darker than the panel
+        self.assertGreaterEqual(min(_contrast(INK, tuple(px)) for px in header[..., :3].reshape(-1, 3)[::17]), 4.5)
+
+    def test_city_panels_hold_their_content_clear_of_the_torn_edge(self):
+        """Owner 2026-12-10: "add paddings, looks too tight", then "what about frames padding i said earlier?": what
+        is inside a city panel keeps at least 6 px (on screen) clear of where its torn edge ends"""
+        for slot in self.CITY_PANELS:
+            r = SLOTS[slot]
+            clear = (min(r.pad) - self._rough_depth(self._art(slot))) * (r.scale or NINE_PATCH_SCALE)
+            self.assertGreaterEqual(clear, 6, slot)
 
     def test_icon_disc_and_ring(self):
         """Step 5 (plan 5.2): round icons get the design's bronze ring over a white disc the code tints; both square
@@ -476,13 +671,12 @@ class SlotsTest(unittest.TestCase):
         """Owner's pick (paper look 2 + B): parchment and aged edges on the text panes, the glyph header/footer
         only on the big Civilopedia pane"""
         v = config()["skinVariants"]
-        for slot in ("CivilopediaScreen/EntryPane", "PickerScreen/Description",
+        for slot in ("CivilopediaScreen/EntryPane",
                      "CityScreen/ConstructionInfoTable/SelectedConstructionTable",
                      "OverviewScreen/ReligionOverviewTab/BeliefDescription"):
             self.assertEqual("General/Paper", v[slot]["paper"], slot)
             self.assertEqual("General/PaperVignette", v[slot]["vignette"], slot)
         self.assertEqual("General/Paper", v["CivilopediaScreen/EntryPane"]["ornament"])
-        self.assertNotIn("ornament", v["PickerScreen/Description"])
         for slot in ("General/Button", "WorldScreen/Notification", "General/Tooltip", "General/Popup/InnerTable"):
             self.assertNotIn("paper", v.get(slot, {}), slot)  # never behind buttons, bars or small notes
 
@@ -517,6 +711,7 @@ class SlotsTest(unittest.TestCase):
             if slot.startswith("General/Button") or slot.startswith("General/Tab"):
                 self.assertIn("foregroundColor", v[slot], slot)
         for slot in ("General/Button", "General/ButtonGold", "General/ButtonSilver", "General/ButtonSteel",
+                     "General/ButtonDarkBronze",
                      "General/ButtonPositive", "General/ButtonNegative", "General/Tab", "General/TabSelected"):
             img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
             if SLOTS[slot].surface:  # the frame's middle is see-through: test_surfaced_labels_read

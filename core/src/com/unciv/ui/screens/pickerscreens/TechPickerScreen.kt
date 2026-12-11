@@ -22,6 +22,7 @@ import com.unciv.ui.components.YearTextUtil
 import com.unciv.ui.screens.online.land.CalendarText
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.colorFromRGB
+import com.unciv.ui.components.extensions.setFontSize
 import com.unciv.ui.components.extensions.darken
 import com.unciv.ui.components.extensions.disable
 import com.unciv.ui.components.extensions.surroundWithCircle
@@ -79,6 +80,16 @@ class TechPickerScreen(
     private val queuedTechColor = skinStrings.getUIColor("TechPickerScreen/QueuedTechColor", colorFromRGB(7*2, 46*2, 43*2))
     private val researchedFutureTechColor = skinStrings.getUIColor("TechPickerScreen/ResearchedFutureTechColor", colorFromRGB(127, 50, 0))
 
+    /** Given when the skin has the metal cards (owner 2026-12-11, mock-up T4FI4); null keeps today's tinted buttons */
+    private val metalIcons = if (TechCardState.skinHasArt()) TechMetalIcons() else null
+    private val plateBackground = colorFromRGB(26, 23, 21)
+    private val plateCurrentEra = colorFromRGB(40, 34, 30)
+    private val plateHeader = colorFromRGB(46, 34, 24)
+    private val plateLine = colorFromRGB(184, 146, 72)
+    private val plateLineResearchable = colorFromRGB(82, 150, 120)
+    private val plateLineQueued = colorFromRGB(192, 98, 56)
+    private val plateText = colorFromRGB(252, 244, 228)
+
     private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { civTech.turnsToTech(it.name) })
 
     init {
@@ -98,7 +109,8 @@ class TechPickerScreen(
         techTable.addActor(lines)
         techTable.addActor(orderIndicators)
         topTable.add(techTable)
-        techTable.background = skinStrings.getUiBackground("TechPickerScreen/Background", tintColor = skinStrings.skinConfig.clearColor)
+        techTable.background = skinStrings.getUiBackground("TechPickerScreen/Background",
+            tintColor = if (metalIcons != null) plateBackground else skinStrings.skinConfig.clearColor)
         pickerPane.bottomTable.background = skinStrings.getUiBackground("TechPickerScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
 
         rightSideButton.setText(if (freeTechPick) "Pick a free tech".tr() else "Pick a tech".tr())
@@ -185,6 +197,15 @@ class TechPickerScreen(
                 if (ruleset.eras[era]!!.eraNumber < civTech.era.eraNumber)
                     this.color = colorFromRGB(120, 46, 16) }
 
+            if (metalIcons != null) { // a dark band with a gold line under it, cream text
+                table1.pad(0f, 0f, 2f, 0f)
+                table1.background = ImageGetter.getWhiteDotDrawable().tint(plateLine)
+                table2.background = ImageGetter.getWhiteDotDrawable().tint(plateHeader)
+                label.color = plateText
+                label.setFontSize(22)
+                table2.pad(4f)
+            }
+
             eraLabels.add(label)
 
             table2.add(label).growX()
@@ -200,17 +221,18 @@ class TechPickerScreen(
             for (columnIndex in techMatrix.indices) {
                 val tech = techMatrix[columnIndex][rowIndex]
 
-                val table = Table().pad(2f).padRight(60f).padLeft(20f)
+                val table = Table().pad(if (metalIcons != null) 12f else 2f).padRight(60f).padLeft(20f)
                 if (rowIndex == 0)
                     table.padTop(7f)
 
                 if (erasNamesToColumns[civTech.era.name]?.contains(columnIndex) == true)
-                    table.background = skinStrings.getUiBackground("TechPickerScreen/Background", tintColor = queuedTechColor.darken(0.5f))
+                    table.background = skinStrings.getUiBackground("TechPickerScreen/Background",
+                        tintColor = if (metalIcons != null) plateCurrentEra else queuedTechColor.darken(0.5f))
 
                 if (tech == null) {
                     techTable.add(table).fill()
                 } else {
-                    val techButton = TechButton(tech.name, civTech, false, techIconsIndex)
+                    val techButton = TechButton(tech.name, civTech, false, techIconsIndex, metalIcons)
                     table.add(techButton)
                     techNameToButton[tech.name] = techButton
                     techButton.onClick { selectTechnology(tech, queue = false, center = false) }
@@ -225,7 +247,9 @@ class TechPickerScreen(
     private fun setButtonsInfo() {
         for ((techName, techButton) in techNameToButton) {
             val isResearched = civTech.isResearched(techName)
-            techButton.setButtonColor(when {
+            val isCurrent = tempTechsToResearch.firstOrNull() == techName && !freeTechPick
+            val state = TechCardState.of(isResearched, isCurrent, researchableTechs.contains(techName), tempTechsToResearch.contains(techName))
+            techButton.setState(state, when {
                 isResearched && techName != Constants.futureTech -> researchedTechColor
                 isResearched -> researchedFutureTechColor
                 // if we're here to pick a free tech, show the current tech like the rest of the researchables so it'll be obvious what we can pick
@@ -235,7 +259,7 @@ class TechPickerScreen(
                 else -> ImageGetter.CHARCOAL.cpy()
             })
 
-            if (isResearched && techName != Constants.futureTech) {
+            if (isResearched && techName != Constants.futureTech && !techButton.isPlate) {
                 techButton.text.color = colorFromRGB(154, 98, 16)
             }
 
@@ -288,10 +312,10 @@ class TechPickerScreen(
                 techTable.stageToLocalCoordinates(prerequisiteCoords)
 
                 val lineColor = when {
-                    civTech.isResearched(tech.name) && !tech.isContinuallyResearchable() -> Color.WHITE.cpy()
-                    civTech.isResearched(prerequisite) -> researchableTechColor
-                    tempTechsToResearch.contains(tech.name) -> currentTechColor
-                    else -> Color.WHITE.cpy()
+                    civTech.isResearched(tech.name) && !tech.isContinuallyResearchable() -> lineDefault()
+                    civTech.isResearched(prerequisite) -> if (metalIcons != null) plateLineResearchable else researchableTechColor
+                    tempTechsToResearch.contains(tech.name) -> lineCurrent()
+                    else -> lineDefault()
                 }
 
                 val lineSize = when {
@@ -364,10 +388,18 @@ class TechPickerScreen(
             }
         }
 
-        lines.children.filter { it.color == currentTechColor && it.color != Color.WHITE.cpy() }
+        lines.children.filter { it.color == lineCurrent() && it.color != lineDefault() }
             .forEach { it.toFront() }
 
         lines.setSize(techTable.width, techTable.height)
+    }
+
+    private fun lineDefault(): Color = if (metalIcons != null) plateLine else Color.WHITE.cpy()
+    private fun lineCurrent(): Color = if (metalIcons != null) plateLineQueued else currentTechColor
+
+    override fun dispose() {
+        metalIcons?.dispose()
+        super.dispose()
     }
 
     private fun addOrderIndicators() {

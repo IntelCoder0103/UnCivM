@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.cityscreen
 
+import com.unciv.ui.components.ButtonPurpose
 import com.unciv.view.getCurrentConstruction
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
@@ -50,7 +51,7 @@ class BuyButtonFactory(val cityScreen: CityScreen) {
             return null
 
         val cityView = cityScreen.cityView
-        val button = "".toTextButton()
+        val button = "".toTextButton(ButtonPurpose.Buy.style())
 
         if (!isConstructionPurchaseShown(construction, stat)) {
             // This can't ever be bought with the given currency.
@@ -144,7 +145,7 @@ class BuyButtonFactory(val cityScreen: CityScreen) {
             addGoodSizedLabel("Would you like to purchase [${construction.name}] for [$constructionStatBuyCost] [${stat.character}]?").row()
 
             addCloseButton(Constants.cancel, KeyboardBinding.Cancel) { cityScreen.updateAsync() }
-            val confirmStyle = BaseScreen.skin.get("positive", TextButton.TextButtonStyle::class.java)
+            val confirmStyle = ButtonPurpose.Buy.style()   // spends gold
             addOKButton("Purchase", KeyboardBinding.Confirm, confirmStyle) {
                 purchaseConstruction(construction, stat, tile)
             }

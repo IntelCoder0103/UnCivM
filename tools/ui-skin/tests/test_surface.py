@@ -239,6 +239,12 @@ class CastMetalTest(unittest.TestCase):
             return next(i for i in range(len(line) - 4) if near[i:i + 4].all())
         for axis in (0, 1):
             self.assertGreaterEqual(rim("brightsilver", axis), 1.4 * rim("silver", axis), axis)
+            # the dark main menu (owner 2026-12-10 "dark button on the main menu"): Codex's steel, its rim as wide
+            self.assertGreaterEqual(rim("menusteel", axis), 1.4 * rim("steel", axis), axis)
+
+    def test_dark_main_menu_is_the_painted_steel(self):
+        for state in STATES:
+            self.assertEqual(f"buttons/cast/steel_{state}.png", MATERIALS[f"{surface.cast_kind('menusteel')}@{state}"].file)
 
     def test_main_menu_has_no_black_outline(self):
         """Owner 2026-12-10, on the main menu's silver: "but why see black outline?": its edge is the silver bevel"""
