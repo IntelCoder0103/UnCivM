@@ -11,7 +11,8 @@ from skinart import surface
 from skinart.build import build, config
 from skinart.frames import frame_margins
 from skinart.ninepatch import read_ninepatch
-from skinart.slots import CITY_EDGES_IMAGE, CITY_PAPER_IMAGE, NINE_PATCH_SCALE, COLOUR_SLOTS, GOLD_TEXT, INK, LIGHT, PLAIN_IMAGES, SKIN_NAME, SLOTS
+from skinart.frames import TOP_BARS
+from skinart.slots import TOP_BAR, CITY_EDGES_IMAGE, CITY_PAPER_IMAGE, NINE_PATCH_SCALE, COLOUR_SLOTS, GOLD_TEXT, INK, LIGHT, PLAIN_IMAGES, SKIN_NAME, SLOTS
 
 MINIMAL = Path(__file__).resolve().parents[3] / "android/Images.Skin/Skins/Minimal"
 
@@ -209,31 +210,64 @@ class SlotsTest(unittest.TestCase):
             self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
             self.assertLessEqual(img.height * 0.5, 60, slot)  # the rows are 75 px tall
 
-    def test_top_bar_is_sand_with_ink(self):
-        """Step 5: the top bar is light sand in a metal frame (the approved mock-up), so its text takes the ink; the
-        sand is no darker than the windows' paper, which the ink is worked out on"""
-        self.assertEqual("topbar_top", SLOTS["WorldScreen/TopBar/StatsTable"].kind)
-        self.assertEqual("topbar_bottom", SLOTS["WorldScreen/TopBar/ResourceTable"].kind)
-        for side in ("Left", "Right"):
-            self.assertEqual("topbar", SLOTS[f"WorldScreen/TopBar/{side}Attachment"].kind)
-        # Owner: "place above so header looks thinner" - with no resources to show, the stats row is the whole bar
-        self.assertEqual("topbar", SLOTS["WorldScreen/TopBar/StatsTableOnly"].kind)
+    def test_top_bar_is_dark_and_gold(self):
+        """Owner 2026-12-11: "redesign a new top bar background (fantasy or professional style)", then picked the second
+        mock-up, dark and gold: Codex's dark plate with a thin gold rod along its bottom. Its text is the game's own
+        light colours (no ink); the stats row takes the top of the plate, the resources row the bottom, the side fillers
+        all of it. The bar's height comes from its padding, not from the art"""
+        self.assertIn(TOP_BAR, TOP_BARS)
+        self.assertEqual(TOP_BAR + "_top", SLOTS["WorldScreen/TopBar/StatsTable"].kind)
+        self.assertEqual(TOP_BAR + "_bottom", SLOTS["WorldScreen/TopBar/ResourceTable"].kind)
+        for slot in ("StatsTableOnly", "LeftAttachment", "RightAttachment"):
+            self.assertEqual(TOP_BAR, SLOTS[f"WorldScreen/TopBar/{slot}"].kind, slot)
         v = config()["skinVariants"]
-        paper = _rgb(config()["paperColor"])
-        for slot in ("StatsTable", "ResourceTable", "StatsTableOnly"):
-            self.assertIn("inkColor", v[f"WorldScreen/TopBar/{slot}"])
-            band = Image.open(self.out / f"WorldScreen/TopBar/{slot}Band.png")  # the frame's middle is see-through
-            grain = surface.face_colour(band, (0, 0, 0))  # the darker side of the brushed sand: the ink reads on it
-            self.assertGreaterEqual(_contrast(grain, _rgb(v[f"WorldScreen/TopBar/{slot}"]["inkColor"])), 4.5, slot)
-            b = np.asarray(band, float)
-            centre = b[: b.shape[0] // 2, :, :3].reshape(-1, 3).mean(0)  # the sand's own tone (top half: no metal)
-            self.assertGreaterEqual(_contrast(centre, [0, 0, 0]) + 0.5, _contrast(paper, [0, 0, 0]), slot)
-        # The bar's height comes from its padding, not from the art: the whole piece would make it 57 px tall (and
-        # 559 px wide, wider than a phone held upright)
         for slot in ("StatsTable", "ResourceTable", "StatsTableOnly", "LeftAttachment", "RightAttachment"):
+            self.assertNotIn("inkColor", v[f"WorldScreen/TopBar/{slot}"], slot)
+            self.assertFalse(SLOTS[f"WorldScreen/TopBar/{slot}"].surface, slot)
             img, _, _ = read_ninepatch(self.out / f"WorldScreen/TopBar/{slot}.9.png")
             self.assertLessEqual(img.width * 0.5, 64, slot)
             self.assertLessEqual(img.height * 0.5, 32, slot)
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/TopBar/StatsTableOnly.9.png")
+        a = np.asarray(img.convert("RGBA"), float)
+        h, w = a.shape[:2]
+        field = a[h // 2, w // 2, :3]
+        self.assertGreaterEqual(_contrast(LIGHT, tuple(field)), 7)       # dark: the light stats read at 7:1
+        bottom = a[h * 3 // 4:, w // 2, :3]
+        gold = bottom[(bottom[:, 0] > 150) & (bottom[:, 0] > bottom[:, 2] + 60)]
+        self.assertGreater(len(gold), 0)                                  # the gold rod along the bottom
+
+    def test_top_bar_matches_the_second_mock_up(self):
+        """Owner 2026-12-11: "update top bar with second option, matching design" - the mock-up's charcoal band: a gold
+        line along the top as well as the bottom, a warm field (brown-black, not grey), lighter at the top"""
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/TopBar/StatsTableOnly.9.png")
+        a = np.asarray(img.convert("RGBA"), float)
+        h, w = a.shape[:2]
+        column = a[:, w // 2, :3]
+
+        def is_gold(c):
+            return c[0] > 150 and c[0] > c[2] + 60
+        self.assertTrue(any(is_gold(c) for c in column[: h // 6]), "gold line along the top")
+        self.assertTrue(any(is_gold(c) for c in column[h * 3 // 4:]), "gold rail along the bottom")  # thick: bright on top
+        upper, lower = column[h // 4], column[h // 2]   # the band, above the thick rail
+        self.assertGreaterEqual(upper[0] - upper[2], 5, "warm field")  # the mock-up: 7; the old grey bar: -1
+        self.assertGreater(upper.sum(), lower.sum(), "lighter at the top")
+
+    def test_top_bar_has_the_wood_mock_ups_rail_with_brass_balls(self):
+        """Owner 2026-12-11, circling the first mock-up's bottom border: "can you add this kind of bottom border to top
+        bar?" - its thick gold rail, ending in a brass ball at each end that stands out below the bar"""
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/TopBar/StatsTableOnly.9.png")
+        a = np.asarray(img.convert("RGBA"), float)
+        h, w = a.shape[:2]
+        self.assertLess(a[-1, w // 2, 3], 64, "below the rail the middle is open (the rail's soft edge at most)")
+        for side, cols in (("left", slice(0, w // 4)), ("right", slice(w * 3 // 4, w))):
+            ball = a[-2, cols]
+            seen = ball[ball[:, 3] > 200]
+            self.assertGreater(len(seen), 0, f"{side} ball stands out below the rail")
+            self.assertGreater(seen[:, 0].mean(), seen[:, 2].mean() + 20, f"{side} ball is brass")
+        column = a[:, w // 2]
+        # bright gold over darker gold: 5 rows in the 64 px piece; the old thin line had 3
+        rail = [y for y in range(h) if column[y, 3] > 200 and column[y, 0] > 100 and column[y, 0] > column[y, 2] + 50]
+        self.assertGreaterEqual(len([y for y in rail if y > h * 3 // 4]), 5, "a thick rail, not a thin line")
 
     def test_world_tech_button_is_bronze(self):
         """Step 5: the world screen's tech button ("Pottery", "Pick a tech!") is a bronze plate with light text, as
@@ -320,7 +354,7 @@ class SlotsTest(unittest.TestCase):
         colours = config()["skinColors"]
         self.assertEqual({"color", "pressed", "highlight", "disabled", "selection", "promotion-default",
                           "promotion-selected", "promotion-path", "promotion-prerequisite", "promotion-pickable",
-                          "icon-disc", "icon-symbol"},
+                          "icon-disc", "icon-symbol", "topBarText", "topBarAccent", "minimapView"},
                          set(colours))
         rgbs = {name: tuple(round(c[k] * 255) for k in "rgb") for name, c in colours.items()}
         promotion = [rgbs[n] for n in colours if n.startswith("promotion-")]
@@ -333,6 +367,10 @@ class SlotsTest(unittest.TestCase):
                 self.assertGreaterEqual(rgb[0], rgb[2], name)  # warm, not blue
             if name == "icon-symbol":  # the light symbol itself, on the disc
                 self.assertGreaterEqual(_contrast(rgb, rgbs["icon-disc"]), 4.5, name)
+            elif name.startswith("topBar"):  # the top bar's text and divider, on its dark band
+                self.assertGreaterEqual(_contrast(rgb, (36, 33, 26)), 4.5 if name == "topBarText" else 3, name)
+            elif name == "minimapView":  # the atlas minimap's thin gold view box, on its dark ground
+                self.assertGreaterEqual(_contrast(rgb, (34, 25, 16)), 3, name)
             elif name != "highlight":  # hover only
                 self.assertGreaterEqual(_contrast(LIGHT, rgb), 4.5, name)
 
@@ -403,7 +441,7 @@ class SlotsTest(unittest.TestCase):
         of a see-through grey pill over the busy map"""
         r = SLOTS["MainMenuScreen/Version"]
         self.assertEqual(("inner", INK), (r.kind, r.ink))
-        self.assertEqual(SLOTS["WorldScreen/Notification"].pad, r.pad)
+        self.assertEqual((28, 18, 28, 18), r.pad)  # the framed notifications' padding, before they became pills
 
     def test_config_keys(self):
         c = config()
@@ -424,10 +462,10 @@ class SlotsTest(unittest.TestCase):
     def test_fonts_are_bundled(self):
         """Text in Alegreya Sans Medium, headings in Alegreya SC Bold, both shipped with their licence"""
         c = config()
-        self.assertEqual("fonts/AlegreyaSans-Medium.ttf", c["font"])
-        self.assertEqual("fonts/AlegreyaSC-Bold.ttf", c["titleFont"])
+        self.assertEqual("SkinFonts/AlegreyaSans-Medium.ttf", c["font"])
+        self.assertEqual("SkinFonts/AlegreyaSC-Bold.ttf", c["titleFont"])
         assets = Path(__file__).resolve().parents[3] / "android/assets"
-        for f in (c["font"], c["titleFont"], "fonts/OFL-AlegreyaSans.txt", "fonts/OFL-AlegreyaSC.txt"):
+        for f in (c["font"], c["titleFont"], "SkinFonts/OFL-AlegreyaSans.txt", "SkinFonts/OFL-AlegreyaSC.txt"):
             self.assertTrue((assets / f).exists(), f)
 
     def test_sand_slots_get_dark_ink(self):
@@ -467,11 +505,10 @@ class SlotsTest(unittest.TestCase):
 
     def test_top_bar_is_slim(self):
         """Owner 2026-12-10: "so that top bar becomes slim" (S2 of the mock-ups): until there are resources the stats
-        row is the whole bar, padded only to clear the frame's metal band (14 art px) at the bottom"""
+        row is the whole bar, padded only to clear the frame's metal band at the bottom (2026-12-11: the gold rod)"""
         top, bottom = SLOTS["WorldScreen/TopBar/StatsTableOnly"].pad[1::2]
-        self.assertLessEqual(top, 8)
-        self.assertLessEqual(bottom, 24)
-        self.assertGreaterEqual(bottom, 14 + 4)
+        self.assertLessEqual(top + bottom, 8 + 24 + 5 + 5)  # 2026-12-11: "increase top bar height (i.e 5px)"
+        self.assertGreaterEqual(bottom, 14 + 4)              # clears the gold rail
 
     def test_picker_descriptions_have_no_frame(self):
         """Owner 2026-12-10, the tech picker's "Buildings enabled" text cut off in its sand frame: "better to remove
@@ -681,9 +718,10 @@ class SlotsTest(unittest.TestCase):
             self.assertNotIn("paper", v.get(slot, {}), slot)  # never behind buttons, bars or small notes
 
     def test_notifications_keep_their_highlight(self):
-        """Notifications are sand, but the code's highlight tint (one-time notifications) must still show"""
+        """Notifications are sand (plain pills since 2026-12-11), but the code's highlight tint (one-time
+        notifications) must still show"""
         for slot in ("WorldScreen/Notification", "OverviewScreen/NotificationOverviewTable/Notification"):
-            self.assertEqual("inner", SLOTS[slot].kind, slot)
+            self.assertEqual("pill", SLOTS[slot].kind, slot)
             self.assertFalse(SLOTS[slot].tint_white, slot)
 
     def test_paper_is_the_window_fill(self):
@@ -720,5 +758,133 @@ class SlotsTest(unittest.TestCase):
             self.assertGreaterEqual(_contrast(_rgb(v[slot]["foregroundColor"]), face), 4.5, slot)
 
 
+class OwnerRound20261211(unittest.TestCase):
+    """Owner 2026-12-11, after testing on the phone"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        build(cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_waiting_box_is_a_small_scroll_with_a_wax_seal(self):
+        """Owner: "improve these kind of loading modal (too big), make redesign frame with Codex", then picked mock-up 3
+        (a scroll): Codex's parchment scroll, its rolled ends never stretched, about 76 px tall on screen with ink text;
+        beside the text its red wax seal, which the game turns as a spinner"""
+        slot = "General/Popup/Waiting"
+        r = SLOTS[slot]
+        self.assertEqual(INK, r.ink)
+        a = np.asarray(Image.open(self.out / (slot + ".9.png")).convert("RGBA"), float)
+        art = a[1:-1, 1:-1]
+        h, w = art.shape[:2]
+        self.assertTrue(60 <= h * NINE_PATCH_SCALE <= 90, h)
+        stretch_x = np.nonzero(a[0, 1:-1, 3] > 0)[0]                      # the nine-patch's stretch marks, top row
+        self.assertGreater(stretch_x.min(), w * 0.1)                     # the left roll stays whole
+        self.assertLess(stretch_x.max(), w * 0.9)                        # and the right one
+        middle = art[h // 2, w // 2]
+        self.assertEqual(255, middle[3])
+        self.assertGreaterEqual(_contrast(INK, tuple(middle[:3])), 4.5)
+        self.assertEqual(0, art[0, 0, 3])                                # the rolls' corners see-through
+        seal = np.asarray(Image.open(self.out / "General/Popup/WaitingSeal.png").convert("RGBA"), float)
+        self.assertEqual(seal.shape[0], seal.shape[1])
+        self.assertEqual(0, seal[0, 0, 3])
+        c = seal[seal.shape[0] // 2, seal.shape[1] // 4]
+        self.assertGreater(c[0], c[1] + 60)                              # red wax
+
+    def _art(self, slot):
+        img, _, _ = read_ninepatch(self.out / f"{slot}.9.png")
+        return np.asarray(img.convert("RGBA")).astype(int)
+
+    def test_neighbour_pane_is_the_designs_dark_plate_in_gold(self):
+        """Owner 2026-12-11 "improve neightbors pane like design": the mock-up's dark brown pane in a gold rim, solid
+        (not see-through like the map corner's plates), cream text"""
+        r = SLOTS["OnlineScreen/NeighbourPanel"]
+        self.assertEqual(("dark_gold_solid", LIGHT), (r.kind, r.text))
+        a = self._art("OnlineScreen/NeighbourPanel")
+        h, w = a.shape[:2]
+        self.assertGreaterEqual(a[h // 2, w // 2, 3], 235, "solid")
+        self.assertLess(a[h // 2, w // 2, :3].mean(), 50, "dark")
+        self.assertGreater(a[h // 2, w // 2, 0], a[h // 2, w // 2, 2] + 8, "warm brown")
+        self.assertEqual(255, a[h // 2, :6, 3].max(), "the gold rim")
+
+    def test_go_to_buttons_are_small_dark_plates_in_gold(self):
+        """The design's "Go to": small dark buttons in a thin gold rim, cream text"""
+        for state in ("", "Pressed"):
+            r = SLOTS[f"OnlineScreen/GoTo{state}"]
+            self.assertTrue(r.kind.startswith("dark_gold_button"), r.kind)
+            self.assertEqual(LIGHT, r.text)
+            a = self._art(f"OnlineScreen/GoTo{state}")
+            h, w = a.shape[:2]
+            self.assertLessEqual(h * NINE_PATCH_SCALE, 40, "small")
+            self.assertGreaterEqual(a[h // 2, w // 2, 3], 235)
+        plain = self._art("OnlineScreen/GoTo")
+        pressed = self._art("OnlineScreen/GoToPressed")
+        self.assertGreater(pressed[pressed.shape[0] // 2, pressed.shape[1] // 2, :3].mean(),
+                           plain[plain.shape[0] // 2, plain.shape[1] // 2, :3].mean() + 10, "lit when pressed")
+
+    def test_date_and_tile_info_plates_are_half_see_through(self):
+        """"please add opacity (i.e 50%) to background": the dark field at half opacity, the gold rim solid"""
+        a = self._art("WorldScreen/TileInfoTable")
+        h, w = a.shape[:2]
+        self.assertTrue(115 <= a[h // 2, w // 2, 3] <= 140, a[h // 2, w // 2])
+        self.assertEqual(255, a[h // 2, :6, 3].max(), "the rim stays solid")
+
+    def test_top_bar_is_5px_taller(self):
+        """"increase top bar height (i.e 5px) so it has some paddings": 10 art px more, split top and bottom"""
+        self.assertEqual(40, sum(SLOTS["WorldScreen/TopBar/StatsTableOnly"].pad[1::2]))
+
+    def test_top_bar_content_sits_in_the_middle(self):
+        """Owner 2026-12-11 "fix vertical align on topbar items": the stats sit in the middle of the dark band, between
+        its gold line and its rail (thick since "add this kind of bottom border")"""
+        top, bottom = SLOTS["WorldScreen/TopBar/StatsTableOnly"].pad[1::2]
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/TopBar/StatsTableOnly.9.png")
+        column = np.asarray(img.convert("RGBA"), float)[:, img.width // 2]
+        field = [y for y in range(img.height) if column[y, 3] > 200 and column[y, :3].sum() < 150]
+        last = next((a for a, b in zip(field, field[1:]) if b != a + 1), field[-1])   # the dark run down to the rail
+        top_border, bottom_border = field[0], img.height - 1 - last   # the gold line; the rail and balls
+        # the stats centre on the dark field between them: the padding is as uneven as the borders are
+        self.assertLessEqual(abs((bottom - top) - (bottom_border - top_border)), 4, (top, bottom, top_border, bottom_border))
+
+    def test_minimap_background_is_40_percent_dark(self):
+        """Owner: "make it transparent dark (i.e 40%) rather than solid gray" """
+        self.assertEqual("plain", SLOTS["WorldScreen/Minimap/Background"].kind, "the engine tints only the skin's own image")
+        tint = config()["skinVariants"]["WorldScreen/Minimap/Background"]["tint"]
+        self.assertEqual((0, 0, 0), (tint["r"], tint["g"], tint["b"]))
+        self.assertAlmostEqual(0.4, tint["a"], places=2)
+
+    def test_notifications_are_plain_sand_pills(self):
+        """"remove frames on this kind of small notifications ... just notification style": a rounded sand pill, no
+        bronze rim (its edge is the sand, not darker metal)"""
+        for slot in ("WorldScreen/Notification", "OverviewScreen/NotificationOverviewTable/Notification"):
+            self.assertEqual("pill", SLOTS[slot].kind, slot)
+            a = self._art(slot)
+            h, w = a.shape[:2]
+            centre = a[h // 2, w // 2, :3]
+            edge = a[h // 2, :w // 2][a[h // 2, :w // 2, 3] > 200][0, :3]
+            self.assertLess(np.abs(edge - centre).max(), 12, f"{slot}: no rim")
+            self.assertEqual(0, a[0, 0, 3], f"{slot}: rounded")
+            self.assertGreater(centre.mean(), 170, f"{slot}: light, for the code's dark text")
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class SkinFontsShipOnAndroid(unittest.TestCase):
+    """Owner 2026-12-11: the phone drew the top bar in its own font, because the Android build drops assets/fonts."""
+
+    def test_the_skin_fonts_are_in_a_folder_the_android_build_keeps(self):
+        import re
+        from skinart.slots import SKIN_KEYS
+        repo = Path(__file__).resolve().parents[3]
+        gradle = (repo / "android/build.gradle.kts").read_text()
+        ignored = re.search(r'ignoreAssetsPattern\s*=\s*"([^"]*)"', gradle).group(1)
+        dropped = {p.lstrip("!") for p in ignored.split(":")}
+        for key in ("font", "titleFont"):
+            path = SKIN_KEYS[key]
+            self.assertNotIn(path.split("/")[0], dropped, f"{key} {path} is left out of the APK")
+            self.assertTrue((repo / "android/assets" / path).is_file(), path)

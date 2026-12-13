@@ -27,7 +27,7 @@ class FightChoicesTest {
     private val cid = Player("Cid", "Egypt", 2, 0, id = 3) // two hexes from Ana, next to Bob
     private val eve = Player("Eve", "Japan", -1, -1, id = 5)
 
-    private fun view(players: List<Player> = listOf(ana, bob, cid, eve)) = OnlineWorldView(map, players, "Ana")
+    private fun view(players: List<Player> = listOf(ana, bob, cid, eve)) = OnlineWorldView(players, "Ana")
 
     /** A running fight on [defender]'s land with [attackers] */
     private fun fightOn(defender: Player, vararg attackers: Player) = FightInfo(9, defender.id, "Running", 3, defender.id, now + 60_000, 1,

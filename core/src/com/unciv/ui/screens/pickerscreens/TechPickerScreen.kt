@@ -1,5 +1,8 @@
 package com.unciv.ui.screens.pickerscreens
 
+import com.unciv.ui.components.widgets.ZoomGroup
+import com.unciv.ui.components.ZoomGestureListener
+import com.badlogic.gdx.Input
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -39,6 +42,7 @@ import com.unciv.ui.popups.ToastPopup
 import com.unciv.utils.Concurrency
 import yairm210.purity.annotations.Readonly
 import kotlin.math.abs
+import kotlin.math.pow
 
 
 class TechPickerScreen(
@@ -90,6 +94,29 @@ class TechPickerScreen(
     private val plateLineQueued = colorFromRGB(192, 98, 56)
     private val plateText = colorFromRGB(252, 244, 228)
 
+    /** Owner 2026-12-11 "can't we zoom-in, zoom-out in tech screen?": pinch on a phone, Ctrl + wheel on a desktop */
+    private val zoomGroup = ZoomGroup(topTable, minZoom = 0.4f, maxZoom = 1.6f)
+    private val zoomListener = object : ZoomGestureListener({ Vector2(stage.width, stage.height) }) {
+        override fun scrolled(amountX: Float, amountY: Float): Boolean {
+            if (!Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) && !Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT))
+                return false
+            zoomBy(0.85f.pow(amountY))  // a desktop sends several wheel notches as one amount
+            return true
+        }
+        override fun pinch(translation: Vector2, scaleChange: Float) = zoomBy(scaleChange)
+    }
+
+    /** Zoom the tree by [factor], keeping the middle of the view where it is */
+    private fun zoomBy(factor: Float) {
+        val centreX = (scrollPane.scrollX + scrollPane.width / 2) / zoomGroup.width.coerceAtLeast(1f)
+        val centreY = (scrollPane.scrollY + scrollPane.height / 2) / zoomGroup.height.coerceAtLeast(1f)
+        zoomGroup.zoom *= factor
+        scrollPane.layout()
+        scrollPane.scrollX = centreX * zoomGroup.width - scrollPane.width / 2
+        scrollPane.scrollY = centreY * zoomGroup.height - scrollPane.height / 2
+        scrollPane.updateVisualScroll()
+    }
+
     private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { civTech.turnsToTech(it.name) })
 
     init {
@@ -109,6 +136,8 @@ class TechPickerScreen(
         techTable.addActor(lines)
         techTable.addActor(orderIndicators)
         topTable.add(techTable)
+        scrollPane.actor = zoomGroup
+        scrollPane.addListener(zoomListener)
         techTable.background = skinStrings.getUiBackground("TechPickerScreen/Background",
             tintColor = if (metalIcons != null) plateBackground else skinStrings.skinConfig.clearColor)
         pickerPane.bottomTable.background = skinStrings.getUiBackground("TechPickerScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
@@ -515,7 +544,8 @@ class TechPickerScreen(
     private fun centerOnTechnology(tech: Technology) {
         Concurrency.runOnGLThread {
             techNameToButton[tech.name]?.parent?.let {
-                scrollPane.scrollTo(it.x, it.y, it.width, it.height, true, true)
+                val at = it.localToAscendantCoordinates(zoomGroup, Vector2(0f, 0f))  // the tree may be zoomed
+                scrollPane.scrollTo(at.x, at.y, it.width * zoomGroup.zoom, it.height * zoomGroup.zoom, true, true)
                 scrollPane.updateVisualScroll()
             }
         }

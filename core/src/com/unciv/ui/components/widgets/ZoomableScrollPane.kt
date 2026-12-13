@@ -108,6 +108,14 @@ open class ZoomableScrollPane(
         updateCulling()
     }
 
+    /** After the content's size changed: room around it again, as on a resize (the online world map grows) */
+    fun contentResized() {
+        updatePadding()
+        invalidate()
+        layout()
+        updateCulling()
+    }
+
     private fun updatePadding() {
         val content = actor ?: return
         // Padding is always [dimension / 2] because we want to be able to have the center of the scrollPane at the very edge of the content

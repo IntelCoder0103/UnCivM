@@ -5,6 +5,7 @@ import com.unciv.logic.online.OnlineClient
 import com.unciv.logic.online.OnlineResult
 import com.unciv.models.metadata.OnlineSettings
 import com.unciv.ui.popups.Popup
+import com.unciv.ui.popups.WaitingPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
@@ -33,10 +34,7 @@ object OnlineEntry {
     fun open(from: BaseScreen, replace: Boolean = false) {
         val game = UncivGame.Current
         val settings = game.settings.online
-        val connecting = Popup(from).apply {
-            addGoodSizedLabel("Connecting...")
-            open(force = true)
-        }
+        val connecting = WaitingPopup(from, "Connecting...").apply { open(force = true) }
         Concurrency.run("OnlineEntry") {
             val destination = decide(client(settings), settings)
             launchOnGLThread {

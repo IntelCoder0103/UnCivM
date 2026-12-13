@@ -13,9 +13,27 @@
         "b": 0.149,
         "a": 0.902
     },
-    "font": "fonts/AlegreyaSans-Medium.ttf",
-    "titleFont": "fonts/AlegreyaSC-Bold.ttf",
+    "font": "SkinFonts/AlegreyaSans-Medium.ttf",
+    "titleFont": "SkinFonts/AlegreyaSC-Bold.ttf",
     "skinColors": {
+        "topBarText": {
+            "r": 0.9608,
+            "g": 0.8549,
+            "b": 0.6588,
+            "a": 1.0
+        },
+        "topBarAccent": {
+            "r": 0.7843,
+            "g": 0.5843,
+            "b": 0.3176,
+            "a": 1.0
+        },
+        "minimapView": {
+            "r": 0.9765,
+            "g": 0.7451,
+            "b": 0.2353,
+            "a": 1.0
+        },
         "color": {
             "r": 0.4078,
             "g": 0.2745,
@@ -787,6 +805,20 @@
                 "a": 1.0
             }
         },
+        "General/Popup/Waiting": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            }
+        },
         "General/AnimatedMenu": {
             "tint": {
                 "r": 1,
@@ -929,15 +961,7 @@
                 "g": 1,
                 "b": 1,
                 "a": 1
-            },
-            "inkColor": {
-                "r": 0.2039,
-                "g": 0.1412,
-                "b": 0.0941,
-                "a": 1.0
-            },
-            "band": "WorldScreen/TopBar/StatsTableBand",
-            "bandCrop": true
+            }
         },
         "WorldScreen/TopBar/ResourceTable": {
             "tint": {
@@ -945,15 +969,7 @@
                 "g": 1,
                 "b": 1,
                 "a": 1
-            },
-            "inkColor": {
-                "r": 0.2039,
-                "g": 0.1412,
-                "b": 0.0941,
-                "a": 1.0
-            },
-            "band": "WorldScreen/TopBar/ResourceTableBand",
-            "bandCrop": true
+            }
         },
         "WorldScreen/TopBar/StatsTableOnly": {
             "tint": {
@@ -961,15 +977,7 @@
                 "g": 1,
                 "b": 1,
                 "a": 1
-            },
-            "inkColor": {
-                "r": 0.2039,
-                "g": 0.1412,
-                "b": 0.0941,
-                "a": 1.0
-            },
-            "band": "WorldScreen/TopBar/StatsTableOnlyBand",
-            "bandCrop": true
+            }
         },
         "WorldScreen/TopBar/LeftAttachment": {
             "tint": {
@@ -977,15 +985,7 @@
                 "g": 1,
                 "b": 1,
                 "a": 1
-            },
-            "inkColor": {
-                "r": 0.2039,
-                "g": 0.1412,
-                "b": 0.0941,
-                "a": 1.0
-            },
-            "band": "WorldScreen/TopBar/LeftAttachmentBand",
-            "bandCrop": true
+            }
         },
         "WorldScreen/TopBar/RightAttachment": {
             "tint": {
@@ -993,15 +993,7 @@
                 "g": 1,
                 "b": 1,
                 "a": 1
-            },
-            "inkColor": {
-                "r": 0.2039,
-                "g": 0.1412,
-                "b": 0.0941,
-                "a": 1.0
-            },
-            "band": "WorldScreen/TopBar/RightAttachmentBand",
-            "bandCrop": true
+            }
         },
         "WorldScreen/PickTechButton": {
             "tint": {
@@ -1063,6 +1055,76 @@
             "frame": true
         },
         "WorldScreen/TileInfoTable": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "OnlineScreen/NameTag": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.9608,
+                "g": 0.8549,
+                "b": 0.6588,
+                "a": 1.0
+            }
+        },
+        "OnlineScreen/MyNameTag": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "inkColor": {
+                "r": 0.2275,
+                "g": 0.149,
+                "b": 0.0392,
+                "a": 1.0
+            }
+        },
+        "OnlineScreen/NeighbourPanel": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "OnlineScreen/GoTo": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.9882,
+                "g": 0.9569,
+                "b": 0.8941,
+                "a": 1.0
+            }
+        },
+        "OnlineScreen/GoToPressed": {
             "tint": {
                 "r": 1,
                 "g": 1,
@@ -1483,6 +1545,14 @@
                 "g": 0.4235,
                 "b": 0.2353,
                 "a": 1.0
+            }
+        },
+        "WorldScreen/Minimap/Background": {
+            "tint": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.4
             }
         }
     }

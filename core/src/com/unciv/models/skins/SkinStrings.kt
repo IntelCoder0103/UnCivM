@@ -8,7 +8,7 @@ import com.unciv.ui.components.PaperPaneDrawable
 import com.unciv.ui.images.ImageGetter
 
 class SkinStrings(skin: String = UncivGame.Current.settings.skin) {
-    private val skinLocation = "Skins/$skin/"
+    val skinLocation = "Skins/$skin/"
     val skinConfig = SkinCache[skin] ?: SkinConfig()
     private val fallbackSkinLocation = if (skinConfig.fallbackSkin != null) "Skins/${skinConfig.fallbackSkin}/" else null
     private val fallbackSkinConfig = SkinCache[skinConfig.fallbackSkin]

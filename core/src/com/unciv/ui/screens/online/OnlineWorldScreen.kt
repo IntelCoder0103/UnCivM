@@ -7,7 +7,6 @@ import com.unciv.models.translations.tr
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.graphics.Color
 import com.unciv.logic.GameInfo
-import com.unciv.logic.files.MapSaver
 import com.unciv.logic.online.FightInfo
 import com.unciv.logic.online.fight.FightRole
 import com.unciv.logic.online.fight.OnlineFightPlay
@@ -22,8 +21,6 @@ import com.unciv.ui.screens.online.fight.FightResultPopup
 import com.unciv.ui.screens.online.fight.FightResults
 import com.unciv.ui.screens.online.fight.MyFightsPanel
 import com.unciv.logic.map.HexCoord
-import com.unciv.logic.map.TileMap
-import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.online.OnlineLands
 import com.unciv.logic.online.OnlineResult
 import com.unciv.logic.online.OnlineWorldView
@@ -35,8 +32,8 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
+import com.unciv.ui.popups.WaitingPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
-import com.unciv.ui.screens.mapeditorscreen.EditorMapHolder
 import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
@@ -59,8 +56,7 @@ class OnlineWorldScreen : BaseScreen() {
     private val online = game.settings.online
     private val vanilla = RulesetCache.getVanillaRuleset()
     private val loading = "Loading the world...".toLabel(fontSize = 24)
-    private var holder: EditorMapHolder? = null
-    private var overlay: OnlineWorldOverlay? = null
+    private var holder: OnlineKingdomMap? = null
     private val panel = NeighbourPanel(vanilla) { centreOn(it) }
     private var updates: Job? = null
     private var fightUpdates: Job? = null
@@ -97,12 +93,10 @@ class OnlineWorldScreen : BaseScreen() {
             if (land !is OnlineResult.Ok) { launchOnGLThread { if (shown) problem(land) }; return@run }
             // what came home from fights goes into the land now, so its units have their lasting IDs
             OnlineLands.settle(client, me.value.id)
-            val mapText = client.worldMap()
-            if (mapText !is OnlineResult.Ok) { launchOnGLThread { if (shown) problem(mapText) }; return@run }
+            // no game map: the world map is a meadow with the lands placed by hex maths (owner 2026-12-11)
             val players = client.players()
             if (players !is OnlineResult.Ok) { launchOnGLThread { if (shown) problem(players) }; return@run }
-            val map = MapSaver.mapFromSavedString(mapText.value).apply { setTransients(vanilla, false) }
-            launchOnGLThread { if (shown) show(map, me.value.username, players.value.players) }
+            launchOnGLThread { if (shown) show(me.value.username, players.value.players) }
         }
     }
 
@@ -118,21 +112,23 @@ class OnlineWorldScreen : BaseScreen() {
         }
     }
 
-    private fun show(map: TileMap, username: String, players: List<Player>) {
+    private fun show(username: String, players: List<Player>) {
         ImageGetter.setNewRuleset(vanilla, ignoreIfModsAreEqual = true)
         loading.remove()
-        val holder = EditorMapHolder(this, map, interactive = true) { tile -> tapped(tile) }
+        val holder = OnlineKingdomMap { hex -> tapped(hex) }
         this.holder = holder
+        holder.setSize(stage.width, stage.height)
         stage.addActor(holder)
-        val overlay = OnlineWorldOverlay(holder)
-        this.overlay = overlay
-        stage.addActor(overlay)
+        stage.scrollFocus = holder   // the mouse wheel zooms at once, without a click first
         stage.addActor(buttons())
         stage.addActor(panel)
         fightsPanel.isVisible = false
         stage.addActor(fightsPanel)
         refresh(players, username)
-        holder.setCenterPosition(view!!.myPosition())
+        // owner 2026-12-11 "world map looks much different from design": the design's hexes are 235 px wide on a 1280 px
+        // wide window; ours are 150 map units (KingdomLayout)
+        holder.zoom(designZoom)
+        holder.centreOn(view!!.myPosition(), immediately = true)
         startUpdates()
         startFightUpdates()
     }
@@ -410,10 +406,7 @@ class OnlineWorldScreen : BaseScreen() {
         }.open()
     }
 
-    private fun waiting(text: String) = Popup(this).apply {
-        addGoodSizedLabel(text)
-        open(force = true)
-    }
+    private fun waiting(text: String) = WaitingPopup(this, text).apply { open(force = true) }
 
     private fun say(result: OnlineResult<*>) {
         val text = when (result) {
@@ -455,15 +448,15 @@ class OnlineWorldScreen : BaseScreen() {
     /** Shows a new player list: badges, own and neighbour tints */
     fun refresh(players: List<Player>, username: String = view?.me ?: online.username) {
         val holder = holder ?: return
-        val view = OnlineWorldView(holder.tileMap, players, username)
+        val view = OnlineWorldView(players, username)
         this.view = view
-        overlay?.show(view, vanilla, running.map { it.defenderId }.toSet())
+        holder.show(view, vanilla, running.map { it.defenderId }.toSet())
         panel.show(view)
         panel.pack()
         panel.setPosition(stage.width - panel.width - 10f, stage.height - panel.height - 10f)
     }
 
-    fun centreOn(position: HexCoord) = holder?.setCenterPosition(position)
+    fun centreOn(position: HexCoord) = holder?.centreOn(position)
 
     private fun buttons() = Table().apply {
         defaults().pad(10f)
@@ -475,9 +468,22 @@ class OnlineWorldScreen : BaseScreen() {
         setPosition(0f, this@OnlineWorldScreen.stage.height - height)
     }
 
-    private fun tapped(tile: Tile) {
+    /** The hex whose [TapLabel] shows, if any */
+    private var labelled: HexCoord? = null
+
+    private fun tapped(hex: HexCoord) {
         val view = view ?: return
-        val player = view.playerAt(tile.position) ?: return
+        val player = view.playerAt(hex)
+        val named = player != null && player in view.named()
+        if (TapLabel.onTap(hex, labelled, player, named) == TapLabel.Tap.Label) {
+            // owner 2026-12-11: "when user click that area, shows nation and users"
+            labelled = hex
+            holder?.overlay?.showTapped(hex, TapLabel.actor(player, vanilla, holder?.isWater(hex) == true))
+            return
+        }
+        labelled = null
+        holder?.overlay?.showTapped(null, null)
+        if (player == null) return
         val me = view.myPlayer
         if (me == null) return PlayerPopup(this, player, view).open()
         if (player == me) {
@@ -508,6 +514,8 @@ class OnlineWorldScreen : BaseScreen() {
     }
 
     companion object {
+        /** The zoom the world map opens at with the painted land: its hexes as large as the design's */
+        const val designZoom = 1.6f
         const val updateSeconds = 30
         /** How often the world looks for fights: an attack on my land should show soon */
         const val fightSeconds = 10

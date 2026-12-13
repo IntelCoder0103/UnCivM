@@ -2,10 +2,10 @@ package com.unciv.logic.online
 
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.HexMath
-import com.unciv.logic.map.TileMap
 
-/** The online world as one player sees it: who sits on which hex, and who touches whom */
-class OnlineWorldView(private val map: TileMap, val players: List<Player>, val me: String) {
+/** The online world as one player sees it: who sits on which hex, and who touches whom. Plain hex maths, no game map:
+ *  the world is an endless background with the players' hexes placed relative to each other (owner 2026-12-11) */
+class OnlineWorldView(val players: List<Player>, val me: String) {
     private val byHex = players.associateBy { HexCoord(it.x, it.y) }
 
     val myPlayer: Player? = players.firstOrNull { it.username.equals(me, ignoreCase = true) }
@@ -14,12 +14,38 @@ class OnlineWorldView(private val map: TileMap, val players: List<Player>, val m
 
     fun myPosition(): HexCoord = myPlayer?.let { HexCoord(it.x, it.y) } ?: HexCoord()
 
-    /** Players on the tiles next to mine, in the map's own neighbour order */
-    fun neighbours(): List<Player> {
-        val mine = myPlayer ?: return emptyList()
-        val tile = map.getIfTileExistsOrNull(mine.x, mine.y) ?: return emptyList()
-        return tile.neighbors.mapNotNull { playerAt(it.position) }.filter { it != mine }.toList()
+    /** Players on the hexes next to mine */
+    fun neighbours(): List<Player> = myPlayer?.let { touching(it) } ?: emptyList()
+
+    /** Owner 2026-12-11 "showing my land and neighbors and vessals only": the lands the world map names; the rest show
+     *  only when tapped */
+    fun named(): List<Player> {
+        val me = myPlayer ?: return emptyList()
+        val touching = touching(me).toSet()
+        return players.filter { it == me || it in touching || (me.id != 0L && (it.masterId == me.id || it.heldBy == me.id)) }
     }
 
     fun distanceTo(player: Player): Int = HexMath.getDistance(myPosition(), HexCoord(player.x, player.y))
+
+    /** The players on the hexes next to [player]'s (the server's OnlineWorld uses the same six) */
+    fun touching(player: Player): List<Player> =
+        neighbourOffsets.mapNotNull { (dx, dy) -> playerAt(HexCoord(player.x + dx, player.y + dy)) }.filter { it != player }
+
+    /** Each player's border colour, by ID: an index below [colourCount] that no touching player has (owner
+     *  2026-12-11 "they don't need to have unique color, just different from neighbours"). The older players (lower
+     *  ID) choose first, each the first index its touching players don't use, so a newcomer never changes anyone's */
+    fun colours(): Map<Long, Int> {
+        val chosen = HashMap<Long, Int>()
+        for (player in players.sortedWith(compareBy({ it.id }, { it.username }))) {
+            val taken = touching(player).mapNotNull { chosen[it.id] }.toSet()
+            chosen[player.id] = (0 until colourCount).first { it !in taken }
+        }
+        return chosen
+    }
+
+    companion object {
+        /** A hex touches at most 6 others, so 7 colours always suffice; 8 keeps the choice varied */
+        const val colourCount = 8
+        val neighbourOffsets = listOf(1 to 0, 1 to 1, 0 to 1, -1 to 0, -1 to -1, 0 to -1)
+    }
 }

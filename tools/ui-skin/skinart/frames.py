@@ -19,6 +19,11 @@ from scipy import ndimage
 from .recolour import dim
 
 MATERIALS_DIR = Path(__file__).resolve().parents[1] / "materials"
+# the Minimal skin's rounded shape (its nine-patch border stripped), recoloured for plain pills
+MINIMAL_ROUNDED = MATERIALS_DIR.parents[2] / "android/Images.Skin/Skins/Minimal/roundedEdgeRectangle.9.png"
+# the solid plates' dark brown field (the mock-up's pane), and a pressed button's lighter one
+DARK_GOLD_SOLID = {"dark_gold_solid": (40, 29, 20), "dark_gold_button": (40, 29, 20), "dark_gold_button_lit": (78, 58, 36)}
+DARK_GOLD_FIELD_ALPHA = 128   # the corner plates' dark field at half opacity, over the map
 STATES = ("normal", "hover", "pressed", "disabled", "pale")
 
 
@@ -43,6 +48,26 @@ _TOPBAR_CAPS = (48, 30, 48, 30)  # the bar piece: the cut corners (24 px) and th
 _TOPBAR_RIVET_ROWS = (40, 78)
 _TOPBAR_RIVET_COLS = ((16, 45), (15, 42))  # (from, to) columns counted from the piece's left end, then its right end
 _TOPBAR_SEAM = 4                   # rows of sand each half keeps to stretch
+# owner 2026-12-11, the top bar: Codex's blank bars, one per look the owner tries (mock-ups round-1211/concepts-topbar)
+@dataclass(frozen=True)
+class BarArt:
+    sheet: str      # under materials/
+    box: tuple      # (x, y, w, h) of one bar on the sheet
+    scale: float    # sheet px -> art px: the piece about 64 art px tall, as the old bar
+    caps: tuple     # art px (scaled): the end pieces, the top edge, the bottom line and its lip
+    fill: str       # the stretched middle: flat (one colour) or none (stretched along, e.g. wood grain)
+    rail: bool = False  # the wood mock-up's thick rail and brass balls in place of its own bottom line (topbar_rail)
+
+
+TOP_BARS = {
+    # option 2, owner 2026-12-11 "matching design": a strip of the mock-up's own band (concepts-topbar.png, bar 2,
+    # x 1215-1290 y 353-430, between the stats and the divider): gold line, warm charcoal lit from the top, gold rail
+    # owner 2026-12-11, circling the wood mock-up's bottom border: "can you add this kind of bottom border": its rail
+    # and brass balls (caps: the balls, and the rail with the ball tops - topbar_rail.ends() and below(), scaled)
+    "dark_topbar": BarArt("topbar/dark_mockup_strip.png", (16, 16, 75, 78), 0.85, (28, 4, 28, 29), "none", rail=True),
+    # option 1: walnut, bronze corner scrolls kept whole by the caps; stretches only through the stems (sheet rows 90-95)
+    "wood_topbar": BarArt("topbar/wood_parts.png", (39, 120, 1457, 170), 0.38, (45, 34, 45, 28), "none"),
+}
 _CHECK_SCALE = 62 / 109       # 109 px piece -> 62 art px -> 31 px on screen, as Minimal's check box
 
 SAND_BAND_TONE = 0.86          # a header band on the sand panels: darker sand, ink still reads
@@ -71,6 +96,9 @@ MATERIALS: dict[str, Material] = {
     "field": Material("sandmetal/field.png", (18, 22, 18, 16)),
     # The world screen's top bar: light sand in a metal frame, its rivets taken out; cut in two for its two rows
     "topbar": Material(None, _TOPBAR_CAPS, "flat"),
+    **{kind: Material(None, bar.caps, bar.fill) for kind, bar in TOP_BARS.items()},
+    **{f"{kind}_top": Material(None, bar.caps[:3] + (0,), "none") for kind, bar in TOP_BARS.items()},
+    **{f"{kind}_bottom": Material(None, (bar.caps[0], 0) + bar.caps[2:], "none") for kind, bar in TOP_BARS.items()},
     "topbar_top": Material(None, _TOPBAR_CAPS[:3] + (0,), "none"),
     "topbar_bottom": Material(None, (_TOPBAR_CAPS[0], 0) + _TOPBAR_CAPS[2:], "none"),
     "dropdown": Material("sandmetal/dropdown.png", (20, 14, 66, 14), scale=0.74),
@@ -122,7 +150,17 @@ MATERIALS: dict[str, Material] = {
     # gold", the tech cards' gold plate (Codex, materials/techtree), its leaf-sprig corners whole, at a third of the
     # size; the minimap in M1's cast bronze frame (Codex, cut in minimap.py)
     "dark_gold": Material(None, (120, 120, 120, 120), "none", 1 / 3),
-    "m1_frame": Material(None, (90, 90, 90, 90), "none", 0.33),  # owner: "make frame border thiner" (was 0.55)
+    # owner 2026-12-11 "improve neightbors pane like design": the same plate solid and dark brown for the online
+    # world's neighbour pane, and smaller (thin rim) for its "Go to" buttons, lit when pressed
+    "dark_gold_solid": Material(None, (120, 120, 120, 120), "none", 1 / 3),
+    "dark_gold_button": Material(None, (120, 120, 120, 120), "none", 1 / 6),
+    "dark_gold_button_lit": Material(None, (120, 120, 120, 120), "none", 1 / 6),
+    # Minimal's rounded shape in sand, its corners as round on screen (Minimal draws at 1, this skin at 1/2)
+    "pill": Material(None, (19, 19, 20, 21), "none", 2.0),
+    "m1_frame": Material(None, (90, 90, 90, 90), "none", 0.33),
+    "waiting_scroll": Material(None, (75, 22, 70, 15), "none"),
+    "ribbon_dark": Material(None, (38, 4, 37, 10), "none"),   # kingdom_pieces.RIBBON_CAPS
+    "ribbon_gold": Material(None, (38, 4, 37, 10), "none"),  # waiting.SCROLL_CAPS; ~76 px tall on screen  # owner: "make frame border thiner" (was 0.55)
 }
 
 LIST_HIGHLIGHT = (128, 90, 54)   # the chosen option: a flat bronze bar (light text reads 5:1 on it)
@@ -244,9 +282,30 @@ def _special(kind: str) -> Image.Image:
     """Parts cut from a piece: the slider's groove, gold fill and gem knob, and a small bar for scroll knobs"""
     if kind in _KIND_TONES:
         return _framed(kind, "bronze")
-    if kind == "dark_gold":
-        from .techtree import BOXES, GOLD, _keyed, cast
-        return cast(_keyed(BOXES["card"]), GOLD)
+    if kind == "dark_gold":  # owner 2026-12-11 "add opacity (i.e 50%) to background": the dark field half see-through
+        from .techtree import BOXES, GOLD, _field, _keyed, cast
+        part = _keyed(BOXES["card"])
+        field = _field(np.asarray(part))
+        out = np.asarray(cast(part, GOLD)).copy()
+        out[..., 3][field] = DARK_GOLD_FIELD_ALPHA
+        return Image.fromarray(out, "RGBA")
+    if kind in DARK_GOLD_SOLID:
+        from .techtree import BOXES, GOLD, _field, _keyed, cast
+        part = _keyed(BOXES["card"])
+        field = _field(np.asarray(part))
+        out = np.asarray(cast(part, GOLD)).copy()
+        out[..., :3][field] = DARK_GOLD_SOLID[kind]
+        out[..., 3][field] = 240
+        return Image.fromarray(out, "RGBA")
+    if kind == "pill":  # owner 2026-12-11 "remove frames on ... small notifications": the plain rounded shape in sand
+        from .ninepatch import read_ninepatch
+        shape, _, _ = read_ninepatch(MINIMAL_ROUNDED)
+        a = np.asarray(shape.convert("RGBA")).copy()
+        a[..., :3] = np.asarray(_special("sand"))[0, 0, :3]
+        return Image.fromarray(a, "RGBA")
+    if kind == "waiting_scroll":
+        from . import waiting
+        return waiting.scroll()
     if kind == "m1_frame":
         from . import minimap
         return minimap.frame()
@@ -262,6 +321,27 @@ def _special(kind: str) -> Image.Image:
         return _paper_frame()
     if kind == "topbar":
         return _topbar()
+    if kind in ("ribbon_dark", "ribbon_gold"):
+        from .kingdom_pieces import ribbon
+        return ribbon(kind)
+    if kind in TOP_BARS:
+        from .techtree import _keyed
+        bar = TOP_BARS[kind]
+        keyed = _keyed(bar.box, MATERIALS_DIR / bar.sheet)
+        a = np.asarray(defringe(keyed)).copy()
+        a[..., 3] = np.asarray(keyed)[..., 3]
+        piece = Image.fromarray(a, "RGBA")
+        if bar.rail:
+            from .topbar_rail import with_rail
+            piece = with_rail(piece)
+        return piece.resize((round(piece.width * bar.scale), round(piece.height * bar.scale)), Image.LANCZOS)
+    if kind.endswith(("_top", "_bottom")) and kind.rsplit("_", 1)[0] in TOP_BARS:  # each row of the bar: its half
+        whole = kind.rsplit("_", 1)[0]
+        bar = _prepared(whole)
+        t, b = TOP_BARS[whole].caps[1], TOP_BARS[whole].caps[3]
+        box = ((0, 0, bar.width, t + _TOPBAR_SEAM) if kind.endswith("_top")
+               else (0, bar.height - b - _TOPBAR_SEAM, bar.width, bar.height))
+        return bar.crop(box)
     if kind in ("topbar_top", "topbar_bottom"):  # each row of the bar: its half of the piece, meeting in sand
         bar = _prepared("topbar")
         t, b = _TOPBAR_CAPS[1], _TOPBAR_CAPS[3]

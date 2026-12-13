@@ -23,6 +23,7 @@ import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.disable
 import com.unciv.ui.components.extensions.setSize
 import com.unciv.ui.components.extensions.toLabel
+import com.unciv.ui.components.ButtonPurpose
 import com.unciv.ui.components.extensions.toTextButton
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onClick
@@ -295,7 +296,7 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
         if (worldScreen.canChangeState) {
             val attackText: String = if (attacker.isCity()) "Bombard" else "Attack"
-            val attackButton = attackText.toTextButton().apply { color = Color.RED }
+            val attackButton = attackText.toTextButton(attackPurpose.style())
 
             var attackableTileView: AttackableTileView? = null
 
@@ -319,7 +320,6 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
             if (!worldScreen.isPlayersTurn || attackableTileView == null) {
                 attackButton.disable()
-                attackButton.label.color = Color.GRAY
             } else {
                 attackButton.onClick(UncivSound.Silent) {  // onAttackButtonClicked will do the sound
                     onAttackButtonClicked(attacker, defender, attackableTileView)
@@ -391,11 +391,10 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         addSeparator().pad(0f)
         row().pad(5f)
 
-        val attackButton = "NUKE".toTextButton().apply { color = Color.RED }
+        val attackButton = "NUKE".toTextButton(attackPurpose.style())
 
         if (!worldScreen.isPlayersTurn || !attackerView.canAttack() || !canNuke) {
             attackButton.disable()
-            attackButton.label.color = Color.GRAY
         } else {
             attackButton.onClick(attacker.getAttackSound()) {
                 attackerView.tryNuke(targetTileView)
@@ -460,13 +459,12 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         add(getHealthBar(attacker.getMaxHealth(), attacker.getMaxHealth(), attacker.getMaxHealth(), attacker.getMaxHealth()))
         row().pad(5f)
 
-        val attackButton = "Air Sweep".toTextButton().apply { color = Color.RED }
+        val attackButton = "Air Sweep".toTextButton(attackPurpose.style())
 
         val canReach = attackerView.getTilesInAttackRange().contains(targetTileView)
 
         if (!worldScreen.isPlayersTurn || !attackerView.canAttack() || !canReach || !canAttack) {
             attackButton.disable()
-            attackButton.label.color = Color.GRAY
         }
         else {
             attackButton.onClick(attacker.getAttackSound()) {
@@ -479,7 +477,10 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         add(attackButton).colspan(2)
     }
 
-    private companion object {
-        const val backgroundPath = "WorldScreen/BattleTable"
+    companion object {
+        private const val backgroundPath = "WorldScreen/BattleTable"
+        /** Owner 2026-12-11 "also fix this button": attack buttons wear the skin's crimson danger style; tinting the
+         *  bronze button red made "Bombard" dark red on dark red */
+        val attackPurpose = ButtonPurpose.Danger
     }
 }

@@ -27,11 +27,13 @@ class OnlineWorld(file: File) {
 
     /**
      * The hex for a new player: the free hex touching a taken one that is nearest the middle (ties: smaller x, then
-     * smaller y); the first player gets the hex nearest the middle. Null when the world is full.
+     * smaller y); the first player gets the middle. The world map is an endless background with the hexes placed
+     * relative to each other (owner 2026-12-11), so the world never fills: never null. The map file's slots are no
+     * longer a limit.
      */
     fun nextSlot(taken: Set<Slot>): Slot? {
-        val free = slots.filter { it !in taken }
-        val candidates = if (taken.isEmpty()) free else free.filter { slot -> neighbours(slot).any { it in taken } }
+        if (taken.isEmpty()) return middle
+        val candidates = taken.flatMap { neighbours(it) }.filter { it !in taken }.toSet()
         return candidates.minWithOrNull(compareBy({ distance(it, middle) }, { it.x }, { it.y }))
     }
 

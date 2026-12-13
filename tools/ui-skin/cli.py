@@ -184,6 +184,8 @@ def main(args):
         shutil.rmtree(SKIN_DIR)  # slots removed from SLOTS must not linger
     files = build(SKIN_DIR)
     write_config(CONFIG)
+    from skinart import world_terrain   # outside the atlas: the online world's terrain textures, repeated by the game
+    files += world_terrain.write_all()
     print(f"{len(files)} slot images in {SKIN_DIR.relative_to(REPO)}, config {CONFIG.relative_to(REPO)}")
     return 0
 

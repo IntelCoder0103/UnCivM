@@ -1,6 +1,8 @@
 package com.unciv.ui.screens.worldscreen.topbar
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.unciv.Constants
 import com.unciv.logic.civilization.Civilization
@@ -25,25 +27,28 @@ import kotlin.math.roundToInt
 
 class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() {
 
-    private val goldLabel = "0".toLabel(colorFromRGB(225, 217, 71), numberFontSize) // #ed1947
+    /** The skin's one colour for the bar's text (Modern: the mock-up's cream), or null for each stat's own */
+    private val skinText = skinTextColour()
+
+    private val goldLabel = "0".toLabel(statInk(colorFromRGB(225, 217, 71), skinText), numberFontSize) // #ed1947
     private val goldPerTurnLabel = "+0"
-        .toLabel(colorFromRGB(225, 217, 71), perTurnFontSize)
+        .toLabel(statInk(colorFromRGB(225, 217, 71), skinText), perTurnFontSize)
 
-    private val scienceLabel = "0".toLabel(colorFromRGB(78, 140, 151), numberFontSize) // #4e8c97
+    private val scienceLabel = "0".toLabel(statInk(colorFromRGB(78, 140, 151), skinText), numberFontSize) // #4e8c97
     private val happinessLabel = "0".toLabel(fontSize = numberFontSize)
-    private val cultureLabel = "0".toLabel(colorFromRGB(210, 94, 210), numberFontSize) // #d25ed2
+    private val cultureLabel = "0".toLabel(statInk(colorFromRGB(210, 94, 210), skinText), numberFontSize) // #d25ed2
 
-    private val faithLabel = "0".toLabel(colorFromRGB(168, 196, 241), numberFontSize) // #a8c4f1
+    private val faithLabel = "0".toLabel(statInk(colorFromRGB(168, 196, 241), skinText), numberFontSize) // #a8c4f1
     private val faithPerTurnLabel = "+0"
-        .toLabel(colorFromRGB(168, 196, 241), perTurnFontSize)
+        .toLabel(statInk(colorFromRGB(168, 196, 241), skinText), perTurnFontSize)
 
     private val happinessContainer = Group()
 
     // These are all to improve performance IE reduce update time (was 150 ms on my phone, which is a lot!)
     private val malcontentColor = colorFromRGB(239,83,80) // Color.valueOf("ef5350")
     private val happinessColor = colorFromRGB(92, 194, 77) // Color.valueOf("8cc24d")
-    private val malcontentImage = ImageGetter.getStatIcon("Malcontent").apply { setSize(defaultImageSize, defaultImageSize) }
-    private val happinessImage = ImageGetter.getStatIcon("Happiness").apply { setSize(defaultImageSize, defaultImageSize) }
+    private val malcontentImage = statIcon("Malcontent").apply { setSize(defaultImageSize, defaultImageSize) }
+    private val happinessImage = statIcon("Happiness").apply { setSize(defaultImageSize, defaultImageSize) }
 
     private val worldScreen = topbar.worldScreen
 
@@ -58,6 +63,33 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
         const val defaultBottomPad = 3f
         const val defaultImageBottomPad = 2f
         const val padRightBetweenStats = 20f
+        /** Numbers sit this much lower in their cell (half of it shows): a label's box keeps room under the line for
+         *  descenders, which digits don't use, so they stood above their icons (owner 2026-12-11 "fix vertical align") */
+        const val numberDropPad = 8f
+
+        /** A skin's top bar colours (its config's `skinColors`): the text, and the accent of the Overview divider */
+        const val skinTextKey = "topBarText"
+        const val skinAccentKey = "topBarAccent"
+        /** Where a skin keeps its own stat icons for the bar (Modern: the silver ones recoloured gold) */
+        const val skinIconFolder = "WorldScreen/TopBar/Icons/"
+
+        fun skinTextColour(): Color? = skinColour(skinTextKey)
+        fun skinAccentColour(): Color? = skinColour(skinAccentKey)
+        private fun skinColour(key: String): Color? =
+            if (BaseScreen.hasSkin) BaseScreen.skinStrings.skinConfig.skinColors[key] else null
+
+        /** A stat number's colour: the skin's [skinText] if it has one, else the stat's [own]; a [warning] (unhappiness)
+         *  keeps its own red either way */
+        fun statInk(own: Color, skinText: Color?, warning: Boolean = false): Color =
+            if (warning || skinText == null) own else skinText
+
+        /** The skin's own picture of [stat] (at [skinLocation] + [skinIconFolder]) if [exists], else the game's */
+        fun statIconPath(skinLocation: String, stat: String, exists: (String) -> Boolean): String =
+            "$skinLocation$skinIconFolder$stat".takeIf(exists) ?: "StatIcons/$stat"
+
+        fun statIcon(stat: String): Image = ImageGetter.getImage(
+            if (BaseScreen.hasSkin) statIconPath(BaseScreen.skinStrings.skinLocation, stat, ImageGetter::imageExists)
+            else "StatIcons/$stat")
     }
 
     init {
@@ -71,7 +103,7 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
             noPad: Boolean = false,
             screenFactory: () -> BaseScreen?
         ) {
-            val image = ImageGetter.getStatIcon(icon)
+            val image = statIcon(icon)
             val action = {
                 Concurrency.runOnGLThread { // To return event immediately - avoid ANR
                     // This is requited because pushScreen, the "regular" way we avoid ANRs on new screens,
@@ -84,7 +116,7 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
             label.onClick(action)
             image.onClick(action)
             add(image).padBottom(defaultImageBottomPad).size(defaultImageSize)
-            add(label).padRight(if (noPad) 0f else padRightBetweenStats)
+            add(label).padRight(if (noPad) 0f else padRightBetweenStats).padTop(numberDropPad)
         }
 
         fun addStat(
@@ -97,7 +129,7 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
         }
 
         fun addPerTurnLabel(label: Label) {
-            add(label).padRight(padRightBetweenStats)
+            add(label).padRight(padRightBetweenStats).padTop(numberDropPad)
                 .height(numberFontSize.toFloat()).top()
         }
 
@@ -113,7 +145,7 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
         happinessContainer.onClick(invokeResourcesPage)
         happinessLabel.onClick(invokeResourcesPage)
         add(happinessContainer).padBottom(defaultImageBottomPad).size(defaultImageSize)
-        add(happinessLabel).padRight(padRightBetweenStats)
+        add(happinessLabel).padRight(padRightBetweenStats).padTop(numberDropPad)
 
         addStat("Culture", cultureLabel) {
             if (worldScreen.gameInfo.ruleset.policyBranches.isEmpty()) null
@@ -143,11 +175,11 @@ class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableWrapper() 
         happinessLabel.setText(getHappinessText(civInfo))
 
         if (civInfo.getHappiness() < 0) {
-            happinessLabel.setFontColor(malcontentColor)
+            happinessLabel.setFontColor(statInk(malcontentColor, skinText, warning = true))
             happinessContainer.clearChildren()
             happinessContainer.addActor(malcontentImage)
         } else {
-            happinessLabel.setFontColor(happinessColor)
+            happinessLabel.setFontColor(statInk(happinessColor, skinText))
             happinessContainer.clearChildren()
             happinessContainer.addActor(happinessImage)
         }

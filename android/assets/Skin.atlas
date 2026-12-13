@@ -6,7 +6,7 @@ filter: Linear, Linear
 repeat: none
 Skins/Minimal/checkbox
   rotate: false
-  xy: 1378, 797
+  xy: 1983, 633
   size: 31, 31
   split: 0, 0, 0, 0
   orig: 31, 31
@@ -14,7 +14,7 @@ Skins/Minimal/checkbox
   index: -1
 Skins/Minimal/checkbox-pressed
   rotate: false
-  xy: 1988, 967
+  xy: 1983, 672
   size: 31, 31
   split: 0, 0, 0, 0
   orig: 31, 31
@@ -22,7 +22,7 @@ Skins/Minimal/checkbox-pressed
   index: -1
 Skins/Minimal/rectangleWithOutline
   rotate: false
-  xy: 1766, 1957
+  xy: 1594, 1056
   size: 3, 3
   split: 0, 0, 0, 0
   orig: 3, 3
@@ -30,7 +30,7 @@ Skins/Minimal/rectangleWithOutline
   index: -1
 Skins/Minimal/roundedEdgeRectangle
   rotate: false
-  xy: 989, 1702
+  xy: 970, 1303
   size: 52, 50
   split: 19, 20, 19, 21
   pad: 12, 13, 7, 7
@@ -39,7 +39,7 @@ Skins/Minimal/roundedEdgeRectangle
   index: -1
 Skins/Minimal/roundedEdgeRectangle-mid
   rotate: false
-  xy: 707, 1642
+  xy: 970, 1257
   size: 38, 38
   split: 17, 17, 15, 15
   pad: 17, 17, -1, -1
@@ -48,7 +48,7 @@ Skins/Minimal/roundedEdgeRectangle-mid
   index: -1
 Skins/Minimal/roundedEdgeRectangle-mid-border
   rotate: false
-  xy: 661, 1642
+  xy: 212, 6
   size: 38, 38
   split: 18, 18, 18, 18
   orig: 38, 38
@@ -56,7 +56,7 @@ Skins/Minimal/roundedEdgeRectangle-mid-border
   index: -1
 Skins/Minimal/roundedEdgeRectangle-small
   rotate: false
-  xy: 1399, 1968
+  xy: 933, 1057
   size: 24, 24
   split: 10, 10, 10, 10
   pad: 10, 10, 2, 2
@@ -65,7 +65,7 @@ Skins/Minimal/roundedEdgeRectangle-small
   index: -1
 Skins/Minimal/roundedTopEdgeRectangle-small
   rotate: false
-  xy: 1276, 1540
+  xy: 1594, 1236
   size: 24, 12
   split: 10, 10, 10, 0
   pad: 10, 10, -1, -1
@@ -74,7 +74,7 @@ Skins/Minimal/roundedTopEdgeRectangle-small
   index: -1
 Skins/Minimal/roundedTopEdgeRectangle-small-border
   rotate: false
-  xy: 748, 1110
+  xy: 1194, 1036
   size: 24, 12
   split: 10, 10, 10, 0
   orig: 24, 12
@@ -82,7 +82,7 @@ Skins/Minimal/roundedTopEdgeRectangle-small-border
   index: -1
 Skins/Minimal/select-box
   rotate: false
-  xy: 532, 738
+  xy: 1983, 711
   size: 40, 30
   split: 7, 9, 7, 7
   orig: 40, 30
@@ -90,7 +90,7 @@ Skins/Minimal/select-box
   index: -1
 Skins/Minimal/select-box-pressed
   rotate: false
-  xy: 204, 180
+  xy: 1812, 25
   size: 40, 30
   split: 7, 9, 7, 7
   orig: 40, 30
@@ -98,7 +98,7 @@ Skins/Minimal/select-box-pressed
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/AvailableConstructionsTable
   rotate: false
-  xy: 1945, 1946
+  xy: 1932, 381
   size: 98, 98
   split: 48, 48, 48, 48
   pad: 44, 44, 44, 44
@@ -107,7 +107,7 @@ Skins/Modern/CityScreen/CityConstructionTable/AvailableConstructionsTable
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/ConstructionsQueueTable
   rotate: false
-  xy: 1945, 1946
+  xy: 1932, 381
   size: 98, 98
   split: 48, 48, 48, 48
   pad: 44, 44, 44, 44
@@ -116,7 +116,7 @@ Skins/Modern/CityScreen/CityConstructionTable/ConstructionsQueueTable
   index: -1
 Skins/Modern/CityScreen/CityScreenTileTable/InnerTable
   rotate: false
-  xy: 1945, 1946
+  xy: 1932, 381
   size: 98, 98
   split: 48, 48, 48, 48
   pad: 44, 44, 44, 44
@@ -125,7 +125,7 @@ Skins/Modern/CityScreen/CityScreenTileTable/InnerTable
   index: -1
 Skins/Modern/CityScreen/CityStatsTable/InnerTable
   rotate: false
-  xy: 1945, 1946
+  xy: 1932, 381
   size: 98, 98
   split: 48, 48, 48, 48
   pad: 44, 44, 44, 44
@@ -134,7 +134,7 @@ Skins/Modern/CityScreen/CityStatsTable/InnerTable
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/Header
   rotate: false
-  xy: 1052, 1424
+  xy: 1647, 819
   size: 168, 104
   split: 2, 2, 2, 2
   pad: 24, 24, 14, 14
@@ -143,7 +143,7 @@ Skins/Modern/CityScreen/CityConstructionTable/Header
   index: -1
 Skins/Modern/CityScreen/ConstructionInfoTable/Background
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -152,7 +152,7 @@ Skins/Modern/CityScreen/ConstructionInfoTable/Background
   index: -1
 Skins/Modern/CityScreen/CityScreenTileTable/Background
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -161,7 +161,7 @@ Skins/Modern/CityScreen/CityScreenTileTable/Background
   index: -1
 Skins/Modern/CityScreen/CityStatsTable/Background
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -170,7 +170,7 @@ Skins/Modern/CityScreen/CityStatsTable/Background
   index: -1
 Skins/Modern/General/Popup/Background
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -179,7 +179,16 @@ Skins/Modern/General/Popup/Background
   index: -1
 Skins/Modern/PolicyScreen/PolicyBranchAdoptButtonBorder
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
+  size: 6, 6
+  split: 2, 2, 2, 2
+  pad: 0, 0, 0, 0
+  orig: 6, 6
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Background
+  rotate: false
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -188,43 +197,16 @@ Skins/Modern/PolicyScreen/PolicyBranchAdoptButtonBorder
   index: -1
 Skins/Modern/WorldScreen/TileInfoTableBorder
   rotate: false
-  xy: 4, 4
+  xy: 1566, 93
   size: 6, 6
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
   orig: 6, 6
   offset: 0, 0
   index: -1
-Skins/Modern/CivilopediaScreen/EntryButtonSelected
-  rotate: false
-  xy: 1876, 972
-  size: 104, 100
-  split: 20, 20, 20, 20
-  pad: 24, 24, 12, 14
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/CityScreen/CityConstructionTable/PickConstructionButtonSelected
-  rotate: false
-  xy: 1876, 972
-  size: 104, 100
-  split: 20, 20, 20, 20
-  pad: 36, 32, 20, 20
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/CityScreen/CityConstructionTable/QueueEntrySelected
-  rotate: false
-  xy: 1876, 972
-  size: 104, 100
-  split: 20, 20, 20, 20
-  pad: 36, 32, 20, 20
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
 Skins/Modern/CivilopediaScreen/EntryPane
   rotate: false
-  xy: 396, 874
+  xy: 1708, 1232
   size: 120, 240
   split: 20, 20, 20, 20
   pad: 40, 40, 96, 96
@@ -233,7 +215,7 @@ Skins/Modern/CivilopediaScreen/EntryPane
   index: -1
 Skins/Modern/General/AnimatedMenu
   rotate: false
-  xy: 396, 738
+  xy: 1508, 920
   size: 128, 128
   split: 48, 48, 48, 48
   pad: 36, 40, 22, 22
@@ -242,7 +224,7 @@ Skins/Modern/General/AnimatedMenu
   index: -1
 Skins/Modern/General/Popup/InnerTable
   rotate: false
-  xy: 396, 738
+  xy: 1508, 920
   size: 128, 128
   split: 48, 48, 48, 48
   pad: 40, 40, 40, 40
@@ -251,7 +233,7 @@ Skins/Modern/General/Popup/InnerTable
   index: -1
 Skins/Modern/WorldScreen/BattleTable
   rotate: false
-  xy: 396, 738
+  xy: 1508, 920
   size: 128, 128
   split: 48, 48, 48, 48
   pad: 24, 24, 22, 22
@@ -260,7 +242,7 @@ Skins/Modern/WorldScreen/BattleTable
   index: -1
 Skins/Modern/WorldScreen/UnitTable
   rotate: false
-  xy: 396, 738
+  xy: 1508, 920
   size: 128, 128
   split: 48, 48, 48, 48
   pad: 24, 24, 22, 22
@@ -269,7 +251,7 @@ Skins/Modern/WorldScreen/UnitTable
   index: -1
 Skins/Modern/General/Button
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -278,7 +260,7 @@ Skins/Modern/General/Button
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/PickConstructionButton
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 36, 32, 20, 20
@@ -287,7 +269,7 @@ Skins/Modern/CityScreen/CityConstructionTable/PickConstructionButton
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/QueueEntry
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 36, 32, 20, 20
@@ -296,7 +278,7 @@ Skins/Modern/CityScreen/CityConstructionTable/QueueEntry
   index: -1
 Skins/Modern/CivilopediaScreen/EntryButton
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 24, 24, 12, 14
@@ -305,7 +287,7 @@ Skins/Modern/CivilopediaScreen/EntryButton
   index: -1
 Skins/Modern/General/ExpanderTab
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 16, 16, 10, 14
@@ -314,7 +296,7 @@ Skins/Modern/General/ExpanderTab
   index: -1
 Skins/Modern/General/SmallButton
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 28, 30, 12, 16
@@ -323,7 +305,7 @@ Skins/Modern/General/SmallButton
   index: -1
 Skins/Modern/General/Tab
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 48, 48, 20, 18
@@ -332,7 +314,7 @@ Skins/Modern/General/Tab
   index: -1
 Skins/Modern/PolicyScreen/PolicyBranchAdoptButton
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 16, 16, 10, 14
@@ -341,7 +323,7 @@ Skins/Modern/PolicyScreen/PolicyBranchAdoptButton
   index: -1
 Skins/Modern/WorldScreen/PickTechButton
   rotate: false
-  xy: 1608, 1416
+  xy: 1340, 427
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 20, 20, 16, 20
@@ -350,70 +332,70 @@ Skins/Modern/WorldScreen/PickTechButton
   index: -1
 Skins/Modern/General/ButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/PickConstructionButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/CityScreen/CityConstructionTable/QueueEntryBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/CivilopediaScreen/EntryButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ExpanderTabBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/SmallButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/TabBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/PolicyScreen/PolicyBranchAdoptButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/PickTechButtonBand
   rotate: false
-  xy: 1595, 1660
+  xy: 1647, 711
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonDarkBronze
   rotate: false
-  xy: 1484, 1316
+  xy: 1340, 319
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -422,14 +404,14 @@ Skins/Modern/General/ButtonDarkBronze
   index: -1
 Skins/Modern/General/ButtonDarkBronzeBand
   rotate: false
-  xy: 1777, 1944
+  xy: 1836, 1135
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonDarkBronzeDisabled
   rotate: false
-  xy: 1596, 1308
+  xy: 1452, 539
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -438,14 +420,14 @@ Skins/Modern/General/ButtonDarkBronzeDisabled
   index: -1
 Skins/Modern/General/ButtonDarkBronzeDisabledBand
   rotate: false
-  xy: 1766, 1836
+  xy: 1802, 1027
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonDarkBronzeHover
   rotate: false
-  xy: 1484, 1208
+  xy: 1452, 431
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -454,14 +436,14 @@ Skins/Modern/General/ButtonDarkBronzeHover
   index: -1
 Skins/Modern/General/ButtonDarkBronzeHoverBand
   rotate: false
-  xy: 788, 1100
+  xy: 1884, 919
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonDarkBronzePressed
   rotate: false
-  xy: 1596, 1200
+  xy: 1452, 323
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -470,14 +452,14 @@ Skins/Modern/General/ButtonDarkBronzePressed
   index: -1
 Skins/Modern/General/ButtonDarkBronzePressedBand
   rotate: false
-  xy: 1012, 1316
+  xy: 1823, 811
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonDisabled
   rotate: false
-  xy: 372, 66
+  xy: 1468, 215
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -486,7 +468,7 @@ Skins/Modern/General/ButtonDisabled
   index: -1
 Skins/Modern/General/SmallButtonDisabled
   rotate: false
-  xy: 372, 66
+  xy: 1468, 215
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 28, 30, 12, 16
@@ -495,21 +477,21 @@ Skins/Modern/General/SmallButtonDisabled
   index: -1
 Skins/Modern/General/ButtonDisabledBand
   rotate: false
-  xy: 1012, 1208
+  xy: 1815, 703
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/SmallButtonDisabledBand
   rotate: false
-  xy: 1012, 1208
+  xy: 1815, 703
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonGold
   rotate: false
-  xy: 436, 174
+  xy: 1748, 279
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -518,7 +500,7 @@ Skins/Modern/General/ButtonGold
   index: -1
 Skins/Modern/General/TabSelected
   rotate: false
-  xy: 436, 174
+  xy: 1748, 279
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 48, 48, 20, 18
@@ -527,21 +509,21 @@ Skins/Modern/General/TabSelected
   index: -1
 Skins/Modern/General/ButtonGoldBand
   rotate: false
-  xy: 956, 1100
+  xy: 1647, 603
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/TabSelectedBand
   rotate: false
-  xy: 956, 1100
+  xy: 1647, 603
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonGoldDisabled
   rotate: false
-  xy: 484, 66
+  xy: 1748, 171
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -550,14 +532,14 @@ Skins/Modern/General/ButtonGoldDisabled
   index: -1
 Skins/Modern/General/ButtonGoldDisabledBand
   rotate: false
-  xy: 1766, 1728
+  xy: 1815, 595
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonGoldHover
   rotate: false
-  xy: 1484, 1100
+  xy: 1900, 487
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -566,14 +548,14 @@ Skins/Modern/General/ButtonGoldHover
   index: -1
 Skins/Modern/General/ButtonGoldHoverBand
   rotate: false
-  xy: 748, 992
+  xy: 1132, 216
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonGoldPressed
   rotate: false
-  xy: 1596, 1092
+  xy: 1468, 107
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -582,14 +564,14 @@ Skins/Modern/General/ButtonGoldPressed
   index: -1
 Skins/Modern/General/ButtonGoldPressedBand
   rotate: false
-  xy: 916, 992
+  xy: 1300, 211
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonHover
   rotate: false
-  xy: 1084, 992
+  xy: 1748, 63
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -598,7 +580,7 @@ Skins/Modern/General/ButtonHover
   index: -1
 Skins/Modern/General/SmallButtonHover
   rotate: false
-  xy: 1084, 992
+  xy: 1748, 63
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 28, 30, 12, 16
@@ -607,7 +589,7 @@ Skins/Modern/General/SmallButtonHover
   index: -1
 Skins/Modern/General/TabHover
   rotate: false
-  xy: 1084, 992
+  xy: 1748, 63
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 48, 48, 20, 18
@@ -616,28 +598,28 @@ Skins/Modern/General/TabHover
   index: -1
 Skins/Modern/General/ButtonHoverBand
   rotate: false
-  xy: 748, 884
+  xy: 1564, 495
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/SmallButtonHoverBand
   rotate: false
-  xy: 748, 884
+  xy: 1564, 495
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/TabHoverBand
   rotate: false
-  xy: 748, 884
+  xy: 1564, 495
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonNegative
   rotate: false
-  xy: 1084, 884
+  xy: 476, 187
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -646,14 +628,14 @@ Skins/Modern/General/ButtonNegative
   index: -1
 Skins/Modern/General/ButtonNegativeBand
   rotate: false
-  xy: 916, 884
+  xy: 1564, 387
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonNegativeDisabled
   rotate: false
-  xy: 1084, 776
+  xy: 476, 79
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -662,14 +644,14 @@ Skins/Modern/General/ButtonNegativeDisabled
   index: -1
 Skins/Modern/General/ButtonNegativeDisabledBand
   rotate: false
-  xy: 1763, 1620
+  xy: 1580, 279
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonNegativeHover
   rotate: false
-  xy: 1084, 668
+  xy: 756, 110
   size: 104, 100
   split: 51, 51, 11, 11
   pad: 34, 36, 24, 30
@@ -678,254 +660,98 @@ Skins/Modern/General/ButtonNegativeHover
   index: -1
 Skins/Modern/General/ButtonNegativeHoverBand
   rotate: false
-  xy: 268, 174
+  xy: 1580, 171
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonNegativePressed
-  rotate: false
-  xy: 492, 630
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonNegativePressedBand
   rotate: false
-  xy: 1443, 1532
+  xy: 1732, 487
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonPositive
-  rotate: false
-  xy: 492, 522
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonPositiveBand
   rotate: false
-  xy: 1747, 1512
+  xy: 1860, 273
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonPositiveDisabled
-  rotate: false
-  xy: 492, 414
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonPositiveDisabledBand
   rotate: false
-  xy: 204, 66
+  xy: 1860, 165
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonPositiveHover
-  rotate: false
-  xy: 492, 306
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonPositiveHoverBand
   rotate: false
-  xy: 1440, 1424
+  xy: 1580, 63
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonPositivePressed
-  rotate: false
-  xy: 548, 198
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonPositivePressedBand
   rotate: false
-  xy: 1720, 1404
+  xy: 1860, 57
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
-Skins/Modern/General/ButtonPressed
-  rotate: false
-  xy: 596, 90
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/SmallButtonPressed
-  rotate: false
-  xy: 596, 90
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 28, 30, 12, 16
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
 Skins/Modern/General/ButtonPressedBand
   rotate: false
-  xy: 1316, 1316
+  xy: 588, 190
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/SmallButtonPressedBand
   rotate: false
-  xy: 1316, 1316
+  xy: 588, 190
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSilver
-  rotate: false
-  xy: 1888, 1404
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonSilverBand
   rotate: false
-  xy: 1708, 1296
+  xy: 588, 82
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSilverDisabled
-  rotate: false
-  xy: 1876, 1296
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonSilverDisabledBand
   rotate: false
-  xy: 1316, 1208
+  xy: 868, 145
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSilverHover
-  rotate: false
-  xy: 1876, 1188
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonSilverHoverBand
   rotate: false
-  xy: 1708, 1188
+  xy: 868, 37
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSilverPressed
-  rotate: false
-  xy: 1876, 1080
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonSilverPressedBand
   rotate: false
-  xy: 748, 776
+  xy: 1036, 108
   size: 160, 100
   orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteel
-  rotate: false
-  xy: 1915, 1512
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/ButtonSteelBand
   rotate: false
-  xy: 916, 776
-  size: 160, 100
-  orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelDisabled
-  rotate: false
-  xy: 1931, 1620
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelDisabledBand
-  rotate: false
-  xy: 1316, 1100
-  size: 160, 100
-  orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelHover
-  rotate: false
-  xy: 1934, 1836
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelHoverBand
-  rotate: false
-  xy: 1708, 1080
-  size: 160, 100
-  orig: 160, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelPressed
-  rotate: false
-  xy: 1934, 1728
-  size: 104, 100
-  split: 51, 51, 11, 11
-  pad: 34, 36, 24, 30
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/ButtonSteelPressedBand
-  rotate: false
-  xy: 916, 668
+  xy: 1292, 103
   size: 160, 100
   orig: 160, 100
   offset: 0, 0
   index: -1
 Skins/Modern/General/CheckBox
   rotate: false
-  xy: 1308, 766
+  xy: 1396, 33
   size: 62, 62
   split: 14, 14, 14, 14
   pad: 0, 0, 0, 0
@@ -934,7 +760,7 @@ Skins/Modern/General/CheckBox
   index: -1
 Skins/Modern/General/CheckBoxChecked
   rotate: false
-  xy: 1408, 862
+  xy: 688, 12
   size: 62, 62
   split: 14, 14, 14, 14
   pad: 0, 0, 0, 0
@@ -943,7 +769,7 @@ Skins/Modern/General/CheckBoxChecked
   index: -1
 Skins/Modern/General/CheckBoxCheckedDisabled
   rotate: false
-  xy: 1308, 696
+  xy: 1036, 37
   size: 62, 62
   split: 14, 14, 14, 14
   pad: 0, 0, 0, 0
@@ -952,37 +778,30 @@ Skins/Modern/General/CheckBoxCheckedDisabled
   index: -1
 Skins/Modern/General/CheckBoxDisabled
   rotate: false
-  xy: 1696, 1010
+  xy: 1106, 37
   size: 62, 62
   split: 14, 14, 14, 14
   pad: 0, 0, 0, 0
   orig: 62, 62
   offset: 0, 0
   index: -1
-Skins/Modern/General/CloseButton
-  rotate: false
-  xy: 1196, 992
-  size: 100, 100
-  orig: 100, 100
-  offset: 0, 0
-  index: -1
 Skins/Modern/General/IconDisc
   rotate: false
-  xy: 4, 18
+  xy: 1194, 1056
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 Skins/Modern/General/IconRing
   rotate: false
-  xy: 1399, 1768
+  xy: 1394, 1056
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 Skins/Modern/General/KeyCapturingButton
   rotate: false
-  xy: 1988, 1060
+  xy: 1991, 805
   size: 48, 48
   split: 18, 18, 22, 16
   pad: 20, 20, 4, 4
@@ -991,7 +810,7 @@ Skins/Modern/General/KeyCapturingButton
   index: -1
 Skins/Modern/General/ListBackground
   rotate: false
-  xy: 1508, 940
+  xy: 1439, 647
   size: 64, 64
   split: 6, 6, 6, 6
   pad: 8, 8, 8, 8
@@ -1000,7 +819,7 @@ Skins/Modern/General/ListBackground
   index: -1
 Skins/Modern/General/ListFill
   rotate: false
-  xy: 1595, 1644
+  xy: 1820, 1572
   size: 8, 8
   split: 2, 2, 2, 2
   pad: 0, 0, 0, 0
@@ -1009,7 +828,7 @@ Skins/Modern/General/ListFill
   index: -1
 Skins/Modern/General/ListSelection
   rotate: false
-  xy: 506, 18
+  xy: 860, 385
   size: 52, 40
   split: 2, 2, 2, 2
   pad: 20, 20, 10, 10
@@ -1018,56 +837,72 @@ Skins/Modern/General/ListSelection
   index: -1
 Skins/Modern/General/Paper
   rotate: false
-  xy: 4, 1122
+  xy: 1036, 1532
   size: 512, 512
   orig: 512, 512
   offset: 0, 0
   index: -1
 Skins/Modern/General/PaperCorner
   rotate: false
-  xy: 1988, 1232
+  xy: 1068, 321
   size: 56, 56
   orig: 56, 56
   offset: 0, 0
   index: -1
 Skins/Modern/General/PaperGlyphBand
   rotate: false
-  xy: 661, 2000
+  xy: 1036, 1480
   size: 780, 44
   orig: 780, 44
   offset: 0, 0
   index: -1
 Skins/Modern/General/PaperSeal
   rotate: false
-  xy: 1228, 1424
+  xy: 1340, 535
   size: 104, 104
   orig: 104, 104
   offset: 0, 0
   index: -1
 Skins/Modern/General/PaperVignette
   rotate: false
-  xy: 1180, 1288
+  xy: 1511, 784
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 Skins/Modern/General/Parchment
   rotate: false
-  xy: 4, 730
+  xy: 4, 559
   size: 384, 384
   orig: 384, 384
   offset: 0, 0
   index: -1
 Skins/Modern/General/ParchmentEdges
   rotate: false
-  xy: 4, 1642
+  xy: 4, 951
   size: 649, 402
   orig: 649, 402
   offset: 0, 0
   index: -1
+Skins/Modern/General/Popup/Waiting
+  rotate: false
+  xy: 660, 689
+  size: 260, 152
+  split: 75, 70, 22, 15
+  pad: 96, 90, 36, 30
+  orig: 260, 152
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/Popup/WaitingSeal
+  rotate: false
+  xy: 292, 455
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
 Skins/Modern/General/ScrollKnob
   rotate: false
-  xy: 1412, 1424
+  xy: 1176, 71
   size: 20, 28
   split: 6, 6, 10, 10
   pad: 0, 0, 0, 0
@@ -1076,7 +911,7 @@ Skins/Modern/General/ScrollKnob
   index: -1
 Skins/Modern/General/SelectBox
   rotate: false
-  xy: 596, 22
+  xy: 476, 11
   size: 92, 60
   split: 15, 49, 10, 10
   pad: 26, 54, 16, 14
@@ -1085,25 +920,7 @@ Skins/Modern/General/SelectBox
   index: -1
 Skins/Modern/General/SelectBoxDisabled
   rotate: false
-  xy: 1308, 836
-  size: 92, 60
-  split: 15, 49, 10, 10
-  pad: 26, 54, 16, 14
-  orig: 92, 60
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/SelectBoxHover
-  rotate: false
-  xy: 1408, 932
-  size: 92, 60
-  split: 15, 49, 10, 10
-  pad: 26, 54, 16, 14
-  orig: 92, 60
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/SelectBoxOpen
-  rotate: false
-  xy: 1596, 1024
+  xy: 588, 14
   size: 92, 60
   split: 15, 49, 10, 10
   pad: 26, 54, 16, 14
@@ -1112,7 +929,7 @@ Skins/Modern/General/SelectBoxOpen
   index: -1
 Skins/Modern/General/SliderFill
   rotate: false
-  xy: 1340, 1428
+  xy: 1511, 668
   size: 64, 24
   split: 13, 13, 6, 6
   pad: 0, 0, 0, 0
@@ -1121,7 +938,7 @@ Skins/Modern/General/SliderFill
   index: -1
 Skins/Modern/General/SliderKnob
   rotate: false
-  xy: 1988, 1006
+  xy: 2004, 1189
   size: 40, 46
   split: 18, 18, 21, 21
   pad: 0, 0, 0, 0
@@ -1130,7 +947,7 @@ Skins/Modern/General/SliderKnob
   index: -1
 Skins/Modern/General/SliderKnobHover
   rotate: false
-  xy: 1766, 994
+  xy: 2004, 1135
   size: 40, 46
   split: 18, 18, 21, 21
   pad: 0, 0, 0, 0
@@ -1139,43 +956,16 @@ Skins/Modern/General/SliderKnobHover
   index: -1
 Skins/Modern/General/SliderTrack
   rotate: false
-  xy: 1766, 1048
+  xy: 1970, 1035
   size: 64, 24
   split: 13, 13, 6, 6
   pad: 0, 0, 0, 0
   orig: 64, 24
   offset: 0, 0
   index: -1
-Skins/Modern/General/TextField
-  rotate: false
-  xy: 1196, 884
-  size: 104, 100
-  split: 18, 18, 22, 16
-  pad: 34, 34, 26, 22
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/TextFieldDisabled
-  rotate: false
-  xy: 1196, 776
-  size: 104, 100
-  split: 18, 18, 22, 16
-  pad: 34, 34, 26, 22
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
-Skins/Modern/General/TextFieldFocus
-  rotate: false
-  xy: 1196, 668
-  size: 104, 100
-  split: 18, 18, 22, 16
-  pad: 34, 34, 26, 22
-  orig: 104, 100
-  offset: 0, 0
-  index: -1
 Skins/Modern/MainMenuScreen/MenuButton
   rotate: false
-  xy: 1127, 1760
+  xy: 661, 849
   size: 264, 232
   split: 92, 92, 39, 39
   pad: 120, 120, 48, 48
@@ -1184,14 +974,23 @@ Skins/Modern/MainMenuScreen/MenuButton
   index: -1
 Skins/Modern/MainMenuScreen/MenuButtonBand
   rotate: false
-  xy: 661, 1760
+  xy: 1556, 1812
   size: 458, 232
   orig: 458, 232
   offset: 0, 0
   index: -1
+Skins/Modern/MainMenuScreen/Version
+  rotate: false
+  xy: 1566, 7
+  size: 64, 48
+  split: 20, 20, 20, 20
+  pad: 28, 28, 18, 18
+  orig: 64, 48
+  offset: 0, 0
+  index: -1
 Skins/Modern/NewGameScreen/NationTable/RightInnerTable
   rotate: false
-  xy: 450, 10
+  xy: 1983, 749
   size: 48, 48
   split: 20, 20, 20, 20
   pad: 8, 8, 8, 8
@@ -1200,7 +999,7 @@ Skins/Modern/NewGameScreen/NationTable/RightInnerTable
   index: -1
 Skins/Modern/General/Tooltip
   rotate: false
-  xy: 450, 10
+  xy: 1983, 749
   size: 48, 48
   split: 20, 20, 20, 20
   pad: 0, 0, 0, 0
@@ -1209,16 +1008,171 @@ Skins/Modern/General/Tooltip
   index: -1
 Skins/Modern/WorldScreen/TutorialTaskTable
   rotate: false
-  xy: 450, 10
+  xy: 1983, 749
   size: 48, 48
   split: 20, 20, 20, 20
   pad: 8, 8, 8, 8
   orig: 48, 48
   offset: 0, 0
   index: -1
+Skins/Modern/OnlineScreen/Feature/Crags
+  rotate: false
+  xy: 924, 385
+  size: 200, 97
+  orig: 200, 97
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Dunes
+  rotate: false
+  xy: 1132, 324
+  size: 200, 130
+  orig: 200, 130
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Grove
+  rotate: false
+  xy: 928, 665
+  size: 200, 159
+  orig: 200, 159
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Hills
+  rotate: false
+  xy: 268, 28
+  size: 200, 112
+  orig: 200, 112
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Mesa
+  rotate: false
+  xy: 292, 295
+  size: 200, 136
+  orig: 200, 136
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Oasis
+  rotate: false
+  xy: 924, 490
+  size: 200, 167
+  orig: 200, 167
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Peaks
+  rotate: false
+  xy: 652, 298
+  size: 200, 127
+  orig: 200, 127
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Pines
+  rotate: false
+  xy: 1300, 886
+  size: 200, 162
+  orig: 200, 162
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Rocks
+  rotate: false
+  xy: 860, 253
+  size: 200, 124
+  orig: 200, 124
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/SnowPeaks
+  rotate: false
+  xy: 268, 148
+  size: 200, 139
+  orig: 200, 139
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/SnowPines
+  rotate: false
+  xy: 1594, 1067
+  size: 200, 157
+  orig: 200, 157
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Feature/Woods
+  rotate: false
+  xy: 1303, 719
+  size: 200, 159
+  orig: 200, 159
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/GoTo
+  rotate: false
+  xy: 756, 218
+  size: 96, 72
+  split: 20, 20, 20, 20
+  pad: 18, 18, 8, 8
+  orig: 96, 72
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/GoToPressed
+  rotate: false
+  xy: 1292, 23
+  size: 96, 72
+  split: 20, 20, 20, 20
+  pad: 18, 18, 8, 8
+  orig: 96, 72
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Kingdom/Castle
+  rotate: false
+  xy: 4, 308
+  size: 280, 243
+  orig: 280, 243
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Kingdom/Frame
+  rotate: false
+  xy: 661, 1089
+  size: 301, 264
+  orig: 301, 264
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Kingdom/Village1
+  rotate: false
+  xy: 1836, 1415
+  size: 200, 165
+  orig: 200, 165
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Kingdom/Village2
+  rotate: false
+  xy: 1836, 1243
+  size: 200, 164
+  orig: 200, 164
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/Kingdom/Village3
+  rotate: false
+  xy: 1132, 462
+  size: 200, 162
+  orig: 200, 162
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/MyNameTag
+  rotate: false
+  xy: 4, 4
+  size: 96, 40
+  split: 38, 37, 4, 10
+  pad: 34, 34, 4, 10
+  orig: 96, 40
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/NameTag
+  rotate: false
+  xy: 108, 4
+  size: 96, 40
+  split: 38, 37, 4, 10
+  pad: 34, 34, 4, 10
+  orig: 96, 40
+  offset: 0, 0
+  index: -1
 Skins/Modern/OnlineScreen/NationCard
   rotate: false
-  xy: 1443, 1640
+  xy: 500, 311
   size: 144, 120
   split: 67, 67, 58, 58
   pad: 24, 24, 16, 16
@@ -1227,21 +1181,37 @@ Skins/Modern/OnlineScreen/NationCard
   index: -1
 Skins/Modern/OnlineScreen/NationShield
   rotate: false
-  xy: 1599, 1768
+  xy: 1133, 832
   size: 159, 192
   orig: 159, 192
   offset: 0, 0
   index: -1
 Skins/Modern/OnlineScreen/NationShieldField
   rotate: false
-  xy: 1276, 1560
+  xy: 1136, 632
   size: 159, 192
   orig: 159, 192
   offset: 0, 0
   index: -1
+Skins/Modern/OnlineScreen/NeighbourPanel
+  rotate: false
+  xy: 933, 832
+  size: 192, 192
+  split: 40, 40, 40, 40
+  pad: 30, 30, 26, 26
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+Skins/Modern/OnlineScreen/WorldGround
+  rotate: false
+  xy: 4, 1361
+  size: 1024, 683
+  orig: 1024, 683
+  offset: 0, 0
+  index: -1
 Skins/Modern/OverviewScreen/ReligionOverviewTab/BeliefDescription
   rotate: false
-  xy: 1508, 1012
+  xy: 1204, 38
   size: 80, 80
   split: 20, 20, 20, 20
   pad: 32, 32, 28, 28
@@ -1250,7 +1220,7 @@ Skins/Modern/OverviewScreen/ReligionOverviewTab/BeliefDescription
   index: -1
 Skins/Modern/CityScreen/ConstructionInfoTable/SelectedConstructionTable
   rotate: false
-  xy: 1508, 1012
+  xy: 1204, 38
   size: 80, 80
   split: 20, 20, 20, 20
   pad: 32, 32, 28, 28
@@ -1259,7 +1229,7 @@ Skins/Modern/CityScreen/ConstructionInfoTable/SelectedConstructionTable
   index: -1
 Skins/Modern/TechPickerScreen/TechCard/Available
   rotate: false
-  xy: 4, 474
+  xy: 396, 695
   size: 256, 248
   split: 120, 120, 120, 120
   pad: 40, 100, 24, 28
@@ -1268,7 +1238,7 @@ Skins/Modern/TechPickerScreen/TechCard/Available
   index: -1
 Skins/Modern/TechPickerScreen/TechCard/Locked
   rotate: false
-  xy: 4, 218
+  xy: 1556, 1556
   size: 256, 248
   split: 120, 120, 120, 120
   pad: 40, 100, 24, 28
@@ -1277,7 +1247,7 @@ Skins/Modern/TechPickerScreen/TechCard/Locked
   index: -1
 Skins/Modern/TechPickerScreen/TechCard/Queued
   rotate: false
-  xy: 524, 1386
+  xy: 4, 52
   size: 256, 248
   split: 120, 120, 120, 120
   pad: 40, 100, 24, 28
@@ -1286,7 +1256,7 @@ Skins/Modern/TechPickerScreen/TechCard/Queued
   index: -1
 Skins/Modern/TechPickerScreen/TechCard/Researched
   rotate: false
-  xy: 524, 1130
+  xy: 396, 439
   size: 256, 248
   split: 120, 120, 120, 120
   pad: 40, 100, 24, 28
@@ -1295,7 +1265,7 @@ Skins/Modern/TechPickerScreen/TechCard/Researched
   index: -1
 Skins/Modern/TechPickerScreen/TechCard/Researching
   rotate: false
-  xy: 788, 1432
+  xy: 660, 433
   size: 256, 248
   split: 120, 120, 120, 120
   pad: 40, 100, 24, 28
@@ -1304,134 +1274,146 @@ Skins/Modern/TechPickerScreen/TechCard/Researching
   index: -1
 Skins/Modern/TechPickerScreen/TechRing/Available
   rotate: false
-  xy: 788, 1208
+  xy: 1820, 1588
   size: 216, 216
   orig: 216, 216
   offset: 0, 0
   index: -1
 Skins/Modern/TechPickerScreen/TechRing/Locked
   rotate: false
-  xy: 524, 906
+  xy: 1036, 1256
   size: 216, 216
   orig: 216, 216
   offset: 0, 0
   index: -1
 Skins/Modern/TechPickerScreen/TechRing/Queued
   rotate: false
-  xy: 1052, 1536
+  xy: 1260, 1256
   size: 216, 216
   orig: 216, 216
   offset: 0, 0
   index: -1
 Skins/Modern/TechPickerScreen/TechRing/Researched
   rotate: false
-  xy: 268, 506
+  xy: 1484, 1256
   size: 216, 216
   orig: 216, 216
   offset: 0, 0
   index: -1
 Skins/Modern/TechPickerScreen/TechRing/Researching
   rotate: false
-  xy: 268, 282
+  xy: 970, 1032
   size: 216, 216
   orig: 216, 216
   offset: 0, 0
   index: -1
 Skins/Modern/TechPickerScreen/UnlockRing
   rotate: false
-  xy: 1308, 904
+  xy: 1466, 7
   size: 92, 92
   orig: 92, 92
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/Border
   rotate: false
-  xy: 1611, 1524
+  xy: 1644, 931
   size: 128, 128
   split: 30, 30, 30, 30
   pad: 18, 18, 18, 18
   orig: 128, 128
   offset: 0, 0
   index: -1
+Skins/Modern/WorldScreen/Minimap/BorderDash
+  rotate: false
+  xy: 1556, 1539
+  size: 36, 9
+  orig: 36, 9
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/City
+  rotate: false
+  xy: 1970, 1067
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Coast
+  rotate: false
+  xy: 758, 39
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
 Skins/Modern/WorldScreen/Minimap/Toggle/Improvements
   rotate: false
-  xy: 1988, 1174
+  xy: 1991, 861
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/Toggle/Movement
   rotate: false
-  xy: 1988, 1116
+  xy: 1068, 263
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/Toggle/Resources
   rotate: false
-  xy: 276, 8
+  xy: 1638, 5
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/Toggle/WorkedTiles
   rotate: false
-  xy: 334, 8
+  xy: 1696, 5
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/Toggle/Yields
   rotate: false
-  xy: 392, 8
+  xy: 1754, 5
   size: 50, 50
   orig: 50, 50
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/ToggleOff
   rotate: false
-  xy: 1340, 1460
+  xy: 1732, 387
   size: 92, 92
   orig: 92, 92
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Minimap/ToggleOn
   rotate: false
-  xy: 1408, 1000
+  xy: 1832, 387
   size: 92, 92
   orig: 92, 92
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/Notification
   rotate: false
-  xy: 204, 10
-  size: 64, 48
-  split: 20, 20, 20, 20
-  pad: 28, 28, 18, 18
-  orig: 64, 48
-  offset: 0, 0
-  index: -1
-Skins/Modern/MainMenuScreen/Version
-  rotate: false
-  xy: 204, 10
-  size: 64, 48
-  split: 20, 20, 20, 20
-  pad: 28, 28, 18, 18
-  orig: 64, 48
+  xy: 1204, 126
+  size: 80, 82
+  split: 38, 40, 38, 42
+  pad: 24, 26, 14, 14
+  orig: 80, 82
   offset: 0, 0
   index: -1
 Skins/Modern/OverviewScreen/NotificationOverviewTable/Notification
   rotate: false
-  xy: 204, 10
-  size: 64, 48
-  split: 20, 20, 20, 20
-  pad: 28, 28, 18, 18
-  orig: 64, 48
+  xy: 1204, 126
+  size: 80, 82
+  split: 38, 40, 38, 42
+  pad: 24, 26, 14, 14
+  orig: 80, 82
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/TileInfoTable
   rotate: false
-  xy: 1304, 1004
+  xy: 1780, 931
   size: 96, 88
   split: 40, 40, 40, 40
   pad: 32, 32, 16, 16
@@ -1440,81 +1422,399 @@ Skins/Modern/WorldScreen/TileInfoTable
   index: -1
 Skins/Modern/WorldScreen/TopBar/LeftAttachment
   rotate: false
-  xy: 2000, 1440
-  size: 4, 64
-  split: 1, 1, 0, 14
+  xy: 1303, 647
+  size: 128, 64
+  split: 28, 28, 4, 29
   pad: 0, 0, 0, 0
-  orig: 4, 64
+  orig: 128, 64
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/TopBar/RightAttachment
   rotate: false
-  xy: 2000, 1440
-  size: 4, 64
-  split: 1, 1, 0, 14
+  xy: 1303, 647
+  size: 128, 64
+  split: 28, 28, 4, 29
   pad: 0, 0, 0, 0
-  orig: 4, 64
+  orig: 128, 64
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/TopBar/StatsTableOnly
   rotate: false
-  xy: 2000, 1440
-  size: 4, 64
-  split: 1, 1, 0, 14
-  pad: 0, 0, 8, 22
-  orig: 4, 64
-  offset: 0, 0
-  index: -1
-Skins/Modern/WorldScreen/TopBar/LeftAttachmentBand
-  rotate: false
-  xy: 661, 1688
-  size: 320, 64
-  orig: 320, 64
-  offset: 0, 0
-  index: -1
-Skins/Modern/WorldScreen/TopBar/RightAttachmentBand
-  rotate: false
-  xy: 661, 1688
-  size: 320, 64
-  orig: 320, 64
-  offset: 0, 0
-  index: -1
-Skins/Modern/WorldScreen/TopBar/StatsTableOnlyBand
-  rotate: false
-  xy: 661, 1688
-  size: 320, 64
-  orig: 320, 64
+  xy: 1303, 647
+  size: 128, 64
+  split: 28, 28, 4, 29
+  pad: 0, 0, 12, 28
+  orig: 128, 64
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/TopBar/ResourceTable
   rotate: false
-  xy: 753, 1646
-  size: 4, 34
-  split: 1, 1, 0, 14
+  xy: 1511, 742
+  size: 128, 34
+  split: 28, 28, 0, 29
   pad: 0, 0, 0, 16
-  orig: 4, 34
-  offset: 0, 0
-  index: -1
-Skins/Modern/WorldScreen/TopBar/ResourceTableBand
-  rotate: false
-  xy: 1449, 2010
-  size: 320, 34
-  orig: 320, 34
+  orig: 128, 34
   offset: 0, 0
   index: -1
 Skins/Modern/WorldScreen/TopBar/StatsTable
   rotate: false
-  xy: 2027, 1578
-  size: 4, 34
-  split: 1, 1, 0, 0
+  xy: 1511, 700
+  size: 128, 34
+  split: 28, 28, 4, 0
   pad: 0, 0, 16, 0
-  orig: 4, 34
+  orig: 128, 34
   offset: 0, 0
   index: -1
-Skins/Modern/WorldScreen/TopBar/StatsTableBand
+
+Skin2.png
+size: 2048, 256
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+Skins/Modern/CivilopediaScreen/EntryButtonSelected
   rotate: false
-  xy: 1449, 1968
-  size: 320, 34
-  orig: 320, 34
+  xy: 1684, 140
+  size: 104, 100
+  split: 20, 20, 20, 20
+  pad: 24, 24, 12, 14
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/CityScreen/CityConstructionTable/PickConstructionButtonSelected
+  rotate: false
+  xy: 1684, 140
+  size: 104, 100
+  split: 20, 20, 20, 20
+  pad: 36, 32, 20, 20
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/CityScreen/CityConstructionTable/QueueEntrySelected
+  rotate: false
+  xy: 1684, 140
+  size: 104, 100
+  split: 20, 20, 20, 20
+  pad: 36, 32, 20, 20
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonNegativePressed
+  rotate: false
+  xy: 172, 32
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonPositive
+  rotate: false
+  xy: 340, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonPositiveDisabled
+  rotate: false
+  xy: 284, 32
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonPositiveHover
+  rotate: false
+  xy: 452, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonPositivePressed
+  rotate: false
+  xy: 564, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonPressed
+  rotate: false
+  xy: 676, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/SmallButtonPressed
+  rotate: false
+  xy: 676, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 28, 30, 12, 16
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSilver
+  rotate: false
+  xy: 788, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSilverDisabled
+  rotate: false
+  xy: 900, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSilverHover
+  rotate: false
+  xy: 1012, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSilverPressed
+  rotate: false
+  xy: 1124, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteel
+  rotate: false
+  xy: 1236, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelDisabled
+  rotate: false
+  xy: 1348, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelDisabledBand
+  rotate: false
+  xy: 4, 140
+  size: 160, 100
+  orig: 160, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelHover
+  rotate: false
+  xy: 1460, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelHoverBand
+  rotate: false
+  xy: 4, 32
+  size: 160, 100
+  orig: 160, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelPressed
+  rotate: false
+  xy: 1572, 140
+  size: 104, 100
+  split: 51, 51, 11, 11
+  pad: 34, 36, 24, 30
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/ButtonSteelPressedBand
+  rotate: false
+  xy: 172, 140
+  size: 160, 100
+  orig: 160, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/CloseButton
+  rotate: false
+  xy: 564, 32
+  size: 100, 100
+  orig: 100, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/SelectBoxHover
+  rotate: false
+  xy: 888, 72
+  size: 92, 60
+  split: 15, 49, 10, 10
+  pad: 26, 54, 16, 14
+  orig: 92, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/SelectBoxOpen
+  rotate: false
+  xy: 988, 72
+  size: 92, 60
+  split: 15, 49, 10, 10
+  pad: 26, 54, 16, 14
+  orig: 92, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/TextField
+  rotate: false
+  xy: 1796, 140
+  size: 104, 100
+  split: 18, 18, 22, 16
+  pad: 34, 34, 26, 22
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/TextFieldDisabled
+  rotate: false
+  xy: 1908, 140
+  size: 104, 100
+  split: 18, 18, 22, 16
+  pad: 34, 34, 26, 22
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/General/TextFieldFocus
+  rotate: false
+  xy: 452, 32
+  size: 104, 100
+  split: 18, 18, 22, 16
+  pad: 34, 34, 26, 22
+  orig: 104, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Desert
+  rotate: false
+  xy: 1088, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Flood plains
+  rotate: false
+  xy: 1166, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Forest
+  rotate: false
+  xy: 1244, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Grassland
+  rotate: false
+  xy: 1322, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Hill
+  rotate: false
+  xy: 1400, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Ice
+  rotate: false
+  xy: 1478, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Jungle
+  rotate: false
+  xy: 1556, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Lake
+  rotate: false
+  xy: 1634, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Marsh
+  rotate: false
+  xy: 1712, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Mountain
+  rotate: false
+  xy: 1790, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Ocean
+  rotate: false
+  xy: 1868, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Plains
+  rotate: false
+  xy: 1946, 72
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Snow
+  rotate: false
+  xy: 888, 4
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/Minimap/Terrain/Tundra
+  rotate: false
+  xy: 966, 4
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/TopBar/Icons/Happiness
+  rotate: false
+  xy: 672, 32
+  size: 100, 100
+  orig: 100, 100
+  offset: 0, 0
+  index: -1
+Skins/Modern/WorldScreen/TopBar/Icons/Science
+  rotate: false
+  xy: 780, 32
+  size: 100, 100
+  orig: 100, 100
   offset: 0, 0
   index: -1

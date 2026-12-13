@@ -16,6 +16,7 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
 import com.unciv.ui.components.extensions.setFontSize
+import com.unciv.ui.components.extensions.setFontColor
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.ClickableCircle
@@ -86,6 +87,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     companion object {
         /** Owner 2026-12-10: "make menu icon smaller, and darker" (was 36) */
         const val menuIconSize = 24f
+        /** The nation's emblem beside its name: bigger than the stat icons, as the mock-up (owner 2026-12-11, was 25) */
+        const val nationIconSize = 34f
         /** The flat menu glyph, which takes the bar's dark ink (a redrawn metal icon keeps its own colours) */
         fun menuIconName(exists: (String) -> Boolean): String = ButtonIcons.flatName("OtherIcons/MenuIcon", exists)
         /** Overview as a text link (owner: "maybe we can use text button rather than contained", picked S2) */
@@ -97,6 +100,18 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         /** The civ's name sits on the stats row and takes its ink; in a fight that row is hidden and the name sits on
          *  the dark map, so it stays white */
         fun civNameInk(inFight: Boolean, statsInk: Color?): Color? = if (inFight) null else statsInk
+
+        /** The name and menu icon's colour where no paper ink applies: the skin's bar text colour on the bar, white
+         *  on the map in a fight (the stats row hidden) */
+        fun plainInk(inFight: Boolean, skinText: Color?): Color = if (inFight) Color.WHITE else skinText ?: Color.WHITE
+
+        /** Overview is underlined, unless the skin gives the bar an accent: then the mock-up's solid divider and
+         *  plain words (owner 2026-12-11 "matching design") */
+        fun overviewUnderlined(accent: Color?): Boolean = accent == null
+
+        /** How far the name and Overview rise above the bar's centre: as far as the stats inside its padding do
+         *  (a skin's bar may have a heavier border at the bottom, e.g. Modern's rail and brass balls) */
+        fun overlayLift(topPad: Float, bottomPad: Float): Float = (bottomPad - topPad) / 2f
 
         /** Whether the resources sit on the stats row: there are some, and both fit between the civ's name and the
          *  Overview button (each about [sideWidth]). Owner 2026-12-09: "top bar is wrapped" */
@@ -133,7 +148,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         statsTable.isVisible = !inFight
         resourceTable.isVisible = !inFight
         overviewButton.isVisible = !inFight
-        selectedCivTable.setInk(civNameInk(inFight, BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")))
+        selectedCivTable.setInk(civNameInk(inFight, BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")),
+            plainInk(inFight, WorldScreenTopBarStats.skinTextColour()))
         statsTable.update(civInfo)
         resourceTable.update(civInfo)
         selectedCivTable.update(worldScreen)
@@ -211,13 +227,17 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
                 baseHeight
             }
         }
+        // beside a one-row bar, level with the stats in its padding
+        val singleRowBackground = if (inline) oneRow.background else if (!showResources) statsTable.background else null
+        val lift = if (centerButtonsToHeight == baseHeight && singleRowBackground != null)
+            overlayLift(singleRowBackground.topHeight, singleRowBackground.bottomHeight) else 0f
 
         // Don't use align with setPosition as we haven't pack()ed and element dimensions might not be final
         setSize(targetWidth, prefHeight)  // sizing to prefHeight is half a pack()
         setPosition(0f, stage.height - prefHeight)
 
-        selectedCivTable.setPosition(0f, (centerButtonsToHeight - selectedCivHeight) / 2f)
-        overviewButton.setPosition(targetWidth - overviewWidth, (centerButtonsToHeight - overviewHeight) / 2f)
+        selectedCivTable.setPosition(0f, (centerButtonsToHeight - selectedCivHeight) / 2f + lift)
+        overviewButton.setPosition(targetWidth - overviewWidth, (centerButtonsToHeight - overviewHeight) / 2f + lift)
         addActor(selectedCivTable) // needs to be after size
         addActor(overviewButton)
     }
@@ -233,12 +253,14 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             }
 
             // a thin divider, then the underlined word and an arrow, in the bar's ink (white on a dark bar)
-            val ink = BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable") ?: Color.WHITE
+            val ink = BaseScreen.skinStrings.getInkColor("WorldScreen/TopBar/StatsTable")
+                ?: WorldScreenTopBarStats.skinTextColour() ?: Color.WHITE
+            val accent = WorldScreenTopBarStats.skinAccentColour()
             val word = Table()
             word.add("Overview".toLabel(ink, overviewFontSize)).row()
-            word.add(ImageGetter.getWhiteDot().apply { color = ink }).height(2f).growX()
+            if (overviewUnderlined(accent)) word.add(ImageGetter.getWhiteDot().apply { color = ink }).height(2f).growX()
             val overviewLink = Table()
-            overviewLink.add(ImageGetter.getWhiteDot().apply { color = ink.cpy().apply { a = 0.5f } })
+            overviewLink.add(ImageGetter.getWhiteDot().apply { color = accent ?: ink.cpy().apply { a = 0.5f } })
                 .width(2f).height(26f).padRight(14f)
             overviewLink.add(word)
             overviewLink.add("\u203A".toLabel(ink, overviewFontSize)).padLeft(6f)
@@ -248,8 +270,8 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             }
 
             unitSupplyCell = add()
-            // centred on the whole bar, metal band included: 7 px more below lifts it onto the stats' line
-            add(overviewLink).pad(6f, 10f, 13f, 16f)
+            // centred on the bar, as the stats now are; 2 px more above drops the words onto their line, as the numbers
+            add(overviewLink).pad(10.5f, 10f, 8.5f, 16f)
             pack()
         }
 
@@ -303,13 +325,18 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         private var ink: Color? = null
         private var inkSet = false
 
-        /** The name and the white menu icon take [ink] where they sit on a light paper bar; `null` keeps them white */
-        fun setInk(ink: Color?) {
-            if (inkSet && ink == this.ink) return
+        private var plain: Color = Color.WHITE
+
+        /** The name and the white menu icon take [ink] where they sit on a light paper bar; `null` gives them [plain]
+         *  (the skin's bar text colour, or white) */
+        fun setInk(ink: Color?, plain: Color = Color.WHITE) {
+            if (inkSet && ink == this.ink && plain == this.plain) return
             inkSet = true
             this.ink = ink
+            this.plain = plain
+            selectedCivLabel.setFontColor(plain)
             applyInk(ink, BaseScreen.skinStrings.paperColor)
-            menuButton.color = ink ?: Color.WHITE
+            menuButton.color = ink ?: plain
         }
 
         fun update(worldScreen: WorldScreen) {
@@ -317,7 +344,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             if (this.selectedCiv == newCiv) return
             this.selectedCiv = newCiv
 
-            selectedCivIcon = ImageGetter.getNationPortrait(worldScreen.selectedCiv.nation, 25f)
+            selectedCivIcon = ImageGetter.getNationPortrait(worldScreen.selectedCiv.nation, nationIconSize)
             selectedCivIconCell.setActor(selectedCivIcon)
             selectedCivLabel.setText(worldScreen.fight?.nameOf(newCiv) ?: worldScreen.land?.nameOf(newCiv) ?: newCiv.tr(hideIcons = true))
             invalidate()

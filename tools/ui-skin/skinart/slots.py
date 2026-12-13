@@ -28,6 +28,7 @@ SELECT_PAD = (26, 16, 54, 14)     # Minimal select-box (7, 7, 9, 7) + the rim; t
 TEXT_PANE_PAD = (32, 28, 32, 28)  # text panes: clear of the thin rim (8) and its cut corners
 ORNATE_PANE_PAD = (40, 96, 40, 96)  # + room for the glyph bands and seal at the top and bottom
 NOTE_PAD = (28, 18, 28, 18)       # notifications: Minimal (12, 7, 13, 7) + the rim
+PILL_PAD = (24, 14, 26, 14)       # plain notification pills: Minimal's (12, 7, 13, 7) at this skin's scale
 ROW_BUTTON_PAD = (16, 10, 16, 14)  # rows and bars that pad their own content: just clear of the bevel
 ROW_PAD = (24, 12, 24, 14)        # list rows with their own spacing inside (Civilopedia entries, 75 px tall)
 CITY_ROW_PAD = (36, 20, 32, 20)   # the city's build list and queue: owner "add paddings, looks too tight"
@@ -46,6 +47,7 @@ PANE_SIZE = (40, 40)     # text panes had no minimum either
 NOTE_SIZE = (32, 24)     # notifications: room for their padding
 BAR_SIZE = (64, 32)      # the top bar: its padding sets its height (the whole piece would be 559 x 57)
 BAR_HALF_SIZE = (64, 17) # each of its two rows
+TOP_BAR = "dark_topbar"  # owner 2026-12-11: the look being tried (frames.TOP_BARS)
 
 
 @dataclass(frozen=True)
@@ -142,6 +144,8 @@ SLOTS: dict[str, Recipe] = {
 
     # Sand windows: popups' own 20 px content padding keeps text inside the ~9 px metal frame and corner plates
     "General/Popup/InnerTable": Recipe("window", pad=(40, 40, 40, 40), min_size=WINDOW_SIZE, ink=INK),
+    # owner 2026-12-11 "loading modal (too big)", mock-up 3: a small scroll; pads clear the rolled ends
+    "General/Popup/Waiting": Recipe("waiting_scroll", pad=(96, 36, 90, 30), min_size=(130, 76), ink=INK),
     "General/AnimatedMenu": Recipe("window", pad=(36, 22, 40, 22), min_size=WINDOW_SIZE, ink=INK),
     # Owner 2026-12-09: "can we have silver button for main menu", then "can we design for buttons here separately?
     # (style is silver-steel metalic, white gray - use dark plain icon, rather than current brown metalic icon)",
@@ -169,15 +173,17 @@ SLOTS: dict[str, Recipe] = {
     # whole frame's inner bottom corner. The frame's metal band is 7 px on screen: the rows' content clears it
     # Owner 2026-12-09: "remove borders on topbar (only bottom keep), and add such surface on it": sand to the top and
     # the sides, the metal band only along the bottom, the sand brushed (surface.py)
-    "WorldScreen/TopBar/StatsTable": Recipe("topbar_top", pad=(0, 16, 0, 0), min_size=BAR_HALF_SIZE, ink=INK, surface=True),
-    "WorldScreen/TopBar/ResourceTable": Recipe("topbar_bottom", pad=(0, 0, 0, 16), min_size=BAR_HALF_SIZE, ink=INK, surface=True),
+    "WorldScreen/TopBar/StatsTable": Recipe(TOP_BAR + "_top", pad=(0, 16, 0, 0), min_size=BAR_HALF_SIZE),
+    "WorldScreen/TopBar/ResourceTable": Recipe(TOP_BAR + "_bottom", pad=(0, 0, 0, 16), min_size=BAR_HALF_SIZE),
     # Owner: "place above so header looks thinner" - the turn and year sit in the stats row, and until there are
     # resources to show, that row is the whole bar
     # Owner 2026-12-10: "so that top bar becomes slim" (S2: Overview a text link, numbers 24 px): padded only to clear
     # the metal band (7 px on screen) below and keep 4 px of sand above; the row pads itself 2 above, 3 below
-    "WorldScreen/TopBar/StatsTableOnly": Recipe("topbar", pad=(0, 8, 0, 22), min_size=BAR_SIZE, ink=INK, surface=True),
-    "WorldScreen/TopBar/LeftAttachment": Recipe("topbar", min_size=BAR_SIZE, ink=INK, surface=True),
-    "WorldScreen/TopBar/RightAttachment": Recipe("topbar", min_size=BAR_SIZE, ink=INK, surface=True),
+    # owner 2026-12-11: 5 px taller; then "fix vertical align": the stats in the middle of the dark band, whose rail
+    # and brass balls at the bottom (border 17 art px) are thicker than its gold line at the top (2)
+    "WorldScreen/TopBar/StatsTableOnly": Recipe(TOP_BAR, pad=(0, 12, 0, 28), min_size=BAR_SIZE),
+    "WorldScreen/TopBar/LeftAttachment": Recipe(TOP_BAR, min_size=BAR_SIZE),
+    "WorldScreen/TopBar/RightAttachment": Recipe(TOP_BAR, min_size=BAR_SIZE),
     # The world screen's tech button (the current tech, or "Pick a tech!"): a bronze plate, as the mock-up, instead
     # of the code's teal. Its padding only clears the frame: the code pads the content itself
     "WorldScreen/PickTechButton": Recipe("cast_bronze", pad=(20, 16, 20, 20), min_size=BUTTON_SIZE, text=LIGHT, surface=True),
@@ -193,8 +199,16 @@ SLOTS: dict[str, Recipe] = {
     # M3 "dark and gold" (owner 2026-12-11), shared by the date plate: cream text on the dark field, clear of the rim
     "WorldScreen/TileInfoTable": Recipe("dark_gold", pad=(32, 16, 32, 16), min_size=(48, 44), text=LIGHT),
     # the country screen's cards: the golden filigree frame (owner 2026-12-10, G1), light text on its dark middle
+    # owner 2026-12-11, world map look 1 ("living kingdom"): names on Codex's ribbons, cream on dark red, mine on gold
+    "OnlineScreen/NameTag": Recipe("ribbon_dark", pad=(34, 4, 34, 10), min_size=(48, 20), ink=(245, 218, 168)),
+    "OnlineScreen/MyNameTag": Recipe("ribbon_gold", pad=(34, 4, 34, 10), min_size=(48, 20), ink=GOLD_TEXT),
+    # owner 2026-12-11 "improve neightbors pane like design": the mock-up's dark pane in gold, and its "Go to" buttons
+    "OnlineScreen/NeighbourPanel": Recipe("dark_gold_solid", pad=(30, 26, 30, 26), min_size=(96, 96), text=LIGHT),
+    "OnlineScreen/GoTo": Recipe("dark_gold_button", pad=(18, 8, 18, 8), min_size=(48, 36), text=LIGHT),
+    "OnlineScreen/GoToPressed": Recipe("dark_gold_button_lit", pad=(18, 8, 18, 8), min_size=(48, 36), text=LIGHT),
     "OnlineScreen/NationCard": Recipe("nation_card", pad=(24, 16, 24, 16), min_size=(72, 60), ink=LIGHT),
     "WorldScreen/TileInfoTableBorder": Recipe("plain", tint_white=False),  # made invisible in COLOUR_SLOTS
+    "WorldScreen/Minimap/Background": Recipe("plain", tint_white=False),  # 40% dark, in COLOUR_SLOTS
     "WorldScreen/Minimap/Border": Recipe("m1_frame", pad=(18, 18, 18, 18), min_size=WINDOW_SIZE),  # M1 below M3
     # The city screen: sand panels with ink, bronze rows, the selected row sand with ink (highlight B), the header the
     # design's title plate. Rows pad their own content, so their art only clears the frame
@@ -218,8 +232,9 @@ SLOTS: dict[str, Recipe] = {
     "PolicyScreen/PolicyBranchAdoptButton": Recipe("cast_bronze", pad=ROW_BUTTON_PAD, min_size=BUTTON_SIZE, surface=True),
     "PolicyScreen/PolicyBranchAdoptButtonBorder": Recipe("plain", tint_white=False),
     # Notifications and tooltips already draw dark text. Notifications keep the code's tint, which marks highlights
-    "WorldScreen/Notification": Recipe("inner", pad=NOTE_PAD, min_size=NOTE_SIZE, tint_white=False),
-    "OverviewScreen/NotificationOverviewTable/Notification": Recipe("inner", pad=NOTE_PAD, min_size=NOTE_SIZE, tint_white=False),
+    # owner 2026-12-11 "remove frames on this kind of small notifications ... just notification style": plain pills
+    "WorldScreen/Notification": Recipe("pill", pad=PILL_PAD, min_size=NOTE_SIZE, tint_white=False),
+    "OverviewScreen/NotificationOverviewTable/Notification": Recipe("pill", pad=PILL_PAD, min_size=NOTE_SIZE, tint_white=False),
     "General/Tooltip": Recipe("inner", min_size=SMALL_SIZE),
 }
 
@@ -257,6 +272,7 @@ COLOUR_SLOTS = {
     "PromotionScreen/PromotionButtonBorder": {"tint": (150, 108, 60)},
     "CityScreen/DetailedStatsPopup/Total": {"tint": (104, 70, 42)},  # the stats popup's total rows: bronze, not blue
     "WorldScreen/Notification/CategoryLine": {"tint": (150, 108, 60)},  # lines beside a notification group name
+    "WorldScreen/Minimap/Background": {"tint": (0, 0, 0, 102)},  # owner 2026-12-11: "transparent dark (i.e 40%)"
 }
 
 # Top-level keys of the skin config; paperColor is added by build.config() from the window art
@@ -265,10 +281,15 @@ SKIN_KEYS = {
     "ninePatchScale": NINE_PATCH_SCALE,
     "clearColor": (32, 24, 18, 255),   # behind screens: dark umber
     "baseColor": (78, 56, 38, 230),    # panels the skin has no art for: dark bronze instead of blue
-    "font": "fonts/AlegreyaSans-Medium.ttf",   # text, while the player keeps the default font
-    "titleFont": "fonts/AlegreyaSC-Bold.ttf",  # headings (size 24)
+    "font": "SkinFonts/AlegreyaSans-Medium.ttf",   # text, while the player keeps the default font (not fonts/: the APK drops that folder)
+    "titleFont": "SkinFonts/AlegreyaSC-Bold.ttf",  # headings (size 24)
     # Skin.json's shared colours, read by code for slider -/+ buttons, citizen buttons and separators: bronze
     "skinColors": {
+        # owner 2026-12-11, top bar option 2 "matching design": every number, the name and Overview in the mock-up's
+        # cream; its gold divider (WorldScreenTopBarStats.skinTextKey / skinAccentKey)
+        "topBarText": (245, 218, 168),
+        "topBarAccent": (200, 149, 81),
+        "minimapView": (249, 190, 60),   # the atlas minimap's thin gold view box, measured on the concept
         "color": (104, 70, 42),
         "pressed": (74, 50, 30),
         "highlight": (150, 108, 60),
@@ -289,10 +310,12 @@ SKIN_KEYS = {
 # Plain images (not nine-patches) the engine tiles, stretches or places: {skin path: maker}
 from .paper import corner, glyph_band, paper_texture, seal, vignette  # noqa: E402
 from .frames import MATERIALS_DIR, close_plate, icon_disc, icon_ring, nation_shield, nation_shield_field  # noqa: E402
+from . import kingdom_pieces, minimap_tiles, staticons, waiting, world_features, world_ground  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PAPER_IMAGE = "General/Paper"   # also the prefix of the ornament images
 PLAIN_IMAGES = {
+    "General/Popup/WaitingSeal": waiting.seal,  # the waiting box's wax seal, turned as a spinner
     PAPER_IMAGE: paper_texture,
     PAPER_IMAGE + "Vignette": vignette,
     PAPER_IMAGE + "GlyphBand": glyph_band,
@@ -305,4 +328,15 @@ PLAIN_IMAGES = {
     "General/IconRing": icon_ring,  # ...under the design's bronze ring
     "OnlineScreen/NationShieldField": nation_shield_field,  # country cards: a field the code tints in the nation's colour...
     "OnlineScreen/NationShield": nation_shield,  # ...under the painted bronze shield's rim
+    # owner 2026-12-11 "seamless painted" minimap: Codex's painted hex per terrain (MinimapTerrain.kt)
+    **{f"{minimap_tiles.FOLDER}/{name}": (lambda n=name: minimap_tiles.tile(n)) for name in minimap_tiles.NAMES},
+    "WorldScreen/Minimap/BorderDash": minimap_tiles.border_dash,   # the atlas's dotted territory line
+    # owner 2026-12-11, world map look 1 ("living kingdom"): the pieces on the players' hexes
+    **{f"{kingdom_pieces.FOLDER}/{name}": (lambda n=name: kingdom_pieces.piece(n)) for name in kingdom_pieces.BOXES},
+    f"{kingdom_pieces.FOLDER}/Frame": kingdom_pieces.frame,
+    world_ground.NAME: world_ground.tile,   # the world map's endless meadow under the players' hexes
+    # owner 2026-12-11 "it looks very repeating": the peaks, forests and dunes the world scatters over its land
+    **{f"{world_features.FOLDER}/{name}": (lambda n=name: world_features.piece(n)) for name in world_features.NAMES},
+    # owner 2026-12-11, top bar option 2 "matching design": the silver book and mask in the mock-up's gold
+    **{f"{staticons.FOLDER}/{stat}": (lambda st=stat: staticons.gold(st)) for stat in staticons.SILVER},
 }

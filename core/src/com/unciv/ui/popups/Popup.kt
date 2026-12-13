@@ -69,6 +69,12 @@ open class Popup(
      */
     enum class Scrollability { None, All, WithoutButtons, DevConsole }
 
+    companion object {
+        /** A label's width in a popup: its own, up to half the screen (owner 2026-12-11: "Sending your land..."
+         *  filled half the screen, "improve these kind of loading modal (too big)") */
+        fun goodLabelWidth(natural: Float, stageWidth: Float) = minOf(natural, stageWidth / 2)
+    }
+
     protected val maxPopupWidth = stageToShowOn.width * maxSizePercentage
     protected val maxPopupHeight = stageToShowOn.height * maxSizePercentage
 
@@ -314,9 +320,10 @@ open class Popup(
      */
     fun addGoodSizedLabel(text: String, size: Int = Constants.defaultFontSize, hideIcons:Boolean = false, color: Color = Color.WHITE): Cell<Label> {
         val label = text.toLabel(fontSize = size, hideIcons = hideIcons, fontColor = color)
+        val natural = label.prefWidth  // before wrapping, which makes it 0
         label.wrap = true
         label.setAlignment(Align.center)
-        return add(label).width(stageToShowOn.width / 2)
+        return add(label).width(goodLabelWidth(natural, stageToShowOn.width))
     }
 
     /**

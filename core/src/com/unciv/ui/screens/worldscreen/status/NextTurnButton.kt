@@ -22,13 +22,20 @@ import yairm210.purity.annotations.Readonly
 
 class NextTurnButton(
     private val worldScreen: WorldScreen
-) : IconTextButton("", null, 30) {
+) : IconTextButton("", null, fontSize) {
+    companion object {
+        /** Owner 2026-12-11: "pick a tech/pick construction button is too big" (was 30, 30, 15) */
+        const val fontSize = 22
+        const val iconSize = 24f
+        const val padding = 10f
+    }
+
     private var nextTurnAction = Default
     private val unitsDueLabel = Label("", BaseScreen.skin)
     private val unitsDueCell: Cell<Label>
 
     init {
-        pad(15f)
+        pad(padding)
         onActivation { nextTurnAction.action(worldScreen) }
         addContextMenu { NextTurnMenu(stage, this, worldScreen) }
         keyShortcuts.add(KeyboardBinding.NextTurn)
@@ -65,7 +72,7 @@ class NextTurnButton(
         label.setText(nextTurnAction.getText(worldScreen).tr())
         label.color = nextTurnAction.color
         if (nextTurnAction.icon != null && ImageGetter.imageExists(nextTurnAction.icon!!))
-            setIcon(ImageGetter.getImage(nextTurnAction.icon), 30f, nextTurnAction.color)
+            setIcon(ImageGetter.getImage(nextTurnAction.icon), iconSize, nextTurnAction.color)
         else
             iconCell.clearActor()
 

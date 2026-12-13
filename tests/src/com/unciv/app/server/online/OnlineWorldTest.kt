@@ -95,20 +95,27 @@ class OnlineWorldTest {
         assertEquals(20, responses.map { slotOf(me(it)) }.toSet().size)
     }
 
+    /** Owner 2026-12-11: the world map is an endless background with the players' hexes placed relative to each
+     *  other, not a game map with room for a fixed number: the world grows past the map's own hexes */
     @Test
-    fun fullWorldRefusesKindly() = testApplication {
+    fun theWorldGrowsPastItsMap() = testApplication {
         val world = testWorld(radius = 1).let { file -> // 7 hexes; keep 3
             val full = Json.decodeFromString(WorldFile.serializer(), file.readText())
             file.writeText(Json.encodeToString(WorldFile.serializer(), WorldFile(full.map, full.slots.filter { it.y == 0 }, full.nations)))
             file
         }
         onlineServer(db, world)
-        val chosen = (1..3).map { slotOf(me(choose(player("player$it")))) }
-        val fourth = choose(player("player4"))
-        assertEquals(HttpStatusCode.ServiceUnavailable, fourth.status)
-        assertEquals("The world is full", problem(fourth))
-        val players = Json.decodeFromString(Players.serializer(), client.get("/online/world/players").bodyAsText()).players
-        assertEquals(chosen.toSet(), players.map { Slot(it.x, it.y) }.toSet())
+        val taken = ArrayList<Slot>()
+        for (i in 1..30) {
+            val response = choose(player("player$i"))
+            assertEquals(HttpStatusCode.OK, response.status)
+            val slot = slotOf(me(response))
+            assertTrue(slot !in taken)
+            if (taken.isNotEmpty()) assertTrue("$slot touches one of $taken", taken.any { OnlineWorld(world).distance(it, slot) == 1 })
+            taken += slot
+        }
+        // nearest the middle first: 1 + 6 + 12 players fill the middle and the first two rings
+        assertEquals(setOf(0, 1, 2), taken.take(19).map { OnlineWorld(world).distance(it, Slot(0, 0)) }.toSet())
     }
 
     @Test

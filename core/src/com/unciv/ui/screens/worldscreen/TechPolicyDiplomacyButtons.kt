@@ -30,12 +30,18 @@ import com.unciv.ui.screens.worldscreen.UndoHandler.Companion.restoreUndoCheckpo
 
 /** A holder for Tech, Policies and Diplomacy buttons going in the top left of the WorldScreen just under WorldScreenTopBar */
 class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScreen.skin) {
+    companion object {
+        /** Owner 2026-12-11: the "Pick a tech!" button was too big (was 30 and 20) */
+        const val pickTechFontSize = 22
+        const val pickTechPadding = 12f
+    }
+
     private val fogOfWarButtonHolder = Container<Button?>()
     private val fogOfWarButton = "Fog of War".toTextButton()
 
     private val techButtonHolder = Container<Table?>()
     private val pickTechButton = Table(skin)
-    private val pickTechLabel = "".toLabel(Color.WHITE, 30)
+    private val pickTechLabel = "".toLabel(Color.WHITE, pickTechFontSize)
 
     private val policyButtonHolder = Container<Button?>()
     private val policyScreenButton = Button(skin)
@@ -68,7 +74,7 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
         }
 
         pickTechButton.background = BaseScreen.skinStrings.getUiBackground("WorldScreen/PickTechButton", BaseScreen.skinStrings.roundedEdgeRectangleShape, colorFromRGB(7, 46, 43))
-        pickTechButton.defaults().pad(20f)
+        pickTechButton.defaults().pad(pickTechPadding)
         pickTechButton.add(pickTechLabel)
         techButtonHolder.onActivation(UncivSound.Paper, KeyboardBinding.TechnologyTree) {
             game.pushScreen { TechPickerScreen(viewingCiv.getCiv()) }

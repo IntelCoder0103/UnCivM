@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.HexMath
@@ -12,12 +13,14 @@ import com.unciv.logic.map.tile.TileHistory.TileHistoryState.CityCenterType
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.widgets.IconCircleGroup
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.utils.DebugUtils
 import kotlin.math.PI
 import kotlin.math.atan
 
 class MinimapTile(val tile: Tile, tileSize: Float) {
     val image: Image = ImageGetter.getImage("OtherIcons/Hexagon")
+    private val hexagon = image.drawable
     private var cityCircleImage: IconCircleGroup<Image>? = null
     var owningCiv: Civilization? = null
     private var neighborToBorderImage = HashMap<Tile, Image>()
@@ -40,6 +43,13 @@ class MinimapTile(val tile: Tile, tileSize: Float) {
         val isCityCenter =
                 if (turn == null) tile.isCityCenter() else tile.history.getState(turn).cityCenterType != CityCenterType.None
         val owningCiv = if (turn == null) tile.getOwner() else getOwningCivFromHistory(tile, turn)
+        val painted = painting(MinimapTerrain.imageFor(tile.baseTerrain, tile.terrainFeatures, isCityCenter && !tile.isWater))
+        if (painted != null) {  // the skin's painted terrain: ownership shows as the borders
+            image.drawable = painted
+            image.color = Color.WHITE
+            return
+        }
+        image.drawable = hexagon
         image.color = when {
             isCityCenter && !tile.isWater -> owningCiv!!.nation.getInnerColor()
             owningCiv != null && !tile.isWater -> owningCiv.nation.getOuterColor()
@@ -74,7 +84,7 @@ class MinimapTile(val tile: Tile, tileSize: Float) {
                 continue
             }
 
-            val borderImage = ImageGetter.getWhiteDot()
+            val borderImage = borderDash()?.let { Image(it) } ?: ImageGetter.getWhiteDot()
 
             // copied from tilegroup border logic
 
@@ -110,7 +120,7 @@ class MinimapTile(val tile: Tile, tileSize: Float) {
         val isCityCenter =
                 if (turn == null) tile.isCityCenter() else tile.history.getState(turn).cityCenterType != CityCenterType.None
 
-        if (owningCiv == null || !isCityCenter) {
+        if (owningCiv == null || !isCityCenter || painting("City") != null) {  // a painted city shows its castle
             return ActorChange(
                 if (prevCircle != null) setOf(prevCircle) else emptySet(),
                 emptySet()
@@ -141,4 +151,25 @@ class MinimapTile(val tile: Tile, tileSize: Float) {
         return if (owningCivName == null) null else tile.tileMap.gameInfo.getCivilizationOrNull(owningCivName)
     }
 
+
+    companion object {
+        private val paintings = HashMap<String, Drawable?>()
+        private var paintingsOf: Any? = null   // the skin they were looked up in
+
+        /** The skin's dotted territory line ([MinimapTerrain.BORDER_DASH]); null: today's solid one */
+        fun borderDash(): Drawable? {
+            if (!BaseScreen.hasSkin) return null
+            return BaseScreen.skinStrings.getUiImageLocation(MinimapTerrain.BORDER_DASH)?.let { ImageGetter.getDrawable(it) }
+        }
+
+        /** The skin's painting [name] (see [MinimapTerrain]); null when the skin has none */
+        fun painting(name: String?): Drawable? {
+            if (name == null || !BaseScreen.hasSkin) return null
+            val skin = BaseScreen.skinStrings
+            if (paintingsOf !== skin) { paintings.clear(); paintingsOf = skin }
+            return paintings.getOrPut(name) {
+                BaseScreen.skinStrings.getUiImageLocation("${MinimapTerrain.FOLDER}/$name")?.let { ImageGetter.getDrawable(it) }
+            }
+        }
+    }
 }

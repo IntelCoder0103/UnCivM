@@ -45,6 +45,8 @@ class ChooseCountryScreen(private val changingFrom: String? = null) : BaseScreen
         const val cardWidth = 210f
         const val cardGap = 12f
         const val sideMargin = 20f
+        /** A painted emblem's size on a card: as wide as the card's emblem cell, its rim included */
+        const val emblemSize = 36f
         /** The plates over the painting (title, bottom bar): light text on them reads at 7:1 anywhere on it */
         val plateColor = Color(30 / 255f, 24 / 255f, 20 / 255f, 0.94f)
         private val plateEdge = Color(150 / 255f, 110 / 255f, 60 / 255f, 1f)
@@ -162,8 +164,11 @@ class ChooseCountryScreen(private val changingFrom: String? = null) : BaseScreen
         }
     }
 
-    /** The nation's emblem in its colours on the painted bronze shield; skins without the shield show the round portrait */
+    /** The nation's painted emblem (owner 2026-12-11) when it has one; else its symbol in its colours on the painted
+     *  bronze shield; skins without the shield show the round portrait */
     private fun emblem(nation: Nation, height: Float): Actor {
+        if (ImageGetter.imageExists("NationPortraits/${nation.name}"))
+            return ImageGetter.getNationPortrait(nation, emblemSize)
         val rim = skinStrings.getUiImageLocation("OnlineScreen/NationShield")
         val field = skinStrings.getUiImageLocation("OnlineScreen/NationShieldField")
         if (rim == null || field == null) return ImageGetter.getNationPortrait(nation, height)

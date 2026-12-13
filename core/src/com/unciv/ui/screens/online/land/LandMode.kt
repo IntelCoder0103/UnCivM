@@ -19,6 +19,7 @@ import com.unciv.logic.online.OpenLand
 import com.unciv.logic.online.fight.OnlineFightPlay
 import com.unciv.logic.online.time.TechGate
 import com.unciv.ui.popups.Popup
+import com.unciv.ui.popups.WaitingPopup
 import com.unciv.ui.popups.ToastPopup
 import com.unciv.ui.popups.popups
 import com.unciv.ui.screens.online.NoConnectionPopup
@@ -117,7 +118,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         val screen = screen ?: return
         if (screen.isNextTurnUpdateRunning()) { ToastPopup("Wait until the turn is over", screen); return }
         val save = land.saveOf(screen.gameInfo)
-        val waiting = Popup(screen).apply { addGoodSizedLabel("Sending your land...").row(); open(force = true) }
+        val waiting = WaitingPopup(screen, "Sending your land...").apply { open(force = true) }
         Concurrency.run("LandLeave") {
             val answer = play.uploadSaved(land, save)
             launchOnGLThread {

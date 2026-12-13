@@ -14,6 +14,7 @@ import com.unciv.logic.map.MapSize
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.input.UncivActorGestureListener
 import com.unciv.ui.images.ClippingImage
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
 import yairm210.purity.annotations.Readonly
@@ -181,6 +182,8 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
         return List(indicatorAmount, init = {
             val indicator = ClippingImage(ImageGetter.getDrawable("OtherIcons/Camera"))
             indicator.touchable = Touchable.disabled
+            // the atlas's thin gold view box (owner 2026-12-11 "atlas version")
+            if (BaseScreen.hasSkin) MinimapTerrain.viewColour(BaseScreen.skinStrings.skinConfig.skinColors)?.let { indicator.color = it }
             return@List indicator
         })
     }

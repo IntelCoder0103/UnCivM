@@ -25,6 +25,16 @@ import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
 
 class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
+    companion object {
+        /** Owner 2026-12-11: "make these buttons bit larger" (was 30) */
+        const val toggleIconSize = 40f
+        /** How far the toggle column may rise above a small minimap, as a share of its height */
+        const val toggleColumnRise = 1.35f
+        /** The toggles' column: as tall as the minimap, or taller (up to [toggleColumnRise]) to keep them large */
+        fun toggleColumnHeight(minimapHeight: Float, natural: Float) =
+            natural.coerceIn(minimapHeight, minimapHeight * toggleColumnRise)
+    }
+
     private val worldScreen = mapHolder.worldScreen
     private var minimapSize = Int.MIN_VALUE
     private var maximized = false
@@ -33,32 +43,37 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
 
     /** Button, next to the minimap, to toggle the unit movement map overlay. */
     val movementsImageButton = MapOverlayToggleButton(
-        "TileIcons/MapOverlayToggleMovement",
+        iconPath = "TileIcons/MapOverlayToggleMovement",
+        iconSize = toggleIconSize,
         getter = { UncivGame.Current.settings.showUnitMovements },
         setter = { UncivGame.Current.settings.showUnitMovements = it }
     )
     /** Button, next to the minimap, to toggle the tile yield map overlay. */
     val yieldImageButton = MapOverlayToggleButton(
-        "TileIcons/MapOverlayToggleYields",
+        iconPath = "TileIcons/MapOverlayToggleYields",
+        iconSize = toggleIconSize,
         // This is a use in the UI that has little to do with the stat… These buttons have more in common with each other than they do with other uses of getStatIcon().
         getter = { UncivGame.Current.settings.showTileYields },
         setter = { UncivGame.Current.settings.showTileYields = it }
     )
     /** Button, next to the minimap, to toggle the worked tiles map overlay. */
     val populationImageButton = MapOverlayToggleButton(
-        "TileIcons/MapOverlayToggleWorkedTiles",
+        iconPath = "TileIcons/MapOverlayToggleWorkedTiles",
+        iconSize = toggleIconSize,
         getter = { UncivGame.Current.settings.showWorkedTiles },
         setter = { UncivGame.Current.settings.showWorkedTiles = it }
     )
     /** Button, next to the minimap, to toggle the resource icons map overlay. */
     val resourceImageButton = MapOverlayToggleButton(
-        "TileIcons/MapOverlayToggleResources",
+        iconPath = "TileIcons/MapOverlayToggleResources",
+        iconSize = toggleIconSize,
         getter = { UncivGame.Current.settings.showResourcesAndImprovements },
         setter = { UncivGame.Current.settings.showResourcesAndImprovements = it }
     )
     /** Button, next to the minimap, to toggle the pixel improvements map overlay. */
     val improvementsImageButton = MapOverlayToggleButton(
-        "TileIcons/MapOverlayToggleImprovements",
+        iconPath = "TileIcons/MapOverlayToggleImprovements",
+        iconSize = toggleIconSize,
         getter = { UncivGame.Current.settings.showPixelImprovements },
         setter = { UncivGame.Current.settings.showPixelImprovements = it }
     )
@@ -190,7 +205,8 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
             toggleIconTable.add(button).row()
         }
 
-        toggleIconTable.scaleToHeight(minimapHeight)
+        val natural = buttons.sumOf { it.height.toDouble() }.toFloat() + paddingBetweenElements * (buttons.size - 1)
+        toggleIconTable.scaleToHeight(toggleColumnHeight(minimapHeight, natural))
         return toggleIconTable
     }
 
