@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
+import com.unciv.UncivGame
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.online.OnlineWorldView
 import com.unciv.logic.online.WorldTerrain
@@ -111,7 +112,8 @@ class OnlineKingdomMap(private val onTap: (HexCoord) -> Unit) : ZoomableScrollPa
 
         override fun drawChildren(batch: Batch, parentAlpha: Float) {
             mapView.set(viewport.x + origin.x, viewport.y + origin.y, viewport.width, viewport.height)
-            if (terrain.draw(batch, mapView, origin.x, origin.y, parentAlpha)) drawFeatures(batch, parentAlpha)
+            val painted = !UncivGame.Current.settings.plainWorldMap
+            if (painted && terrain.draw(batch, mapView, origin.x, origin.y, parentAlpha)) drawFeatures(batch, parentAlpha)
             else drawGround(batch, parentAlpha)
             overlay.area.set(viewport.x + origin.x, viewport.y + origin.y, viewport.width, viewport.height)
             super.drawChildren(batch, parentAlpha)

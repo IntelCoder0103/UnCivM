@@ -88,6 +88,8 @@ class GameSettings {
     var showWorkedTiles = false
     var showResourcesAndImprovements = true
     var showPixelImprovements = true
+    /** The online world map on its plain meadow, without the painted terrain: less memory and drawing on old phones */
+    var plainWorldMap = false
     var unitIconOpacity = 1f // default corresponds to fully opaque
 
     //// Performance

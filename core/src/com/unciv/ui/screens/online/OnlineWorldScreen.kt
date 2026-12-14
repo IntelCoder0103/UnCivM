@@ -438,6 +438,10 @@ class OnlineWorldScreen : BaseScreen() {
         }
     }
 
+    /** Another screen is shown over this one (a land, a fight): the terrain paintings are let go, and load again
+     *  when this one is back (owner 2026-12-14, "reduce CPU or RAM on legacy phones") */
+    override fun hide() = WorldTerrainLayer.releaseShared()
+
     override fun dispose() {
         disposed = true
         updates?.cancel()

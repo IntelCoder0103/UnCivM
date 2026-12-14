@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
  * This results in an [Image.getPrefWidth]/Height call to completely ignore the width/height that was set by [setSize]. To fix this, this class provides a
  * custom implementation of [getPrefWidth] and [getPrefHeight].
  */
-class ImageWithCustomSize(drawable: Drawable) : Image(drawable) {
+open class ImageWithCustomSize(drawable: Drawable) : Image(drawable) {
 
     constructor(region: TextureRegion) : this(TextureRegionDrawable(region))
 

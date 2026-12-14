@@ -19,6 +19,7 @@ import com.unciv.ui.screens.worldscreen.NotificationsScroll
 import com.unciv.utils.Display
 import com.unciv.utils.ScreenMode
 import com.unciv.utils.ScreenOrientation
+import com.unciv.ui.screens.online.WorldTerrainLayer
 
 internal class DisplayTab(
     optionsPopup: OptionsPopup
@@ -46,6 +47,9 @@ internal class DisplayTab(
         addTileSetSelectBox()
         addUnitSetSelectBox()
         addSkinSelectBox()
+        addCheckbox("Plain online world map (less memory)", settings::plainWorldMap) {
+            if (it) WorldTerrainLayer.releaseShared()
+        }
 
         addHeader("UI")
 

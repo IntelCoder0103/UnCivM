@@ -70,7 +70,7 @@ android {
     }
     androidResources {
         // Don't add local save files and fonts to release, obviously
-        ignoreAssetsPattern = "!SaveFiles:!fonts:!maps:!music:!mods"
+        ignoreAssetsPattern = "!SaveFiles:!fonts:!maps:!music:!mods:!*.log:!server.auth:!GameSettings.json:!lasterror.txt"  // desktop runs leave these in assets
     }
     buildFeatures {
         aidl = true

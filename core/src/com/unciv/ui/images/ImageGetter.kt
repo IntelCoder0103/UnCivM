@@ -53,6 +53,14 @@ object ImageGetter {
     private val textureRegionDrawables = HashMap<String, TextureRegionDrawable>()
     private val ninePatchDrawables = HashMap<String, NinePatchDrawable>()
 
+    /** The base game's rarely shown atlases: at start only their image names are read, their pages load when one of
+     *  their images is first wanted (owner 2026-12-14, "reduce CPU or RAM on legacy phones": about 22 MB) */
+    private val onDemandAtlases = setOf("AbsoluteUnits", "EasterEggs")
+    /** Image name -> the not yet loaded atlas holding it: its name in [atlases] and its file */
+    private val waiting = HashMap<String, Pair<String, FileHandle>>()
+    /** The thread the atlases are loaded on: only it can load a waiting one */
+    private var glThread: Thread? = null
+
     fun getSpecificAtlas(name: String): TextureAtlas? = atlases[name]
 
     fun resetAtlases() {
@@ -70,6 +78,8 @@ object ImageGetter {
         ImageGetter.ruleset = ruleset
         textureRegionDrawables.clear()
         ninePatchDrawables.clear()
+        waiting.clear()
+        glThread = Thread.currentThread()
 
         val setFontFamilyJob = Concurrency.run {
             // Loading available fonts can take a long time
@@ -111,6 +121,11 @@ object ImageGetter {
             val file = folder.child("$fileName.atlas")
             if (!file.exists()) continue
             val extraAtlas = if (mod.isEmpty()) fileName else if (fileName == "game") mod else "$mod/$fileName"
+            if (mod.isEmpty() && fileName in onDemandAtlases && atlases[extraAtlas] == null) {
+                for (region in TextureAtlas.TextureAtlasData(file, file.parent(), false).regions)
+                    waiting[region.name] = extraAtlas to file
+                continue
+            }
             var tempAtlas = atlases[extraAtlas]  // fetch if cached
             if (tempAtlas == null) {
                 try {
@@ -124,19 +139,41 @@ object ImageGetter {
                     continue
                 }
             }
-            for (region in tempAtlas.regions) {
-                if (isSkinNinePatch(region)) {
-                    val ninePatch = tempAtlas.createPatch(region.name)
-                    ninePatchDrawables[region.name] = NinePatchDrawable(ninePatch)
-                } else {
-                    val drawable = if (TrimmedRegionDrawable.isTrimmed(region)) TrimmedRegionDrawable(region)
-                        else TextureRegionDrawable(region)
-                    // the base game's redrawn full-colour icons ignore dark contrast tints; mods' own images don't
-                    textureRegionDrawables[region.name] =
-                        if (FullColourIcons.appliesTo(mod, region.name)) FullColourDrawable(drawable, name = region.name) else drawable
-                }
+            addRegions(mod, tempAtlas)
+        }
+    }
+
+    /** Makes [atlas]'s images available by name; with [keepExisting] a name already taken (by a mod) stays as it is */
+    private fun addRegions(mod: String, atlas: TextureAtlas, keepExisting: Boolean = false) {
+        for (region in atlas.regions) {
+            if (keepExisting && (region.name in textureRegionDrawables || region.name in ninePatchDrawables)) continue
+            if (isSkinNinePatch(region)) {
+                val ninePatch = atlas.createPatch(region.name)
+                ninePatchDrawables[region.name] = NinePatchDrawable(ninePatch)
+            } else {
+                val drawable = if (TrimmedRegionDrawable.isTrimmed(region)) TrimmedRegionDrawable(region)
+                    else TextureRegionDrawable(region)
+                // the base game's redrawn full-colour icons ignore dark contrast tints; mods' own images don't
+                textureRegionDrawables[region.name] =
+                    if (FullColourIcons.appliesTo(mod, region.name)) FullColourDrawable(drawable, name = region.name) else drawable
             }
         }
+    }
+
+    /** Loads the waiting atlas holding [fileName] ([onDemandAtlases]) and gives its image; null when there is none,
+     *  or when asked off the drawing thread, which cannot make textures */
+    private fun loadWaiting(fileName: String?): TextureRegionDrawable? {
+        val (name, file) = waiting[fileName ?: return null] ?: return null
+        if (Thread.currentThread() !== glThread) {
+            debug("%s is wanted off the drawing thread before its atlas %s is loaded", fileName, name)
+            return null
+        }
+        debug("Loading on demand %s = %s", name, file.path())
+        val atlas = TextureAtlas(file)
+        atlases[name] = atlas
+        waiting.values.removeAll { it.first == name }
+        addRegions("", atlas, keepExisting = true)
+        return textureRegionDrawables[fileName]
     }
 
     /**
@@ -221,15 +258,10 @@ object ImageGetter {
         }.firstOrNull { it.exists() }
     }
 
-    /** Loads an image on the fly - uncached Texture, not too fast. */
-    fun getExternalImage(file: FileHandle): Image {
-        // Since these are not packed in an atlas, they have no scaling filter metadata and
-        // default to Nearest filter, anisotropic level 1. Use Linear instead, helps
-        // loading screen and Tutorial.WorldScreen quite a bit. More anisotropy barely helps.
-        val texture = Texture(file)
-        texture.setFilter(TextureFilter.Linear, TextureFilter.Linear)
-        return ImageWithCustomSize(TextureRegion(texture))
-    }
+    /** Loads an image on the fly, not too fast; its texture is shared with other images of the [file] and let go
+     *  when none of them is on a stage ([ExternalImage]) */
+    fun getExternalImage(file: FileHandle): Image = ExternalImage.of(file)
+
     /** Loads an image from (assets)/ExtraImages, from the jar if Unciv runs packaged.
      *  Cannot load ExtraImages from a Mod - use [findExternalImage] and the [getExternalImage](FileHandle) overload instead.
      */
@@ -240,14 +272,14 @@ object ImageGetter {
     fun getImage(fileName: String?, tintColor: Color? = null): Image =
         ImageWithCustomSize(getDrawable(fileName)).apply { color = tintColor ?: Color.WHITE }
 
-    @Readonly
+    @Readonly @Suppress("purity") // may load a waiting atlas, which changes no game state
     fun getDrawable(fileName: String?): TextureRegionDrawable =
-        textureRegionDrawables[fileName] ?: textureRegionDrawables[whiteDotLocation]!!
+        textureRegionDrawables[fileName] ?: loadWaiting(fileName) ?: textureRegionDrawables[whiteDotLocation]!!
 
     fun getDrawableOrNull(fileName: String?): TextureRegionDrawable? {
         if (fileName == null)
             return null
-        return textureRegionDrawables[fileName]
+        return textureRegionDrawables[fileName] ?: loadWaiting(fileName)
     }
 
     /** @param scale draws the nine-patch's corners, minimum size and padding at this scale of the image's own
@@ -270,7 +302,7 @@ object ImageGetter {
     fun scaledNinePatch(drawable: NinePatchDrawable, scale: Float) =
         NinePatchDrawable(NinePatch(drawable.patch).apply { scale(scale, scale) })
 
-    fun imageExists(fileName: String) = textureRegionDrawables.containsKey(fileName)
+    fun imageExists(fileName: String) = textureRegionDrawables.containsKey(fileName) || waiting.containsKey(fileName)
     fun ninePatchImageExists(fileName: String) = ninePatchDrawables.containsKey(fileName)
 
     @Readonly @Suppress("purity") // only mutates the freshly-created Image it returns
@@ -523,7 +555,7 @@ object ImageGetter {
         return specialist
     }
     
-    fun getAllImageNames() = textureRegionDrawables.keys
+    fun getAllImageNames(): Set<String> = if (waiting.isEmpty()) textureRegionDrawables.keys else textureRegionDrawables.keys + waiting.keys
 
     fun getAvailableSkins() = ninePatchDrawables.keys.asSequence().map { it.split("/")[1] }.distinct()
 
@@ -534,11 +566,11 @@ object ImageGetter {
      *
      *  Intersect with [TileSetCache.getAvailableTilesets] for a more reliable answer
      */
-    fun getAvailableTilesets() = textureRegionDrawables.keys.asSequence()
+    fun getAvailableTilesets() = getAllImageNames().asSequence()
         .filter { it.startsWith("TileSets") && !it.contains("/Units/") }
         .map { it.split("/")[1] }.distinct()
 
-    fun getAvailableUnitsets() = textureRegionDrawables.keys.asSequence()
+    fun getAvailableUnitsets() = getAllImageNames().asSequence()
         .filter { it.startsWith("TileSets") && it.contains("/Units/") }
         .map { it.split("/")[1] }
         .distinct()

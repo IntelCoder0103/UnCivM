@@ -1,5 +1,6 @@
 package com.unciv.ui.components.widgets
 
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.testing.GdxTestRunner
 import org.junit.Assert.assertEquals
@@ -41,5 +42,20 @@ class ZoomGroupTest {
         assertEquals(2f, group.zoom, 0f)
         group.zoom = 0.1f
         assertEquals(0.5f, group.zoom, 0f)
+    }
+
+    /** Owner 2026-12-14: zoomed out, the tech tree drew only its lines and one card - the pane's on-screen area is in
+     *  zoomed units, the tree culled its cards with it unconverted */
+    @Test
+    fun theTreeIsToldWhatIsOnScreenInItsOwnUnits() {
+        val tree = tree()
+        val group = ZoomGroup(tree, 0.4f, 2f)
+        group.zoom = 0.5f
+        group.setCullingArea(Rectangle(10f, 20f, 100f, 50f))
+        assertEquals(Rectangle(20f, 40f, 200f, 100f), tree.cullingArea)
+        group.zoom = 2f   // a later zoom is applied to the same pane area
+        assertEquals(Rectangle(5f, 10f, 50f, 25f), tree.cullingArea)
+        group.setCullingArea(null)
+        assertEquals(null, tree.cullingArea)
     }
 }

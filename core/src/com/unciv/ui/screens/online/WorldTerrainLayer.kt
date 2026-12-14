@@ -4,10 +4,13 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Pixmap
 import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.TextureData
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.glutils.FileTextureData
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.math.Rectangle
+import com.badlogic.gdx.utils.GdxRuntimeException
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.online.WorldTerrain
 import com.unciv.logic.online.WorldTerrain.Kind
@@ -47,6 +50,7 @@ class WorldTerrainLayer {
     private var stale = false
 
     init {
+        forgetIfNewApp(Gdx.app)
         // one world map at a time: the one before lets its textures go
         current?.release()
         current = this
@@ -60,6 +64,7 @@ class WorldTerrainLayer {
 
     private fun release() {
         working?.cancel()
+        working = null
         weightsA?.dispose()
         weightsB?.dispose()
         shading?.dispose()
@@ -68,9 +73,25 @@ class WorldTerrainLayer {
         shading = null
     }
 
+    /** Lets this map's grids go; they are worked out again when it is next drawn */
+    private fun letGo() {
+        release()
+        stale = true
+    }
+
     /** Draws the terrain over [view] (map units); the batch draws at map point minus ([offsetX], [offsetY]).
      *  False when it cannot (no textures or no shader): the caller draws something plainer */
     fun draw(batch: Batch, view: Rectangle, offsetX: Float, offsetY: Float, parentAlpha: Float): Boolean {
+        if (forgetIfNewApp(Gdx.app)) {
+            // this map's own grids went with the old app's graphics too: work them out again
+            working?.cancel()
+            working = null
+            weightsA = null
+            weightsB = null
+            shading = null
+            stale = true
+            current = this
+        }
         val terrain = terrain ?: return false
         val textures = textures() ?: return false
         val shader = shader() ?: return false
@@ -194,13 +215,27 @@ class WorldTerrainLayer {
 
     private fun upload(old: Texture?, cols: Int, rows: Int, bytes: ByteArray): Texture {
         old?.dispose()
-        val pixmap = Pixmap(cols, rows, Pixmap.Format.RGBA8888)
-        pixmap.pixels.put(bytes).position(0)
-        val texture = Texture(pixmap)
+        val texture = Texture(GridData(cols, rows, bytes))
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear)
         texture.setWrap(Texture.TextureWrap.ClampToEdge, Texture.TextureWrap.ClampToEdge)
-        pixmap.dispose()
         return texture
+    }
+
+    /** A grid of RGBA bytes as texture data the game makes again from its own bytes when a phone drops the app's
+     *  graphics (owner 2026-12-14: a texture made from a plain Pixmap was lost and the terrain went see-through) */
+    class GridData(private val cols: Int, private val rows: Int, private val bytes: ByteArray) : TextureData {
+        private var prepared = false
+        override fun getType() = TextureData.TextureDataType.Pixmap
+        override fun isPrepared() = prepared
+        override fun prepare() { prepared = true }
+        override fun consumePixmap(): Pixmap = Pixmap(cols, rows, Pixmap.Format.RGBA8888).apply { pixels.put(bytes).position(0) }
+        override fun disposePixmap() = true
+        override fun consumeCustomData(target: Int) = throw GdxRuntimeException("GridData is pixmap data")
+        override fun getWidth() = cols
+        override fun getHeight() = rows
+        override fun getFormat() = Pixmap.Format.RGBA8888
+        override fun useMipMaps() = false
+        override fun isManaged() = true
     }
 
     companion object {
@@ -250,26 +285,99 @@ class WorldTerrainLayer {
         }
 
         private var current: WorldTerrainLayer? = null
+        /** The app the shared textures, shader and batch below were made for */
+        private var madeFor: Any? = null
         private var loaded: Array<Texture>? = null
+        /** Reading the paintings, off the drawing thread */
+        private var loading: Job? = null
+        /** Goes up each time the textures are let go: paintings read for an earlier one are dropped */
+        private var generation = 0
         private var failed = false
         private var program: ShaderProgram? = null
         private var batch: SpriteBatch? = null
         private fun plainBatch(): SpriteBatch = batch ?: SpriteBatch(8).also { batch = it }
 
-        private fun textures(): Array<Texture>? {
-            if (loaded != null || failed) return loaded
-            try {
-                loaded = Kind.entries.map { kind ->
-                    Texture(Gdx.files.internal(file(kind)), true).apply {
-                        setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear)
-                        setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat)
-                    }
-                }.toTypedArray()
-            } catch (e: Exception) {
-                Log.error("World terrain textures missing", e)
-                failed = true
+        /** Android can start the game again in the same process, with new graphics: what was made for the [app]
+         *  before is dropped unused (disposing it could free the new app's objects with the same numbers) and made
+         *  again when next drawn. True when it was dropped */
+        fun forgetIfNewApp(app: Any): Boolean {
+            val before = madeFor
+            madeFor = app
+            if (before == null || before === app) return false
+            loaded = null
+            loading = null
+            generation++
+            program = null
+            batch = null
+            failed = false
+            current = null
+            return true
+        }
+
+        fun loadGeneration() = generation
+        fun hasTextures() = loaded != null
+
+        /** Lets the terrain paintings (about 43 MB of graphics memory), the shader and the batch go, and the current
+         *  map's grids: the world screen was left (owner 2026-12-14, "reduce CPU or RAM on legacy phones"). They load
+         *  again when the terrain is next drawn, the plain meadow showing meanwhile */
+        fun releaseShared() {
+            if (forgetIfNewApp(Gdx.app)) return   // they were the old app's, gone with it
+            generation++
+            loading?.cancel()
+            loading = null
+            loaded?.forEach { it.dispose() }
+            loaded = null
+            program?.dispose()
+            program = null
+            batch?.dispose()
+            batch = null
+            failed = false
+            current?.letGo()
+        }
+
+        /** On the drawing thread: makes the paintings [pixmaps] (one per [Kind], in order) into textures, unless they
+         *  were let go since they were asked for in generation [asked]. The textures read their files again if the
+         *  phone drops the app's graphics */
+        fun installTextures(pixmaps: List<Pixmap>, asked: Int): Boolean {
+            if (asked != generation) {
+                pixmaps.forEach { it.dispose() }
+                return false
             }
-            return loaded
+            loaded = Kind.entries.mapIndexed { i, kind ->
+                Texture(FileTextureData(Gdx.files.internal(file(kind)), pixmaps[i], null, true)).apply {
+                    setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear)
+                    setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat)
+                }
+            }.toTypedArray()
+            loading = null
+            return true
+        }
+
+        /** The paintings, or null while they are read off the drawing thread (a few hundred ms on an old phone) */
+        private fun textures(): Array<Texture>? {
+            if (loaded != null || failed || loading != null) return loaded
+            val asked = generation
+            loading = Concurrency.run("WorldTerrainTextures") {
+                val pixmaps = ArrayList<Pixmap>()
+                try {
+                    for (kind in Kind.entries) {
+                        if (!isActive) break
+                        pixmaps += Pixmap(Gdx.files.internal(file(kind)))
+                    }
+                } catch (e: Exception) {
+                    Log.error("World terrain textures missing", e)
+                    pixmaps.forEach { it.dispose() }
+                    Gdx.app.postRunnable { if (asked == generation) { failed = true; loading = null } }
+                    return@run
+                }
+                if (!isActive) {
+                    pixmaps.forEach { it.dispose() }
+                    return@run
+                }
+                // not tied to this job, so the pixmaps are let go even if it is cancelled meanwhile
+                Gdx.app.postRunnable { if (installTextures(pixmaps, asked)) Gdx.graphics.requestRendering() }
+            }
+            return null
         }
 
         private fun shader(): ShaderProgram? {
