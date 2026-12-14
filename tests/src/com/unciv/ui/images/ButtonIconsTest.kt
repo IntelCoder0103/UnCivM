@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Buttons with a label show today's flat symbol in the skin's disc (owner, 2026-12-05: on a metal button the raw
+/** Buttons with a label show today's flat symbol, without a disc since 2026-12-14 (owner, 2026-12-05: on a metal button the raw
  *  metal icon doesn't fit); the redrawn metal icons stay everywhere else */
 @RunWith(GdxTestRunner::class)
 class ButtonIconsTest {
@@ -39,10 +39,11 @@ class ButtonIconsTest {
     }
 
     @Test
-    fun discIsLargerThanAPlainIcon() {
-        // owner, 2026-12-05: Cycle and Next unit set their icon later; it gets the same disc as other buttons
-        assertEquals(30f, ButtonIcons.cellSize(disc = true, base = 20f))
-        assertEquals(20f, ButtonIcons.cellSize(disc = false, base = 20f))
+    fun skinSymbolIsLargerThanAPlainIcon() {
+        // owner, 2026-12-14: "use icon itself without circle, so it looks better to identify" - the symbol alone,
+        // larger than the text, where the skin colours its button symbols; a skin without (Minimal) keeps today's size
+        assertEquals(25f, ButtonIcons.cellSize(skinSymbol = true, base = 20f))
+        assertEquals(20f, ButtonIcons.cellSize(skinSymbol = false, base = 20f))
     }
 
     @Test

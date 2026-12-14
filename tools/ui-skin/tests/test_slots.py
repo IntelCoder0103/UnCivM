@@ -580,6 +580,24 @@ class SlotsTest(unittest.TestCase):
             return a @ np.array([0.299, 0.587, 0.114])
         self.assertLess(face("General/ButtonDarkBronze").mean(), 0.8 * face("General/Button").mean())
 
+    def test_disabled_buttons_keep_their_metal_dulled(self):
+        """Owner 2026-12-13, picked A: a disabled button is its own metal, duller and darker (bronze stays bronze, a
+        green one green), not the grey and silver Codex painted for "disabled"; its label still reads 4.5:1"""
+        from PIL import Image
+
+        def face(slot):
+            a = np.asarray(Image.open(self.out / f"{slot}Band.png").convert("RGBA"), float)
+            return np.median(a[a[..., 3] > 200][:, :3], axis=0)
+        for slot in ("General/Button", "General/ButtonPositive", "General/ButtonNegative", "General/ButtonGold",
+                     "General/ButtonSteel", "General/ButtonDarkBronze", "General/ButtonSilver"):
+            on, off = face(slot), face(slot + "Disabled")
+            lum_on, lum_off = on @ [0.299, 0.587, 0.114], off @ [0.299, 0.587, 0.114]
+            self.assertLess(lum_off, 0.75 * lum_on, slot)                                   # darker
+            tint_on, tint_off = on - lum_on, off - lum_off
+            self.assertGreater(tint_on @ tint_off / np.linalg.norm(tint_on) / np.linalg.norm(tint_off), 0.9, slot)
+            self.assertGreaterEqual(np.linalg.norm(tint_off), 0.25 * np.linalg.norm(tint_on), slot)  # not grey
+            self.assertGreaterEqual(_contrast(off, SLOTS[slot + "Disabled"].text), 4.5, slot)
+
     def test_old_bronze_plates_are_cast_metal(self):
         """Owner 2026-12-10: "review all screens which doesn't have newer button style, fix it": rows, expander bars,
         the tech button and tabs wear the Codex cast bronze; the selected tab is cast gold with dark text"""

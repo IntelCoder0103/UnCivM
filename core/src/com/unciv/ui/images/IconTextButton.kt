@@ -28,14 +28,14 @@ open class IconTextButton(
     /** [Label] instance produced by, and with content and formatting as specified in [String.toLabel]. */
     val label = text.toLabel(fontColor, fontSize, hideIcons = true) // Since by definition we already have an icon
 
-    /** The icon as shown: a redrawn metal icon becomes its flat symbol on the skin's disc (see [ButtonIcons]) */
+    /** The icon as shown: a redrawn metal icon becomes its flat symbol (see [ButtonIcons]) */
     val icon: Actor? = ButtonIcons.forButton(icon)
 
     /** Table cell containing the [icon] if any, or `null` (that is, when no [icon] was supplied, the Cell will exist but have no Actor). */
     val iconCell: Cell<Actor> =
         if (this.icon != null) {
             val shown = this.icon
-            val size = ButtonIcons.cellSize(shown is ButtonIcon && shown.hasDisc, fontSize.toFloat())
+            val size = ButtonIcons.cellSize(shown, fontSize.toFloat())
             shown.setSize(size, size)
             shown.setOrigin(Align.center)
             add(shown).size(size).padRight(fontSize / 3.0f)
@@ -47,10 +47,10 @@ open class IconTextButton(
     val labelCell: Cell<Label> = add(label)
 
     /** Replaces the icon after creation (as Cycle and Next unit do), shown as [ButtonIcons] shows it, [size] for a plain
-     *  icon; [colour] tints a plain icon or a disc's symbol */
+     *  icon; [colour] tints the icon or symbol */
     fun setIcon(icon: Actor, size: Float, colour: Color? = null) {
         val shown = ButtonIcons.forButton(icon)!!
-        val cell = ButtonIcons.cellSize(shown is ButtonIcon && shown.hasDisc, size)
+        val cell = ButtonIcons.cellSize(shown, size)
         shown.setSize(cell, cell)
         if (colour != null) if (shown is ButtonIcon) shown.setSymbolColor(colour) else shown.color = colour
         iconCell.setActor(shown).size(cell)
@@ -58,15 +58,17 @@ open class IconTextButton(
 
     init {
         pad(10f)
-        // aligned with icon
+        // aligned with icon: the label's capitals at the row's centre, and the icon moved with them
         labelCell.padTopDescent()
+        iconCell.padTop(labelCell.padTop).padBottom(labelCell.padBottom)
     }
 }
 
 /**
- * Intended for labels in tables that also contain icons, to ensure
- * the label vertically aligns correctly to the icon, respecting the baseline of the text.
+ * Intended for labels in tables that also contain icons, to ensure the label vertically aligns with the icon: the
+ * label's capitals sit at the cell's centre, measured from the font (see [Fonts.getCapCentreShift]).
  */
 fun Cell<Label>.padTopDescent(): Cell<Label> {
-    return padTop(Fonts.getDescenderHeight(Fonts.ORIGINAL_FONT_SIZE.toInt()) * actor.fontScaleY)
+    val move = Fonts.getCapCentreShift() * actor.prefHeight
+    return if (move >= 0f) padTop(2f * move) else padBottom(-2f * move)
 }

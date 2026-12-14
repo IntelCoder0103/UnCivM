@@ -193,7 +193,10 @@ class CastMetalTest(unittest.TestCase):
         for metal in CAST:
             for state in STATES:
                 kind = surface.cast_kind(metal)
-                self.assertEqual(f"buttons/cast/{metal}_{state}.png", MATERIALS[f"{kind}@{state}"].file)
+                # disabled: the normal piece dulled (owner 2026-12-13, A), not Codex's grey one
+                painted = "normal" if state == "disabled" and metal not in ("whitesilver", "brightsilver",
+                                                                             "chromesilver") else state
+                self.assertEqual(f"buttons/cast/{metal}_{painted}.png", MATERIALS[f"{kind}@{state}"].file)
                 plain = np.asarray(compose(kind, (2 * CAP + TILE, HEIGHT), state))
                 a = np.asarray(piece(kind, state))
                 self.assertEqual(0, np.abs(a[:, :CAP].astype(int) - plain[:, :CAP]).max(), (metal, state))

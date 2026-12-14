@@ -37,6 +37,7 @@ class Material:
     tone: float = 1.0         # brightness factor, so the labels on it reach 4.5:1 contrast
     rim: float = 1.0          # the caps (frame) drawn this much wider, the middle narrower; the piece keeps its size
     outline: bool = True      # False: a painted piece's dark outline cut away, its bevel is the edge
+    dull: tuple | None = None  # (grey, dark) for recolour.dim: the piece greyed that far and darkened, e.g. disabled
 
 
 _BUTTON_CAPS = (20, 16, 20, 20)   # the design button: chamfered corners, bevel band, bottom lip
@@ -86,6 +87,23 @@ FANTASY_PIECE = (642, 176)   # cut at the art size, so nothing here resamples (a
 FANTASY_PLATES = {"darkscroll": (110, 37), "goldkey": (92, 39), "darkkey": (92, 39)}
 FANTASY_HEIGHT = 176   # art px: 88 on screen, today's menu button is 68   # main menu cuts of a painted metal: {kind name: metal}
 CAST_STATES = ("normal", "hover", "pressed", "disabled")  # each painted; other states come from code as before
+# Disabled cast buttons (owner 2026-12-13, picked A of the mock-up): the metal's own normal piece, duller and darker,
+# instead of Codex's grey disabled piece with its silver rim (owner: no silver). Gold, being light, goes darker still,
+# so the same light label reads 4.5:1 on every metal; so do the light silvers
+DISABLED_DULL = (0.35, 0.6)
+_LIGHT_METALS = {"gold": 0.42, "silver": 0.38}
+_MENU_ONLY = ("whitesilver", "brightsilver", "chromesilver")   # the main menu's old silvers keep Codex's own disabled
+
+
+def _cast_dull(metal: str, state: str):
+    if state != "disabled" or metal in _MENU_ONLY:
+        return None
+    return (DISABLED_DULL[0], _LIGHT_METALS[metal]) if metal in _LIGHT_METALS else DISABLED_DULL
+
+
+def _cast_file(metal: str, state: str) -> str:
+    return f"buttons/cast/{metal}_{'normal' if _cast_dull(metal, state) else state}.png"
+
 
 MATERIALS: dict[str, Material] = {
     "window": Material("sandmetal/window.png", (48, 48, 48, 48), "flat"),
@@ -111,17 +129,18 @@ MATERIALS: dict[str, Material] = {
     # again with similar way - various metals", "all art work, use codex"): ~/Documents/unciv-ui-design/cast-buttons/
     # metals.py; 322 x 123 -> 262 x 100 art px; caps: chamfer, outline, bevel. "cast_<metal>@<state>" per state
     # brightsilver is the main menu's: owner 2026-12-10 "border is too thin when it rendered on main screen"
-    **{f"cast_{metal}{at}": Material(f"buttons/cast/{metal}_{state}.png", (20, 13, 20, 14), "none", 100 / 123,
+    **{f"cast_{metal}{at}": Material(_cast_file(metal, state), (20, 13, 20, 14), "none", 100 / 123,
                                      rim=1.8 if metal == "brightsilver" else 1.0,
-                                     outline=metal != "brightsilver")   # owner: "but why see black outline?"
+                                     outline=metal != "brightsilver",   # owner: "but why see black outline?"
+                                     dull=_cast_dull(metal, state))
        for metal in CAST_METALS for state in CAST_STATES for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
     # the dark main menu (owner 2026-12-10: "can we have dark button on the main menu? with white icon and label?"):
     # Codex's painted steel, its rim as wide as the silver menu's; the dark outline kept, it edges the plate on the map
     **{f"cast_{menu}{at}": Material(f"buttons/cast/{metal}_{state}.png", (20, 13, 20, 14), "none", 100 / 123, rim=1.8)
        for menu, metal in MENU_METALS.items() for state in CAST_STATES
        for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
-    **{f"cast_darkbronze{at}": Material(f"buttons/cast/bronze_{state}.png", (20, 13, 20, 14), "none", 100 / 123,
-                                        tone=LEAVE_TONE)
+    **{f"cast_darkbronze{at}": Material(_cast_file("bronze", state), (20, 13, 20, 14), "none", 100 / 123,
+                                        tone=LEAVE_TONE, dull=_cast_dull("bronze", state))
        for state in CAST_STATES for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
     **{f"fantasy_{name}{at}": Material(f"buttons/fantasy/{name}_{state}.png", (end, band, end, band), "none",
                                        FANTASY_HEIGHT / FANTASY_PIECE[1])
@@ -502,6 +521,8 @@ def _prepared(kind: str) -> Image.Image:
         img = _special(kind)
     else:
         img = _load(m.file, m.tone)
+        if m.dull is not None:
+            img = dim(img, *m.dull)
         if not m.outline:
             img = without_outline(img)
         if m.rim != 1.0:

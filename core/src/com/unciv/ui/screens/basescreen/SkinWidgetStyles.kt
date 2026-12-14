@@ -147,6 +147,20 @@ object SkinWidgetStyles {
         textColor("${slot}Disabled")?.let { style.disabledFontColor = it }
     }
 
+    /** The look of a disabled button whose style is [current]: its own disabled art and text colour when the skin
+     *  gave its style one other than [shared]'s (Modern: each metal duller and darker, owner 2026-12-13), else the
+     *  [shared] "disabled" style as before. [current] is left as it is, to be restored on enable. */
+    fun disabledStyle(current: ButtonStyle, shared: TextButtonStyle): TextButtonStyle {
+        if (current !is TextButtonStyle) return shared
+        val own = current.disabled ?: return shared
+        if (own === shared.up) return shared
+        val colour = current.disabledFontColor ?: shared.fontColor
+        return TextButtonStyle(current).apply {
+            up = own; down = own; over = own; checked = null; checkedOver = null
+            fontColor = colour; overFontColor = colour; downFontColor = colour
+        }
+    }
+
     /** Pads [table] - a button that sets its own fixed padding - by its skin [art]'s content padding, so its text
      *  clears the art's frame */
     fun padForArt(table: Table, art: Drawable) {

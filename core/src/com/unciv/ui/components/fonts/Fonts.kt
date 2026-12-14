@@ -59,6 +59,7 @@ object Fonts {
         fontImplementation.setFontFamily(chooseFontFamily(settings.fontFamilyData, skinConfig.font), settings.getFontSize())
         font = fontImplementation.getBitmapFont()
         font.data.markupEnabled = true
+        capShift = null
         val titleImplementation = titleFontImplementation
         titleFont = if (titleImplementation == null || skinConfig.titleFont == null || settings.fontFamilyData != FontFamilyData.default) null
             else {
@@ -100,6 +101,27 @@ object Fonts {
         return fontImplementation.getSystemFonts()
             .sortedWith(compareBy(UncivGame.Current.settings.getCollatorFromLocale()) { it.localName })
     }
+
+    private var capShift: Float? = null
+
+    /** Share of a label's height to move it down (negative: up) so its capitals, not its whole line box, are centred,
+     *  measured once per font from its own "H" (owner 2026-12-14: the Overview tab labels sat low) */
+    fun getCapCentreShift(): Float = capShift ?: measureCapCentreShift().also { capShift = it }
+
+    private fun measureCapCentreShift(): Float {
+        val pixmap = fontImplementation.getCharPixmap('H')
+        try {
+            val inked = (0 until pixmap.height).filter { y -> (0 until pixmap.width).any { x -> (pixmap.getPixel(x, y) and 255) > 127 } }
+            return capCentreShift(inked.firstOrNull() ?: -1, (inked.lastOrNull() ?: -2) + 1, pixmap.height)
+        } finally {
+            pixmap.dispose()
+        }
+    }
+
+    /** The share of [height] a line box must move down so ink from row [capTop] to just above row [capBottom] is at
+     *  its centre; 0 for a glyph with no ink (capTop < 0) */
+    fun capCentreShift(capTop: Int, capBottom: Int, height: Int): Float =
+        if (capTop < 0 || height <= 0) 0f else (height - capTop - capBottom) / 2f / height
 
     /**
      * Helper for v-centering the text of Icon – Label -type components:

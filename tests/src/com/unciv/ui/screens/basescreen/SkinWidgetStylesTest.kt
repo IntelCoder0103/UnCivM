@@ -367,4 +367,27 @@ class SkinWidgetStylesTest {
         SkinWidgetStyles.highlightPositive(button, skin, images(), Color.GREEN, on = false)
         assertEquals(Color.WHITE, button.color)
     }
+
+    /** Owner 2026-12-13, picked A: a disabled button wears its own metal's disabled art (a green button stays a duller
+     *  green), not the one shared grey "disabled" style, and that state's text colour */
+    @Test
+    fun disabledButtonKeepsItsOwnMetal() {
+        val shared = TextButtonStyle(shape, shape, shape, null).apply { fontColor = Color.GRAY }
+        val ownOff = NamedDrawable("General/ButtonPositiveDisabled")
+        val positive = TextButtonStyle(NamedDrawable("on"), NamedDrawable("down"), null, null).apply {
+            over = NamedDrawable("over"); disabled = ownOff; fontColor = Color.WHITE; disabledFontColor = Color.TAN
+        }
+        val off = SkinWidgetStyles.disabledStyle(positive, shared)
+        for (drawable in listOf(off.up, off.down, off.over)) assertSame(ownOff, drawable)
+        assertEquals(Color.TAN, off.fontColor)
+        assertEquals(Color.TAN, off.overFontColor ?: off.fontColor)
+        assertEquals(Color.WHITE, positive.fontColor)   // the button's own style is untouched, to restore later
+    }
+
+    @Test
+    fun buttonWithoutItsOwnDisabledArtTakesTheSharedStyle() {
+        val shared = TextButtonStyle(shape, shape, shape, null).apply { fontColor = Color.GRAY }
+        assertSame(shared, SkinWidgetStyles.disabledStyle(ButtonStyle(shape, shape, shape), shared))
+        assertSame(shared, SkinWidgetStyles.disabledStyle(TextButtonStyle(shape, shape, shape, null), shared))
+    }
 }

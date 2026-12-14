@@ -12,7 +12,7 @@ NINE_PATCH_SCALE = 0.5
 # Text colours of the approved mock-ups (owner's pick, canvas row 15)
 LIGHT = (252, 244, 228)        # on dark metal
 LIGHT_HOVER = (255, 230, 172)
-LIGHT_OFF = (176, 166, 152)    # disabled, on the greyed metal
+LIGHT_OFF = (196, 184, 164)    # disabled: muted cream on the dulled metal (owner 2026-12-13, A)
 GOLD_TEXT = (58, 38, 10)       # on gold
 SILVER_TEXT = (34, 40, 46)     # on silver
 TAB_TEXT = (66, 44, 28)        # on the light sand tab
@@ -113,8 +113,8 @@ SLOTS: dict[str, Recipe] = {
     **_button("General/SmallButton", "cast_bronze", LIGHT, LIGHT_HOVER, LIGHT_OFF, SMALL_BUTTON_PAD),
     **_button("General/ButtonPositive", "cast_emerald", LIGHT, LIGHT_HOVER, LIGHT_OFF),
     **_button("General/ButtonNegative", "cast_crimson", LIGHT, LIGHT_HOVER, LIGHT_OFF),
-    **_button("General/ButtonGold", "cast_gold", GOLD_TEXT, GOLD_TEXT, (96, 88, 74)),
-    **_button("General/ButtonSilver", "cast_silver", SILVER_TEXT, SILVER_TEXT, (92, 96, 100)),
+    **_button("General/ButtonGold", "cast_gold", GOLD_TEXT, GOLD_TEXT, LIGHT_OFF),
+    **_button("General/ButtonSilver", "cast_silver", SILVER_TEXT, SILVER_TEXT, LIGHT_OFF),
     **_button("General/ButtonSteel", "cast_steel", LIGHT, LIGHT_HOVER, LIGHT_OFF),
     # leaving (ButtonPurpose.Leave): owner 2026-12-10 "don't use silver button", picked dark bronze
     **_button("General/ButtonDarkBronze", "cast_darkbronze", LIGHT, LIGHT_HOVER, LIGHT_OFF),

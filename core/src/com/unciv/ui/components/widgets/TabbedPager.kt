@@ -27,6 +27,7 @@ import com.unciv.ui.components.extensions.scrollTo
 import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
+import com.unciv.ui.images.ButtonIcons
 import com.unciv.ui.images.IconTextButton
 import com.unciv.ui.screens.basescreen.SkinWidgetStyles
 import com.unciv.ui.popups.Popup
@@ -153,7 +154,7 @@ open class TabbedPager(
             SkinWidgetStyles.tabTextColor(selected = false)?.let { setTabTextColor(it) }
             if (icon != null) {
                 if (iconSize != 0f)
-                    iconCell.size(iconSize)
+                    iconCell.size(ButtonIcons.cellSize(this.icon, iconSize))
                 iconCell.padRight(pager.headerPadding * 0.5f)
             }
         }

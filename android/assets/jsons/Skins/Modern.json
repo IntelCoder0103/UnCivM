@@ -167,9 +167,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonDisabledBand"
@@ -227,9 +227,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/SmallButtonDisabledBand"
@@ -287,9 +287,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonPositiveDisabledBand"
@@ -347,9 +347,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonNegativeDisabledBand"
@@ -407,9 +407,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.3765,
-                "g": 0.3451,
-                "b": 0.2902,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonGoldDisabledBand"
@@ -467,9 +467,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.3608,
-                "g": 0.3765,
-                "b": 0.3922,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonSilverDisabledBand"
@@ -527,9 +527,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonSteelDisabledBand"
@@ -587,9 +587,9 @@
                 "a": 1
             },
             "foregroundColor": {
-                "r": 0.6902,
-                "g": 0.651,
-                "b": 0.5961,
+                "r": 0.7686,
+                "g": 0.7216,
+                "b": 0.6431,
                 "a": 1.0
             },
             "band": "General/ButtonDarkBronzeDisabledBand"
