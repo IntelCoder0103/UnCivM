@@ -102,6 +102,13 @@ def cmd_portraits(args):
     print(f"portraits rebuilt from base-less figures; unchanged: {', '.join(kept) or 'none'}")
 
 
+def cmd_mapsprites(args):
+    from unitart.batch import rebuild_map_sprites
+    from unitart.manifest import load_manifest
+    kept = rebuild_map_sprites(Path(args.work) if args.work else WORK, load_manifest(MANIFEST), ANDROID)
+    print(f"map sprites re-cut at today's size; unchanged: {', '.join(kept) or 'none'}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -123,6 +130,9 @@ def main(argv=None):
     a.set_defaults(func=cmd_approve)
     sub.add_parser("portraits", help="remake installed portraits from the base-less map figures, plus their frame"
                    ).set_defaults(func=cmd_portraits)
+    m = sub.add_parser("mapsprites", help="re-cut installed map sprites at today's canvas size from their cutouts")
+    m.add_argument("--work", help="the work folder holding the batches (default: ./work)")
+    m.set_defaults(func=cmd_mapsprites)
     args = parser.parse_args(argv)
     args.func(args)
 

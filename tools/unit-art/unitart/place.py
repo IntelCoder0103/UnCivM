@@ -5,10 +5,12 @@ from PIL import Image
 
 from unitart.imageops import cut_layers
 
-CANVAS = (192, 168)  # 2x HexaRealm; mostly empty, trimmed by the packer (TexturePacker.settings)
-FOOT_Y = 126   # bottom of the unit's content
-RIGHT_X = 188  # military units: right edge
-LEFT_X = 4     # civilian units: left edge
+# 4x HexaRealm, so units stay clean at the map's 4x zoom (owner, 2026-12-15); was 192x168.
+# Mostly empty, trimmed by the packer (TexturePacker.settings). The game fits it to the hex by width.
+CANVAS = (384, 336)
+FOOT_Y = 252   # bottom of the unit's content
+RIGHT_X = 376  # military units: right edge
+LEFT_X = 8     # civilian units: left edge
 LIMITS = {"person": (0.62, 0.41), "ship": (0.57, 0.52), "vehicle": (0.52, 0.61), "mounted": (0.52, 0.61)}
 
 

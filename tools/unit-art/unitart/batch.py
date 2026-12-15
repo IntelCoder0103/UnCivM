@@ -6,7 +6,7 @@ from PIL import Image, ImageChops
 
 from unitart.imageops import cut_layers, key_magenta, mask_fraction, split_units
 from unitart.manifest import load_manifest, save_manifest
-from unitart.place import place_sprite, write_sprite_layers
+from unitart.place import CANVAS, place_sprite, write_sprite_layers
 from unitart.portrait import make_background, make_portrait
 
 MODERN_SUBDIR = Path("Images.ModernUnits/TileSets/Modern/Units")
@@ -80,7 +80,41 @@ def _sprite_alpha(modern: Path, name: str):
 
 
 def _mismatch(a, b) -> int:
+    if b.size != a.size:  # installed at an older canvas size
+        b = b.resize(a.size, Image.BILINEAR)
     return sum(1 for v in ImageChops.difference(a, b).point(lambda v: 255 if v > 40 else 0).getdata() if v)
+
+
+def _map_cutouts(work_dir: Path) -> dict:
+    """Every map-figure cutout (C-*), across all batches: the N sheet's where there is one, else the C sheet's"""
+    cutouts = {}
+    for batch in sorted(Path(work_dir).glob("batch-*")):
+        for path in (batch / "cutout").glob("C-*.png"):
+            cutouts.setdefault(path.stem[2:], []).append(path)
+    return cutouts
+
+
+def _installed_cutout(cutouts: dict, u, installed):
+    """The cutout that reproduces the installed map sprite"""
+    return min(cutouts[u.name], key=lambda p: _mismatch(place_sprite(Image.open(p), u.kind, u.side).getchannel("A"), installed))
+
+
+def rebuild_map_sprites(work_dir: Path, units: list, android_dir: Path) -> list:
+    """Re-cut installed map sprites at today's CANVAS from the cutout each was made from. Returns the units left
+    untouched (no map sprite, or no cutout)."""
+    modern = Path(android_dir) / MODERN_SUBDIR
+    cutouts = _map_cutouts(work_dir)
+    kept = []
+    for u in units:
+        installed = _sprite_alpha(modern, u.name) if u.map_sprite else None
+        if installed is None or u.name not in cutouts:
+            kept.append(u.name)
+            continue
+        best = _installed_cutout(cutouts, u, installed)
+        for stem in (u.name, f"{u.name}-1", f"{u.name}-2"):
+            (modern / f"{stem}.png").unlink(missing_ok=True)
+        write_sprite_layers(place_sprite(Image.open(best), u.kind, u.side), modern, u.name)
+    return kept
 
 
 def rebuild_portraits(work_dir: Path, units: list, android_dir: Path) -> list:
@@ -102,6 +136,6 @@ def rebuild_portraits(work_dir: Path, units: list, android_dir: Path) -> list:
         if installed is None or u.name not in cutouts:
             kept.append(u.name)
             continue
-        best = min(cutouts[u.name], key=lambda p: _mismatch(place_sprite(Image.open(p), u.kind, u.side).getchannel("A"), installed))
+        best = _installed_cutout(cutouts, u, installed)
         make_portrait(Image.open(best)).save(portraits / f"{u.name}.png")
     return kept

@@ -711,7 +711,7 @@ class WorldMapHolder(
             )// add some extra padding offset
 
             // If the window becomes too wide and minZoom > maxZoom, we cannot zoom
-            maxZoom = max(2f * minZoom, maxWorldZoomOut)
+            maxZoom = max(2f * minZoom, ZoomableScrollPane.worldZoomRange(maxWorldZoomOut).second)
         }
         else
             super.reloadMaxZoom()

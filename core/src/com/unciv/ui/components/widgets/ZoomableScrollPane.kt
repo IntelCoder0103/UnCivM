@@ -50,8 +50,9 @@ open class ZoomableScrollPane(
 
     open fun reloadMaxZoom() {
 
-        maxZoom = UncivGame.Current.settings.maxWorldZoomOut
-        minZoom = 1f / maxZoom
+        val (min, max) = worldZoomRange(UncivGame.Current.settings.maxWorldZoomOut)
+        minZoom = min
+        maxZoom = max
 
         // Since normally min isn't reached exactly, only powers of 0.8
         if (scaleX < minZoom)
@@ -412,5 +413,14 @@ open class ZoomableScrollPane(
 
     fun onViewportChanged() {
         onViewportChangedListener?.invoke(maxX, maxY, getViewport())
+    }
+
+    companion object {
+        /** Closest zoom-in on the world map: unit art is cut for it, closer looks soft (owner, 2026-12-15) */
+        const val maxWorldZoomIn = 4f
+
+        /** The world map's (min, max) zoom for the zoom-out setting; zooming in stops at [maxWorldZoomIn] */
+        fun worldZoomRange(maxWorldZoomOut: Float): Pair<Float, Float> =
+            (1f / maxWorldZoomOut) to minOf(maxWorldZoomOut, maxWorldZoomIn)
     }
 }

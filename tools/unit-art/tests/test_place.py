@@ -22,20 +22,20 @@ def bbox(img):
 class PlaceTest(unittest.TestCase):
     def test_place_military_right_edge_and_feet(self):
         out = place_sprite(rect(30, 60), "person", "military")
-        self.assertEqual(out.size, CANVAS)
+        self.assertEqual(out.size, (384, 336))  # 2x, so units stay clean at the 4x map zoom
         l, t, r, b = bbox(out)
-        self.assertAlmostEqual(r, 188, delta=1)
-        self.assertAlmostEqual(b, 126, delta=1)
-        self.assertLessEqual(b - t, round(0.62 * 168) + 1)
+        self.assertAlmostEqual(r, 376, delta=1)
+        self.assertAlmostEqual(b, 252, delta=1)
+        self.assertLessEqual(b - t, round(0.62 * 336) + 1)
 
     def test_place_civilian_left_edge(self):
         l, t, r, b = bbox(place_sprite(rect(30, 60), "person", "civilian"))
-        self.assertAlmostEqual(l, 4, delta=1)
-        self.assertAlmostEqual(b, 126, delta=1)
+        self.assertAlmostEqual(l, 8, delta=1)
+        self.assertAlmostEqual(b, 252, delta=1)
 
     def test_place_respects_width_limit(self):
         l, t, r, b = bbox(place_sprite(rect(200, 20), "vehicle", "military"))
-        self.assertLessEqual(r - l, round(0.61 * 192) + 1)
+        self.assertLessEqual(r - l, round(0.61 * 384) + 1)
 
     def test_place_rejects_air(self):
         with self.assertRaises(ValueError):

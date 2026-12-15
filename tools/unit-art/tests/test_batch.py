@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from unitart.batch import approve, process_batch, rebuild_portraits
+from unitart.batch import approve, process_batch, rebuild_map_sprites, rebuild_portraits
 from unitart.manifest import ManifestUnit, load_manifest, save_manifest
 
 MAGENTA = (255, 0, 255, 255)
@@ -65,7 +65,7 @@ class BatchTest(unittest.TestCase):
                 self.assertTrue((self.batch / "map" / name).exists(), name)
             portrait = Image.open(self.batch / "portrait" / f"{u.name}.png")
             self.assertEqual(portrait.size, (160, 160))
-        self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (192, 168))
+        self.assertEqual(Image.open(self.batch / "map" / "Alpha.png").size, (384, 336))
 
     def test_process_batch_prefers_n_sheet_for_map_sprites(self):
         sheet([0.3] * 4).save(self.batch / "C.png")
@@ -154,6 +154,38 @@ class RebuildPortraitsTest(unittest.TestCase):
             self.assertGreater(aspect(Image.open(portraits / "Alpha.png")), 2)
             self.assertEqual(Image.open(portraits / "Fighter.png").getpixel((0, 0)), GREY)  # untouched
             self.assertEqual(Image.open(portraits / "Background.png").size, (160, 160))
+
+
+class RebuildMapSpritesTest(unittest.TestCase):
+    def test_rebuild_recuts_installed_sprites_at_the_new_size_from_their_own_cutout(self):
+        from unitart.place import place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            work, android = root / "work", root / "android"
+            old, new = work / "batch-01", work / "batch-02"
+            for b in (old, new):
+                (b / "cutout").mkdir(parents=True)
+            tall = Image.new("RGBA", (20, 60), GREY)
+            flat = Image.new("RGBA", (60, 20), GREY)
+            ImageDraw.Draw(flat).rectangle((0, 0, 59, 5), fill=BLUE)
+            tall.save(old / "cutout" / "C-Alpha.png")   # superseded attempt
+            flat.save(new / "cutout" / "C-Alpha.png")   # the approved one
+            modern = android / "Images.ModernUnits/TileSets/Modern/Units"
+            # installed at the old, half-size canvas
+            half = place_sprite(flat, "person", "military")
+            half = half.resize((half.width // 2, half.height // 2), Image.LANCZOS)
+            write_sprite_layers(half, modern, "Alpha")
+            Image.new("RGBA", (192, 168), GREY).save(modern / "Lonely.png")  # no cutout anywhere
+
+            kept = rebuild_map_sprites(work, [unit("Alpha"), unit("Lonely"), unit("Fighter", "air", map_sprite=False)],
+                                       android)
+
+            self.assertEqual(kept, ["Lonely", "Fighter"])
+            alpha = Image.open(modern / "Alpha.png")
+            self.assertEqual(alpha.size, (384, 336))
+            self.assertGreater(aspect(alpha), 2)
+            self.assertEqual(Image.open(modern / "Alpha-2.png").size, (384, 336))  # team colour re-cut too
+            self.assertEqual(Image.open(modern / "Lonely.png").size, (192, 168))  # untouched
 
 
 class ContactSheetTest(unittest.TestCase):
