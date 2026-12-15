@@ -8,6 +8,8 @@ class FightSettings(
     var turnSeconds: Int = 120,
     /** A defender unit run by the computer moves only when an enemy unit is this close */
     var wakeDistance: Int = 3,
+    /** Attackers arrive this many tiles from [FightState.entryTown] */
+    var entryDistance: Int = 6,
 )
 
 /** The two sides of a fight besides the land's owner, who is always on the helpers' side */

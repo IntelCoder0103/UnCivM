@@ -38,7 +38,7 @@ class OnlineSettingsTest {
     @Test
     fun adminChangesSettings() = testApplication {
         onlineServer(db, adminKey = "k3y")
-        val changed = WorldSettings(rounds = 5, turnSeconds = 60, wakeDistance = 2, immuneHours = 12, immuneEndsOnAttack = false)
+        val changed = WorldSettings(rounds = 5, turnSeconds = 60, wakeDistance = 2, immuneHours = 12, immuneEndsOnAttack = false, entryDistance = 8)
         val response = admin("k3y", changed)
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals(changed, settings())
@@ -65,6 +65,8 @@ class OnlineSettingsTest {
         onlineServer(db, adminKey = "k3y")
         assertEquals(HttpStatusCode.BadRequest, admin("k3y", WorldSettings(rounds = 0)).status)
         assertEquals(HttpStatusCode.BadRequest, admin("k3y", WorldSettings(turnSeconds = 5)).status)
+        assertEquals(HttpStatusCode.BadRequest, admin("k3y", WorldSettings(entryDistance = 1)).status)
+        assertEquals(HttpStatusCode.BadRequest, admin("k3y", WorldSettings(entryDistance = 31)).status)
         assertEquals(10, settings().rounds)
     }
 

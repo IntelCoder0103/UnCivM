@@ -140,7 +140,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         screen = null
         val game = UncivGame.Current
         when (to) {
-            Leave.World -> game.goToMainMenu { menu -> OnlineEntry.open(menu) }
+            Leave.World -> OnlineEntry.backToWorld()
             Leave.MainMenu -> game.goToMainMenu()
             Leave.Exit -> { Gdx.app.exit(); return }
         }
@@ -282,7 +282,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         Concurrency.run("LandOpenFight") {
             val result = FightMode.enter(OnlineFightPlay(client, myId), myId, fight.id, names.mapKeys { it.key.toString() })
             if (result !is OnlineResult.Ok) launchOnGLThread {
-                UncivGame.Current.goToMainMenu { menu -> OnlineEntry.open(menu) }
+                OnlineEntry.backToWorld()
                 UncivGame.Current.forgetWorldScreen()
             }
         }

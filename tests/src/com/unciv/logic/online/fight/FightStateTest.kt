@@ -25,6 +25,7 @@ class FightStateTest {
         assertEquals(10, settings.rounds)
         assertEquals(120, settings.turnSeconds)
         assertEquals(3, settings.wakeDistance)
+        assertEquals(6, settings.entryDistance)
     }
 
     @Test

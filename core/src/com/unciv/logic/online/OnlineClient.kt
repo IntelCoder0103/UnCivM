@@ -1,8 +1,10 @@
 package com.unciv.logic.online
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -12,6 +14,8 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -19,6 +23,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 
 /** What an online call gave: the answer, a refusal with the server's message, or no answer at all */
 sealed class OnlineResult<out T> {
@@ -46,7 +51,18 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun changeCountry(nation: String) =
         send(Me.serializer()) { post(url("country/change")) { auth(); body(CountryChoice.serializer(), CountryChoice(nation)) } }
 
-    suspend fun players() = send(Players.serializer()) { get(url("world/players")) }
+    /** Every player in the world. An unchanged list is not downloaded again: the server answers "not modified". */
+    suspend fun players(): OnlineResult<Players> {
+        val seen = playersSeen[serverUrl]
+        var tag: String? = null
+        val result = send(Players.serializer(), unchanged = seen?.second) {
+            get(url("world/players")) { if (seen != null) header(HttpHeaders.IfNoneMatch, seen.first) }
+                .also { tag = it.headers[HttpHeaders.ETag] }
+        }
+        val newTag = tag
+        if (result is OnlineResult.Ok && newTag != null) playersSeen[serverUrl] = newTag to result.value
+        return result
+    }
 
     suspend fun worldMap(): OnlineResult<String> = send(null) { get(url("world/map")) }
 
@@ -139,9 +155,10 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
         setBody(json.encodeToString(serializer, value))
     }
 
-    /** Sends a call; a null [serializer] keeps the answer as text */
+    /** Sends a call; a null [serializer] keeps the answer as text. [unchanged] is the answer when the server says "not modified". */
     @Suppress("UNCHECKED_CAST")
-    private suspend fun <T> send(serializer: KSerializer<T>?, request: suspend HttpClient.() -> HttpResponse): OnlineResult<T> {
+    private suspend fun <T> send(serializer: KSerializer<T>?, unchanged: T? = null,
+                                 request: suspend HttpClient.() -> HttpResponse): OnlineResult<T> {
         val response = try {
             http.request()
         } catch (e: CancellationException) {
@@ -156,6 +173,7 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
         } catch (e: Exception) {
             return OnlineResult.NoConnection(e.message ?: "answer cut off")
         }
+        if (response.status == HttpStatusCode.NotModified && unchanged != null) return OnlineResult.Ok(unchanged)
         if (!response.status.isSuccess()) {
             val message = runCatching { json.decodeFromString(Problem.serializer(), text).message }.getOrElse { response.status.description }
             return OnlineResult.Refused(response.status.value, message)
@@ -173,13 +191,18 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
         private val json = Json { ignoreUnknownKeys = true }
         private const val timeoutMillis = 10_000L
 
-        val defaultHttp by lazy {
-            HttpClient(CIO) {
-                expectSuccess = false
-                install(HttpTimeout) {
-                    requestTimeoutMillis = timeoutMillis
-                    connectTimeoutMillis = timeoutMillis
-                }
+        /** The last player list each server sent, with its tag; the app makes a new client per call, so it lives here */
+        private val playersSeen = ConcurrentHashMap<String, Pair<String, Players>>()
+
+        val defaultHttp by lazy { HttpClient(CIO) { setUp(this) } }
+
+        /** How the app's online client is set up; tests set up theirs the same way */
+        fun setUp(config: HttpClientConfig<*>) = with(config) {
+            expectSuccess = false
+            install(ContentEncoding) { gzip() } // the server packs big answers for apps that ask
+            install(HttpTimeout) {
+                requestTimeoutMillis = timeoutMillis
+                connectTimeoutMillis = timeoutMillis
             }
         }
     }

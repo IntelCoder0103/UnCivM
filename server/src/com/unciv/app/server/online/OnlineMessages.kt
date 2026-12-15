@@ -58,7 +58,9 @@ import kotlinx.serialization.Serializable
                                        /** The gems changing to another country costs */
                                        val countryChangeGems: Int = 100,
                                        /** Vassals behind their master get free time items */
-                                       val freeItems: Boolean = true)
+                                       val freeItems: Boolean = true,
+                                       /** Attackers arrive this many tiles from a random town of the defender (owner, 2026-12-15) */
+                                       val entryDistance: Int = 6)
 
 /** A calendar row: from [fromYear] to [toYear] (negative is BC) at [yearsPerDay] a server day */
 @Serializable data class CalendarRow(val fromYear: Int, val toYear: Int, val yearsPerDay: Int)

@@ -517,6 +517,20 @@ private fun logRunningThreads() {
         pushScreen(onScreenCreated) { MainMenuScreen() }
     }
 
+    /**
+     * Like [goToMainMenu], with [getScreen] on top of the main menu at once: the main menu is only where Back leads, never
+     * shown on the way (leaving an online land or fight for the online world, owner 2026-12-15)
+     */
+    fun goToScreenOverMainMenu(getScreen: () -> BaseScreen) {
+        val curGameInfo = gameInfo
+        if (curGameInfo != null && worldScreen?.fight == null && worldScreen?.land == null)
+            files.autosaves.requestAutoSaveUnCloned(curGameInfo)
+        pushScreen {
+            screenStack.addLast(MainMenuScreen())
+            getScreen()
+        }
+    }
+
     override fun getGcCount(): Int? = ManagementFactory.getGarbageCollectorMXBeans().sumOf { it.collectionCount }.toInt()
 
     companion object {

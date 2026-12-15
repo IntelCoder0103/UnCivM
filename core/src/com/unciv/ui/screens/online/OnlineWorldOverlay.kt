@@ -40,6 +40,8 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
     private val seen = Rectangle()
     private val pieces = Pieces()
     private val badges = Group()
+    /** Everyone else's country emblem, alone on its hex */
+    private val others = Group()
     private val names = Group()
     private val tapped = Group()
     private var tappedCentre: Vector2? = null
@@ -51,6 +53,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
     init {
         touchable = Touchable.disabled // taps go through to the map
         addActor(pieces)
+        addActor(others)
         addActor(badges)
         addActor(names)
         addActor(tapped)
@@ -69,6 +72,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
     /** [underAttack]: player IDs whose land has a running fight; players still protected get a shield mark */
     fun show(view: OnlineWorldView, ruleset: Ruleset, underAttack: Set<Long> = emptySet(), now: Long = System.currentTimeMillis()) {
         badges.clearChildren()
+        others.clearChildren()
         names.clearChildren()
         ribbonsAtZoom = 0f   // the new ribbons get sized at the next act
         val colours = view.colours()
@@ -101,6 +105,15 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
             names.addActor(placeInside(name, centre, rise).apply { userObject = rise; isTransform = true })
         }
         lands = newLands
+        // owner 2026-12-15: everyone else's hex shows their country, so it never looks empty; no village, border or name
+        for (player in view.unnamed()) {
+            val nation = ruleset.nations[player.nation] ?: continue
+            val emblem = Table().apply {
+                add(ImageGetter.getNationPortrait(nation, otherEmblemSize))
+                touchable = Touchable.disabled
+            }
+            others.addActor(placeInside(emblem, KingdomLayout.centre(player.x, player.y), 0f))
+        }
     }
 
     /** The zoom the ribbons were last sized for */
@@ -110,6 +123,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         super.act(delta)
         val detail = KingdomLayout.detail(zoom())
         badges.isVisible = detail != KingdomLayout.Detail.Colours
+        others.isVisible = badges.isVisible
         names.isVisible = detail == KingdomLayout.Detail.Names
         // owner 2026-12-11 "add user name ribbon": further out the ribbons grow, as far as their hex allows, to stay readable
         if (names.isVisible && zoom() != ribbonsAtZoom) {
@@ -132,6 +146,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         val margin = KingdomLayout.hexWidth
         seen.set(area.x - margin, area.y - margin, area.width + 2 * margin, area.height + 2 * margin)
         badges.setCullingArea(seen)
+        others.setCullingArea(seen)
         names.setCullingArea(seen)
         super.draw(batch, parentAlpha)
     }
@@ -307,7 +322,8 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         private const val castleDrop = 0.35f
         private const val settlementDrop = 0.47f
         private const val emblemSize = 30f
-        private const val myEmblemSize = 38f   // the design's own emblem is a third larger than the others'
+        private const val myEmblemSize = 38f
+        private const val otherEmblemSize = 30f   // as a neighbour's, alone in the middle of the hex   // the design's own emblem is a third larger than the others'
         private const val markSize = 22f
         private const val emblemRise = 0.22f
         private const val ribbonRise = 0.02f

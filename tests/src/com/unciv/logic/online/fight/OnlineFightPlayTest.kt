@@ -214,6 +214,47 @@ class OnlineFightPlayTest {
         assertEquals(3, after.round)
     }
 
+    /** [land] becomes a land taken by [holder] and run by the computer: nobody ever opens its fights */
+    private fun takenLand(land: Side, holder: Side) =
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${db.absolutePath}").use {
+            it.createStatement().executeUpdate("INSERT INTO held_lands (land_id, holder_id, controller) VALUES (${land.me.id}, ${holder.me.id}, 1)")
+        }
+
+    @Test
+    fun aTakenLandsTurnIsPlayedRightAfterMine() = testApplication {
+        val (ana, bob, carl) = three()
+        takenLand(ana, carl)
+        val info = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))
+        val after = ok(bob.play.endTurn(ok(bob.play.open(info.id))))
+        // no wait for a land nobody plays: its turn went up with mine
+        assertEquals(bob.me.id, after.currentPlayer)
+        assertEquals(2, after.round)
+    }
+
+    @Test
+    fun aTakenLandsWaitingTurnIsPlayedBeforeItsDeadline() = testApplication {
+        val (ana, bob, carl) = three()
+        val info = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))
+        ok(bob.play.endTurn(ok(bob.play.open(info.id))))
+        // the land is taken while its turn waits, as in a fight that began before this fix
+        takenLand(ana, carl)
+        val waiting = ok(bob.play.open(info.id))
+        assertTrue(waiting.answersAtOnce())
+        val after = ok(bob.play.playLateTurn(waiting))
+        assertEquals(bob.me.id, after.currentPlayer)
+    }
+
+    @Test
+    fun aPlayersTurnStillWaitsForTheirDeadline() = testApplication {
+        val (ana, bob) = three()
+        val info = ok(bob.play.attack(ana.player, bob.player, allUnitIds(bob)))
+        ok(bob.play.endTurn(ok(bob.play.open(info.id))))
+        val waiting = ok(bob.play.open(info.id))
+        assertTrue(!waiting.answersAtOnce())
+        val early = bob.play.playLateTurn(waiting)
+        assertTrue("$early", early is OnlineResult.Refused && early.status == 403)
+    }
+
     @Test
     fun aPlayerWhoComesBackPlaysAgain() = testApplication {
         val (ana, bob, id) = anaAway()

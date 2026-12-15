@@ -7,6 +7,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.diplomacy.DiplomacyManager
 import com.unciv.logic.civilization.diplomacy.DiplomaticStatus
 import com.unciv.logic.files.UncivFiles
+import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.HexMath
 import com.unciv.logic.map.tile.Tile
 import com.unciv.logic.trade.Trade
@@ -16,6 +17,7 @@ import com.unciv.models.Counter
 import com.unciv.models.ruleset.unique.TemporaryUnique
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTarget
+import kotlin.random.Random
 
 /** The units a player sent: [entered] the fight, or [stayedHome] (civilians, ships, no room). IDs as in the player's land. */
 class JoinResult(val entered: List<Int>, val stayedHome: List<Int>)
@@ -34,7 +36,7 @@ object FightSetup {
     private const val agreementTurns = 100_000
     private val clockSides = setOf(2, 4, 6, 8, 10, 12)
 
-    fun start(defenderLand: GameInfo, defenderId: String, settings: FightSettings): FightState {
+    fun start(defenderLand: GameInfo, defenderId: String, settings: FightSettings, random: Random = Random.Default): FightState {
         // a save round trip is a deep copy with every transient rebuilt
         val game = UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(defenderLand, forceZip = false))
         val defender = game.getCivilization(defenderId)
@@ -46,6 +48,7 @@ object FightSetup {
             it.defenderId = defenderId
             it.settings = settings
             it.capitalLocation = defender.getCapital()!!.location
+            it.entryTown = entryTownOf(defender, random)
             it.goldAtEntry[defenderId] = defender.gold
             it.defenderTownIds.addAll(defender.cities.map { city -> city.id })
             for (city in defender.cities) it.townOwners[city.id] = defenderId
@@ -74,7 +77,7 @@ object FightSetup {
         else state.helperIds += playerId
         state.goldAtEntry[playerId] = civ.gold
         setSides(state)
-        val result = placeUnits(state.game, home, civ, unitIds, side)
+        val result = placeUnits(state, home, civ, unitIds, side)
         bringResources(home, civ, result.entered)
         state.unitsAtEntry[playerId] = civ.units.getCivUnits().mapTo(ArrayList()) { EnteredUnit(it.id, it.name) }
         return result
@@ -104,13 +107,32 @@ object FightSetup {
         }
     }
 
-    /** Where units from [side] arrive: the land tile of the capital's landmass farthest from the map's centre in the
-     *  [side] direction (a starter map's own edge is all ocean) */
-    fun entryTarget(game: GameInfo, side: Int): Tile {
+    /**
+     * The town attackers arrive near (owner, 2026-12-15): a random town on the capital's island other than the capital,
+     * so they still have to fight their way to it; the capital only when it is the only one
+     */
+    private fun entryTownOf(defender: Civilization, random: Random): HexCoord {
+        val capital = defender.getCapital()!!
+        val island = capital.getCenterTile().getContinent()
+        val others = defender.cities.filter { it != capital && it.getCenterTile().getContinent() == island }
+        return (if (others.isEmpty()) capital else others.random(random)).location
+    }
+
+    /**
+     * Where units from [side] arrive: the land tile of the capital's island at most [FightSettings.entryDistance] from
+     * [FightState.entryTown], farthest in the [side] direction; on a narrow island the farthest land that way. A fight
+     * started before entry towns existed keeps the far edge of the island.
+     */
+    fun entryTarget(state: FightState, side: Int): Tile {
+        val game = state.game
         val direction = HexMath.getClockPositionToWorldVector(side)
-        val continent = game.civilizations.first { it.getCapital() != null }.getCapital()!!.getCenterTile().getContinent()
-        return game.tileMap.values.filter { it.isLand && !it.isImpassible() && it.getContinent() == continent }
-            .maxBy { HexMath.hex2WorldCoords(it.position).dot(direction) }
+        val continent = game.tileMap[state.capitalLocation].getContinent()
+        val land = game.tileMap.values.filter { it.isLand && !it.isImpassible() && it.getContinent() == continent }
+        val town = state.entryTown?.let { game.tileMap[it] }
+            ?: return land.maxBy { HexMath.hex2WorldCoords(it.position).dot(direction) }
+        val townAt = HexMath.hex2WorldCoords(town.position)
+        return land.filter { it.aerialDistanceTo(town) <= state.settings.entryDistance && !it.isCityCenter() }
+            .maxBy { HexMath.hex2WorldCoords(it.position).sub(townAt).dot(direction) }
     }
 
     private fun sideOf(state: FightState, civ: Civilization) =
@@ -140,8 +162,9 @@ object FightSetup {
         return civ
     }
 
-    private fun placeUnits(game: GameInfo, home: Civilization, civ: Civilization, unitIds: List<Int>, side: Int): JoinResult {
-        val target = entryTarget(game, side)
+    private fun placeUnits(state: FightState, home: Civilization, civ: Civilization, unitIds: List<Int>, side: Int): JoinResult {
+        val game = state.game
+        val target = entryTarget(state, side)
         val entered = ArrayList<Int>()
         val stayedHome = ArrayList<Int>()
         for (id in unitIds) {

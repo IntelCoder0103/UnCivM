@@ -103,4 +103,18 @@ class OnlineWorldViewTest {
         assertEquals(setOf(1L, 2L, 3L, 4L), view.named().map { it.id }.toSet())
         assertEquals(emptyList<Player>(), OnlineWorldView(listOf(stranger), "Ana").named())   // not in the world yet
     }
+
+    /** Owner 2026-12-15: "show country icons on other tiles (which is not neighbors), currently it is empty so no way to
+     *  know if it's empty or some user on that land": everyone not named shows just their country */
+    @Test
+    fun everyoneElseShowsOnlyTheirCountry() {
+        val me = Player("Ana", "Rome", 0, 0, id = 1)
+        val touching = Player("Bob", "Greece", 1, 1, id = 2)
+        val stranger = Player("Sam", "Korea", 9, 0, id = 5)
+        val othersVassal = Player("Oli", "India", 9, 1, id = 6, masterId = 5)
+        val view = OnlineWorldView(listOf(me, touching, stranger, othersVassal), "Ana")
+        assertEquals(listOf(5L, 6L), view.unnamed().map { it.id })
+        // not in the world yet: nobody is named, so everyone shows their country
+        assertEquals(listOf(5L), OnlineWorldView(listOf(stranger), "Ana").unnamed().map { it.id })
+    }
 }

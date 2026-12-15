@@ -210,7 +210,9 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         if (upload.basedOn != info.version) return@transaction FightAnswer.Refused(409, "The fight moved on, reload it")
         // a player waiting to join counts too: when nobody else is there, an absent player must not block them
         val inFight = info.players.any { it.id == account.id } || pendingJoins(fightId).any { it.playerId == account.id }
-        if (account.id != info.currentPlayer && !(inFight && now > info.deadline))
+        // a taken land never plays its own turns: anyone in the fight plays them at once
+        val nobodyPlays = vassals.holderOf(info.currentPlayer) != null
+        if (account.id != info.currentPlayer && !(inFight && (now > info.deadline || nobodyPlays)))
             return@transaction FightAnswer.Refused(403, "It is not your turn")
         uploadProblem(info, pendingJoins(fightId), upload)?.let { return@transaction it }
         val ending = upload.ending

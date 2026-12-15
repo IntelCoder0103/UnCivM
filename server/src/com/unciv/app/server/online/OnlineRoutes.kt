@@ -1,10 +1,17 @@
 package com.unciv.app.server.online
 
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.DefaultJson
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.install
+import io.ktor.server.plugins.compression.Compression
+import io.ktor.server.plugins.compression.gzip
+import io.ktor.server.plugins.compression.minimumSize
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
@@ -16,6 +23,7 @@ import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import java.security.MessageDigest
 
 /** Usernames: 3 to 20 letters, digits or _, unique ignoring case. Passwords: at least 6 characters. */
 private val usernamePattern = Regex("[A-Za-z0-9_]{3,20}")
@@ -26,6 +34,14 @@ private const val maxBodyBytes = 4096L
 /** Land and fight saves are zipped games: a starter land is a few KB, a grown one more */
 internal const val maxSaveBodyBytes = 1_048_576L
 private val json = Json { ignoreUnknownKeys = true }
+/** Answers smaller than this go unpacked */
+private const val minPackedBytes = 1024L
+
+/** A strong HTTP tag for [text]: equal texts, equal tags */
+private fun tagOf(text: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+    return "\"" + digest.take(12).joinToString("") { "%02x".format(it) } + "\""
+}
 
 /** The online game's calls, all under /online. A logged-in call sends `Authorization: Bearer <token>`. */
 fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String? = null,
@@ -37,6 +53,8 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
     // no login: counts only, read from the database, so a broken database fails here too
     get("/health") { call.respond(Health("ok", store.players().size, fights.running().size, clock())) }
     route("/online") {
+        // Big answers (the player list, saves) go packed to apps that ask; tiny ones are not worth it
+        install(Compression) { gzip { minimumSize(minPackedBytes) } }
         post("/register") {
             val credentials = call.receiveSmall(Credentials.serializer()) ?: return@post
             problemWith(credentials)?.let { return@post call.respond(HttpStatusCode.BadRequest, Problem(it)) }
@@ -107,7 +125,15 @@ fun Route.onlineRoutes(store: OnlineStore, world: OnlineWorld, adminKey: String?
         route("/world") {
             get("/map") { call.respondText(world.mapText) }
             get("/nations") { call.respond(world.nations) }
-            get("/players") { call.respond(Players(store.players())) }
+            get("/players") {
+                // Apps ask every 30 seconds: an unchanged list answers "not modified" with no body
+                val text = DefaultJson.encodeToString(Players.serializer(), Players(store.players()))
+                val tag = tagOf(text)
+                call.response.header(HttpHeaders.ETag, tag)
+                if (call.request.headers[HttpHeaders.IfNoneMatch]?.removePrefix("W/") == tag)
+                    return@get call.respond(HttpStatusCode.NotModified)
+                call.respondText(text, ContentType.Application.Json)
+            }
         }
     }
 }

@@ -85,6 +85,7 @@ internal fun problemWith(settings: WorldSettings): String? {
         settings.rounds !in 1..100 -> "Rounds: 1 to 100"
         settings.turnSeconds !in 10..3600 -> "Turn time: 10 to 3600 seconds"
         settings.wakeDistance !in 1..10 -> "Waking distance: 1 to 10 hexes"
+        settings.entryDistance !in 2..30 -> "Arrival distance: 2 to 30 hexes"
         settings.immuneHours !in 0..10_000 -> "Immune period: 0 to 10000 hours"
         rows.isEmpty() -> "The calendar needs a row"
         rows.any { it.fromYear >= it.toYear } -> "Each calendar row ends after it starts"

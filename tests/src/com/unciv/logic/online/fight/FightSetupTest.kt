@@ -26,11 +26,82 @@ class FightSetupTest {
         val home = land("a1", seed = 2L)
         val result = FightSetup.join(state, home, "a1", unitIds(home, "a1"), 2, FightRole.Attacker)
         assertEquals(unitIds(home, "a1").sorted(), result.entered.sorted())
-        val target = FightSetup.entryTarget(state.game, 2)
+        val target = FightSetup.entryTarget(state, 2)
         val units = state.game.getCivilization("a1").units.getCivUnits().toList()
         assertEquals(3, units.size)
         assertTrue(units.all { it.getTile().aerialDistanceTo(target) <= 3 })
         assertTrue(state.game.getCivilization("a1").isAtWarWith(state.game.getCivilization("d")))
+    }
+
+    /** [land]'s defender gets more towns on the capital's island, each at least 8 tiles from the capital and each other */
+    private fun withTowns(land: com.unciv.logic.GameInfo, count: Int): List<com.unciv.logic.map.HexCoord> {
+        val civ = land.getCivilization("d")
+        val capital = civ.getCapital()!!.getCenterTile()
+        val placed = mutableListOf(capital)
+        for (tile in land.tileMap.values.sortedBy { it.position.x * 1000 + it.position.y }) {
+            if (placed.size > count) break
+            if (tile.isLand && !tile.isImpassible() && tile.getContinent() == capital.getContinent() && tile.getOwner() == null
+                && placed.all { it.aerialDistanceTo(tile) >= 8 }) {
+                civ.addCity(tile.position)
+                placed += tile
+            }
+        }
+        assertEquals("precondition: room for the towns", count + 1, placed.size)
+        return placed.drop(1).map { it.position }
+    }
+
+    @Test
+    fun attackersArriveSixTilesFromARandomTownNotTheCapital() {
+        val land = land("d")
+        val towns = withTowns(land, 2)
+        val picked = (1..20).map { FightSetup.start(land, "d", FightSettings(), kotlin.random.Random(it)).entryTown }.toSet()
+        // never the capital, and every other town can come up
+        assertEquals(towns.toSet(), picked)
+        val state = FightSetup.start(land, "d", FightSettings(), kotlin.random.Random(1))
+        val town = state.game.tileMap[state.entryTown!!]
+        for (side in listOf(2, 4, 6, 8, 10, 12)) {
+            val distance = FightSetup.entryTarget(state, side).aerialDistanceTo(town)
+            assertTrue("side $side: $distance tiles", distance in 4..6)
+        }
+    }
+
+    @Test
+    fun aLandWithOnlyItsCapitalIsEnteredNearTheCapital() {
+        val state = start()
+        assertEquals(state.capitalLocation, state.entryTown)
+        assertTrue(FightSetup.entryTarget(state, 2).aerialDistanceTo(state.game.tileMap[state.capitalLocation]) <= 6)
+    }
+
+    @Test
+    fun theEntryDistanceIsTheFightsSetting() {
+        val land = land("d")
+        withTowns(land, 1)
+        val state = FightSetup.start(land, "d", FightSettings(entryDistance = 3), kotlin.random.Random(1))
+        val town = state.game.tileMap[state.entryTown!!]
+        assertTrue((2..12 step 2).all { FightSetup.entryTarget(state, it).aerialDistanceTo(town) <= 3 })
+    }
+
+    @Test
+    fun aLaterAttackerArrivesNearTheSameTown() {
+        val land = land("d")
+        withTowns(land, 2)
+        val state = FightSetup.start(land, "d", FightSettings(), kotlin.random.Random(1))
+        FightSetup.join(state, land("a1", seed = 2L), "a1", unitIds(land("a1", seed = 2L), "a1"), 2, FightRole.Attacker)
+        val loaded = FightState.fromSaveString(state.toSaveString())
+        assertEquals(state.entryTown, loaded.entryTown)
+        val home = land("a2", seed = 3L)
+        FightSetup.join(loaded, home, "a2", unitIds(home, "a2"), 8, FightRole.Attacker)
+        val town = loaded.game.tileMap[loaded.entryTown!!]
+        assertTrue(loaded.game.getCivilization("a2").units.getCivUnits().all { it.getTile().aerialDistanceTo(town) <= 6 + 3 })
+    }
+
+    @Test
+    fun aFightStartedBeforeTownEntriesStillUsesTheFarEdge() {
+        val state = start()
+        val far = FightSetup.entryTarget(state, 2)
+        state.entryTown = null
+        val old = FightSetup.entryTarget(state, 2)
+        assertTrue(old.aerialDistanceTo(state.game.tileMap[state.capitalLocation]) >= far.aerialDistanceTo(state.game.tileMap[state.capitalLocation]))
     }
 
     @Test
@@ -143,7 +214,7 @@ class FightSetupTest {
     @Test
     fun noRoomStaysHome() {
         val state = start()
-        val target = FightSetup.entryTarget(state.game, 2)
+        val target = FightSetup.entryTarget(state, 2)
         // every tile a unit could stand on near the entry point is taken by a defender unit
         val defender = state.game.getCivilization("d")
         for (tile in state.game.tileMap.values.filter { it.aerialDistanceTo(target) <= 3 }) {

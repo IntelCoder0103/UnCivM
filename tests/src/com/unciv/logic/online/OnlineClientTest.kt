@@ -7,6 +7,10 @@ import com.unciv.logic.online.fight.FightTestKit
 import com.unciv.logic.online.world.OnlineWorldMaker
 import com.unciv.models.metadata.GameSettings
 import com.unciv.testing.GdxTestRunner
+import io.ktor.client.plugins.observer.ResponseObserver
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
@@ -124,5 +128,38 @@ class OnlineClientTest {
         assertEquals(1, second.version)
         val land = OnlineLands.open(second)
         assertEquals(4, land.getCivilization(me.id.toString()).units.getCivUnits().count()) // a Settler and 3 fighters
+    }
+
+    /** A client set up like the app's: packed answers, and what each answer was */
+    private fun ApplicationTestBuilder.appLikeClient(seen: MutableList<HttpResponse>) = OnlineClient("http://localhost", "", createClient {
+        OnlineClient.setUp(this)
+        install(ResponseObserver) { onResponse { seen += it } }
+    })
+
+    @Test
+    fun theAppAsksForPackedAnswersAndUnpacksThem() = testApplication {
+        onlineServer(db, worldFile)
+        for (i in 1..10) ok(onlineClient(ok(onlineClient().register("Player$i", "secret1")).token).chooseCountry("Rome"))
+        val seen = ArrayList<HttpResponse>()
+        val players = ok(appLikeClient(seen).players()).players
+        assertEquals(10, players.size)
+        assertTrue(seen.single().call.request.headers[HttpHeaders.AcceptEncoding]!!.contains("gzip"))
+    }
+
+    @Test
+    fun anUnchangedPlayerListIsReusedNotDownloaded() = testApplication {
+        onlineServer(db, worldFile)
+        ok(onlineClient(ok(onlineClient().register("Ana", "secret1")).token).chooseCountry("Rome"))
+        val seen = ArrayList<HttpResponse>()
+        val online = appLikeClient(seen)
+        val first = ok(online.players())
+        val second = ok(online.players())
+        assertEquals(HttpStatusCode.NotModified, seen.last().status)
+        assertEquals(first, second)
+
+        ok(onlineClient(ok(onlineClient().register("Bob", "secret1")).token).chooseCountry("Greece"))
+        val third = ok(appLikeClient(seen).players()) // a new client, as the app makes for each call
+        assertEquals(HttpStatusCode.OK, seen.last().status)
+        assertEquals(listOf("Ana", "Bob"), third.players.map { it.username }.sorted())
     }
 }

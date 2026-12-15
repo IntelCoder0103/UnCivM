@@ -56,4 +56,8 @@ object OnlineEntry {
     }
 
     fun worldScreen(): BaseScreen = OnlineWorldScreen()
+
+    /** From an online land or fight straight to the online world, with the main menu under it for Back. Leaving a land
+     *  or fight means the login and country are known already; the world screen shows its own "no connection". */
+    fun backToWorld() = UncivGame.Current.goToScreenOverMainMenu { worldScreen() }
 }

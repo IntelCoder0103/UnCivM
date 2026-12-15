@@ -25,6 +25,13 @@ class OnlineWorldView(val players: List<Player>, val me: String) {
         return players.filter { it == me || it in touching || (me.id != 0L && (it.masterId == me.id || it.heldBy == me.id)) }
     }
 
+    /** Owner 2026-12-15 "show country icons on other tiles (which is not neighbors)": everyone [named] leaves out,
+     *  shown with just their country's emblem so a lived-in hex never looks empty */
+    fun unnamed(): List<Player> {
+        val named = named().toSet()
+        return players.filter { it !in named }
+    }
+
     fun distanceTo(player: Player): Int = HexMath.getDistance(myPosition(), HexCoord(player.x, player.y))
 
     /** The players on the hexes next to [player]'s (the server's OnlineWorld uses the same six) */

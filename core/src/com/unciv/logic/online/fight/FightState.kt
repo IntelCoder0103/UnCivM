@@ -25,6 +25,8 @@ class FightState {
     var pendingSwitchIds = HashSet<String>()
     /** Where the defender's capital stood when the fight started (the palace moves if it falls) */
     var capitalLocation = HexCoord()
+    /** The town attackers arrive near, picked once when the fight starts; null in fights started before this existed */
+    var entryTown: HexCoord? = null
     var round = 1
     /** Index into [turnOrder] */
     var turnIndex = 0

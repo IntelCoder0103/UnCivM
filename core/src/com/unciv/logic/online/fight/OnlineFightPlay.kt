@@ -20,11 +20,16 @@ import com.unciv.logic.online.StartFight
 import com.unciv.logic.online.TurnUpload
 
 /** A fight as the app has it open: the server's record, the fight itself, and joins waiting to be applied */
-class OpenFight(val info: FightInfo, val state: FightState, val pendingJoins: List<PendingJoin>) {
+class OpenFight(val info: FightInfo, val state: FightState, val pendingJoins: List<PendingJoin>,
+                /** Players whose land was taken: nobody opens their fights, so the computer plays their turns at once */
+                val computerRun: Set<Long> = emptySet()) {
     /** The turn was played here and only needs sending: sending again after no answer never plays it twice */
     internal var played: List<AppliedJoin>? = null
     /** When each player last opened the fight, read again just before a turn is played */
     internal var lastSeen: Map<Long, Long> = info.lastSeen
+
+    /** The turn waiting now is a taken land's: any app in the fight plays it without waiting for the deadline */
+    fun answersAtOnce() = info.currentPlayer in computerRun
 }
 
 /**
@@ -53,7 +58,7 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
             is OnlineResult.NoConnection -> return settled
         }
         val state = FightSetup.start(defenderLand, defender.id.toString(),
-            FightSettings(settings.rounds, settings.turnSeconds, settings.wakeDistance))
+            FightSettings(settings.rounds, settings.turnSeconds, settings.wakeDistance, settings.entryDistance))
         val side = entrySide(defender, me)
         val joined = FightSetup.join(state, myLand, me.id.toString(), unitIds, side, FightRole.Attacker)
         if (joined.entered.isEmpty()) return OnlineResult.Refused(400, "None of these units can fight there")
@@ -89,7 +94,10 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
             FightTurns.beginTurn(state)
             state.begunVersion = state.version
         }
-        return OnlineResult.Ok(OpenFight(fight.info, state, fight.pendingJoins))
+        // taken lands, as the player list has them; without an answer their turns wait for the deadline as before
+        val computerRun = (client.players() as? OnlineResult.Ok)?.value?.players
+            ?.filter { it.heldBy != 0L }?.map { it.id }?.toSet() ?: emptySet()
+        return OnlineResult.Ok(OpenFight(fight.info, state, fight.pendingJoins, computerRun))
     }
 
     /** The server's record of fight [id], lighter than [open]: no save */
@@ -105,7 +113,7 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
      * Send the same copy again after no answer: its turn is played once.
      */
     fun forSending(fight: OpenFight): OpenFight =
-        OpenFight(fight.info, FightState.fromSaveString(fight.state.toSaveString()), fight.pendingJoins)
+        OpenFight(fight.info, FightState.fromSaveString(fight.state.toSaveString()), fight.pendingJoins, fight.computerRun)
 
     /** Ends my turn: brings in waiting joins, passes the turn and sends it; when the fight ended, also every land */
     suspend fun endTurn(fight: OpenFight) = playAndSend(fight) { FightTurns.endTurn(it) }
@@ -140,6 +148,8 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
             for (id in state.absentIds.toList())
                 if (seen(fight, id) > (state.absentSince[id] ?: Long.MAX_VALUE)) FightStandIn.markPresent(state, id)
             state.absentSince.keys.retainAll(state.absentIds)
+            for (player in fight.info.players)
+                if (player.id in fight.computerRun) FightStandIn.markAbsent(state, player.id.toString())
             turn(state)
             FightStandIn.advance(state)
             fight.played = it

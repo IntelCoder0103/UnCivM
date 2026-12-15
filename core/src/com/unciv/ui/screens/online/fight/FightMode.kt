@@ -125,8 +125,10 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
         when {
             info.state != "Running" -> showEnd(info)
             info.version != open.info.version -> reload()
-            // the player whose turn it is let the time run out: the computer plays that turn, from whichever app is first
-            !isMyTurn && System.currentTimeMillis() > info.deadline + graceMillis && lateTried != info.version -> {
+            // the player whose turn it is let the time run out, or is a taken land nobody plays:
+            // the computer plays that turn, from whichever app is first
+            !isMyTurn && (System.currentTimeMillis() > info.deadline + graceMillis || info.currentPlayer in open.computerRun)
+                && lateTried != info.version -> {
                 lateTried = info.version
                 send(quiet = true) { play.playLateTurn(it) }
             }
@@ -176,7 +178,7 @@ class FightMode(private val play: OnlineFightPlay, open: OpenFight, private val 
     fun backToOnlineWorld() {
         polling?.cancel()
         screen = null
-        UncivGame.Current.goToMainMenu { menu -> OnlineEntry.open(menu) }
+        OnlineEntry.backToWorld()
         UncivGame.Current.forgetWorldScreen()
     }
 

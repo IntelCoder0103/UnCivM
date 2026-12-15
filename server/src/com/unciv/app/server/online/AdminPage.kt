@@ -46,6 +46,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
     <label>Fight rounds <input id="rounds" type="number"></label>
     <label>Fight turn (seconds) <input id="turnSeconds" type="number"></label>
     <label>Defenders wake at (hexes) <input id="wakeDistance" type="number"></label>
+    <label>Attackers arrive this far from a random town (hexes) <input id="entryDistance" type="number"></label>
     <label>Extra protection for new players, on top of clearing their barbarians (hours) <input id="immuneHours" type="number"></label>
     <label>Protection ends when they attack <input id="immuneEndsOnAttack" type="checkbox"></label>
   </div>
@@ -98,7 +99,7 @@ internal val adminPageHtml = """<!DOCTYPE html>
 
 <script>
 var settings = null;
-var intFields = ["rounds", "turnSeconds", "wakeDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost", "countryChangeGems"];
+var intFields = ["rounds", "turnSeconds", "wakeDistance", "entryDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost", "countryChangeGems"];
 function el(id) { return document.getElementById(id); }
 function status(text, good) { var s = el("status"); s.textContent = text; s.className = good ? "good" : "bad"; }
 function yearText(y) { return y < 0 ? (-y) + " BC" : y + " AD"; }
