@@ -78,7 +78,8 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
         selectedConstructionTable.run {
             pad(10f)
 
-            add(ImageGetter.getConstructionPortrait(construction.name, 50f).apply {
+            // owner 2026-12-15: big enough to make out on a phone
+            add(ImageGetter.getConstructionPortrait(construction.name, portraitSize).apply {
                 val link = (construction as? IRulesetObject)?.makeLink() ?: return@apply
                 if (link.isEmpty()) return@apply
                 touchable = Touchable.enabled
@@ -222,4 +223,9 @@ class ConstructionInfoTable(val cityScreen: CityScreen) : Table() {
         cityScreen.updateAsync()
     }
 
+
+    companion object {
+        /** The selected construction's picture beside its name (was 50, too small on phones) */
+        const val portraitSize = 80f
+    }
 }

@@ -18,6 +18,7 @@ from .techtree import BOXES as TECH_BOXES, GOLD, STATES, _field, _keyed, cast
 SHEET = MATERIALS_DIR / "minimap/m1_parts.png"
 BOXES = {"frame": (40, 400, 560, 560)}
 LEATHER = (46, 33, 24)       # the frame's dark field, flat (the map covers most of it)
+FIELD_ALPHA = 128            # owner 2026-12-14 "fill those black areas to half transparent": the map behind shows through
 FRAME_CAPS = (90, 90, 90, 90)            # the frame: the rivet corners whole
 
 ICONS_DIR = MATERIALS_DIR.parents[2] / "android/Images.Icons/TileIcons"
@@ -33,7 +34,9 @@ def frame() -> Image.Image:
     keyed = _keyed(BOXES["frame"], SHEET)
     a = np.asarray(defringe(keyed)).copy()
     a[..., 3] = np.asarray(keyed)[..., 3]
-    a[..., :3][_field(a)] = LEATHER
+    field = _field(a)
+    a[..., :3][field] = LEATHER
+    a[..., 3][field] = FIELD_ALPHA
     return Image.fromarray(a, "RGBA")
 
 

@@ -18,6 +18,20 @@ class CityRowSpacingTest {
         assertEquals(5f, CityConstructionsTable.rowPadding(framed = false))
     }
 
+    /** Owner 2026-12-14: "add some gaps to each button" (Units, Buildings, ...) and the rows under them are a sub
+     *  section, so narrower than their group's button */
+    @Test
+    fun framedGroupButtonsStandApartAndTheirRowsAreIndented() {
+        assertTrue(CityConstructionsTable.categoryGap(framed = true) >= 8f)
+        assertTrue(CityConstructionsTable.childIndent(framed = true) >= 14f)
+    }
+
+    @Test
+    fun otherSkinsKeepTodaysGroupLayout() {
+        assertEquals(0f, CityConstructionsTable.categoryGap(framed = false))
+        assertEquals(0f, CityConstructionsTable.childIndent(framed = false))
+    }
+
     @Test
     fun framedRowsTakeTheArtsPadding() {
         assertEquals(null, CityConstructionsTable.rowPadding(framed = true))

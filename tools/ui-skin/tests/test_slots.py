@@ -867,12 +867,20 @@ class OwnerRound20261211(unittest.TestCase):
         # the stats centre on the dark field between them: the padding is as uneven as the borders are
         self.assertLessEqual(abs((bottom - top) - (bottom_border - top_border)), 4, (top, bottom, top_border, bottom_border))
 
-    def test_minimap_background_is_40_percent_dark(self):
-        """Owner: "make it transparent dark (i.e 40%) rather than solid gray" """
+    def test_minimap_field_is_half_transparent(self):
+        """Owner 2026-12-14 "fill those black areas to half transparent in mini map": the frame's dark field lets the map
+        behind show through at half strength (it was solid and hid the 40% dark background the owner had asked for)"""
+        from skinart.minimap import LEATHER
+        img, _, _ = read_ninepatch(self.out / "WorldScreen/Minimap/Border.9.png")
+        r, g, b, a = img.convert("RGBA").getpixel((img.width // 2, img.height // 2))
+        self.assertLessEqual(max(abs(c - f) for c, f in zip((r, g, b), LEATHER)), 2, "resizing shifts it a step")
+        self.assertAlmostEqual(128, a, delta=2)
+
+    def test_minimap_background_adds_no_second_layer(self):
+        """The background under the map sits on the half transparent field: clear, so the inside stays at half"""
         self.assertEqual("plain", SLOTS["WorldScreen/Minimap/Background"].kind, "the engine tints only the skin's own image")
         tint = config()["skinVariants"]["WorldScreen/Minimap/Background"]["tint"]
-        self.assertEqual((0, 0, 0), (tint["r"], tint["g"], tint["b"]))
-        self.assertAlmostEqual(0.4, tint["a"], places=2)
+        self.assertAlmostEqual(0.0, tint["a"], places=2)
 
     def test_notifications_are_plain_sand_pills(self):
         """"remove frames on this kind of small notifications ... just notification style": a rounded sand pill, no

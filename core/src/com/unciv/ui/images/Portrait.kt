@@ -92,6 +92,23 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
         this.addActor(background)
         addRing()
         this.addActor(image)
+        if (type == Type.Unit && hasFrame && standsOut(size)) standOut()
+    }
+
+    /** A unit portrait drawn in the skin's frame (UnitPortraits/Background) */
+    private val hasFrame get() = isPortrait && ImageGetter.imageExists("${type.directory}Portraits/Background")
+
+    /** The unit stands bigger than its circle, feet on the lower rim and head out over the top (owner 2026-12-15) */
+    private fun standOut() {
+        val (x, y, side) = standOutPlacement(size + borderSize).toList()
+        image.setBounds(x, y, side, side)
+    }
+
+    /** Back inside the circle: a font icon is drawn into a box the size of the circle, which would cut the head off */
+    fun fitInside() {
+        if (!(type == Type.Unit && hasFrame)) return
+        image.setSize(size + borderSize, size + borderSize)
+        image.center(this)
     }
 
     private fun addRing() {
@@ -114,6 +131,23 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
 
     companion object {
         private const val minRingSize = 24f
+
+        /** How much bigger than its circle a unit stands (owner 2026-12-15: "make image a bit bigger so it overflow the circle") */
+        const val standOutScale = 1.3f
+        /** Smaller pictures, like the 30 icons on Civilopedia text lines, stay inside their circle: a head over the top
+         *  crowds the line above (owner 2026-12-15: "it looks good, but on small icons, it doesn't") */
+        private const val standOutMinSize = 36f
+        fun standsOut(size: Float) = size >= standOutMinSize
+        /** The feet's height above the circle's bottom, in circle sizes: on the rim's inside */
+        private const val standOutFeet = 0.06f
+        /** Below the feet in a portrait picture: tools/unit-art/unitart/portrait.py MARGIN of PORTRAIT_SIZE */
+        private const val portraitFootMargin = 10f / 160f
+
+        /** The unit picture's x, y and side in a circle of [frame]: centred across, feet just inside the bottom */
+        fun standOutPlacement(frame: Float, scale: Float = standOutScale): FloatArray {
+            val side = frame * scale
+            return floatArrayOf((frame - side) / 2, frame * standOutFeet - side * portraitFootMargin, side)
+        }
 
         /** A ring on a portrait of [size] that has no frame of its own ([hasUnitFrame]) and whose border carries no
          *  meaning (the default black, not a tech colour or the red of an unavailable wonder) */

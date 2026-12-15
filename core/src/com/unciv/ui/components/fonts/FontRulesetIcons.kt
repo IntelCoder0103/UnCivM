@@ -45,7 +45,10 @@ object FontRulesetIcons {
             val char = Char(nextUnusedCharacterNumber)
             nextUnusedCharacterNumber++
             rulesetObjectNameToChar[objectName] = char
-            (objectActor as? Portrait)?.hideRing()
+            (objectActor as? Portrait)?.run {
+                hideRing()
+                fitInside()   // a unit standing out of its circle would lose its head in the font's box
+            }
             charToRulesetImageActor[char] = objectActor
         }
 

@@ -390,6 +390,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
                     }
                     maxButtonWidth = max(maxButtonWidth, constructionButton.packIfNeeded().width)
                 }
+                // the group buttons reach past their indented rows rather than squeezing them
+                maxButtonWidth += childIndent(rowsFramed)
 
                 availableConstructionsTable.apply {
                     clear()
@@ -825,7 +827,8 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
     ) {
         if (list.isEmpty()) return
 
-        if (rows > 0) addSeparator()
+        // framed group buttons stand apart with a gap, other skins keep the separator line
+        if (rows > 0 && !rowsFramed) addSeparator()
         val expander = ExpanderTab(
             title,
             startsOutOpened = startsOutOpened,
@@ -837,10 +840,11 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
         ) {
             for (table in list) {
                 if (!rowsFramed) it.addSeparator(colSpan = 1)
-                it.add(table).left().padTop(rowGap(rowsFramed)).row()
+                // indented: the rows are a sub section of their group's button
+                it.add(table).left().padTop(rowGap(rowsFramed)).padLeft(childIndent(rowsFramed)).row()
             }
         }
-        add(expander).prefWidth(prefWidth).growX().row()
+        add(expander).prefWidth(prefWidth).growX().padTop(if (rows > 0) categoryGap(rowsFramed) else 0f).row()
     }
 
     companion object {
@@ -849,6 +853,12 @@ class CityConstructionsTable(private val cityScreen: CityScreen) {
 
         /** Room between two rows: a skin's framed row plates stand apart, other skins keep the 1 px separator */
         fun rowGap(framed: Boolean) = if (framed) 6f else 0f
+
+        /** Room between two group buttons (Units, Buildings, ...): framed ones stand apart, other skins keep the separator */
+        fun categoryGap(framed: Boolean) = if (framed) 10f else 0f
+
+        /** How far a group's rows stand in from its button, so they read as its sub section (framed skins only) */
+        fun childIndent(framed: Boolean) = if (framed) 16f else 0f
 
         /** Room around a row's content: a skin's framed row art brings its own (null: keep it), else 5 px */
         fun rowPadding(framed: Boolean): Float? = if (framed) null else 5f

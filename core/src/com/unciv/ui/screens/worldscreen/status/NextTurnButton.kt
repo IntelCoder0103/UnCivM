@@ -28,6 +28,10 @@ class NextTurnButton(
         const val fontSize = 22
         const val iconSize = 24f
         const val padding = 10f
+
+        /** Room above the second line ("4 units idle"). None without one: an empty row's gap pushed the text up
+         *  (owner 2026-12-14, "fix vertical align of buttons") */
+        fun subTextGap(hasSubText: Boolean) = if (hasSubText) 6f else 0f
     }
 
     private var nextTurnAction = Default
@@ -41,7 +45,7 @@ class NextTurnButton(
         keyShortcuts.add(KeyboardBinding.NextTurn)
         keyShortcuts.add(KeyboardBinding.NextTurnAlternate)
         labelCell.row()
-        unitsDueCell = add(unitsDueLabel).padTop(6f).colspan(2).center()
+        unitsDueCell = add(unitsDueLabel).padTop(subTextGap(true)).colspan(2).center()
     }
 
     fun update() {
@@ -78,8 +82,8 @@ class NextTurnButton(
 
         nextTurnAction.getSubText(worldScreen)?.let {
             unitsDueLabel.setText(it.tr())
-            unitsDueCell.setActor(unitsDueLabel)
-        } ?: unitsDueCell.clearActor()
+            unitsDueCell.setActor(unitsDueLabel).padTop(subTextGap(true))
+        } ?: unitsDueCell.clearActor().padTop(subTextGap(false))
 
         pack()
     }

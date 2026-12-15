@@ -272,7 +272,8 @@ COLOUR_SLOTS = {
     "PromotionScreen/PromotionButtonBorder": {"tint": (150, 108, 60)},
     "CityScreen/DetailedStatsPopup/Total": {"tint": (104, 70, 42)},  # the stats popup's total rows: bronze, not blue
     "WorldScreen/Notification/CategoryLine": {"tint": (150, 108, 60)},  # lines beside a notification group name
-    "WorldScreen/Minimap/Background": {"tint": (0, 0, 0, 102)},  # owner 2026-12-11: "transparent dark (i.e 40%)"
+    # clear: the frame's field under it is already half transparent dark (owner 2026-12-14; was 40% dark on 2026-12-11)
+    "WorldScreen/Minimap/Background": {"tint": (0, 0, 0, 0)},
 }
 
 # Top-level keys of the skin config; paperColor is added by build.config() from the window art

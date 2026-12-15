@@ -18,6 +18,13 @@ class OwnerSizesTest {
     }
 
     @Test
+    fun aNextTurnButtonWithoutSubTextKeepsNoGapForIt() {
+        // owner 2026-12-14 "fix vertical align of buttons": Next turn's text sat high, over an empty second line's gap
+        assertEquals(0f, NextTurnButton.subTextGap(hasSubText = false), 0.01f)
+        assertEquals(6f, NextTurnButton.subTextGap(hasSubText = true), 0.01f)
+    }
+
+    @Test
     fun thePickTechButtonIsSmaller() {
         assertTrue(TechPolicyDiplomacyButtons.pickTechFontSize <= 22)   // was 30
         assertTrue(TechPolicyDiplomacyButtons.pickTechPadding <= 12f)   // was 20

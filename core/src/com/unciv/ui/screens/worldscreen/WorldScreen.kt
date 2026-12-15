@@ -526,16 +526,19 @@ class WorldScreen(
         // Late: the task card is fitted into the room left by the widgets around it, so they must have their final size
         if (uiEnabled) tutorialTaskTable.update()
 
-        // in a fight the fight bar stands where the status buttons would
-        val coveredNotificationsTop = stage.height - (fight?.barBottom() ?: statusButtons.y)
-        val coveredNotificationsBottom = if (turnDateTable.isVisible) turnDateTable.y + turnDateTable.height
-            else bottomTileInfoTable.height + bottomTileInfoTable.y
-//                (if (game.settings.showMinimap) minimapWrapper.height else 0f)
-        notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom)
-
         val posZoomFromRight = if (game.settings.showMinimap) minimapWrapper.width
         else bottomTileInfoTable.width
         zoomController.setPosition(stage.width - posZoomFromRight - 10f, 10f, Align.bottomRight)
+
+        // The notifications stand left of the right-hand column (turn plate, tile info, minimap), from under the status
+        // buttons down to the zoom buttons. Owner 2026-12-14: above the column a town's tile info left them no room.
+        // In a fight the fight bar stands where the status buttons would.
+        val coveredNotificationsTop = stage.height - (fight?.barBottom() ?: statusButtons.y)
+        val coveredNotificationsBottom = if (zoomController.isVisible) zoomController.y + zoomController.height else 0f
+        val notificationsRightEdge = NotificationsScroll.rightEdgeBeside(stage.width,
+            listOf(turnDateTable, bottomTileInfoTable, minimapWrapper))
+        notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom,
+            notificationsRightEdge)
     }
 
     @Readonly

@@ -8,6 +8,8 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.SplitPane
+import com.unciv.models.ruleset.unit.BaseUnit
+import com.badlogic.gdx.scenes.scene2d.ui.Stack
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.UncivGame
 import com.unciv.models.ruleset.Ruleset
@@ -87,6 +89,8 @@ class CivilopediaScreen private constructor(
     private val entrySelectTable = Table().apply { defaults().pad(6f).left() }
     private val entrySelectScroll: ScrollPane
     private val flavourTable = Table()
+    /** A unit's big picture behind its entry (owner 2026-12-15) */
+    private val backdrop = EntryBackdrop()
     private val flavourScroll: ScrollPane
 
     private var currentCategory: CivilopediaCategories = CivilopediaCategories.Tutorial
@@ -182,7 +186,7 @@ class CivilopediaScreen private constructor(
         val descriptionPane = Table().apply {
             background = skinStrings.getUiBackground("CivilopediaScreen/EntryPane", tintColor = Color.CLEAR)
             setInkFor("CivilopediaScreen/EntryPane")
-            add(flavourScroll).grow()
+            add(Stack(backdrop, flavourScroll)).grow()
         }
         val entrySplitPane = SplitPane(entrySelectScroll, descriptionPane, false, skin)
         entrySplitPane.splitAmount = 0.3f
@@ -382,6 +386,7 @@ class CivilopediaScreen private constructor(
     private fun updateEntry(entry: CivilopediaEntry) {
         currentEntryPerCategory[currentCategory] = entry.name
         flavourTable.clear()
+        backdrop.show(entry.flavour as? BaseUnit, ruleset)
         if (entry.flavour != null) {
             flavourTable.isVisible = true
             flavourTable.add(

@@ -49,7 +49,24 @@ class NotificationsScroll(
         companion object { @Pure fun default() = Visible }
     }
 
-    private companion object {
+    companion object {
+        /** The room the status buttons cover at the top. It takes whatever room the list leaves free, so the list
+         *  starts at the bottom, just above the zoom buttons, and grows upward (owner 2026-12-15) */
+        fun topSpacer(table: Table, covered: Float): Cell<Actor?> =
+            table.add().height(covered).expandY().also { table.row() }
+
+        /** The room the zoom buttons cover at the bottom */
+        fun bottomSpacer(table: Table, covered: Float): Cell<Actor?> =
+            table.add().height(covered).also { table.row() }
+
+        /**
+         * Where the list's right edge goes: left of the right-hand [column] (turn plate, tile info, minimap), so no
+         * notification is drawn under them (owner 2026-12-14: on a phone a town's tile info left them no room above
+         * it). Hidden and empty panels don't count; with none left, the screen's [stageWidth].
+         */
+        fun rightEdgeBeside(stageWidth: Float, column: List<Actor>): Float =
+            column.filter { it.isVisible && it.width > 0f }.minOfOrNull { it.x }?.coerceAtMost(stageWidth) ?: stageWidth
+
         /** Scale the entire ScrollPane by this factor */
         const val scaleFactor = 0.5f
         /** Complement of [scaleFactor] because multiplication is cheaper */
@@ -119,6 +136,9 @@ class NotificationsScroll(
     private var selectedCell: Cell<ListItem>? = null
     //endregion
 
+    /** Where the list ends on the right, see [rightEdgeBeside] */
+    private var rightEdge = worldScreen.stage.width
+
     /** Display one additional notification once, to re-show an entry from the history in overview */
     var oneTimeNotification: Notification? = null
 
@@ -158,12 +178,15 @@ class NotificationsScroll(
      * @param notifications Data to display
      * @param coveredNotificationsTop Height of the portion that may be covered on the bottom w/o any padding
      * @param coveredNotificationsBottom Height of the portion that may be covered on the bottom w/o any padding
+     * @param rightEdge Where the list ends on the right, see [rightEdgeBeside]
      */
     internal fun update(
         notifications: List<Notification>,
         coveredNotificationsTop: Float,
-        coveredNotificationsBottom: Float
+        coveredNotificationsBottom: Float,
+        rightEdge: Float = stage.width
     ) {
+        this.rightEdge = rightEdge
         getUserSetting()
         if (userSetting == UserSetting.Disabled) {
             restoreButton.setPosition(coveredNotificationsBottom)
@@ -217,7 +240,7 @@ class NotificationsScroll(
         }
 
         // Do the positioning here since WorldScreen may also call update when just its geometry changed
-        setPosition(stage.width - width * scaleFactor, 0f)
+        setPosition(rightEdge - width * scaleFactor, 0f)
         restoreButton.setPosition(coveredNotificationsBottom)
     }
 
@@ -263,9 +286,7 @@ class NotificationsScroll(
         val categoryHeaders = mutableListOf<CategoryHeader>()
         val itemWidths = mutableListOf<Float>()
 
-        topSpacerCell = notificationsTable.add()
-            .height(coveredNotificationsTop * inverseScaleFactor)
-        notificationsTable.row()
+        topSpacerCell = topSpacer(notificationsTable, coveredNotificationsTop * inverseScaleFactor)
 
         val backgroundDrawable = BaseScreen.skinStrings.getUiBackground("WorldScreen/Notification", BaseScreen.skinStrings.roundedEdgeRectangleShape)
 
@@ -318,9 +339,7 @@ class NotificationsScroll(
             header.increaseWidthTo(newHeaderWidth)
         }
 
-        bottomSpacerCell = notificationsTable.add()
-            .height(coveredNotificationsBottom * inverseScaleFactor).expandY()
-        notificationsTable.row()
+        bottomSpacerCell = bottomSpacer(notificationsTable, coveredNotificationsBottom * inverseScaleFactor)
         highlightNotification = null  // no longer needed
         return true
     }
@@ -478,7 +497,7 @@ class NotificationsScroll(
         /** Set RestoreButton position - relative to the screen as parent is stage.root */
         fun setPosition(coveredNotificationsBottom: Float) =
             setPosition(
-                this@NotificationsScroll.stage.width - restoreButtonPad,
+                rightEdge - restoreButtonPad,
                 coveredNotificationsBottom + restoreButtonPad,
                 Align.bottomRight
             )
