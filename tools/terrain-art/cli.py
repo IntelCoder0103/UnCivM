@@ -75,8 +75,8 @@ def cmd_build(args):
         from terrainart.objects import approved_object_files
         from terrainart.tileset import alias_files
         from terrainart.relief import relief_files
-        objects = approved_object_files()
-        objects.update(relief_files())  # look 1: soft hills and dense forests replace the single objects
+        objects = approved_object_files(k=ts.detail)  # Realistic: 2x pixels (the engine fits every image to the hex)
+        objects.update(relief_files(k=ts.detail))  # look 1: soft hills and dense forests replace the single objects
         n += len(install(objects, "Tiles", ATLAS_ROOT))
         n += len(install(alias_files(objects), "Tiles", ATLAS_ROOT))
     write_config(CONFIG, fallback=ts.fallback)
@@ -172,6 +172,34 @@ def cmd_textures_process(args):
         print(path)
 
 
+def _terrains_2x(args):
+    from terrainart.textures import ORDER
+    return [t for t in ORDER if not args.only or t in args.only.split(",")]
+
+
+def cmd_textures2x_generate(args):
+    """Codex, one job at a time: textures/2x/raw-<T>.png per terrain, from the approved 1x swatch enlarged 2x."""
+    from terrainart.textures import prompt_2x, reference_2x
+    from unitart.generate import run_codex
+    one = _set().work / "textures"
+    out = one / "2x"
+    out.mkdir(parents=True, exist_ok=True)
+    for terrain in _terrains_2x(args):
+        ref = reference_2x(one / f"{terrain}.png", out / f"ref-{terrain}.png")
+        print("->", run_codex(prompt_2x(terrain, f"raw-{terrain}.png"), ref, out, f"raw-{terrain}.png"), flush=True)
+
+
+def cmd_textures2x_process(args):
+    from terrainart.textures import process_2x
+    one = _set().work / "textures"
+    for terrain in _terrains_2x(args):
+        raw = one / "2x" / f"raw-{terrain}.png"
+        if raw.exists():
+            print(process_2x(raw, one / f"{terrain}.png", one / "2x" / f"{terrain}.png"))
+        else:
+            print("missing", raw)
+
+
 def cmd_trees_generate(args):
     from terrainart.trees import PROMPT, SHEET
     from unitart.generate import run_codex
@@ -248,6 +276,12 @@ def main(argv=None):
     tx.set_defaults(func=cmd_textures_generate)
     tp = sub.add_parser("textures-process", help="cut the texture sheet into flattened <Terrain>.png swatches")
     tp.set_defaults(func=cmd_textures_process)
+    t2 = sub.add_parser("textures2x-generate", help="Codex: one 2x ground texture per terrain (textured sets)")
+    t2.add_argument("--only", help="comma-separated terrains (default: all)")
+    t2.set_defaults(func=cmd_textures2x_generate)
+    t2p = sub.add_parser("textures2x-process", help="flatten the 2x textures and match them to the 1x swatches")
+    t2p.add_argument("--only", help="comma-separated terrains (default: all)")
+    t2p.set_defaults(func=cmd_textures2x_process)
     tg = sub.add_parser("trees-generate", help="Codex: the sheet of single trees (textured sets)")
     tg.set_defaults(func=cmd_trees_generate)
     tp = sub.add_parser("trees-process", help="cut the tree sheet into tree-<kind>-<n>.png")

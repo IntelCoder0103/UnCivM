@@ -36,12 +36,13 @@ VARIANTS = 3                # with variantColoring, 3 variants make every pair o
 
 
 @lru_cache(maxsize=None)
-def hex_distances(size=FOREST_SIZE):
+def hex_distances(size=FOREST_SIZE, k: int = 1):
     """Signed distance (px, positive inside) of every pixel to each of the six hex edges. The hex fills the bottom
-    TILE rows of `size`. Edge order: bottom-right, bottom, bottom-left, top-left, top, top-right."""
+    TILE rows of `size`. Edge order: bottom-right, bottom, bottom-left, top-left, top, top-right.
+    With k > 1 the grid has k times the pixels of `size` and distances stay in 1x tile pixels."""
     w, h = size
     top = h - TILE[1]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    yy, xx = (np.mgrid[0:h * k, 0:w * k].astype(np.float32) + 0.5) / k
     pts = [np.array((x, y + top)) for x, y in hex_points(*TILE)]
     centre = np.array((w / 2, top + TILE[1] / 2))
     out = []
@@ -55,9 +56,9 @@ def hex_distances(size=FOREST_SIZE):
     return tuple(out)
 
 
-def inside(size=TILE, clear: float = GRID_CLEAR, soft: float = 6.0):
-    """0..1: 1 deeper than clear+soft px inside the hex, 0 within `clear` px of its border."""
-    d = np.minimum.reduce(hex_distances(size))
+def inside(size=TILE, clear: float = GRID_CLEAR, soft: float = 6.0, k: int = 1):
+    """0..1: 1 deeper than clear+soft px inside the hex, 0 within `clear` px of its border (k: see hex_distances)."""
+    d = np.minimum.reduce(hex_distances(size, k))
     return np.clip((d - clear) / soft, 0, 1)
 
 
@@ -75,7 +76,10 @@ def _cutout(name: str) -> Image.Image:
 
 
 def _tree(name: str, width: int, flip: bool, bright: float) -> Image.Image:
-    src = _cutout(name)
+    return _render(_cutout(name), width, flip, bright)
+
+
+def _render(src: Image.Image, width: int, flip: bool, bright: float) -> Image.Image:
     img = src.resize((width, round(src.height * width / src.width)), Image.LANCZOS)
     if flip:
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
@@ -103,17 +107,17 @@ def _shade(height, k: float):
     return np.clip(1 + k * (lam / LIGHT[2] - 1), 0.55, 1.35)
 
 
-def _floor(size, colour, opacity: float = 0.24):
-    alpha = inside(size, clear=GRID_CLEAR + 2, soft=10) * opacity
+def _floor(size, colour, opacity: float = 0.24, k: int = 1):
+    alpha = inside(size, clear=GRID_CLEAR + 2, soft=10, k=k) * opacity
     rgb = np.broadcast_to(np.array(colour, np.float32), alpha.shape + (3,))
     return Image.fromarray(np.dstack([rgb, alpha[..., None] * 255]).astype(np.uint8), "RGBA")
 
 
-def _shadow(alpha, size):
-    """Soft shadow of the trees' outline, cast to the bottom right and kept inside the hex."""
-    blurred = ndimage.gaussian_filter(alpha, SHADOW_BLUR)
-    cast = ndimage.shift(blurred, SHADOW_SHIFT, order=1)
-    a = np.clip(cast, 0, 1) * SHADOW_STRENGTH * inside(size, clear=1.0, soft=4.0)
+def _shadow(alpha, size, k: int = 1):
+    """Soft shadow of the trees' outline, cast to the bottom right and kept inside the hex (`alpha` at k x `size`)."""
+    blurred = ndimage.gaussian_filter(alpha, SHADOW_BLUR * k)
+    cast = ndimage.shift(blurred, (SHADOW_SHIFT[0] * k, SHADOW_SHIFT[1] * k), order=1)
+    a = np.clip(cast, 0, 1) * SHADOW_STRENGTH * inside(size, clear=1.0, soft=4.0, k=k)
     rgb = np.broadcast_to(np.array(SHADOW_COLOR, np.float32), a.shape + (3,))
     return Image.fromarray(np.dstack([rgb, a[..., None] * 255]).astype(np.uint8), "RGBA")
 
@@ -149,7 +153,8 @@ def _single(path: str) -> Image.Image:
     return Image.open(path).convert("RGBA")
 
 
-def _pick_single(image: str, rng, width: int, flip: bool, bright: float) -> Image.Image:
+def _pick_single(image: str, rng, width: int, flip: bool, bright: float):
+    """(tree at `width`, its source image): the source lets a 2x tile draw the same tree with more pixels."""
     from terrainart import sets
     from terrainart.trees import tree_files
     kinds, weights = zip(*GROVES[image])
@@ -158,14 +163,23 @@ def _pick_single(image: str, rng, width: int, flip: bool, bright: float) -> Imag
     src = _single(str(paths[rng.integers(len(paths))]))
     if kind == "conifer":
         width = int(width * 0.8)  # slim: the same height reads right with a narrower crown
-    img = src.resize((width, round(src.height * width / src.width)), Image.LANCZOS)
-    if flip:
-        img = img.transpose(Image.FLIP_LEFT_RIGHT)
-    if abs(bright - 1) > 1e-3:
-        alpha = img.getchannel("A")
-        img = ImageEnhance.Brightness(img.convert("RGB")).enhance(bright).convert("RGBA")
-        img.putalpha(alpha)
-    return img
+    return _render(src, width, flip, bright), src
+
+
+def _compose(trees, size, k: int, floor=None) -> Image.Image:
+    """Trees [(sort y, tree, x0, y0, source, flip, bright)] laid out in 1x pixels, drawn at k x `size` (a 2x tile draws
+    each tree again from its source), back first, over one soft shadow (and a forest floor)."""
+    layer = Image.new("RGBA", (size[0] * k, size[1] * k))
+    for _, tree, x0, y0, src, flip, bright in sorted(trees, key=lambda t: t[0]):
+        if k != 1:
+            tree = _render(src, tree.width * k, flip, bright)
+        layer.alpha_composite(tree, (x0 * k, y0 * k))
+    out = Image.new("RGBA", layer.size)
+    if floor is not None:
+        out.alpha_composite(_floor(size, *floor, k=k))
+    out.alpha_composite(_shadow(np.asarray(layer.getchannel("A"), np.float32) / 255, size, k))
+    out.alpha_composite(layer)
+    return out
 
 
 def _grove_spots(rng, seed: int):
@@ -181,7 +195,7 @@ def _grove_spots(rng, seed: int):
             yield i, px, py
 
 
-def grove(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE) -> Image.Image:
+def grove(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE, k: int = 1) -> Image.Image:
     """Single trees of varied size and kind, loosely packed, with clearings and one soft shadow under them all."""
     rng = np.random.default_rng(seed)
     w, h = size
@@ -202,25 +216,19 @@ def grove(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE) -> Ima
         bright = rng.uniform(0.92, 1.05) * (0.94 + 0.06 * row / 6)  # back rows a touch darker
         flip = bool(rng.random() < 0.5)
         for _ in range(3):
-            tree = _pick_single(image, rng, width, flip, bright)
+            tree, src = _pick_single(image, rng, width, flip, bright)
             x0, y0 = int(round(x - tree.width / 2)), int(round(y + top - tree.height))
             if _fits(tree, x0, y0, ok_lower):
-                trees.append((y, tree, x0, y0))
+                trees.append((y, tree, x0, y0, src, flip, bright))
                 break
             width = int(width * 0.82)
-    layer = Image.new("RGBA", size)
-    for _, tree, x0, y0 in sorted(trees, key=lambda t: t[0]):
-        layer.alpha_composite(tree, (x0, y0))
-    out = Image.new("RGBA", size)
-    out.alpha_composite(_shadow(np.asarray(layer.getchannel("A"), np.float32) / 255, size))
-    out.alpha_composite(layer)
-    return out
+    return _compose(trees, size, k)
 
 
-def dense_forest(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE) -> Image.Image:
+def dense_forest(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE, k: int = 1) -> Image.Image:
     """Many small tree clumps packed into the hex over a darker floor, with one soft shadow under them all."""
     if _textured() and tree_pool(image):
-        return grove(image, seed, on_hill, size)
+        return grove(image, seed, on_hill, size, k)
     kinds, floor = FORESTS[image]
     names, weights = zip(*kinds)
     rng = np.random.default_rng(seed)
@@ -249,25 +257,14 @@ def dense_forest(image: str, seed: int, on_hill: bool = False, size=FOREST_SIZE)
             tree = _tree(name, width, flip, bright)
             x0, y0 = int(round(x - tree.width / 2)), int(round(y + top - tree.height))
             if _fits(tree, x0, y0, ok_lower):
-                placed = (y, tree, x0, y0)
+                placed = (y, tree, x0, y0, _cutout(name), flip, bright)
                 break
             width = int(width * 0.82)
         if placed is None:
             continue
         trees.append(placed)
         taken.append((x, y))
-    layer = Image.new("RGBA", size)
-    for _, tree, x0, y0 in sorted(trees, key=lambda t: t[0]):
-        layer.alpha_composite(tree, (x0, y0))
-    tree_alpha = np.asarray(layer.getchannel("A"), np.float32) / 255
-    out = Image.new("RGBA", size)
-    if on_hill:
-        out.alpha_composite(_floor(size, floor, opacity=0.14))
-    else:
-        out.alpha_composite(_floor(size, floor))
-    out.alpha_composite(_shadow(tree_alpha, size))
-    out.alpha_composite(layer)
-    return out
+    return _compose(trees, size, k, floor=(floor, 0.14 if on_hill else 0.24))
 
 
 def _fits(tree: Image.Image, x0: int, y0: int, ok) -> bool:
@@ -285,13 +282,13 @@ MOUND_FADE = 0.6            # share of the mound's height, from the bottom, that
 MOUND_FADE_TEXTURED = 0.35  # textured sets: a shorter foot that breaks up in patches
 
 
-def _place_mound(name: str) -> Image.Image:
+def _place_mound(name: str, k: int = 1) -> Image.Image:
     src = _cutout(name)
     w = round(TILE[0] * MOUND_WIDTH)
     h = round(src.height * w / src.width)
-    out = Image.new("RGBA", TILE)
+    out = Image.new("RGBA", (TILE[0] * k, TILE[1] * k))
     bottom = round(TILE[1] * MOUND_BOTTOM)
-    out.alpha_composite(src.resize((w, h), Image.LANCZOS), (round((TILE[0] - w) / 2), bottom - h))
+    out.alpha_composite(src.resize((w * k, h * k), Image.LANCZOS), (round((TILE[0] - w) / 2) * k, (bottom - h) * k))
     return out
 
 
@@ -309,22 +306,23 @@ def hill_shade(size=TILE) -> Image.Image:
     return Image.fromarray(np.dstack([rgb, alpha[..., None] * 255]).astype(np.uint8), "RGBA")
 
 
-def dissolve(fade, seed: int, scale: float = 9.0):
+def dissolve(fade, seed: int, scale: float = 9.0, k: int = 1):
     """0..1 mask that follows `fade` (0..1) in patches instead of turning see-through: where fade is 0.5 about half
-    the pixels are solid and half are clear, like rock and grass breaking up into the ground around them."""
+    the pixels are solid and half are clear, like rock and grass breaking up into the ground around them.
+    With k > 1 `fade` has k times the pixels and the patches keep their 1x size."""
     from terrainart.noise import fbm
     h, w = fade.shape
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / k
     threshold = 0.5 + 0.38 * fbm(xx, yy, seed, scale=scale)  # 0.12..0.88: the ends stay clear and solid
     return np.clip((fade - threshold) / 0.08 + 0.5, 0, 1)
 
 
-def dissolve_edges(img: Image.Image, width: float = 12.0, seed: int = 0) -> Image.Image:
+def dissolve_edges(img: Image.Image, width: float = 12.0, seed: int = 0, k: int = 1) -> Image.Image:
     """The object's outer `width` px break up in patches (realistic features that fade into the ground around them);
-    the inside stays solid and nothing grows outside the original outline."""
+    the inside stays solid and nothing grows outside the original outline (k: `img` is k x the 1x tile pixels)."""
     a = np.asarray(img.getchannel("A"), np.float32)
-    depth = ndimage.distance_transform_edt(a > 24)
-    mask = dissolve(np.clip(depth / width, 0, 1), seed=seed, scale=6.0)
+    depth = ndimage.distance_transform_edt(a > 24) / k
+    mask = dissolve(np.clip(depth / width, 0, 1), seed=seed, scale=6.0, k=k)
     out = img.copy()
     out.putalpha(Image.fromarray(np.clip(a * mask, 0, 255).astype(np.uint8)))
     return out
@@ -335,29 +333,30 @@ def _textured() -> bool:
     return sets.active().textures
 
 
-def soft_hill(name: str) -> Image.Image:
-    """The approved mound, its lower part faded into the ground, over a dome lit from the top left."""
+def soft_hill(name: str, k: int = 1) -> Image.Image:
+    """The approved mound, its lower part faded into the ground, over a dome lit from the top left (drawn at k x the
+    1x tile pixels; everything is measured in 1x pixels)."""
     size = TILE
-    mound = _place_mound(name)
+    mound = _place_mound(name, k)
     a = np.asarray(mound.getchannel("A"), np.float32)
-    x0, y0, x1, y1 = mound.getchannel("A").getbbox()
-    yy, xx = np.mgrid[0:size[1], 0:size[0]].astype(np.float32)
+    x0, y0, x1, y1 = (v / k for v in mound.getchannel("A").getbbox())
+    yy, xx = np.mgrid[0:size[1] * k, 0:size[0] * k].astype(np.float32) / k
     mh, mw = y1 - y0, x1 - x0
     fade = np.clip((y1 - yy) / (mh * MOUND_FADE), 0, 1) ** 1.1
     side = np.clip(1 - (np.abs(xx - (x0 + x1) / 2) / (mw / 2)) ** 4, 0, 1)
-    keep = inside(size, clear=GRID_CLEAR, soft=18)  # the sides melt away before the hex edge, never cut along it
-    a = ndimage.gaussian_filter(a, 1.2)             # a slightly feathered outline, like the design's soft mounds
-    out = Image.new("RGBA", size)
+    keep = inside(size, clear=GRID_CLEAR, soft=18, k=k)  # the sides melt away before the hex edge, never cut along it
+    a = ndimage.gaussian_filter(a, 1.2 * k)              # a slightly feathered outline, like the design's soft mounds
+    out = Image.new("RGBA", mound.size)
     if _textured():
         # Realistic: no dark dome (on snow it reads as grey fog) and no see-through skirt; the foot breaks up
         # into the ground in patches. The painted mound carries its own light and shade.
         fade = np.clip((y1 - yy) / (mh * MOUND_FADE_TEXTURED), 0, 1)
-        mask = dissolve(np.clip(fade * side * keep * 1.15, 0, 1), seed=sum(map(ord, name)))
+        mask = dissolve(np.clip(fade * side * keep * 1.15, 0, 1), seed=sum(map(ord, name)), k=k)
         mound.putalpha(Image.fromarray(np.clip(a * mask, 0, 255).astype(np.uint8)))
         out.alpha_composite(mound)
         return out
     mound.putalpha(Image.fromarray(np.clip(a * np.maximum(fade * side, 0) * keep, 0, 255).astype(np.uint8)))
-    out.alpha_composite(hill_shade(size))
+    out.alpha_composite(hill_shade(size).resize(mound.size, Image.LANCZOS))
     out.alpha_composite(mound)
     return out
 
@@ -367,7 +366,7 @@ FILL_KINDS = {"Forest": (("ForestG", 0.5), ("ForestT", 0.5)),  # suits forests o
               "Jungle": (("Jungle", 1.0),)}
 
 
-def tree_fill(kind: str, direction: str, seed: int = 3, size=FOREST_SIZE) -> Image.Image:
+def tree_fill(kind: str, direction: str, seed: int = 3, size=FOREST_SIZE, k: int = 1) -> Image.Image:
     """Trees standing on one of this tile's upper edges, for an edge image `Trees-<kind>-<kind>-<direction>`: drawn
     when the neighbour there is a forest too, so two forest hexes join into one wood instead of two clumps.
 
@@ -395,39 +394,37 @@ def tree_fill(kind: str, direction: str, seed: int = 3, size=FOREST_SIZE) -> Ima
         width = int(TILE[0] * (rng.uniform(0.22, 0.32) if single else rng.uniform(0.30, 0.40)))
         bright, flip = rng.uniform(0.92, 1.0), bool(rng.random() < 0.5)
         for _ in range(4):
-            tree = _pick_single(name, rng, width, flip, bright) if single else _tree(name, width, flip, bright)
+            if single:
+                tree, src = _pick_single(name, rng, width, flip, bright)
+            else:
+                tree, src = _tree(name, width, flip, bright), _cutout(name)
             x0, y0 = int(round(x - tree.width / 2)), int(round(y - tree.height))
             if _fits(tree, x0, y0, ok):
-                trees.append((y, tree, x0, y0))
+                trees.append((y, tree, x0, y0, src, flip, bright))
                 break
             width = int(width * 0.85)
-    layer = Image.new("RGBA", size)
-    for _, tree, x0, y0 in sorted(trees, key=lambda t: t[0]):
-        layer.alpha_composite(tree, (x0, y0))
-    out = Image.new("RGBA", size)
-    out.alpha_composite(_shadow(np.asarray(layer.getchannel("A"), np.float32) / 255, size))
-    out.alpha_composite(layer)
-    return out
+    return _compose(trees, size, k)
 
 
-def tree_fill_files() -> dict:
+def tree_fill_files(k: int = 1) -> dict:
     """{"Trees-Forest-Forest-Top": image, ...}: edge images for the upper edges between two forest (or jungle) hexes."""
     if not all((work_dir() / f"cut-{n}.png").exists() for kind in FILL_KINDS.values() for n, _ in kind):
         return {}
-    return {f"Trees-{k}-{k}-{d}": tree_fill(k, d) for k in FILL_KINDS for d in FILL_EDGES}
+    return {f"Trees-{kind}-{kind}-{d}": tree_fill(kind, d, k=k) for kind in FILL_KINDS for d in FILL_EDGES}
 
 
-def relief_files() -> dict:
-    """{image name: image} for every hill and forest image this module makes (variants numbered from 2)."""
+def relief_files(k: int = 1) -> dict:
+    """{image name: image} for every hill and forest image this module makes (variants numbered from 2), drawn at k x
+    the 1x tile pixels."""
     files = {}
     for name in HILLS:
         if (work_dir() / f"{name}.png").exists():
-            files[name] = soft_hill(name)
+            files[name] = soft_hill(name, k)
     for image in FORESTS:
         if not all((work_dir() / f"cut-{n}.png").exists() for n, _ in FORESTS[image][0]):
             continue
         for v in range(VARIANTS):
             suffix = "" if v == 0 else str(v + 1)
-            files[image + suffix] = dense_forest(image, seed=11 + 7 * v)
-            files[image + ON_HILL + suffix] = dense_forest(image, seed=101 + 7 * v, on_hill=True)
+            files[image + suffix] = dense_forest(image, seed=11 + 7 * v, k=k)
+            files[image + ON_HILL + suffix] = dense_forest(image, seed=101 + 7 * v, on_hill=True, k=k)
     return files

@@ -19,6 +19,7 @@ class TileSet:
     reference: Path    # image attached to object prompts
     textures: bool     # ground from Codex textures (work/textures/<Terrain>.png) instead of script paint
     units: Path        # unit images for the review map
+    detail: int = 1    # ground, hill, forest and object tiles are drawn at this many times the 1x tile pixels
 
 
 STYLE_D_TERRAIN = ("painted tabletop wargame terrain piece: soft 3D render, gentle ambient occlusion, satin painted "
@@ -36,7 +37,7 @@ SETS = {
     "Realistic": TileSet("Realistic", ANDROID / "Images.RealisticTerrain",
                          ANDROID / "assets/jsons/TileSets/Realistic.json", HERE / "work/realistic", "Modern",
                          STYLE_R_TERRAIN, HERE / "work/realistic/textures/reference.png", True,
-                         ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units"),
+                         ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units", detail=2),
 }
 
 _active = SETS["Modern"]
@@ -50,5 +51,5 @@ def use(name: str) -> TileSet:
     global _active
     _active = SETS[name]
     from terrainart import textures
-    textures.swatch.cache_clear()  # swatches are per set
+    textures.clear_cache()  # swatches are per set
     return _active

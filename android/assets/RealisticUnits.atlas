@@ -1,118 +1,118 @@
 
 RealisticUnits.png
-size: 2048, 2048
+size: 2048, 256
 format: RGBA8888
 filter: MipMapLinearLinear, MipMapLinearLinear
 repeat: none
 TileSets/Realistic/UnitPortraits/Knight
   rotate: false
-  xy: 788, 1036
-  size: 160, 160
+  xy: 738, 96
+  size: 97, 142
   orig: 160, 160
-  offset: 0, 0
+  offset: 31, 9
   index: -1
 TileSets/Realistic/UnitPortraits/Musketman
   rotate: false
-  xy: 1180, 1380
-  size: 160, 160
+  xy: 1112, 96
+  size: 76, 142
   orig: 160, 160
-  offset: 0, 0
+  offset: 42, 9
   index: -1
 TileSets/Realistic/UnitPortraits/Spearman
   rotate: false
-  xy: 1572, 1724
-  size: 160, 160
+  xy: 1360, 96
+  size: 55, 142
   orig: 160, 160
-  offset: 0, 0
+  offset: 52, 9
   index: -1
 TileSets/Realistic/UnitPortraits/Warrior
   rotate: false
-  xy: 4, 4
-  size: 160, 160
+  xy: 1196, 96
+  size: 76, 142
   orig: 160, 160
-  offset: 0, 0
+  offset: 42, 9
   index: -1
 TileSets/Realistic/Units/Knight
   rotate: false
-  xy: 4, 1548
-  size: 384, 336
+  xy: 4, 61
+  size: 121, 177
   orig: 384, 336
-  offset: 0, 0
+  offset: 256, 83
   index: -1
 TileSets/Realistic/Units/Knight-1
   rotate: false
-  xy: 4, 1204
-  size: 384, 336
+  xy: 843, 120
+  size: 84, 118
   orig: 384, 336
-  offset: 0, 0
+  offset: 262, 113
   index: -1
 TileSets/Realistic/Units/Knight-2
   rotate: false
-  xy: 396, 1548
-  size: 384, 336
+  xy: 133, 75
+  size: 117, 163
   orig: 384, 336
-  offset: 0, 0
+  offset: 257, 96
   index: -1
 TileSets/Realistic/Units/Musketman
   rotate: false
-  xy: 4, 860
-  size: 384, 336
+  xy: 258, 28
+  size: 113, 210
   orig: 384, 336
-  offset: 0, 0
+  offset: 264, 83
   index: -1
 TileSets/Realistic/Units/Musketman-1
   rotate: false
-  xy: 396, 1204
-  size: 384, 336
+  xy: 4, 4
+  size: 49, 49
   orig: 384, 336
-  offset: 0, 0
+  offset: 277, 193
   index: -1
 TileSets/Realistic/Units/Musketman-2
   rotate: false
-  xy: 788, 1548
-  size: 384, 336
+  xy: 620, 32
+  size: 110, 206
   orig: 384, 336
-  offset: 0, 0
+  offset: 264, 87
   index: -1
 TileSets/Realistic/Units/Spearman
   rotate: false
-  xy: 4, 516
-  size: 384, 336
+  xy: 935, 28
+  size: 81, 210
   orig: 384, 336
-  offset: 0, 0
+  offset: 296, 83
   index: -1
 TileSets/Realistic/Units/Spearman-1
   rotate: false
-  xy: 396, 860
-  size: 384, 336
+  xy: 1280, 113
+  size: 72, 125
   orig: 384, 336
-  offset: 0, 0
+  offset: 301, 133
   index: -1
 TileSets/Realistic/Units/Spearman-2
   rotate: false
-  xy: 788, 1204
-  size: 384, 336
+  xy: 1024, 64
+  size: 80, 174
   orig: 384, 336
-  offset: 0, 0
+  offset: 297, 92
   index: -1
 TileSets/Realistic/Units/Warrior
   rotate: false
-  xy: 1180, 1548
-  size: 384, 336
+  xy: 379, 28
+  size: 113, 210
   orig: 384, 336
-  offset: 0, 0
+  offset: 264, 83
   index: -1
 TileSets/Realistic/Units/Warrior-1
   rotate: false
-  xy: 4, 172
-  size: 384, 336
+  xy: 1423, 143
+  size: 53, 95
   orig: 384, 336
-  offset: 0, 0
+  offset: 272, 154
   index: -1
 TileSets/Realistic/Units/Warrior-2
   rotate: false
-  xy: 396, 516
-  size: 384, 336
+  xy: 500, 36
+  size: 112, 202
   orig: 384, 336
-  offset: 0, 0
+  offset: 264, 83
   index: -1

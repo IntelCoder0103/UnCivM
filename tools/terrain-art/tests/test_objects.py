@@ -6,7 +6,7 @@ from terrainart.geometry import TALL, TILE
 from terrainart.objects import PLACE, build_object_prompt, load_objects, padded, place_object
 
 PHASE2 = ["ForestG", "ForestT", "Jungle", "Marsh", "HillG", "HillP", "HillD", "HillT", "HillS", "MountainPeak",
-          "MountainPeak2", "Oasis", "Flood plains", "Ice", "Atoll", "Fallout"]
+          "MountainPeak2", "Oasis", "Flood plains", "Ice", "Ice2", "Ice3", "Atoll", "Fallout"]
 
 
 def square(n=300):

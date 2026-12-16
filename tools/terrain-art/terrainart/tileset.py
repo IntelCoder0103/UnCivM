@@ -46,9 +46,9 @@ def alias_files(objects: dict) -> dict:
 
 
 def write_config(path: Path, fallback: str = "HexaRealm") -> None:
-    from terrainart.light import PERIOD
+    from terrainart.light import period
     config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": fallback, "variantColoring": True,
-              "landscapeLight": PERIOD,  # the engine's light layer: LandscapeLight/<column>-<row> pieces
+              "landscapeLight": period(),  # the engine's light layer: LandscapeLight/<column>-<row> pieces
               "ruleVariants": rule_variants()}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

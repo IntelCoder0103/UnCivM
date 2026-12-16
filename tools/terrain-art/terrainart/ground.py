@@ -91,7 +91,7 @@ def paint_ground(terrain: str, seed: int, size=TILE, grid: bool = True) -> Image
     import numpy as np
     from terrainart import textures
     if textures.has(terrain):  # Realistic: a window of the Codex texture, no script paint or details
-        rgb = textures.calm_edges(textures.crop_from(textures.swatch(terrain), seed, size), textures.mean_colour(terrain), size)
+        rgb = textures.calm_edges(textures.crop(terrain, seed, size), textures.mean_colour(terrain), size)
         tile = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.full(rgb.shape[:2], 255, np.float32)]).astype(np.uint8), "RGBA")
         tile.putalpha(hex_mask(size))
         if grid:
@@ -180,18 +180,22 @@ def _textured_set() -> bool:
 
 def ground_files(terrain: str, name: str = None) -> dict:
     """{"Grassland": img, "Grassland2": img, ...}: the engine picks one variant per tile from <name>2, <name>3, ...
-    Every terrain gets 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
+    Every terrain gets 6 variants: class index % 3 is lighter / middle / darker (2 textures each).
+    Drawn at the set's detail (Realistic: 2x the 1x tile pixels; the engine scales every image to the hex width)."""
+    from terrainart import sets
+    k = sets.active().detail
+    size = (TILE[0] * k, TILE[1] * k)
     base = sum(map(ord, terrain))
     steps = CLASS_BRIGHTNESS_BY_TERRAIN.get(terrain, CLASS_BRIGHTNESS) if PATCHWORK else [1.0, 1.0, 1.0]
     files = {}
     for i in range(6):
-        img = paint_ground(terrain, base * 100 + i + 1)
+        img = paint_ground(terrain, base * 100 + i + 1, size)
         alpha = img.getchannel("A")
         img = ImageEnhance.Brightness(img.convert("RGB")).enhance(steps[i % 3]).convert("RGBA")
         img.putalpha(alpha)
         if name is None and _textured_set():  # Realistic: a few shrubs, rocks and flowers on open ground
             from terrainart import scatter
-            layer = scatter.scatter_layer(terrain, base * 100 + i + 1)
+            layer = scatter.scatter_layer(terrain, base * 100 + i + 1, size=size)
             if layer is not None:
                 img.alpha_composite(layer)
         out = name or terrain

@@ -126,6 +126,7 @@ def grid_colour(water: bool) -> tuple:
 
 def grid_alpha(direction: str, size=TILE, ss: int = SUPERSAMPLE):
     s, v = edge_frame(direction, size, ss)
+    v = v * TILE[0] / size[0]  # the line's width is in 1x tile pixels, whatever size the tile is drawn at
     if _textured():
         return np.where((s >= 0) & (s <= 1), 1.0, 0.0) * _ramp(GRID_PALE_HALF - v, 0.8) * (v > -1)
     return _dash_mask(s) * _ramp(GRID_HALF - v, 1.0) * (v > -1)
@@ -261,7 +262,25 @@ COAST_ROUGH = 11.0  # px the noise moves a textured shoreline either way
 COAST_DETAIL = 4.0  # px of small coves and points along it
 
 
-LAKE_BULGE = 13.0  # px: mid-edge bulge that turns a lake's outline into the circle through the hex corners
+LAKE_BULGE = 12.0  # px: a lake side's bulge into the shore tile, times the side's LAKE_SHAPES factor
+# Per lake side (edge axis x variant): (bulge factor, skew). Sides differ, so a lake is lopsided, not a circle
+# through the hex corners: some sides push far out, some barely, some let a sandy point into the water; skew moves
+# the bulge towards one corner (peak at s = 0.5 ** (1 / skew)).
+LAKE_SHAPES = ((1.6, 0.6), (0.3, 1.0), (-0.5, 1.4), (1.1, 1.7), (0.6, 0.7), (1.8, 1.2), (-0.3, 0.8), (1.3, 0.55),
+               (0.8, 1.5))
+LAKE_ROUGH = 6.0   # px of coves along a lake shore
+# px each hex corner of a lake is cut in by sand (index = hex_points corner: right, bottom-right, bottom-left, left,
+# top-left, top-right), so the shore does not run through the corners; never negative: water may not spill past one.
+LAKE_CORNER_IN = (13.0, 5.0, 10.0, 3.0, 15.0, 7.0)
+LAKE_CORNER_REACH = 22.0  # px along a side over which a corner's cut fades out
+
+
+def lake_corner_ends(water_side: str):
+    """The hex corner indices at s = 0 and s = 1 of the lake tile's side `water_side` (the lake's own frame)."""
+    from terrainart.geometry import _EDGE, hex_points
+    pts = hex_points(*TILE)
+    a, b = _EDGE[water_side]
+    return (a, b) if pts[a][0] <= pts[b][0] else (b, a)
 LACE_DEPTH = 22.0  # px offshore over which lace foam thins out
 SHALLOW = 85.0     # px offshore over which sandy shallows fade into open water (lakes: a third)
 SHALLOW_TINT = (150, 192, 166)  # at 0.6 over the coast water this gives the mock-up's shore water (122,168,151)
@@ -269,14 +288,25 @@ SHALLOW_MAX = 0.6
 SEABED = (52, 92, 82)           # dark seagrass and rock patches showing through the shallows
 
 
-def coast_line(s, u, direction: str, amp: float = 20.0, variant: int = 0, lake: bool = False):
+def coast_line(s, u, direction: str, amp: float = 20.0, variant: int = 0, lake: bool = False, water_side: str = None):
     """Where the shoreline lies (px into the land tile) at (s along the edge, u px into the land tile): the coast wave,
     plus fractal noise in textured sets. Opposite directions share the noise, so land and water tiles agree.
-    Textured lakes bulge out to a round outline instead of following the hexagon."""
+    Textured lakes get a lopsided outline: each side its own bulge (LAKE_SHAPES) plus coves."""
     if lake and _textured():
         from terrainart.noise import fbm
-        near = np.clip(np.sin(np.pi * np.clip(s, 0, 1)), 0, 1)
-        return LAKE_BULGE * near + 3.0 * near * fbm(s * TILE[0] / 2, u, 61 + 7 * AXIS[direction] + 3 * variant, scale=12.0)
+        k = np.clip(s, 0, 1)
+        bulge, skew = LAKE_SHAPES[(AXIS[direction] * EDGE_VARIANTS + variant) % len(LAKE_SHAPES)]
+        near = np.sin(np.pi * k)
+        seed = 61 + 7 * AXIS[direction] + 3 * variant
+        x = s * TILE[0] / 2
+        line = (LAKE_BULGE * bulge * np.sin(np.pi * k ** skew)
+                + near * (LAKE_ROUGH * fbm(x, u, seed, scale=12.0) + 2.5 * fbm(x, u, seed + 500, scale=4.0, octaves=2)))
+        if water_side is not None:  # sandy points cut into the lake at its corners (s, not k: they fade past them)
+            length = np.hypot(*np.subtract(*edge_corners(water_side, TILE)))
+            first, last = lake_corner_ends(water_side)
+            for corner, d in ((first, s), (last, 1 - s)):
+                line = line - LAKE_CORNER_IN[corner] * np.exp(-(d * length / LAKE_CORNER_REACH) ** 2)
+        return line
     c = coast_wave(s, direction, amp, variant)
     if not _textured():
         return c
@@ -319,7 +349,9 @@ def coastline_land(direction: str, water: str, amp: float = 20, beach: float = 1
     along the wavy waterline, surf on the water side, and the grid."""
     s, v = edge_frame(direction)
     lake = not ring
-    c = coast_line(s, v, direction, amp, variant, lake=lake)  # v = px into the land, the shared frame
+    from terrainart.geometry import DIRECTIONS
+    water_side = DIRECTIONS[(DIRECTIONS.index(direction) + 3) % 6]  # the lake tile's side facing this tile
+    c = coast_line(s, v, direction, amp, variant, lake=lake, water_side=water_side)  # v = px into the land
     band = _band_width(s, c, direction, beach_width(beach))
     if _textured():
         band = np.maximum(beach_band(s, direction, beach_width(beach), variant), -c + 2)
@@ -351,7 +383,7 @@ def coastline_water(direction: str, amp: float = 20, ring: bool = True, variant:
     s, v = edge_frame(direction)
     into_land = -v                                     # this tile's pixels, measured into the land tile
     lake = not ring
-    c = coast_line(s, into_land, direction, amp, variant, lake=lake)
+    c = coast_line(s, into_land, direction, amp, variant, lake=lake, water_side=direction)
     sand_a = _ramp(into_land - c, 1.4) * (c < -0.3)
     wet = _ramp(c + 3.5 - into_land, 1.5) * sand_a
     rgb = _sand(v.shape)

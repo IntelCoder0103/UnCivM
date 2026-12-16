@@ -156,6 +156,19 @@ class RealisticObjectsTest(unittest.TestCase):
         self.assertEqual(look_for(dict(o, **{"look-Realistic": "a real hill"})), "a real hill")
 
 
+class AtlasPackingTest(unittest.TestCase):
+    def test_every_set_folder_packs_trimmed(self):
+        """Edges are full-tile images that are mostly empty: untrimmed, Realistic took 5 atlas pages where 3 do.
+        Unit mirroring also needs trimmed regions (TrimmedRegionDrawable.contentCentreX)."""
+        import json
+        for ts in sets.SETS.values():
+            for folder in (ts.atlas, ts.units.parents[2]):
+                settings = folder / "TexturePacker.settings"
+                self.assertTrue(settings.exists(), settings)
+                config = json.loads(settings.read_text())
+                self.assertTrue(config.get("stripWhitespaceX") and config.get("stripWhitespaceY"), settings)
+
+
 class RealisticRiverTest(unittest.TestCase):
     def setUp(self):
         sets.use("Realistic")
@@ -164,6 +177,21 @@ class RealisticRiverTest(unittest.TestCase):
 
     def tearDown(self):
         sets.use("Modern")
+
+    def test_river_winds_away_from_the_edge(self):
+        """Owner 2026-12-16 agreed: rivers looked ruler-straight (one bank was the hex edge itself)."""
+        from terrainart.edges import river_files
+        img = np.asarray(river_files()["River-Bottom"], np.float32)
+        water = (img[..., 3] > 200) & (img[..., 2] > img[..., 0] + 15)
+        nearest, centre = [], []
+        for x in range(62, 132, 4):
+            ys = np.nonzero(water[:, x])[0]
+            self.assertTrue(len(ys), x)
+            nearest.append(167 - ys.max())       # px of land left between the hex edge and the water
+            centre.append(ys.mean())
+        self.assertGreater(max(nearest), 6, nearest)       # mid-side the channel leaves the edge
+        self.assertGreater(max(centre) - min(centre), 6, centre)  # and its middle line swings
+        self.assertLessEqual(167 - np.nonzero(water[:, 50])[0].max(), 3)  # back on the edge near the corners
 
     def test_river_water_is_the_lake_texture_not_flat_blue(self):
         from terrainart.edges import RIVER_WATER, river_files
@@ -283,7 +311,7 @@ class RealisticLookTest(unittest.TestCase):
         self.assertEqual([o["image"] for o in group], ["Oasis", "Flood plains", "Ice", "Atoll"])
         normal = sheets_for(2)
         self.assertEqual(normal[0][0], "sheet-2-1.png")
-        self.assertEqual(len(normal), 4)
+        self.assertEqual(len(normal), 5)  # Ice2 and Ice3 push Atoll and Fallout onto a fifth sheet
 
     def test_place_width_can_differ_per_set(self):
         from terrainart.objects import place_for
@@ -418,13 +446,40 @@ class RealisticLookTest(unittest.TestCase):
         self.assertGreater(alpha_at(real, 15), alpha_at(real, 45) + 0.15)
         self.assertLess(alpha_at(real, 120), 0.08)     # open water further out (the mock-up's shallows are wide)
 
-    def test_lake_outline_bulges_into_a_round_shape(self):
-        from terrainart.painted import coast_line
+    def test_lake_outline_is_irregular_not_round(self):
+        """Owner 2026-12-16: "make lake looks natural - currently looks circle"."""
+        from terrainart.painted import coast_line, EDGE_VARIANTS
         sets.use("Realistic")
-        s = np.array([0.25, 0.5, 0.75])
-        line = coast_line(s, np.zeros(3), "Top", 14, 0, lake=True)
-        self.assertTrue(10 < line[1] < 16, line)            # mid-edge pushed out to the circle through the corners
-        self.assertTrue(6 < line[0] < 12 and 6 < line[2] < 12, line)
+        s = np.linspace(0, 1, 101)
+        lines = [coast_line(s, np.zeros_like(s), d, 14, v, lake=True)
+                 for d in ("Top", "TopRight", "TopLeft") for v in range(EDGE_VARIANTS)]
+        mids = [line[50] for line in lines]
+        self.assertGreater(max(mids) - min(mids), 12, mids)    # some sides bulge far, others barely or inward
+        peaks = [s[np.argmax(np.abs(line))] for line in lines]
+        self.assertGreater(max(peaks) - min(peaks), 0.2, peaks)  # lopsided bulges, not centred arcs
+        for line in lines:
+            self.assertLess(np.abs(line).max(), 30)                 # stays inside the shore tiles
+
+    def test_lake_corners_are_cut_in_and_both_sides_agree(self):
+        """The shore no longer runs through the hex corners (they showed as points); the two sides that meet at a
+        corner cut it in by the same amount, and the land tile across each side agrees with the lake tile."""
+        from terrainart.painted import coast_line, lake_corner_ends
+        from terrainart.geometry import DIRECTIONS
+        sets.use("Realistic")
+        at = {}
+        for d in DIRECTIONS:
+            for end, corner in zip((0.0, 1.0), lake_corner_ends(d)):
+                c = float(coast_line(np.array([end]), np.zeros(1), d, 14, 0, lake=True, water_side=d)[0])
+                at.setdefault(corner, []).append(c)
+                land = DIRECTIONS[(DIRECTIONS.index(d) + 3) % 6]
+                self.assertAlmostEqual(c, float(coast_line(np.array([end]), np.zeros(1), land, 14, 0, lake=True,
+                                                           water_side=d)[0]), places=4)
+        self.assertEqual(len(at), 6)
+        for corner, values in at.items():
+            self.assertEqual(len(values), 2)
+            self.assertAlmostEqual(values[0], values[1], places=3)
+            self.assertLessEqual(values[0], 0)                       # sand cuts in; water never spills past a corner
+        self.assertLess(min(v[0] for v in at.values()), -8)
 
     def test_realistic_coast_water_is_bluer(self):
         sets.use("Realistic")
@@ -496,12 +551,20 @@ class RealisticLookTest(unittest.TestCase):
         dot = Image.new("RGBA", TILE)
         dot.putpixel((96, 84), (255, 0, 0, 255))
         real = scatter.scatter_layer
-        scatter.scatter_layer = lambda terrain, seed, folder=None: dot
+        scatter.scatter_layer = lambda terrain, seed, folder=None, size=None: dot
         try:
             img = ground_files("Grassland")["Grassland"]
         finally:
             scatter.scatter_layer = real
         self.assertEqual(img.getpixel((96, 84))[:3], (255, 0, 0))
+
+    def test_scatter_is_sparse(self):
+        """Owner 2026-12-16: "there are too many scatters, please reduce a bit"."""
+        from terrainart.scatter import MIX
+        for terrain in ("Grassland", "Plains", "Tundra"):
+            low, high = MIX[terrain][1]
+            self.assertLessEqual(high, 4, terrain)
+            self.assertLessEqual(low, 2, terrain)
 
     def test_realistic_overlay_hexagon_is_a_rim_not_a_veil(self):
         from terrainart.overlays import _hexagon

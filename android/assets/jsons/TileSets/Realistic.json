@@ -2,7 +2,7 @@
     "useColorAsBaseTerrain": "false",
     "fallbackTileSet": "Modern",
     "variantColoring": true,
-    "landscapeLight": 8,
+    "landscapeLight": 16,
     "ruleVariants": {
         "Grassland+Hill": [
             "Grassland",

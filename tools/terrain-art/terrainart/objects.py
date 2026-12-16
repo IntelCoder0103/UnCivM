@@ -88,7 +88,8 @@ def _reference_line() -> str:
             "mock-up exactly, but draw only the objects listed above, each alone on the flat magenta.")
 
 
-def place_object(img: Image.Image, kind: str, place: tuple = None) -> Image.Image:
+def place_object(img: Image.Image, kind: str, place: tuple = None, k: int = 1) -> Image.Image:
+    """The cut-out at its kind's width and baseline, laid out in 1x tile pixels and drawn at k x them."""
     width_f, bottom_f, cx_f = place or PLACE[kind]
     size = TALL if kind in TALL_KINDS else TILE
     hex_top = size[1] - TILE[1]  # 24 px on the tall canvas, 0 otherwise
@@ -99,9 +100,9 @@ def place_object(img: Image.Image, kind: str, place: tuple = None) -> Image.Imag
     h = round(img.height * w / img.width)
     if h > bottom:  # too tall: shrink so the object still stands on its baseline
         w, h = max(1, round(w * bottom / h)), bottom
-    scaled = img.resize((w, h), Image.LANCZOS)
-    out = Image.new("RGBA", size, (0, 0, 0, 0))
-    out.alpha_composite(scaled, (round(TILE[0] * cx_f - w / 2), bottom - h))
+    scaled = img.resize((w * k, h * k), Image.LANCZOS)
+    out = Image.new("RGBA", (size[0] * k, size[1] * k), (0, 0, 0, 0))
+    out.alpha_composite(scaled, (round(TILE[0] * cx_f - w / 2) * k, (bottom - h) * k))
     return out
 
 
@@ -132,11 +133,23 @@ def padded(group: list) -> list:
     return (group + group * 4)[:4]
 
 
-def approved_object_files() -> dict:
-    """{image name: placed image} for every approved object whose processed file exists."""
+def approved_object_files(k: int = 1) -> dict:
+    """{image name: placed image} for every approved object whose processed file exists; with k > 1 placed again
+    from its cut-out at k x the 1x tile pixels (the cut-outs hold more pixels than a 1x tile shows)."""
+    from terrainart import sets
     files = {}
     for o in load_objects():
         path = work_dir() / f"{o['image']}.png"
-        if o.get(status_key()) == "approved" and path.exists():
-            files[o["image"]] = Image.open(path).convert("RGBA")
+        if o.get(status_key()) != "approved" or not path.exists():
+            continue
+        placed = Image.open(path).convert("RGBA")
+        cut = work_dir() / f"cut-{o['image']}.png"
+        if k != 1 and cut.exists():
+            placed = place_object(Image.open(cut), o["kind"], place_for(o), k)
+            if o.get(f"edge-{sets.active().name}") == "dissolve":
+                from terrainart.relief import dissolve_edges
+                placed = dissolve_edges(placed, seed=len(o["image"]), k=k)
+        elif k != 1:
+            placed = placed.resize((placed.width * k, placed.height * k), Image.LANCZOS)
+        files[o["image"]] = placed
     return files

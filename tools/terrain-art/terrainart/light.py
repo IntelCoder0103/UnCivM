@@ -27,6 +27,24 @@ WARM = (1.2, 1.0, 1.5)             # per-channel exponents: blue changes most, r
                                    # follows the design's palettes: shade deep and saturated (deep green, olive-brown
                                    # plains), sunlight paler (lime, cream). Grey-green shade read as dirt.
 RANGE = (0.72, 1.18)               # light factor limits before the tint (higher made sunlit plains glare)
+# Textured sets (owner 2026-12-16): big snow fields "looked repeated", so the pattern is twice as long; and from a
+# comparison with the mock-up (even, warm sunlight) the owner picked a gentle light: the photographic ground carries
+# its own light, and both the old strong patches and a cool blue shade looked worse.
+TEXTURED_PERIOD = 16
+TEXTURED_TINT = (1.0, 1.0, 1.15)
+TEXTURED_STRENGTH = 0.05
+TEXTURED_RANGE = (0.88, 1.08)
+TEXTURED_SHADE_K = 0.55
+
+
+def _textured() -> bool:
+    from terrainart import sets
+    return sets.active().textures
+
+
+def period() -> int:
+    """Cells across and up before the active set's pattern repeats."""
+    return TEXTURED_PERIOD if _textured() else PERIOD
 
 
 def _periodic_noise(shape, cell_px: float, rng) -> np.ndarray:
@@ -58,13 +76,16 @@ def _hillshade(height: np.ndarray, k: float) -> np.ndarray:
 
 def light_field(seed: int = 5) -> np.ndarray:
     """(rows, cols, 3) light factor over one period, about GRID samples per world unit; rows run up the world."""
-    shape = (round(PERIOD * CELL_H * GRID), round(PERIOD * CELL_W * GRID))
+    n = period()
+    shape = (round(n * CELL_H * GRID), round(n * CELL_W * GRID))
     rng = np.random.default_rng(seed)
     design = GRID / DESIGN_PX  # grid px per mock-up px
     patches = 0.65 * _fbm(shape, 260 * design, rng) + 0.35 * _fbm(shape, 70 * design, rng)
     height = (7 * _fbm(shape, 300 * design, rng, 2) + 2 * _fbm(shape, 90 * design, rng, 2)) * design
-    factor = np.clip((1 + STRENGTH * patches) * _hillshade(height, SHADE_K), *RANGE)
-    return np.dstack([factor ** e for e in WARM]).astype(np.float32)
+    textured = _textured()
+    strength, shade_k = (TEXTURED_STRENGTH, TEXTURED_SHADE_K) if textured else (STRENGTH, SHADE_K)
+    factor = np.clip((1 + strength * patches) * _hillshade(height, shade_k), *(TEXTURED_RANGE if textured else RANGE))
+    return np.dstack([factor ** e for e in (TEXTURED_TINT if textured else WARM)]).astype(np.float32)
 
 
 def cell_origin(column: int, row: int):
@@ -80,7 +101,8 @@ def piece(field: np.ndarray, column: int, row: int) -> Image.Image:
     xs = x0 + CELL_W * np.arange(w) / (w - 1)
     ys = top - CELL_H * np.arange(h) / (h - 1)
     # exact scales, so one period is a whole number of field samples and the pattern wraps without a seam
-    sx, sy = field.shape[1] / (PERIOD * CELL_W), field.shape[0] / (PERIOD * CELL_H)
+    n = period()
+    sx, sy = field.shape[1] / (n * CELL_W), field.shape[0] / (n * CELL_H)
     cols, rows = np.meshgrid(xs * sx, ys * sy)
     out = np.dstack([ndimage.map_coordinates(field[..., c], [rows, cols], order=1, mode="grid-wrap") for c in range(3)])
     # stored as light - 0.5 (mid-grey = no change); the engine's LightPiece blend turns it back into the light,
@@ -91,4 +113,5 @@ def piece(field: np.ndarray, column: int, row: int) -> Image.Image:
 def light_files(seed: int = 5) -> dict:
     """{"LandscapeLight/<column>-<row>": image} for the whole pattern."""
     field = light_field(seed)
-    return {f"LandscapeLight/{c}-{r}": piece(field, c, r) for c in range(PERIOD) for r in range(PERIOD)}
+    n = period()
+    return {f"LandscapeLight/{c}-{r}": piece(field, c, r) for c in range(n) for r in range(n)}
