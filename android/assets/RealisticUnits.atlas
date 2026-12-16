@@ -1,0 +1,118 @@
+
+RealisticUnits.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/UnitPortraits/Knight
+  rotate: false
+  xy: 788, 1036
+  size: 160, 160
+  orig: 160, 160
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/UnitPortraits/Musketman
+  rotate: false
+  xy: 1180, 1380
+  size: 160, 160
+  orig: 160, 160
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/UnitPortraits/Spearman
+  rotate: false
+  xy: 1572, 1724
+  size: 160, 160
+  orig: 160, 160
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/UnitPortraits/Warrior
+  rotate: false
+  xy: 4, 4
+  size: 160, 160
+  orig: 160, 160
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Knight
+  rotate: false
+  xy: 4, 1548
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Knight-1
+  rotate: false
+  xy: 4, 1204
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Knight-2
+  rotate: false
+  xy: 396, 1548
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Musketman
+  rotate: false
+  xy: 4, 860
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Musketman-1
+  rotate: false
+  xy: 396, 1204
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Musketman-2
+  rotate: false
+  xy: 788, 1548
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Spearman
+  rotate: false
+  xy: 4, 516
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Spearman-1
+  rotate: false
+  xy: 396, 860
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Spearman-2
+  rotate: false
+  xy: 788, 1204
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Warrior
+  rotate: false
+  xy: 1180, 1548
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Warrior-1
+  rotate: false
+  xy: 4, 172
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Units/Warrior-2
+  rotate: false
+  xy: 396, 516
+  size: 384, 336
+  orig: 384, 336
+  offset: 0, 0
+  index: -1

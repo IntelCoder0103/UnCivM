@@ -13,6 +13,7 @@ import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
+import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.mapunit.movement.UnitMovement
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
@@ -92,6 +93,10 @@ class MapUnit : IsPartOfGameInfoSerialization {
 
     /** FIFO list of this unit's past positions. Should never exceed two items in length. New item added once at end of turn and once at start, to allow rare between-turn movements like melee withdrawal to be distinguished. Used in movement arrow overlay. */
     var movementMemories = ArrayList<UnitMovementMemory>()
+
+    /** Which way the unit faces on screen: the way it last moved or attacked (owner 2026-12-15). Its picture is
+     *  mirrored when true, if its unit set is painted facing right ([com.unciv.ui.images.UnitSetImages.mirrored]). */
+    var facingLeft = false
 
     /** The most recent type of position change this unit has experienced. Used in movement arrow overlay.*/
     var mostRecentMoveType = UnitMovementMemoryType.UnitMoved
@@ -232,6 +237,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
         toReturn.religion = religion
         toReturn.religiousStrengthLost = religiousStrengthLost
         toReturn.movementMemories = movementMemories.copy()
+        toReturn.facingLeft = facingLeft
         val newStatusMap = HashMap<String, UnitStatus>((statusMap.size * 4 + 2) / 3)
         for ((name, status) in statusMap) {
             val newStatus = status.clone()
@@ -1056,6 +1062,18 @@ class MapUnit : IsPartOfGameInfoSerialization {
         updateVisibleTiles(true, currentTile.position)
     }
 
+    /** Faces [tile] when it lies left or right of this unit's tile on screen; straight up or down keeps the facing */
+    fun turnToward(tile: Tile) {
+        if (!hasTile()) return
+        val parameters = tile.tileMap.mapParameters
+        val wrapRadius = when {
+            !parameters.worldWrap -> 0
+            parameters.shape == MapShape.rectangular -> parameters.mapSize.width / 2
+            else -> parameters.mapSize.radius
+        }
+        UnitFacing.facingLeftAfterStep(currentTile.position, tile.position, wrapRadius)?.let { facingLeft = it }
+    }
+
     fun putInTile(tile: Tile) {
         when {
             !movement.canMoveTo(tile) -> {
@@ -1075,6 +1093,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
                 isTransported = currentUntransportedUnits > tile.getCity()!!.getMaxAirUnits()
             }
         }
+        turnToward(tile)   // before moveThroughTile, while currentTile is still where it came from
         moveThroughTile(tile)
         cache.updateUniques()
     }

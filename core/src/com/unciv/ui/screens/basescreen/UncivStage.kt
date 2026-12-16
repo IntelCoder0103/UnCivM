@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.viewport.Viewport
 import com.unciv.UncivGame
 import com.unciv.logic.event.Event
 import com.unciv.logic.event.EventBus
+import com.unciv.ui.components.input.KeyPressFilter
 import com.unciv.ui.components.input.VirtualMouseButtonKeys
 import com.unciv.ui.crashhandling.wrapCrashHandling
 import com.unciv.ui.crashhandling.wrapCrashHandlingUnit
@@ -20,6 +21,9 @@ import com.unciv.utils.Log
 class UncivStage(viewport: Viewport, batch: Batch = BaseScreen.batch) : Stage(viewport, batch) {
 
     companion object {
+        /** One press, one action: drops Android's repeated key-downs (one Back closed two screens, 2026-12-15) */
+        private val presses = KeyPressFilter()
+
         /** Defaults to [TextureArraySpriteBatch] to minimize GL rebinds/texture swaps between draw calls,
          *  falling back to vanilla [SpriteBatch] on devices that don't support texture arrays,
          *  or when the user disabled it via [com.unciv.models.metadata.GameSettings.alternativeRendering]. */
@@ -119,11 +123,15 @@ class UncivStage(viewport: Viewport, batch: Batch = BaseScreen.batch) : Stage(vi
     override fun scrolled(amountX: Float, amountY: Float) =
             { super.scrolled(amountX, amountY) }.wrapCrashHandling()() ?: true
 
-    override fun keyDown(keyCode: Int) =
-            { super.keyDown(keyCode) }.wrapCrashHandling()() ?: true
+    override fun keyDown(keyCode: Int): Boolean {
+        if (!presses.down(keyCode)) return true
+        return { super.keyDown(keyCode) }.wrapCrashHandling()() ?: true
+    }
 
-    override fun keyUp(keyCode: Int) =
-            { super.keyUp(keyCode) }.wrapCrashHandling()() ?: true
+    override fun keyUp(keyCode: Int): Boolean {
+        presses.up(keyCode)
+        return { super.keyUp(keyCode) }.wrapCrashHandling()() ?: true
+    }
 
     override fun keyTyped(character: Char) =
             { super.keyTyped(character) }.wrapCrashHandling()() ?: true

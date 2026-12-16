@@ -28,6 +28,7 @@ class GameInfoCloneTests {
     private fun distinctValue(field: Field, current: Any?): Any? = when {
         field.type == Int::class.javaPrimitiveType -> 4242
         field.type == Long::class.javaPrimitiveType -> 123_456_789_012L
+        field.type == Double::class.javaPrimitiveType -> 0.4242
         field.type == Boolean::class.javaPrimitiveType -> !(current as Boolean)
         field.type == String::class.java -> "changed ${field.name}"
         field.type == VictoryData::class.java -> VictoryData("someCiv", "someVictory", 7)

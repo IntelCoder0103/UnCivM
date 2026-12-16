@@ -45,9 +45,9 @@ def alias_files(objects: dict) -> dict:
     return out
 
 
-def write_config(path: Path) -> None:
+def write_config(path: Path, fallback: str = "HexaRealm") -> None:
     from terrainart.light import PERIOD
-    config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": "HexaRealm", "variantColoring": True,
+    config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": fallback, "variantColoring": True,
               "landscapeLight": PERIOD,  # the engine's light layer: LandscapeLight/<column>-<row> pieces
               "ruleVariants": rule_variants()}
     path = Path(path)
@@ -55,12 +55,12 @@ def write_config(path: Path) -> None:
     path.write_text(json.dumps(config, indent=4) + "\n", encoding="utf-8")
 
 
-def install(files: dict, subdir: str, root: Path) -> list:
-    """Write images to <root>/TileSets/Modern/<subdir>/<name>.png (names may contain a sub-folder, e.g. Arrows/X)."""
-    base = Path(root) / "TileSets/Modern" / subdir
+def install(files: dict, subdir: str, root: Path, name: str = "Modern") -> list:
+    """Write images to <root>/TileSets/<name>/<subdir>/<image>.png (images may name a sub-folder, e.g. Arrows/X)."""
+    base = Path(root) / "TileSets" / name / subdir
     written = []
-    for name, img in files.items():
-        path = base / f"{name}.png"
+    for image, img in files.items():
+        path = base / f"{image}.png"
         path.parent.mkdir(parents=True, exist_ok=True)
         img.save(path)
         written.append(path)

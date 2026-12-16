@@ -60,7 +60,15 @@ import kotlinx.serialization.Serializable
                                        /** Vassals behind their master get free time items */
                                        val freeItems: Boolean = true,
                                        /** Attackers arrive this many tiles from a random town of the defender (owner, 2026-12-15) */
-                                       val entryDistance: Int = 6)
+                                       val entryDistance: Int = 6,
+                                       /** Real minutes one turn of research takes, by gate era (owner 2026-12-15: research in real time) */
+                                       val researchMinutes: Map<String, Int> = defaultResearchMinutes,
+                                       val researchAcceleratorSpeed: Int = 2,
+                                       val researchAcceleratorHours: Int = 24,
+                                       /** Catch-up finishes an era's techs this long before the next era opens */
+                                       val catchUpMarginMinutes: Int = 1440,
+                                       /** The last era opens at the calendar's end: its techs get this many days */
+                                       val lastEraDays: Int = 30)
 
 /** A calendar row: from [fromYear] to [toYear] (negative is BC) at [yearsPerDay] a server day */
 @Serializable data class CalendarRow(val fromYear: Int, val toYear: Int, val yearsPerDay: Int)
@@ -72,6 +80,9 @@ val defaultCalendar = listOf(CalendarRow(-4000, -2500, 15), CalendarRow(-2500, 5
 val defaultEraYears = linkedMapOf("Ancient era" to -4000, "Classical era" to -2500, "Medieval era" to 250,
     "Renaissance era" to 1275, "Industrial era" to 1710, "Modern era" to 1918, "Atomic era" to 1950,
     "Information era" to 2001, "Future era" to 2020)
+
+/** One research turn is an hour in every era to start with; the admin tunes each era */
+val defaultResearchMinutes: Map<String, Int> = defaultEraYears.keys.associateWith { 60 }
 
 /** Vanilla's late techs get the eras Gods & Kings gives them, for the gate only */
 val defaultTechEras: Map<String, String> = buildMap {
@@ -188,13 +199,21 @@ val defaultTechEras: Map<String, String> = buildMap {
                                     val eras: List<EraOpening>, val techEras: Map<String, String>, val machineYears: Int,
                                     val acceleratorSpeed: Int, val acceleratorHours: Int, val now: Long, val gems: Int = 0,
                                     /** Items from my master's lead: used first while I am behind them, never past their year */
-                                    val freeMachines: Int = 0, val freeAccelerators: Int = 0)
+                                    val freeMachines: Int = 0, val freeAccelerators: Int = 0,
+                                    /** Research accelerators in stock, and until when one runs (research in real time) */
+                                    val researchAccelerators: Int = 0, val researchAcceleratorUntil: Long = 0,
+                                    val researchMinutes: Map<String, Int> = emptyMap(), val researchAcceleratorSpeed: Int = 2,
+                                    val researchAcceleratorHours: Int = 24, val catchUpMarginMinutes: Int = 1440, val lastEraDays: Int = 30,
+                                    /** When the running research accelerator started: research runs faster only from then until researchAcceleratorUntil */
+                                    val researchAcceleratorFrom: Long = 0)
 /** The admin gives time items to player [playerId], or to everyone when it is null */
-@Serializable data class Gift(val playerId: Long? = null, val machines: Int = 0, val accelerators: Int = 0, val gems: Int = 0)
+@Serializable data class Gift(val playerId: Long? = null, val machines: Int = 0, val accelerators: Int = 0, val gems: Int = 0,
+                              val researchAccelerators: Int = 0)
 /** A player as the admin page lists them */
 @Serializable data class AdminPlayer(val id: Long, val username: String, val nation: String, val year: Int, val machines: Int,
                                      val accelerators: Int, val acceleratorUntil: Long, val immuneUntil: Long, val inFight: Boolean,
-                                     val gems: Int = 0)
+                                     val gems: Int = 0,
+                                     val researchAccelerators: Int = 0, val researchAcceleratorUntil: Long = 0)
 
 /** GET /health, for a browser: the server answers and its database can be read */
 @Serializable data class Health(val status: String, val players: Int, val runningFights: Int, val serverTime: Long)

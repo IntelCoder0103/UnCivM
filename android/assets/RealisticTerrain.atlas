@@ -1,0 +1,6099 @@
+
+RealisticTerrain.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/Arrows/Generic
+  rotate: false
+  xy: 1696, 1684
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitAttacked
+  rotate: false
+  xy: 1696, 1556
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitHasAttacked
+  rotate: false
+  xy: 4, 1460
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitMoved
+  rotate: false
+  xy: 212, 1460
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitMoving
+  rotate: false
+  xy: 1696, 1428
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitTeleported
+  rotate: false
+  xy: 1142, 1412
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Arrows/UnitWithdrew
+  rotate: false
+  xy: 1350, 1412
+  size: 200, 120
+  orig: 200, 120
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Crosshair
+  rotate: false
+  xy: 1696, 1812
+  size: 232, 200
+  orig: 232, 200
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/CrosshatchHexagon
+  rotate: false
+  xy: 1142, 1540
+  size: 546, 472
+  orig: 546, 472
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Bottom
+  rotate: false
+  xy: 620, 1356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Bottom2
+  rotate: false
+  xy: 820, 1356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Bottom3
+  rotate: false
+  xy: 4, 1284
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomLeft
+  rotate: false
+  xy: 204, 1284
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomLeft2
+  rotate: false
+  xy: 1558, 1252
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomLeft3
+  rotate: false
+  xy: 1758, 1252
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomRight
+  rotate: false
+  xy: 1020, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomRight2
+  rotate: false
+  xy: 1220, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-BottomRight3
+  rotate: false
+  xy: 404, 1180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Top
+  rotate: false
+  xy: 604, 1180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Top2
+  rotate: false
+  xy: 804, 1180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-Top3
+  rotate: false
+  xy: 4, 1108
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopLeft
+  rotate: false
+  xy: 204, 1108
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopLeft2
+  rotate: false
+  xy: 1420, 1076
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopLeft3
+  rotate: false
+  xy: 1620, 1076
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopRight
+  rotate: false
+  xy: 1820, 1076
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopRight2
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Grassland-TopRight3
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Bottom
+  rotate: false
+  xy: 404, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Bottom
+  rotate: false
+  xy: 404, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Bottom2
+  rotate: false
+  xy: 604, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Bottom2
+  rotate: false
+  xy: 604, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Bottom3
+  rotate: false
+  xy: 804, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Bottom3
+  rotate: false
+  xy: 804, 1004
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomLeft
+  rotate: false
+  xy: 4, 932
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomLeft
+  rotate: false
+  xy: 4, 932
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomLeft2
+  rotate: false
+  xy: 204, 932
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomLeft2
+  rotate: false
+  xy: 204, 932
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomLeft3
+  rotate: false
+  xy: 1404, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomLeft3
+  rotate: false
+  xy: 1404, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomRight
+  rotate: false
+  xy: 1604, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomRight
+  rotate: false
+  xy: 1604, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomRight2
+  rotate: false
+  xy: 1804, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomRight2
+  rotate: false
+  xy: 1804, 900
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-BottomRight3
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-BottomRight3
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Top
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Top
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Top2
+  rotate: false
+  xy: 404, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Top2
+  rotate: false
+  xy: 404, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-Top3
+  rotate: false
+  xy: 604, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-Top3
+  rotate: false
+  xy: 604, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopLeft
+  rotate: false
+  xy: 804, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopLeft
+  rotate: false
+  xy: 804, 828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopLeft2
+  rotate: false
+  xy: 4, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopLeft2
+  rotate: false
+  xy: 4, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopLeft3
+  rotate: false
+  xy: 204, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopLeft3
+  rotate: false
+  xy: 204, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopRight
+  rotate: false
+  xy: 1404, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopRight
+  rotate: false
+  xy: 1404, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopRight2
+  rotate: false
+  xy: 1604, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopRight2
+  rotate: false
+  xy: 1604, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Mountain-TopRight3
+  rotate: false
+  xy: 1804, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Mountain-TopRight3
+  rotate: false
+  xy: 1804, 724
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Bottom
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Bottom
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Bottom
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Bottom2
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Bottom2
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Bottom2
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Bottom3
+  rotate: false
+  xy: 404, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Bottom3
+  rotate: false
+  xy: 404, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Bottom3
+  rotate: false
+  xy: 404, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomLeft
+  rotate: false
+  xy: 604, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomLeft
+  rotate: false
+  xy: 604, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomLeft
+  rotate: false
+  xy: 604, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomLeft2
+  rotate: false
+  xy: 804, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomLeft2
+  rotate: false
+  xy: 804, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomLeft2
+  rotate: false
+  xy: 804, 652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomLeft3
+  rotate: false
+  xy: 4, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomLeft3
+  rotate: false
+  xy: 4, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomLeft3
+  rotate: false
+  xy: 4, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomRight
+  rotate: false
+  xy: 204, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomRight
+  rotate: false
+  xy: 204, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomRight
+  rotate: false
+  xy: 204, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomRight2
+  rotate: false
+  xy: 1404, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomRight2
+  rotate: false
+  xy: 1404, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomRight2
+  rotate: false
+  xy: 1404, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-BottomRight3
+  rotate: false
+  xy: 1604, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-BottomRight3
+  rotate: false
+  xy: 1604, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-BottomRight3
+  rotate: false
+  xy: 1604, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Top
+  rotate: false
+  xy: 1804, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Top
+  rotate: false
+  xy: 1804, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Top
+  rotate: false
+  xy: 1804, 548
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Top2
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Top2
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Top2
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-Top3
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-Top3
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-Top3
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopLeft
+  rotate: false
+  xy: 404, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopLeft
+  rotate: false
+  xy: 404, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopLeft
+  rotate: false
+  xy: 404, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopLeft2
+  rotate: false
+  xy: 604, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopLeft2
+  rotate: false
+  xy: 604, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopLeft2
+  rotate: false
+  xy: 604, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopLeft3
+  rotate: false
+  xy: 804, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopLeft3
+  rotate: false
+  xy: 804, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopLeft3
+  rotate: false
+  xy: 804, 476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopRight
+  rotate: false
+  xy: 4, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopRight
+  rotate: false
+  xy: 4, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopRight
+  rotate: false
+  xy: 4, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopRight2
+  rotate: false
+  xy: 204, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopRight2
+  rotate: false
+  xy: 204, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopRight2
+  rotate: false
+  xy: 204, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Plains-TopRight3
+  rotate: false
+  xy: 1404, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Plains-TopRight3
+  rotate: false
+  xy: 1404, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Plains-TopRight3
+  rotate: false
+  xy: 1404, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Bottom
+  rotate: false
+  xy: 1604, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Bottom
+  rotate: false
+  xy: 1604, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Bottom
+  rotate: false
+  xy: 1604, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Bottom
+  rotate: false
+  xy: 1604, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Bottom2
+  rotate: false
+  xy: 1804, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Bottom2
+  rotate: false
+  xy: 1804, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Bottom2
+  rotate: false
+  xy: 1804, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Bottom2
+  rotate: false
+  xy: 1804, 372
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Bottom3
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Bottom3
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Bottom3
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Bottom3
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomLeft
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomLeft
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomLeft
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomLeft
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomLeft2
+  rotate: false
+  xy: 404, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomLeft2
+  rotate: false
+  xy: 404, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomLeft2
+  rotate: false
+  xy: 404, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomLeft2
+  rotate: false
+  xy: 404, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomLeft3
+  rotate: false
+  xy: 604, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomLeft3
+  rotate: false
+  xy: 604, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomLeft3
+  rotate: false
+  xy: 604, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomLeft3
+  rotate: false
+  xy: 604, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomRight
+  rotate: false
+  xy: 804, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomRight
+  rotate: false
+  xy: 804, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomRight
+  rotate: false
+  xy: 804, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomRight
+  rotate: false
+  xy: 804, 300
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomRight2
+  rotate: false
+  xy: 4, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomRight2
+  rotate: false
+  xy: 4, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomRight2
+  rotate: false
+  xy: 4, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomRight2
+  rotate: false
+  xy: 4, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-BottomRight3
+  rotate: false
+  xy: 204, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-BottomRight3
+  rotate: false
+  xy: 204, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-BottomRight3
+  rotate: false
+  xy: 204, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-BottomRight3
+  rotate: false
+  xy: 204, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Top
+  rotate: false
+  xy: 1404, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Top
+  rotate: false
+  xy: 1404, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Top
+  rotate: false
+  xy: 1404, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Top
+  rotate: false
+  xy: 1404, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Top2
+  rotate: false
+  xy: 1604, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Top2
+  rotate: false
+  xy: 1604, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Top2
+  rotate: false
+  xy: 1604, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Top2
+  rotate: false
+  xy: 1604, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-Top3
+  rotate: false
+  xy: 1804, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-Top3
+  rotate: false
+  xy: 1804, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-Top3
+  rotate: false
+  xy: 1804, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-Top3
+  rotate: false
+  xy: 1804, 196
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopLeft
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopLeft
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopLeft
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopLeft
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopLeft2
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopLeft2
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopLeft2
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopLeft2
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopLeft3
+  rotate: false
+  xy: 404, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopLeft3
+  rotate: false
+  xy: 404, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopLeft3
+  rotate: false
+  xy: 404, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopLeft3
+  rotate: false
+  xy: 404, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopRight
+  rotate: false
+  xy: 604, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopRight
+  rotate: false
+  xy: 604, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopRight
+  rotate: false
+  xy: 604, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopRight
+  rotate: false
+  xy: 604, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopRight2
+  rotate: false
+  xy: 804, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopRight2
+  rotate: false
+  xy: 804, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopRight2
+  rotate: false
+  xy: 804, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopRight2
+  rotate: false
+  xy: 804, 124
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Snow-TopRight3
+  rotate: false
+  xy: 4, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Snow-TopRight3
+  rotate: false
+  xy: 4, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Snow-TopRight3
+  rotate: false
+  xy: 4, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Snow-TopRight3
+  rotate: false
+  xy: 4, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Bottom
+  rotate: false
+  xy: 204, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Bottom
+  rotate: false
+  xy: 204, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Bottom
+  rotate: false
+  xy: 204, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Bottom
+  rotate: false
+  xy: 204, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Bottom
+  rotate: false
+  xy: 204, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Bottom2
+  rotate: false
+  xy: 1404, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Bottom2
+  rotate: false
+  xy: 1404, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Bottom2
+  rotate: false
+  xy: 1404, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Bottom2
+  rotate: false
+  xy: 1404, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Bottom2
+  rotate: false
+  xy: 1404, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Bottom3
+  rotate: false
+  xy: 1604, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Bottom3
+  rotate: false
+  xy: 1604, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Bottom3
+  rotate: false
+  xy: 1604, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Bottom3
+  rotate: false
+  xy: 1604, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Bottom3
+  rotate: false
+  xy: 1604, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomLeft
+  rotate: false
+  xy: 1804, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomLeft
+  rotate: false
+  xy: 1804, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomLeft
+  rotate: false
+  xy: 1804, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomLeft
+  rotate: false
+  xy: 1804, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomLeft
+  rotate: false
+  xy: 1804, 20
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomLeft2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomLeft2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomLeft2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomLeft2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomLeft2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomLeft3
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomLeft3
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomLeft3
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomLeft3
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomLeft3
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Hexagon
+  rotate: false
+  xy: 580, 1532
+  size: 554, 480
+  orig: 554, 480
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Highlight
+  rotate: false
+  xy: 4, 1588
+  size: 568, 424
+  orig: 568, 424
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Atoll
+  rotate: false
+  xy: 420, 1356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+
+RealisticTerrain2.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomRight
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomRight
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomRight
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomRight
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomRight
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomRight2
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomRight2
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomRight2
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomRight2
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomRight2
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-BottomRight3
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-BottomRight3
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-BottomRight3
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-BottomRight3
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-BottomRight3
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Top
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Top
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Top
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Top
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Top
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Top2
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Top2
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Top2
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Top2
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Top2
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-Top3
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-Top3
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-Top3
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-Top3
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-Top3
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopLeft
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopLeft
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopLeft
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopLeft
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopLeft
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopLeft2
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopLeft2
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopLeft2
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopLeft2
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopLeft2
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopLeft3
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopLeft3
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopLeft3
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopLeft3
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopLeft3
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopRight
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopRight
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopRight
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopRight
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopRight
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopRight2
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopRight2
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopRight2
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopRight2
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopRight2
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Desert-Tundra-TopRight3
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Tundra-TopRight3
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Tundra-TopRight3
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Tundra-TopRight3
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Tundra-TopRight3
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Bottom
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Bottom
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Bottom
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Bottom
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Bottom
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Bottom2
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Bottom2
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Bottom2
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Bottom2
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Bottom2
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Bottom3
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Bottom3
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Bottom3
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Bottom3
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Bottom3
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomLeft
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomLeft
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomLeft
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomLeft
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomLeft
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomLeft2
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomLeft2
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomLeft2
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomLeft2
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomLeft2
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomLeft3
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomLeft3
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomLeft3
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomLeft3
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomLeft3
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomRight
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomRight
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomRight
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomRight
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomRight
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomRight2
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomRight2
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomRight2
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomRight2
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomRight2
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-BottomRight3
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-BottomRight3
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-BottomRight3
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-BottomRight3
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-BottomRight3
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Top
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Top
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Top
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Top
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Top
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Top2
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Top2
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Top2
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Top2
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Top2
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-Top3
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-Top3
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-Top3
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-Top3
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-Top3
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopLeft
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopLeft
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopLeft
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopLeft
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopLeft
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopLeft2
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopLeft2
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopLeft2
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopLeft2
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopLeft2
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopLeft3
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopLeft3
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopLeft3
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopLeft3
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopLeft3
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopRight
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopRight
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopRight
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopRight
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopRight
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopRight2
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopRight2
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopRight2
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopRight2
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopRight2
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Grassland-Desert-TopRight3
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Desert-TopRight3
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Desert-TopRight3
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Desert-TopRight3
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Desert-TopRight3
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Bottom
+  rotate: false
+  xy: 404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Bottom
+  rotate: false
+  xy: 404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Bottom
+  rotate: false
+  xy: 404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Bottom
+  rotate: false
+  xy: 404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Bottom2
+  rotate: false
+  xy: 604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Bottom2
+  rotate: false
+  xy: 604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Bottom2
+  rotate: false
+  xy: 604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Bottom2
+  rotate: false
+  xy: 604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Bottom3
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Bottom3
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Bottom3
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Bottom3
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomLeft
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomLeft
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomLeft
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomLeft
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomLeft2
+  rotate: false
+  xy: 1204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomLeft2
+  rotate: false
+  xy: 1204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomLeft2
+  rotate: false
+  xy: 1204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomLeft2
+  rotate: false
+  xy: 1204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomLeft3
+  rotate: false
+  xy: 1404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomLeft3
+  rotate: false
+  xy: 1404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomLeft3
+  rotate: false
+  xy: 1404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomLeft3
+  rotate: false
+  xy: 1404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomRight
+  rotate: false
+  xy: 4, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomRight
+  rotate: false
+  xy: 4, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomRight
+  rotate: false
+  xy: 4, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomRight
+  rotate: false
+  xy: 4, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomRight2
+  rotate: false
+  xy: 204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomRight2
+  rotate: false
+  xy: 204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomRight2
+  rotate: false
+  xy: 204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomRight2
+  rotate: false
+  xy: 204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-BottomRight3
+  rotate: false
+  xy: 404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-BottomRight3
+  rotate: false
+  xy: 404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-BottomRight3
+  rotate: false
+  xy: 404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-BottomRight3
+  rotate: false
+  xy: 404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Top
+  rotate: false
+  xy: 604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Top
+  rotate: false
+  xy: 604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Top
+  rotate: false
+  xy: 604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Top
+  rotate: false
+  xy: 604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Top2
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Top2
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Top2
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Top2
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-Top3
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-Top3
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-Top3
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-Top3
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopLeft
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopLeft
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopLeft
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopLeft
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopLeft2
+  rotate: false
+  xy: 1404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopLeft2
+  rotate: false
+  xy: 1404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopLeft2
+  rotate: false
+  xy: 1404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopLeft2
+  rotate: false
+  xy: 1404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopLeft3
+  rotate: false
+  xy: 1604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopLeft3
+  rotate: false
+  xy: 1604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopLeft3
+  rotate: false
+  xy: 1604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopLeft3
+  rotate: false
+  xy: 1604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopRight
+  rotate: false
+  xy: 4, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopRight
+  rotate: false
+  xy: 4, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopRight
+  rotate: false
+  xy: 4, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopRight
+  rotate: false
+  xy: 4, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopRight2
+  rotate: false
+  xy: 204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopRight2
+  rotate: false
+  xy: 204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopRight2
+  rotate: false
+  xy: 204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopRight2
+  rotate: false
+  xy: 204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Mountain-Grassland-TopRight3
+  rotate: false
+  xy: 404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Grassland-TopRight3
+  rotate: false
+  xy: 404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Grassland-TopRight3
+  rotate: false
+  xy: 404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Grassland-TopRight3
+  rotate: false
+  xy: 404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Bottom
+  rotate: false
+  xy: 604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Bottom
+  rotate: false
+  xy: 604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Bottom
+  rotate: false
+  xy: 604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Bottom2
+  rotate: false
+  xy: 804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Bottom2
+  rotate: false
+  xy: 804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Bottom2
+  rotate: false
+  xy: 804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Bottom3
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Bottom3
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Bottom3
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomLeft
+  rotate: false
+  xy: 1204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomLeft
+  rotate: false
+  xy: 1204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomLeft
+  rotate: false
+  xy: 1204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomLeft2
+  rotate: false
+  xy: 1404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomLeft2
+  rotate: false
+  xy: 1404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomLeft2
+  rotate: false
+  xy: 1404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomLeft3
+  rotate: false
+  xy: 1604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomLeft3
+  rotate: false
+  xy: 1604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomLeft3
+  rotate: false
+  xy: 1604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomRight
+  rotate: false
+  xy: 1804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomRight
+  rotate: false
+  xy: 1804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomRight
+  rotate: false
+  xy: 1804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomRight2
+  rotate: false
+  xy: 4, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomRight2
+  rotate: false
+  xy: 4, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomRight2
+  rotate: false
+  xy: 4, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-BottomRight3
+  rotate: false
+  xy: 204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-BottomRight3
+  rotate: false
+  xy: 204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-BottomRight3
+  rotate: false
+  xy: 204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Top
+  rotate: false
+  xy: 404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Top
+  rotate: false
+  xy: 404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Top
+  rotate: false
+  xy: 404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Top2
+  rotate: false
+  xy: 604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Top2
+  rotate: false
+  xy: 604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Top2
+  rotate: false
+  xy: 604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-Top3
+  rotate: false
+  xy: 804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-Top3
+  rotate: false
+  xy: 804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-Top3
+  rotate: false
+  xy: 804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopLeft
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopLeft
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopLeft
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopLeft2
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopLeft2
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopLeft2
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopLeft3
+  rotate: false
+  xy: 1404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopLeft3
+  rotate: false
+  xy: 1404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopLeft3
+  rotate: false
+  xy: 1404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopRight
+  rotate: false
+  xy: 1604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopRight
+  rotate: false
+  xy: 1604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopRight
+  rotate: false
+  xy: 1604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopRight2
+  rotate: false
+  xy: 1804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopRight2
+  rotate: false
+  xy: 1804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopRight2
+  rotate: false
+  xy: 1804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Plains-Mountain-TopRight3
+  rotate: false
+  xy: 204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Mountain-TopRight3
+  rotate: false
+  xy: 204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Mountain-TopRight3
+  rotate: false
+  xy: 204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Bottom
+  rotate: false
+  xy: 404, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Bottom
+  rotate: false
+  xy: 404, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Bottom2
+  rotate: false
+  xy: 604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Bottom2
+  rotate: false
+  xy: 604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Bottom3
+  rotate: false
+  xy: 804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Bottom3
+  rotate: false
+  xy: 804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomLeft
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomLeft
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomLeft2
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomLeft2
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomLeft3
+  rotate: false
+  xy: 1404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomLeft3
+  rotate: false
+  xy: 1404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomRight
+  rotate: false
+  xy: 1604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomRight
+  rotate: false
+  xy: 1604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomRight2
+  rotate: false
+  xy: 1804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomRight2
+  rotate: false
+  xy: 1804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-BottomRight3
+  rotate: false
+  xy: 404, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-BottomRight3
+  rotate: false
+  xy: 404, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Top
+  rotate: false
+  xy: 604, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Top
+  rotate: false
+  xy: 604, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Top2
+  rotate: false
+  xy: 804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Top2
+  rotate: false
+  xy: 804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-Top3
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-Top3
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopLeft
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopLeft
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopLeft2
+  rotate: false
+  xy: 1404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopLeft2
+  rotate: false
+  xy: 1404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopLeft3
+  rotate: false
+  xy: 1604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopLeft3
+  rotate: false
+  xy: 1604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopRight
+  rotate: false
+  xy: 1804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopRight
+  rotate: false
+  xy: 1804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopRight2
+  rotate: false
+  xy: 604, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopRight2
+  rotate: false
+  xy: 604, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Snow-Plains-TopRight3
+  rotate: false
+  xy: 804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Plains-TopRight3
+  rotate: false
+  xy: 804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Bottom
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Bottom2
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Bottom3
+  rotate: false
+  xy: 1404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomLeft
+  rotate: false
+  xy: 1604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomLeft2
+  rotate: false
+  xy: 1804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomLeft3
+  rotate: false
+  xy: 804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomRight
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomRight2
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-BottomRight3
+  rotate: false
+  xy: 1404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Top
+  rotate: false
+  xy: 1604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Top2
+  rotate: false
+  xy: 1804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-Top3
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopLeft
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopLeft2
+  rotate: false
+  xy: 1404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopLeft3
+  rotate: false
+  xy: 1604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopRight
+  rotate: false
+  xy: 1804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopRight2
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Blend-Tundra-Snow-TopRight3
+  rotate: false
+  xy: 1404, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-Bottom
+  rotate: false
+  xy: 1804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Bottom
+  rotate: false
+  xy: 1804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-Bottom2
+  rotate: false
+  xy: 1804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Bottom2
+  rotate: false
+  xy: 1804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast
+  rotate: false
+  xy: 1604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast2
+  rotate: false
+  xy: 1804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast3
+  rotate: false
+  xy: 1404, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast4
+  rotate: false
+  xy: 1604, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast5
+  rotate: false
+  xy: 1804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Coast6
+  rotate: false
+  xy: 1604, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+
+RealisticTerrain3.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/Edges/Coastline-Coast-Land-Bottom3
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Bottom3
+  rotate: false
+  xy: 4, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomLeft
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomLeft
+  rotate: false
+  xy: 4, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomLeft2
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomLeft2
+  rotate: false
+  xy: 204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomLeft3
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomLeft3
+  rotate: false
+  xy: 4, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomRight
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomRight
+  rotate: false
+  xy: 204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomRight2
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomRight2
+  rotate: false
+  xy: 404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-BottomRight3
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-BottomRight3
+  rotate: false
+  xy: 4, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-Top
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Top
+  rotate: false
+  xy: 204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-Top2
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Top2
+  rotate: false
+  xy: 404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-Top3
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-Top3
+  rotate: false
+  xy: 604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopLeft
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopLeft
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopLeft2
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopLeft2
+  rotate: false
+  xy: 204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopLeft3
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopLeft3
+  rotate: false
+  xy: 404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopRight
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopRight
+  rotate: false
+  xy: 604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopRight2
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopRight2
+  rotate: false
+  xy: 804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Coast-Land-TopRight3
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Ocean-Land-TopRight3
+  rotate: false
+  xy: 4, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Bottom
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Bottom2
+  rotate: false
+  xy: 404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Bottom3
+  rotate: false
+  xy: 604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomLeft
+  rotate: false
+  xy: 804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomLeft2
+  rotate: false
+  xy: 1004, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomLeft3
+  rotate: false
+  xy: 4, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomRight
+  rotate: false
+  xy: 204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomRight2
+  rotate: false
+  xy: 404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-BottomRight3
+  rotate: false
+  xy: 604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Top
+  rotate: false
+  xy: 804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Top2
+  rotate: false
+  xy: 1004, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-Top3
+  rotate: false
+  xy: 1204, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopLeft
+  rotate: false
+  xy: 4, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopLeft2
+  rotate: false
+  xy: 204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopLeft3
+  rotate: false
+  xy: 404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopRight
+  rotate: false
+  xy: 604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopRight2
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Lakes-Land-TopRight3
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Bottom
+  rotate: false
+  xy: 1204, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Bottom2
+  rotate: false
+  xy: 1404, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Bottom3
+  rotate: false
+  xy: 4, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomLeft
+  rotate: false
+  xy: 204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomLeft2
+  rotate: false
+  xy: 404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomLeft3
+  rotate: false
+  xy: 604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomRight
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomRight2
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-BottomRight3
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Top
+  rotate: false
+  xy: 1404, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Top2
+  rotate: false
+  xy: 1604, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-Top3
+  rotate: false
+  xy: 4, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopLeft
+  rotate: false
+  xy: 204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopLeft2
+  rotate: false
+  xy: 404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopLeft3
+  rotate: false
+  xy: 604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopRight
+  rotate: false
+  xy: 804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopRight2
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Coast-TopRight3
+  rotate: false
+  xy: 1204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Bottom
+  rotate: false
+  xy: 1404, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Bottom2
+  rotate: false
+  xy: 1604, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Bottom3
+  rotate: false
+  xy: 1804, 1764
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomLeft
+  rotate: false
+  xy: 4, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomLeft2
+  rotate: false
+  xy: 204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomLeft3
+  rotate: false
+  xy: 404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomRight
+  rotate: false
+  xy: 604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomRight2
+  rotate: false
+  xy: 804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-BottomRight3
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Top
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Top2
+  rotate: false
+  xy: 1404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-Top3
+  rotate: false
+  xy: 1604, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopLeft
+  rotate: false
+  xy: 1804, 1588
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopLeft2
+  rotate: false
+  xy: 204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopLeft3
+  rotate: false
+  xy: 404, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopRight
+  rotate: false
+  xy: 604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopRight2
+  rotate: false
+  xy: 804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Lakes-TopRight3
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Bottom
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Bottom2
+  rotate: false
+  xy: 1404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Bottom3
+  rotate: false
+  xy: 1604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomLeft
+  rotate: false
+  xy: 1804, 1412
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomLeft2
+  rotate: false
+  xy: 404, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomLeft3
+  rotate: false
+  xy: 604, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomRight
+  rotate: false
+  xy: 804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomRight2
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-BottomRight3
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Top
+  rotate: false
+  xy: 1404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Top2
+  rotate: false
+  xy: 1604, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-Top3
+  rotate: false
+  xy: 1804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopLeft
+  rotate: false
+  xy: 604, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopLeft2
+  rotate: false
+  xy: 804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopLeft3
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopRight
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopRight2
+  rotate: false
+  xy: 1404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Coastline-Land-Ocean-TopRight3
+  rotate: false
+  xy: 1604, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Bottom
+  rotate: false
+  xy: 1804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Bottom2
+  rotate: false
+  xy: 804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Bottom3
+  rotate: false
+  xy: 1004, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomLeft
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomLeft2
+  rotate: false
+  xy: 1404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomLeft3
+  rotate: false
+  xy: 1604, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomRight
+  rotate: false
+  xy: 1804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomRight2
+  rotate: false
+  xy: 1004, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-BottomRight3
+  rotate: false
+  xy: 1204, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Top
+  rotate: false
+  xy: 1404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Top2
+  rotate: false
+  xy: 1604, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-Top3
+  rotate: false
+  xy: 1804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopLeft
+  rotate: false
+  xy: 1204, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopLeft2
+  rotate: false
+  xy: 1404, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopLeft3
+  rotate: false
+  xy: 1604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopRight
+  rotate: false
+  xy: 1804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopRight2
+  rotate: false
+  xy: 1404, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Coast-Ocean-TopRight3
+  rotate: false
+  xy: 1604, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Bottom
+  rotate: false
+  xy: 1804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Bottom2
+  rotate: false
+  xy: 1604, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Bottom3
+  rotate: false
+  xy: 1804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomLeft
+  rotate: false
+  xy: 1804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+
+RealisticTerrain4.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomLeft2
+  rotate: false
+  xy: 4, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomLeft3
+  rotate: false
+  xy: 204, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomRight
+  rotate: false
+  xy: 404, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomRight2
+  rotate: false
+  xy: 604, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-BottomRight3
+  rotate: false
+  xy: 804, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Top
+  rotate: false
+  xy: 1004, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Top2
+  rotate: false
+  xy: 1204, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-Top3
+  rotate: false
+  xy: 1404, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopLeft
+  rotate: false
+  xy: 1604, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopLeft2
+  rotate: false
+  xy: 1804, 1828
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopLeft3
+  rotate: false
+  xy: 4, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopRight
+  rotate: false
+  xy: 204, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopRight2
+  rotate: false
+  xy: 404, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Depth-Ocean-Coast-TopRight3
+  rotate: false
+  xy: 604, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Forest-Forest-Top
+  rotate: false
+  xy: 1004, 116
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Forest-Forest-TopLeft
+  rotate: false
+  xy: 1204, 116
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Forest-Forest-TopRight
+  rotate: false
+  xy: 1404, 116
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Jungle-Jungle-Top
+  rotate: false
+  xy: 1604, 116
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Jungle-Jungle-TopLeft
+  rotate: false
+  xy: 1804, 116
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Edges/Trees-Jungle-Jungle-TopRight
+  rotate: false
+  xy: 4, 52
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert
+  rotate: false
+  xy: 804, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert2
+  rotate: false
+  xy: 1004, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert3
+  rotate: false
+  xy: 1204, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert4
+  rotate: false
+  xy: 1404, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert5
+  rotate: false
+  xy: 1604, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Desert6
+  rotate: false
+  xy: 1804, 1652
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Fallout
+  rotate: false
+  xy: 4, 1476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Flood plains
+  rotate: false
+  xy: 204, 1476
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Forest
+  rotate: false
+  xy: 404, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestG
+  rotate: false
+  xy: 404, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Forest2
+  rotate: false
+  xy: 604, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestG2
+  rotate: false
+  xy: 604, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Forest3
+  rotate: false
+  xy: 804, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestG3
+  rotate: false
+  xy: 804, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestGH
+  rotate: false
+  xy: 1004, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestGH2
+  rotate: false
+  xy: 1204, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestGH3
+  rotate: false
+  xy: 1404, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestT
+  rotate: false
+  xy: 1604, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestT2
+  rotate: false
+  xy: 1804, 1412
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestT3
+  rotate: false
+  xy: 4, 1236
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestTH
+  rotate: false
+  xy: 204, 1236
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestTH2
+  rotate: false
+  xy: 404, 1172
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/ForestTH3
+  rotate: false
+  xy: 604, 1172
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland
+  rotate: false
+  xy: 804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland2
+  rotate: false
+  xy: 1004, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland3
+  rotate: false
+  xy: 1204, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland4
+  rotate: false
+  xy: 1404, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland5
+  rotate: false
+  xy: 1604, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Grassland6
+  rotate: false
+  xy: 1804, 1236
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Hill
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/HillG
+  rotate: false
+  xy: 4, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/HillD
+  rotate: false
+  xy: 204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/HillP
+  rotate: false
+  xy: 804, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/HillS
+  rotate: false
+  xy: 1004, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/HillT
+  rotate: false
+  xy: 1204, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ice
+  rotate: false
+  xy: 1404, 1060
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Jungle
+  rotate: false
+  xy: 1604, 996
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Jungle2
+  rotate: false
+  xy: 1804, 996
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Jungle3
+  rotate: false
+  xy: 404, 932
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/JungleH
+  rotate: false
+  xy: 604, 932
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/JungleH2
+  rotate: false
+  xy: 4, 820
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/JungleH3
+  rotate: false
+  xy: 204, 820
+  size: 192, 232
+  orig: 192, 232
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes
+  rotate: false
+  xy: 804, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes2
+  rotate: false
+  xy: 1004, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes3
+  rotate: false
+  xy: 1204, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes4
+  rotate: false
+  xy: 1404, 884
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes5
+  rotate: false
+  xy: 1604, 820
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Lakes6
+  rotate: false
+  xy: 1804, 820
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Marsh
+  rotate: false
+  xy: 404, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround
+  rotate: false
+  xy: 604, 756
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround2
+  rotate: false
+  xy: 804, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround3
+  rotate: false
+  xy: 1004, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround4
+  rotate: false
+  xy: 1204, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround5
+  rotate: false
+  xy: 1404, 708
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainGround6
+  rotate: false
+  xy: 4, 644
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainPeak
+  rotate: false
+  xy: 204, 620
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/MountainPeak2
+  rotate: false
+  xy: 404, 556
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Oasis
+  rotate: false
+  xy: 604, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean
+  rotate: false
+  xy: 1604, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean2
+  rotate: false
+  xy: 1804, 580
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean3
+  rotate: false
+  xy: 804, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean4
+  rotate: false
+  xy: 1004, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean5
+  rotate: false
+  xy: 1204, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Ocean6
+  rotate: false
+  xy: 1404, 532
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains
+  rotate: false
+  xy: 4, 468
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains2
+  rotate: false
+  xy: 204, 444
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains3
+  rotate: false
+  xy: 604, 404
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains4
+  rotate: false
+  xy: 404, 380
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains5
+  rotate: false
+  xy: 804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Plains6
+  rotate: false
+  xy: 1004, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/River-Bottom
+  rotate: false
+  xy: 1204, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/River-BottomLeft
+  rotate: false
+  xy: 1404, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/River-BottomRight
+  rotate: false
+  xy: 1604, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow
+  rotate: false
+  xy: 1804, 356
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow2
+  rotate: false
+  xy: 4, 292
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow3
+  rotate: false
+  xy: 204, 268
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow4
+  rotate: false
+  xy: 604, 228
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow5
+  rotate: false
+  xy: 404, 204
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Snow6
+  rotate: false
+  xy: 804, 180
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra
+  rotate: false
+  xy: 204, 92
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra2
+  rotate: false
+  xy: 604, 52
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra3
+  rotate: false
+  xy: 404, 28
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra4
+  rotate: false
+  xy: 804, 4
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+
+RealisticTerrain5.png
+size: 2048, 256
+format: RGBA8888
+filter: MipMapLinearLinear, MipMapLinearLinear
+repeat: none
+TileSets/Realistic/Borders/ConcaveConvexInner
+  rotate: false
+  xy: 4, 46
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConcaveConvexOuter
+  rotate: false
+  xy: 404, 222
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConcaveInner
+  rotate: false
+  xy: 4, 8
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConcaveOuter
+  rotate: false
+  xy: 174, 46
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConvexConcaveInner
+  rotate: false
+  xy: 404, 184
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConvexConcaveOuter
+  rotate: false
+  xy: 574, 222
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConvexInner
+  rotate: false
+  xy: 174, 8
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Borders/ConvexOuter
+  rotate: false
+  xy: 404, 146
+  size: 162, 30
+  orig: 162, 30
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-0
+  rotate: false
+  xy: 702, 157
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-1
+  rotate: false
+  xy: 759, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-2
+  rotate: false
+  xy: 816, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-3
+  rotate: false
+  xy: 873, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-4
+  rotate: false
+  xy: 930, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-5
+  rotate: false
+  xy: 987, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-6
+  rotate: false
+  xy: 1044, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/0-7
+  rotate: false
+  xy: 1101, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-0
+  rotate: false
+  xy: 1158, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-1
+  rotate: false
+  xy: 1215, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-2
+  rotate: false
+  xy: 1272, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-3
+  rotate: false
+  xy: 1329, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-4
+  rotate: false
+  xy: 1386, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-5
+  rotate: false
+  xy: 1443, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-6
+  rotate: false
+  xy: 1500, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/1-7
+  rotate: false
+  xy: 1557, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-0
+  rotate: false
+  xy: 1614, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-1
+  rotate: false
+  xy: 1671, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-2
+  rotate: false
+  xy: 1728, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-3
+  rotate: false
+  xy: 1785, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-4
+  rotate: false
+  xy: 1842, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-5
+  rotate: false
+  xy: 1899, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-6
+  rotate: false
+  xy: 1956, 195
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/2-7
+  rotate: false
+  xy: 759, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-0
+  rotate: false
+  xy: 816, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-1
+  rotate: false
+  xy: 873, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-2
+  rotate: false
+  xy: 930, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-3
+  rotate: false
+  xy: 987, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-4
+  rotate: false
+  xy: 1044, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-5
+  rotate: false
+  xy: 1101, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-6
+  rotate: false
+  xy: 1158, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/3-7
+  rotate: false
+  xy: 1215, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-0
+  rotate: false
+  xy: 1272, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-1
+  rotate: false
+  xy: 1329, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-2
+  rotate: false
+  xy: 1386, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-3
+  rotate: false
+  xy: 1443, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-4
+  rotate: false
+  xy: 1500, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-5
+  rotate: false
+  xy: 1557, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-6
+  rotate: false
+  xy: 1614, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/4-7
+  rotate: false
+  xy: 1671, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-0
+  rotate: false
+  xy: 1728, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-1
+  rotate: false
+  xy: 1785, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-2
+  rotate: false
+  xy: 1842, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-3
+  rotate: false
+  xy: 1899, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-4
+  rotate: false
+  xy: 1956, 130
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-5
+  rotate: false
+  xy: 702, 92
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-6
+  rotate: false
+  xy: 759, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/5-7
+  rotate: false
+  xy: 816, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-0
+  rotate: false
+  xy: 873, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-1
+  rotate: false
+  xy: 930, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-2
+  rotate: false
+  xy: 987, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-3
+  rotate: false
+  xy: 1044, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-4
+  rotate: false
+  xy: 1101, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-5
+  rotate: false
+  xy: 1158, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-6
+  rotate: false
+  xy: 1215, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/6-7
+  rotate: false
+  xy: 1272, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-0
+  rotate: false
+  xy: 1329, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-1
+  rotate: false
+  xy: 1386, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-2
+  rotate: false
+  xy: 1443, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-3
+  rotate: false
+  xy: 1500, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-4
+  rotate: false
+  xy: 1557, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-5
+  rotate: false
+  xy: 1614, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-6
+  rotate: false
+  xy: 1671, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/LandscapeLight/7-7
+  rotate: false
+  xy: 1728, 65
+  size: 49, 57
+  orig: 49, 57
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Railroad
+  rotate: false
+  xy: 344, 4
+  size: 128, 72
+  orig: 128, 72
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Road
+  rotate: false
+  xy: 574, 150
+  size: 120, 64
+  orig: 120, 64
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra5
+  rotate: false
+  xy: 4, 84
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1
+TileSets/Realistic/Tiles/Tundra6
+  rotate: false
+  xy: 204, 84
+  size: 192, 168
+  orig: 192, 168
+  offset: 0, 0
+  index: -1

@@ -15,14 +15,17 @@ class SheetLayoutError(ValueError):
 FRINGE = 3  # px next to the background where anti-aliased magenta blends are un-mixed
 
 
+SPILL = 6  # px from the background where pink glow is neutralised
+
+
 def _magentaish(r: int, g: int, b: int) -> bool:
     return min(r, b) - g > 20 and abs(r - b) <= 90  # both red and blue well above green
 
 
 def key_magenta(img: Image.Image) -> Image.Image:
     """Make the flat #FF00FF background transparent and un-mix anti-aliased magenta fringes.
-    Only magenta connected to the sheet's border, near-pure #FF00FF anywhere (enclosed gaps), and a thin fringe next
-    to either is touched, so purple or mauve parts inside an object (grapes, dye pots) stay opaque."""
+    Only magenta connected to the sheet's border, enclosed gaps (a magenta-hue patch holding near-pure #FF00FF) and a
+    thin fringe next to either are touched, so purple or mauve parts inside an object (grapes, dye pots) stay opaque."""
     img = img.convert("RGBA")
     px = img.load()
     w, h = img.size
@@ -34,13 +37,22 @@ def key_magenta(img: Image.Image) -> Image.Image:
             r, g, b, _ = px[x, y]
             if _magentaish(r, g, b):
                 cp[x, y] = 255
-                if r >= 200 and b >= 200 and g <= 60:
+                # near-pure, or shaded in a gap of a realistic painting (~190,10,165); dark purple paint (128,0,128) stays
+                if (r >= 200 and b >= 200 and g <= 60) or (r >= 160 and b >= 140 and g <= 40):
                     pure.append((x, y))
     for x, y in [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + \
                 [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]:
         if cp[x, y] == 255:
             ImageDraw.floodfill(candidates, (x, y), 128)  # background = magenta reachable from the border
-    for x, y in pure:
+    for y in range(h):  # glow on real material (green well up, ~211,106,151) is not gap: despilled below instead
+        for x in range(w):
+            if cp[x, y] == 255 and px[x, y][1] > 60:
+                cp[x, y] = 200
+    for x, y in pure:  # an enclosed gap: its whole connected magenta patch, shaded edges included (~120,20,80)
+        if cp[x, y] == 255:
+            ImageDraw.floodfill(candidates, (x, y), 64)
+    gap = [(x, y) for y in range(h) for x in range(w) if cp[x, y] == 64]
+    for x, y in gap:
         cp[x, y] = 128
     background = candidates.point(lambda v: 255 if v == 128 else 0)
     zone = background.filter(ImageFilter.MaxFilter(2 * FRINGE + 1)).load()
@@ -58,6 +70,18 @@ def key_magenta(img: Image.Image) -> Image.Image:
             fr = max(0, min(255, round((r - (1 - t) * 255) / t)))
             fb = max(0, min(255, round((b - (1 - t) * 255) / t)))
             px[x, y] = (min(fr, g + 40), g, min(fb, g + 40), round(a * t))
+    for x, y in pure + gap:  # solid background, not a blend: gone entirely (a shaded gap would otherwise stay half pink)
+        px[x, y] = (0, 0, 0, 0)
+    # despill: magenta glow the painter blurred onto rope or wood beside a gap (~211,106,151) loses its pink cast;
+    # only near the background, so purple paint inside an object stays
+    near = background.filter(ImageFilter.MaxFilter(2 * SPILL + 1)).load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            # near the background even a faint rose cast (~112,64,80) is spill: blue above green is rare in nature
+            if a and near[x, y] and (_magentaish(r, g, b) or (min(r, b) - g > 6 and b > g)):
+                m = min(r, b) - g
+                px[x, y] = (r - m, g, b - m, a)
     return img
 
 

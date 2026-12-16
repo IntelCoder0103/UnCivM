@@ -74,6 +74,12 @@ class BatchTest(unittest.TestCase):
         warnings = process_batch(self.batch, UNITS)
         self.assertEqual(warnings["Alpha"], ["no team blue found"])
 
+    def test_process_batch_prefers_the_realistic_sheet(self):
+        sheet([0.3] * 4).save(self.batch / "N.png")
+        sheet([0.0] * 4).save(self.batch / "R.png")  # no team blue: map sprites must come from R
+        warnings = process_batch(self.batch, UNITS)
+        self.assertEqual(warnings["Alpha"], ["no team blue found"])
+
     def test_process_batch_takes_portraits_from_n_sheet_without_bases(self):
         wide_sheet().save(self.batch / "N.png")
         sheet([0.3] * 4).save(self.batch / "D.png")  # tall figures: must not be used
@@ -115,6 +121,17 @@ class BatchTest(unittest.TestCase):
         status = {m.name: (m.status_c, m.status_d) for m in load_manifest(manifest)}
         self.assertEqual(status["Beta"], ("approved", "approved"))
         self.assertEqual(status["Alpha"], ("placeholder", "placeholder"))
+
+    def test_approve_into_a_second_unit_set_keeps_the_default_set_and_manifest(self):
+        manifest = self._approved_setup()
+        approve(self.batch, ["Beta"], manifest, self.android, unit_set="Realistic")
+        own = self.android / "Images.RealisticUnits/TileSets/Realistic"
+        self.assertEqual(sorted(p.name for p in (own / "Units").iterdir()), ["Beta-1.png", "Beta-2.png", "Beta.png"])
+        self.assertEqual([p.name for p in (own / "UnitPortraits").iterdir()], ["Beta.png"])
+        self.assertFalse((self.android / "Images.ModernUnits").exists())
+        self.assertFalse((self.android / "Images.UnitPortraits").exists())
+        status = {m.name: (m.status_c, m.status_d) for m in load_manifest(manifest)}
+        self.assertEqual(status["Beta"], ("placeholder", "placeholder"))
 
     def test_approve_removes_stale_layers(self):
         manifest = self._approved_setup()

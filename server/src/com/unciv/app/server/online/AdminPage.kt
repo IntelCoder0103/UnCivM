@@ -59,8 +59,14 @@ internal val adminPageHtml = """<!DOCTYPE html>
   <table><thead><tr><th>From year</th><th>To year</th><th>Years a day</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p><button class="plain" id="addRow">Add a row</button></p>
   <h2>Era gate</h2>
-  <p class="note">A player cannot research an era's techs before their calendar reaches its year.</p>
-  <table><thead><tr><th>Era</th><th>Opens in year</th></tr></thead><tbody id="eras"></tbody></table>
+  <p class="note">A player cannot research an era's techs before their calendar reaches its year. Research runs in real
+    time: one turn of science takes the era's minutes, and each land is sped up when needed to finish an era's techs before
+    the next era opens.</p>
+  <table><thead><tr><th>Era</th><th>Opens in year</th><th>Minutes per research turn</th></tr></thead><tbody id="eras"></tbody></table>
+  <div class="grid">
+    <label>Finish an era's techs this early (minutes before the next era) <input id="catchUpMarginMinutes" type="number"></label>
+    <label>The last era's techs get (days) <input id="lastEraDays" type="number"></label>
+  </div>
   <h2>Gate era of late techs</h2>
   <table><thead><tr><th>Tech</th><th>Gate era</th></tr></thead><tbody id="techs"></tbody></table>
   <h2>Time items</h2>
@@ -68,6 +74,8 @@ internal val adminPageHtml = """<!DOCTYPE html>
     <label>Time machine (years) <input id="machineYears" type="number"></label>
     <label>Accelerator speed (times) <input id="acceleratorSpeed" type="number"></label>
     <label>Accelerator lasts (hours) <input id="acceleratorHours" type="number"></label>
+    <label>Research accelerator speed (times) <input id="researchAcceleratorSpeed" type="number"></label>
+    <label>Research accelerator lasts (hours) <input id="researchAcceleratorHours" type="number"></label>
   </div>
   <h2>Vassals</h2>
   <div class="grid">
@@ -89,17 +97,18 @@ internal val adminPageHtml = """<!DOCTYPE html>
   <p>Give everyone:
     <input id="allMachines" type="number" min="0" value="0" title="Time machines"> time machines,
     <input id="allAccelerators" type="number" min="0" value="0" title="Accelerators"> accelerators,
+    <input id="allResearch" type="number" min="0" value="0" title="Research accelerators"> research accelerators,
     <input id="allGems" type="number" min="0" value="0" title="Gems"> gems
     <button id="giveAll">Give</button></p>
-  <table><thead><tr><th>Player</th><th>Country</th><th>Year</th><th>Machines</th><th>Accelerators</th><th>Gems</th><th>Accelerator until</th>
-    <th>Protected until</th><th>In a fight</th><th>Give machines, accelerators, gems</th><th></th></tr></thead>
+  <table><thead><tr><th>Player</th><th>Country</th><th>Year</th><th>Machines</th><th>Accelerators</th><th>Gems</th><th>Research accelerators</th><th>Accelerator until</th>
+    <th>Research accelerator until</th><th>Protected until</th><th>In a fight</th><th>Give machines, accelerators, gems, research accelerators</th><th></th></tr></thead>
     <tbody id="players"></tbody></table>
 </section>
 </div>
 
 <script>
 var settings = null;
-var intFields = ["rounds", "turnSeconds", "wakeDistance", "entryDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost", "countryChangeGems"];
+var intFields = ["rounds", "turnSeconds", "wakeDistance", "entryDistance", "immuneHours", "dayMinutes", "machineYears", "acceleratorSpeed", "acceleratorHours", "choiceMinutes", "vassalLockMinutes", "maxTributePercent", "supportArmies", "supportMinutes", "techGemCost", "countryChangeGems", "researchAcceleratorSpeed", "researchAcceleratorHours", "catchUpMarginMinutes", "lastEraDays"];
 function el(id) { return document.getElementById(id); }
 function status(text, good) { var s = el("status"); s.textContent = text; s.className = good ? "good" : "bad"; }
 function yearText(y) { return y < 0 ? (-y) + " BC" : y + " AD"; }
@@ -136,7 +145,7 @@ function showSettings(s) {
   el("eras").innerHTML = "";
   Object.keys(s.eraYears).forEach(function (era) {
     var tr = document.createElement("tr"); tr.dataset.era = era;
-    cell(tr, era); cell(tr, numberInput(s.eraYears[era]));
+    cell(tr, era); cell(tr, numberInput(s.eraYears[era])); cell(tr, numberInput(s.researchMinutes[era] || 60));
     el("eras").appendChild(tr);
   });
   el("techs").innerHTML = "";
@@ -160,7 +169,11 @@ function readSettings() {
     var i = tr.querySelectorAll("input");
     return { fromYear: parseInt(i[0].value, 10), toYear: parseInt(i[1].value, 10), yearsPerDay: parseInt(i[2].value, 10) };
   });
-  Array.prototype.forEach.call(el("eras").children, function (tr) { s.eraYears[tr.dataset.era] = parseInt(tr.querySelector("input").value, 10); });
+  Array.prototype.forEach.call(el("eras").children, function (tr) {
+    var i = tr.querySelectorAll("input");
+    s.eraYears[tr.dataset.era] = parseInt(i[0].value, 10);
+    s.researchMinutes[tr.dataset.era] = parseInt(i[1].value, 10);
+  });
   Array.prototype.forEach.call(el("techs").children, function (tr) { s.techEras[tr.dataset.tech] = tr.querySelector("select").value; });
   return s;
 }
@@ -169,14 +182,14 @@ function showPlayers(players) {
   var body = el("players"); body.innerHTML = "";
   players.forEach(function (p) {
     var tr = document.createElement("tr");
-    cell(tr, p.username); cell(tr, p.nation); cell(tr, yearText(p.year)); cell(tr, p.machines); cell(tr, p.accelerators); cell(tr, p.gems);
-    cell(tr, dateText(p.acceleratorUntil)); cell(tr, dateText(p.immuneUntil)); cell(tr, p.inFight ? "Yes" : "");
-    var machines = numberInput(0, "4em"), accelerators = numberInput(0, "4em"), gems = numberInput(0, "4em");
+    cell(tr, p.username); cell(tr, p.nation); cell(tr, yearText(p.year)); cell(tr, p.machines); cell(tr, p.accelerators); cell(tr, p.gems); cell(tr, p.researchAccelerators);
+    cell(tr, dateText(p.acceleratorUntil)); cell(tr, dateText(p.researchAcceleratorUntil)); cell(tr, dateText(p.immuneUntil)); cell(tr, p.inFight ? "Yes" : "");
+    var machines = numberInput(0, "4em"), accelerators = numberInput(0, "4em"), gems = numberInput(0, "4em"), research = numberInput(0, "4em");
     var give = document.createElement("span");
-    [machines, accelerators, gems].forEach(function (input) { give.appendChild(input); give.appendChild(document.createTextNode(" ")); });
+    [machines, accelerators, gems, research].forEach(function (input) { give.appendChild(input); give.appendChild(document.createTextNode(" ")); });
     give.appendChild(button("Give", "", function () {
       send("/online/admin/give", { playerId: p.id, machines: parseInt(machines.value, 10) || 0, accelerators: parseInt(accelerators.value, 10) || 0,
-        gems: parseInt(gems.value, 10) || 0 }, "Given to " + p.username);
+        gems: parseInt(gems.value, 10) || 0, researchAccelerators: parseInt(research.value, 10) || 0 }, "Given to " + p.username);
     }));
     cell(tr, give);
     cell(tr, button("Reset land", "danger", function () {
@@ -205,7 +218,7 @@ el("addRow").onclick = function () {
 el("save").onclick = function () { send("/online/admin/settings", readSettings(), "Settings saved"); };
 el("giveAll").onclick = function () {
   send("/online/admin/give", { machines: parseInt(el("allMachines").value, 10) || 0, accelerators: parseInt(el("allAccelerators").value, 10) || 0,
-    gems: parseInt(el("allGems").value, 10) || 0 }, "Given to everyone");
+    gems: parseInt(el("allGems").value, 10) || 0, researchAccelerators: parseInt(el("allResearch").value, 10) || 0 }, "Given to everyone");
 };
 </script>
 </body>

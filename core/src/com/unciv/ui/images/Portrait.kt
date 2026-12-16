@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.scenes.scene2d.utils.Layout
 import com.badlogic.gdx.utils.Align
+import com.unciv.UncivGame
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.models.stats.Stats
@@ -62,10 +63,17 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
     /** False for a redrawn full-colour icon, which stands on its own at full size (see [wantsDisc]) */
     private var hasDisc = true
 
-    val pathPortrait = "${type.directory}Portraits/$imageName"
+    val pathPortrait = unitSetPortrait() ?: "${type.directory}Portraits/$imageName"
     val pathPortraitFallback by lazy { "${type.directory}Portraits/Fallback" }
     val pathIcon = "${type.directory}Icons/$imageName"
     val pathIconFallback by lazy { "${type.directory}Icons/Fallback" }
+
+    /** A unit's portrait from the chosen unit set, when that set has its own ([UnitSetImages]) */
+    private fun unitSetPortrait(): String? {
+        if (type != Type.Unit || !UncivGame.isCurrentInitialized()) return null
+        val path = UnitSetImages.portraitPath(UncivGame.Current.settings.unitSet ?: return null, imageName)
+        return path.takeIf { ImageGetter.imageExists(it) }
+    }
 
     open fun getDefaultInnerBackgroundTint(): Color { return Color.WHITE.cpy() }
     open fun getDefaultOuterBackgroundTint(): Color { return Color.BLACK.cpy() }

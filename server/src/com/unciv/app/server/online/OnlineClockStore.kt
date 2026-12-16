@@ -20,6 +20,11 @@ class OnlineClockStore(private val store: OnlineStore) {
             // a vassal's items from their master's lead; written only by grants and uses, never by write()
             runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN free_machines INTEGER NOT NULL DEFAULT 0") }
             runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN free_accelerators INTEGER NOT NULL DEFAULT 0") }
+            // research accelerators (research in real time): written only by gifts and uses, never by write()
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN research_accelerators INTEGER NOT NULL DEFAULT 0") }
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN research_accelerator_until INTEGER NOT NULL DEFAULT 0") }
+            // when the running research accelerator started: the app never speeds up research before it
+            runCatching { it.executeUpdate("ALTER TABLE clocks ADD COLUMN research_accelerator_from INTEGER NOT NULL DEFAULT 0") }
         }
     }
 
@@ -55,6 +60,38 @@ class OnlineClockStore(private val store: OnlineStore) {
         val stop = masterYear?.let { OnlineCalendar.whenReaches(floor(it + epsilon).toInt(), year, now, until, settings) } ?: Long.MAX_VALUE
         // the free one's stop never cuts short a paid accelerator that is still running
         Clock(year, now, maxOf(clock.acceleratorUntil, minOf(until, stop)), clock.machines, clock.accelerators - (if (masterYear == null) 1 else 0))
+    }
+
+    /**
+     * A research accelerator: research runs faster until the returned calendar's researchAcceleratorUntil; a second one
+     * while one runs makes it last longer. Only the app counts research; the server keeps the stock and the window.
+     */
+    fun useResearchAccelerator(accountId: Long, now: Long): FightAnswer<MyCalendar> = store.transaction {
+        clock(accountId) ?: return@transaction FightAnswer.Refused(409, "Choose a country first")
+        val (stock, until, from) = researchOf(accountId)
+        if (stock <= 0) return@transaction FightAnswer.Refused(409, "You have no research accelerators")
+        if (underAttack(accountId)) return@transaction FightAnswer.Refused(423, "Not while your land is under attack")
+        // a running one is extended and keeps its start; a new one starts now
+        setResearch(accountId, stock - 1, maxOf(now, until) + store.settings().researchAcceleratorHours * 3_600_000L,
+            if (until > now) from else now)
+        FightAnswer.Done(calendarNow(accountId, now)!!)
+    }
+
+    /** Research accelerators in stock, and the running one's end and start */
+    private fun researchOf(accountId: Long): Triple<Int, Long, Long> =
+        connection.prepareStatement("SELECT research_accelerators, research_accelerator_until, research_accelerator_from FROM clocks WHERE account_id = ?").use {
+            it.setLong(1, accountId)
+            it.executeQuery().use { row -> if (row.next()) Triple(row.getInt(1), row.getLong(2), row.getLong(3)) else Triple(0, 0L, 0L) }
+        }
+
+    private fun setResearch(accountId: Long, stock: Int, until: Long, from: Long) {
+        connection.prepareStatement("UPDATE clocks SET research_accelerators = ?, research_accelerator_until = ?, research_accelerator_from = ? WHERE account_id = ?").use {
+            it.setInt(1, stock)
+            it.setLong(2, until)
+            it.setLong(3, from)
+            it.setLong(4, accountId)
+            it.executeUpdate()
+        }
     }
 
     /**
@@ -143,6 +180,7 @@ class OnlineClockStore(private val store: OnlineStore) {
         for ((id, clock) in clocks) {
             write(id, Clock(clock.year, clock.at, clock.acceleratorUntil, clock.machines + gift.machines, clock.accelerators + gift.accelerators))
             addGems(id, gift.gems)
+            if (gift.researchAccelerators != 0) researchOf(id).let { (stock, until, from) -> setResearch(id, stock + gift.researchAccelerators, until, from) }
         }
         clocks.size
     }
@@ -163,7 +201,8 @@ class OnlineClockStore(private val store: OnlineStore) {
         store.players().map { player ->
             val clock = clock(player.id)!!
             AdminPlayer(player.id, player.username, player.nation, shown(yearOf(clock, now, settings)), clock.machines,
-                clock.accelerators, clock.acceleratorUntil, player.immuneUntil, inFight(player.id), gemsOf(player.id))
+                clock.accelerators, clock.acceleratorUntil, player.immuneUntil, inFight(player.id), gemsOf(player.id),
+                researchOf(player.id).first, researchOf(player.id).second)
         }
     }
 
@@ -211,7 +250,9 @@ class OnlineClockStore(private val store: OnlineStore) {
         }
         return MyCalendar(shown(year), OnlineCalendar.end(settings), clock.machines, clock.accelerators, clock.acceleratorUntil,
             eras, settings.techEras, settings.machineYears, settings.acceleratorSpeed, settings.acceleratorHours, now, gemsOf(accountId),
-            freeOf(accountId).first, freeOf(accountId).second)
+            freeOf(accountId).first, freeOf(accountId).second, researchOf(accountId).first, researchOf(accountId).second,
+            settings.researchMinutes, settings.researchAcceleratorSpeed, settings.researchAcceleratorHours,
+            settings.catchUpMarginMinutes, settings.lastEraDays, researchOf(accountId).third)
     }
 
     private fun yearOf(clock: Clock, now: Long, settings: WorldSettings) =

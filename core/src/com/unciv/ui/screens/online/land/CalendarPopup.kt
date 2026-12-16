@@ -34,9 +34,12 @@ class CalendarPopup(private val screen: WorldScreen, private val mode: LandMode)
         addGoodSizedLabel(nextText, 18).padBottom(16f).row()
 
         item("Time machine ×${calendar.machines}", withFree("Jump ${calendar.machineYears} years at once", calendar.freeMachines),
-            calendar.machines + calendar.freeMachines) { use(machine = true) }
+            calendar.machines + calendar.freeMachines) { use(LandMode.TimeItem.Machine) }
         item("Accelerator ×${calendar.accelerators}", withFree(acceleratorText(calendar), calendar.freeAccelerators),
-            calendar.accelerators + calendar.freeAccelerators) { use(machine = false) }
+            calendar.accelerators + calendar.freeAccelerators) { use(LandMode.TimeItem.Accelerator) }
+        item("Research accelerator ×${calendar.researchAccelerators}", researchAcceleratorText(calendar), calendar.researchAccelerators) {
+            use(LandMode.TimeItem.ResearchAccelerator)
+        }
         addGoodSizedLabel("Gems: [${calendar.gems}]. They pay for techs you give your vassals and taken lands.", 16).padTop(4f).row()
 
         addGoodSizedLabel("Not while your land is under attack. Never past ${year(calendar.end)}. " +
@@ -52,6 +55,12 @@ class CalendarPopup(private val screen: WorldScreen, private val mode: LandMode)
         val text = "The calendar runs ${calendar.acceleratorSpeed} times faster for ${calendar.acceleratorHours} hours"
         if (calendar.acceleratorUntil <= calendar.now) return text
         return "$text\nRunning now: ends ${CalendarText.waitText(calendar.now, calendar.acceleratorUntil)}"
+    }
+
+    private fun researchAcceleratorText(calendar: MyCalendar): String {
+        val text = "Research runs ${calendar.researchAcceleratorSpeed} times faster for ${calendar.researchAcceleratorHours} hours"
+        if (calendar.researchAcceleratorUntil <= calendar.now) return text
+        return "$text\nRunning now: ends ${CalendarText.waitText(calendar.now, calendar.researchAcceleratorUntil)}"
     }
 
     /** A time item's row: its name and stock, what it does, and Use (off when none are left) */
@@ -71,8 +80,8 @@ class CalendarPopup(private val screen: WorldScreen, private val mode: LandMode)
         add(row).width(stageToShowOn.width / 2).padBottom(12f).row()
     }
 
-    private fun use(machine: Boolean) {
-        mode.useItem(machine) { problem ->
+    private fun use(item: LandMode.TimeItem) {
+        mode.useItem(item) { problem ->
             if (problem != null) ToastPopup(problem, screen, 4000)
             build()
         }

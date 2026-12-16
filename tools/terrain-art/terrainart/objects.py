@@ -8,10 +8,28 @@ from terrainart.geometry import TALL, TILE
 
 HERE = Path(__file__).resolve().parents[1]
 MANIFEST = HERE / "objects.json"
-WORK = HERE / "work/objects"
-STYLE_D_TERRAIN = ("painted tabletop wargame terrain piece: soft 3D render, gentle ambient occlusion, satin painted "
-                   "finish, natural soft shading, NO black outlines; the object stands directly on the background "
-                   "with NO base, plinth or stand under it")
+from terrainart.sets import STYLE_D_TERRAIN  # noqa: E402,F401  (kept importable from here)
+
+
+def work_dir() -> Path:
+    """Sheets, cut-outs and placed objects of the active set."""
+    from terrainart import sets
+    return sets.active().work / "objects"
+
+
+def status_key() -> str:
+    """Manifest field holding the owner's approval for the active set (Modern keeps the original "status")."""
+    from terrainart import sets
+    name = sets.active().name
+    return "status" if name == "Modern" else f"status-{name}"
+
+
+def __getattr__(name):  # WORK follows the active set for older callers
+    if name == "WORK":
+        return work_dir()
+    raise AttributeError(name)
+
+
 # kind -> (width as a fraction of the tile, bottom as a fraction of the hex height, centre x as a fraction)
 PLACE = {"forest": (0.80, 0.86, 0.5), "hill": (0.86, 0.84, 0.5), "small": (0.60, 0.80, 0.5),
          "ice": (0.75, 0.82, 0.5), "fallout": (0.80, 0.84, 0.5), "mountain": (0.86, 0.90, 0.5),
@@ -33,6 +51,7 @@ def save_objects(objects: list, path: Path = MANIFEST) -> None:
 def build_object_prompt(items: list, out_name: str) -> str:
     if len(items) != 4:
         raise ValueError(f"a sheet holds exactly 4 objects, got {len(items)}")
+    from terrainart import sets
     lines = "\n".join(f"  ({i + 1}) {label}: {look}" for i, (label, look) in enumerate(items))
     return f"""Use your image generation tool to create ONE image of map-object art for a hex-map strategy game.
 Save it in the current working directory as {out_name} (copy it there if your tool saves elsewhere).
@@ -44,14 +63,33 @@ Do not create or modify any other files.
 - Background: perfectly flat solid magenta #FF00FF everywhere; no ground plane except what the object itself is,
   no hex tiles, no shadows on the background, no text. Avoid magenta or pink in the objects.
 - No team or flag colours. Natural materials and colours only.
-- Style: {STYLE_D_TERRAIN}. You must match the attached reference image's style exactly (soft lighting,
-  satin paint, palette), but draw the objects listed above and ignore its round figurine bases.
+- Style: {sets.active().style}. {_reference_line()}
 - Readable when shrunk to about 64 px wide. This is not pixel art. Original designs.
 """
 
 
-def place_object(img: Image.Image, kind: str) -> Image.Image:
-    width_f, bottom_f, cx_f = PLACE[kind]
+def look_for(o: dict) -> str:
+    """The object's description for the active set: its own "look-<set>" if given; other sets than Modern drop the
+    "(RGB about ...)" notes, which pin Modern's flat ground colours."""
+    import re
+    from terrainart import sets
+    name = sets.active().name
+    if name == "Modern":
+        return o["look"]
+    return o.get(f"look-{name}") or re.sub(r"\s*\(RGB about [^)]*\)", "", o["look"])
+
+
+def _reference_line() -> str:
+    from terrainart import sets
+    if sets.active().name == "Modern":
+        return ("You must match the attached reference image's style exactly (soft lighting,\n  satin paint, palette), "
+                "but draw the objects listed above and ignore its round figurine bases.")
+    return ("Match the realistic look, light and colours of the trees, rocks, ground and water in the attached\n  "
+            "mock-up exactly, but draw only the objects listed above, each alone on the flat magenta.")
+
+
+def place_object(img: Image.Image, kind: str, place: tuple = None) -> Image.Image:
+    width_f, bottom_f, cx_f = place or PLACE[kind]
     size = TALL if kind in TALL_KINDS else TILE
     hex_top = size[1] - TILE[1]  # 24 px on the tall canvas, 0 otherwise
     img = img.convert("RGBA")
@@ -72,6 +110,23 @@ def sheets(phase: int) -> list:
     return [objs[i:i + 4] for i in range(0, len(objs), 4)]
 
 
+def sheets_for(phase: int, images: list = None) -> list:
+    """[(sheet file name, objects)]: the phase's sheets of 4, or one redo sheet of only the named objects (so a few
+    objects can be repainted without repainting the approved ones that share their sheet)."""
+    if images:
+        by_name = {o["image"]: o for o in load_objects() if o["phase"] == phase}
+        return [(f"sheet-{phase}-redo.png", [by_name[n] for n in images])]
+    return [(f"sheet-{phase}-{i}.png", g) for i, g in enumerate(sheets(phase), start=1)]
+
+
+def place_for(o: dict) -> tuple:
+    """(width, bottom, centre x) fractions for the object in the active set: its kind's, with an optional
+    "width-<set>" override."""
+    from terrainart import sets
+    width, bottom, cx = PLACE[o["kind"]]
+    return o.get(f"width-{sets.active().name}", width), bottom, cx
+
+
 def padded(group: list) -> list:
     """A sheet always holds 4 objects; repeat the first ones to fill a short last sheet (extras are ignored)."""
     return (group + group * 4)[:4]
@@ -81,7 +136,7 @@ def approved_object_files() -> dict:
     """{image name: placed image} for every approved object whose processed file exists."""
     files = {}
     for o in load_objects():
-        path = WORK / f"{o['image']}.png"
-        if o["status"] == "approved" and path.exists():
+        path = work_dir() / f"{o['image']}.png"
+        if o.get(status_key()) == "approved" and path.exists():
             files[o["image"]] = Image.open(path).convert("RGBA")
     return files

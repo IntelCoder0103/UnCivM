@@ -2,7 +2,9 @@ package com.unciv.ui.images
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.unciv.dev.FontDesktop
 import com.unciv.testing.GdxTestRunner
+import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.widgets.RingImage
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -14,6 +16,7 @@ class ButtonIconColourTest {
     @Before
     fun setUp() {
         ImageGetter.resetAtlases()
+        Fonts.fontImplementation = FontDesktop()   // run alone, nothing else has set it
         ImageGetter.setNewRuleset(com.unciv.testing.TestGame().ruleset)
     }
 

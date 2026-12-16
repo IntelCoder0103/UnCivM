@@ -53,6 +53,7 @@ def edge_files() -> dict:
 RIVER_WATER = (52, 128, 170)
 RIVER_LIGHT = (120, 190, 225)
 RIVER_BANK = (110, 132, 70)
+RIVER_MUD = (92, 84, 58)  # textured sets: a muddy bank
 RIVER_WIDTH = 13      # water width at the corners, where neighbouring segments join
 RIVER_WAVE = 8        # extra width at the meander peaks (zero at both corners)
 RIVER_BANK_WIDTH = 5
@@ -87,11 +88,17 @@ def _river(direction: str) -> Image.Image:
             return RIVER_WIDTH
         return RIVER_WIDTH + RIVER_WAVE * math.sin(math.pi * t) * (0.5 + 0.5 * math.sin(4 * math.pi * t))
 
+    from terrainart import textures
+    textured = textures.has("Lakes")
     img = Image.new("RGBA", TILE, (0, 0, 0, 0))
-    for colour, extra, alpha in ((RIVER_BANK, RIVER_BANK_WIDTH, 170), (RIVER_WATER, 0, 255)):
+    for colour, extra, alpha in ((RIVER_MUD if textured else RIVER_BANK, RIVER_BANK_WIDTH, 170), (RIVER_WATER, 0, 255)):
         layer = Image.new("RGBA", TILE, colour + (0,))
+        if textured and colour == RIVER_WATER:  # Realistic: real lake water, no painted highlight
+            layer = Image.fromarray(textures.crop_from(textures.swatch("Lakes"), 31).astype("uint8")).convert("RGBA")
         layer.putalpha(_river_shape(direction, width_at, extra).point(lambda v: v * alpha // 255))
         img.alpha_composite(layer)
+    if textured:
+        return img
     highlight = Image.new("RGBA", TILE, RIVER_LIGHT + (0,))
     centre = ImageChops.subtract(_river_shape(direction, lambda t: width_at(t) * 0.62),
                                  _river_shape(direction, lambda t: width_at(t) * 0.38))

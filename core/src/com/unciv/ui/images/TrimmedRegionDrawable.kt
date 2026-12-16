@@ -18,6 +18,9 @@ class TrimmedRegionDrawable(private val atlasRegion: TextureAtlas.AtlasRegion) :
         minHeight = atlasRegion.originalHeight.toFloat()
     }
 
+    /** Where across the full canvas (0..1) the visible pixels are centred: a mirrored unit turns about it */
+    val contentCentreX get() = UnitSetImages.mirrorAxis(atlasRegion.offsetX, atlasRegion.packedWidth, atlasRegion.originalWidth)
+
     override fun draw(batch: Batch, x: Float, y: Float, width: Float, height: Float) {
         val b = bounds(x, y, width, height)
         batch.draw(atlasRegion, b[0], b[1], b[2], b[3])

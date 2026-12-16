@@ -209,4 +209,15 @@ class OnlineLandPlayTest {
         assertEquals(LandAnswer.Superseded, ana.land.uploadSaved(land, older))
         assertEquals(1, UncivFiles.gameInfoFromString(ok(ana.client.land(ana.me.id)).save).turns)
     }
+
+    /** Research in real time: an opened land has my calendar's pace and the server's time, and its clock starts there */
+    @Test
+    fun settingTheCalendarInstallsThePace() = testApplication {
+        val (ana, _) = anaAndBob()
+        val land = ok(ana.land.open())
+        assertTrue(land.game.researchPace != null)
+        val serverTime = land.serverTime!!
+        assertTrue(land.game.researchClock >= clock.now)
+        assertTrue(serverTime.now() >= clock.now)
+    }
 }

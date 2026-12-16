@@ -18,6 +18,7 @@ import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.online.land.ResearchTimeText
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.diplomacyscreen.DiplomacyScreen
 import com.unciv.ui.screens.espionage.EspionageScreen
@@ -145,9 +146,10 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
             if (skinArt != null) innerButton.setButtonBackground(skinArt)
             else innerButton.setButtonColor(colorFromRGB(7, 46, 43))
             techButtonHolder.actor = innerButton
-            val turnsToTech = viewingCiv.turnsToTech(currentTech)
+            // in an online land research runs by time: the time left instead of turns
+            val time = ResearchTimeText.forTech(viewingCiv.getCiv(), currentTech)
             innerButton.text.setText(currentTech.tr(true))
-            innerButton.turns.setText(turnsToTech + Fonts.turn)
+            innerButton.turns.setText(time ?: (viewingCiv.turnsToTech(currentTech) + Fonts.turn))
         } else {
             val canResearch = viewingCiv.canResearchTech()
             if (canResearch || viewingCiv.hasResearchedAnyTech()) {

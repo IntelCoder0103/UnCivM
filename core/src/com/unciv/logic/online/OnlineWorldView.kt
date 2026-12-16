@@ -21,8 +21,25 @@ class OnlineWorldView(val players: List<Player>, val me: String) {
      *  only when tapped */
     fun named(): List<Player> {
         val me = myPlayer ?: return emptyList()
-        val touching = touching(me).toSet()
+        // owner 2026-12-15: my taken lands' neighbours too, as I can attack them from there
+        val touching = (listOf(me) + myTakenLands()).flatMap { touching(it) }.toSet()
         return players.filter { it == me || it in touching || (me.id != 0L && (it.masterId == me.id || it.heldBy == me.id)) }
+    }
+
+    /** The lands I took (Deport or Merge), on the world map where their owners were */
+    fun myTakenLands(): List<Player> {
+        val me = myPlayer ?: return emptyList()
+        return if (me.id == 0L) emptyList() else players.filter { it.heldBy == me.id }
+    }
+
+    /**
+     * The hex my army attacks [target] from: my own when it touches [target], otherwise a taken land of mine that does
+     * (owner 2026-12-15: "even i conquered and take it, i can't attack its neighbors"); null when none touches it
+     */
+    fun attackFrom(target: Player): Player? {
+        val me = myPlayer ?: return null
+        if (target == me) return null
+        return (listOf(me) + myTakenLands()).firstOrNull { it != target && target in touching(it) }
     }
 
     /** Owner 2026-12-15 "show country icons on other tiles (which is not neighbors)": everyone [named] leaves out,

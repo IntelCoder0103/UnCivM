@@ -21,6 +21,8 @@ open class ForeignMapUnitView(internal open val unit: MapUnit, viewer: Civilizat
     val instanceName: String? get() = unit.instanceName
     val currentMovement: Float get() = unit.currentMovement
     val attacksThisTurn: Int get() = unit.attacksThisTurn
+    /** Which way the unit faces on screen, see [MapUnit.facingLeft] */
+    val facingLeft: Boolean get() = unit.facingLeft
 
     // Navigation
     @Deprecated("Scheduled for removal - views should unwrap() instead")

@@ -245,6 +245,8 @@ class TechManager : IsPartOfGameInfoSerialization {
 
     fun endTurn(scienceForNewTurn: Int) {
         addCurrentScienceToScienceOfLast8Turns(scienceForNewTurn)
+        // online research in real time: the land's clock counts the science (ResearchClock), not its turns
+        if (civInfo.gameInfo.researchPace != null) return
         if (currentTechnologyName() == null) return
 
         var finalScienceToAdd = scienceForNewTurn
@@ -286,6 +288,14 @@ class TechManager : IsPartOfGameInfoSerialization {
         val extraScienceLeftOver = techsInProgress[currentTechnology]!! - costOfTech(currentTechnology)
         overflowScience += limitOverflowScience(extraScienceLeftOver)
         addTechnology(currentTechnology)
+    }
+
+    /** Online research in real time: puts the science kept as overflow into the current research (End turn adds none there) */
+    fun spendOverflow() {
+        if (currentTechnologyName() == null || overflowScience == 0) return
+        val spare = overflowScience
+        overflowScience = 0
+        addScience(spare)
     }
 
     /**

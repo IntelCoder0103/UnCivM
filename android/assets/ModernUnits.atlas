@@ -16,7 +16,7 @@ TileSets/Modern/Units/Anti-Aircraft Gun-2
   xy: 360, 946
   size: 168, 172
   orig: 384, 336
-  offset: 201, 85
+  offset: 209, 85
   index: -1
 TileSets/Modern/Units/Anti-Tank Gun
   rotate: false
@@ -30,14 +30,14 @@ TileSets/Modern/Units/Anti-Tank Gun-1
   xy: 231, 1878
   size: 208, 129
   orig: 384, 336
-  offset: 160, 99
+  offset: 167, 99
   index: -1
 TileSets/Modern/Units/Anti-Tank Gun-2
   rotate: false
   xy: 4, 1469
   size: 190, 172
   orig: 384, 336
-  offset: 165, 83
+  offset: 180, 83
   index: -1
 TileSets/Modern/Units/Artillery
   rotate: false
@@ -51,7 +51,7 @@ TileSets/Modern/Units/Artillery-2
   xy: 183, 990
   size: 169, 154
   orig: 384, 336
-  offset: 207, 89
+  offset: 208, 89
   index: -1
 TileSets/Modern/Units/Atlatlist
   rotate: false
@@ -79,7 +79,7 @@ TileSets/Modern/Units/Ballista-1
   xy: 973, 1264
   size: 175, 157
   orig: 384, 336
-  offset: 192, 96
+  offset: 193, 96
   index: -1
 TileSets/Modern/Units/Ballista-2
   rotate: false
@@ -100,7 +100,7 @@ TileSets/Modern/Units/Battering Ram-2
   xy: 536, 931
   size: 168, 161
   orig: 384, 336
-  offset: 209, 99
+  offset: 208, 99
   index: -1
 TileSets/Modern/Units/Battleship
   rotate: false
@@ -114,7 +114,7 @@ TileSets/Modern/Units/Battleship-2
   xy: 1887, 1513
   size: 157, 191
   orig: 384, 336
-  offset: 220, 83
+  offset: 213, 83
   index: -1
 TileSets/Modern/Units/Berserker
   rotate: false
@@ -149,7 +149,7 @@ TileSets/Modern/Units/Caravel-1
   xy: 406, 1463
   size: 187, 161
   orig: 384, 336
-  offset: 190, 116
+  offset: 186, 116
   index: -1
 TileSets/Modern/Units/Caravel-2
   rotate: false
@@ -198,7 +198,7 @@ TileSets/Modern/Units/Destroyer-2
   xy: 1283, 1837
   size: 198, 170
   orig: 384, 336
-  offset: 179, 83
+  offset: 178, 83
   index: -1
 TileSets/Modern/Units/Dromon
   rotate: false
@@ -212,14 +212,14 @@ TileSets/Modern/Units/Dromon-1
   xy: 171, 204
   size: 158, 182
   orig: 384, 336
-  offset: 217, 89
+  offset: 218, 89
   index: -1
 TileSets/Modern/Units/Dromon-2
   rotate: false
   xy: 1532, 182
   size: 158, 190
   orig: 384, 336
-  offset: 219, 83
+  offset: 216, 83
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Military
   rotate: false
@@ -261,7 +261,7 @@ TileSets/Modern/Units/Frigate-2
   xy: 1288, 860
   size: 166, 191
   orig: 384, 336
-  offset: 211, 85
+  offset: 203, 85
   index: -1
 TileSets/Modern/Units/Galleass
   rotate: false
@@ -296,14 +296,14 @@ TileSets/Modern/Units/Galley-1
   xy: 1515, 945
   size: 169, 189
   orig: 384, 336
-  offset: 207, 87
+  offset: 208, 87
   index: -1
 TileSets/Modern/Units/Galley-2
   rotate: false
   xy: 179, 791
   size: 166, 191
   orig: 384, 336
-  offset: 210, 86
+  offset: 208, 86
   index: -1
 TileSets/Modern/Units/Gatling Gun
   rotate: false
@@ -366,7 +366,7 @@ TileSets/Modern/Units/Helicopter Gunship-1
   xy: 188, 1152
   size: 173, 142
   orig: 384, 336
-  offset: 203, 116
+  offset: 202, 116
   index: -1
 TileSets/Modern/Units/Helicopter Gunship-2
   rotate: false
@@ -394,7 +394,7 @@ TileSets/Modern/Units/Ironclad-1
   xy: 835, 1455
   size: 187, 165
   orig: 384, 336
-  offset: 180, 99
+  offset: 189, 99
   index: -1
 TileSets/Modern/Units/Ironclad-2
   rotate: false
@@ -450,7 +450,7 @@ TileSets/Modern/Units/Machine Gun-2
   xy: 672, 210
   size: 157, 122
   orig: 384, 336
-  offset: 220, 89
+  offset: 218, 89
   index: -1
 TileSets/Modern/Units/Marine
   rotate: false
@@ -478,7 +478,7 @@ TileSets/Modern/Units/Mechanized Infantry-2
   xy: 1666, 1327
   size: 183, 175
   orig: 384, 336
-  offset: 191, 85
+  offset: 193, 85
   index: -1
 TileSets/Modern/Units/Missile Cruiser
   rotate: false
@@ -499,7 +499,7 @@ TileSets/Modern/Units/Missile Cruiser-2
   xy: 1009, 102
   size: 157, 178
   orig: 384, 336
-  offset: 220, 84
+  offset: 218, 84
   index: -1
 TileSets/Modern/Units/Modern Armor
   rotate: false
@@ -513,7 +513,7 @@ TileSets/Modern/Units/Modern Armor-2
   xy: 169, 27
   size: 156, 169
   orig: 384, 336
-  offset: 219, 85
+  offset: 221, 85
   index: -1
 TileSets/Modern/Units/Musketman
   rotate: false
@@ -541,14 +541,14 @@ TileSets/Modern/Units/Nuclear Submarine-1
   xy: 888, 928
   size: 167, 126
   orig: 384, 336
-  offset: 188, 129
+  offset: 197, 129
   index: -1
 TileSets/Modern/Units/Nuclear Submarine-2
   rotate: false
   xy: 1223, 1299
   size: 179, 166
   orig: 384, 336
-  offset: 194, 91
+  offset: 179, 91
   index: -1
 TileSets/Modern/Units/Panzer
   rotate: false
@@ -562,7 +562,7 @@ TileSets/Modern/Units/Panzer-2
   xy: 1857, 1349
   size: 182, 153
   orig: 384, 336
-  offset: 186, 85
+  offset: 193, 85
   index: -1
 TileSets/Modern/Units/Paratrooper
   rotate: false
@@ -639,14 +639,14 @@ TileSets/Modern/Units/Rocket Artillery-1
   xy: 1863, 85
   size: 157, 131
   orig: 384, 336
-  offset: 218, 93
+  offset: 214, 93
   index: -1
 TileSets/Modern/Units/Rocket Artillery-2
   rotate: false
   xy: 353, 772
   size: 164, 166
   orig: 384, 336
-  offset: 213, 94
+  offset: 212, 94
   index: -1
 TileSets/Modern/Units/SS Booster
   rotate: false
@@ -660,7 +660,7 @@ TileSets/Modern/Units/SS Booster-2
   xy: 712, 916
   size: 168, 161
   orig: 384, 336
-  offset: 7, 98
+  offset: 13, 98
   index: -1
 TileSets/Modern/Units/SS Engine
   rotate: false
@@ -674,7 +674,7 @@ TileSets/Modern/Units/SS Engine-2
   xy: 697, 752
   size: 163, 156
   orig: 384, 336
-  offset: 7, 102
+  offset: 8, 102
   index: -1
 TileSets/Modern/Units/SS Stasis Chamber
   rotate: false
@@ -730,14 +730,14 @@ TileSets/Modern/Units/Submarine-1
   xy: 1070, 1545
   size: 189, 85
   orig: 384, 336
-  offset: 186, 129
+  offset: 177, 129
   index: -1
 TileSets/Modern/Units/Submarine-2
   rotate: false
   xy: 1283, 1657
   size: 196, 172
   orig: 384, 336
-  offset: 175, 84
+  offset: 181, 84
   index: -1
 TileSets/Modern/Units/Tank
   rotate: false
@@ -779,7 +779,7 @@ TileSets/Modern/Units/Turtle Ship-1
   xy: 639, 1487
   size: 188, 141
   orig: 384, 336
-  offset: 188, 96
+  offset: 183, 96
   index: -1
 TileSets/Modern/Units/Turtle Ship-2
   rotate: false
@@ -813,7 +813,7 @@ TileSets/Modern/Units/Anti-Aircraft Gun-1
   xy: 4, 955
   size: 148, 118
   orig: 384, 336
-  offset: 210, 91
+  offset: 220, 91
   index: -1
 TileSets/Modern/Units/Archer
   rotate: false
@@ -834,14 +834,14 @@ TileSets/Modern/Units/Battering Ram-1
   xy: 326, 1299
   size: 149, 136
   orig: 384, 336
-  offset: 227, 123
+  offset: 209, 123
   index: -1
 TileSets/Modern/Units/Battleship-1
   rotate: false
   xy: 807, 1707
   size: 144, 119
   orig: 384, 336
-  offset: 222, 93
+  offset: 224, 93
   index: -1
 TileSets/Modern/Units/Berserker-2
   rotate: false
@@ -890,21 +890,21 @@ TileSets/Modern/Units/Cannon-1
   xy: 907, 345
   size: 115, 91
   orig: 384, 336
-  offset: 243, 101
+  offset: 216, 101
   index: -1
 TileSets/Modern/Units/Carrier-1
   rotate: false
   xy: 1241, 703
   size: 128, 127
   orig: 384, 336
-  offset: 221, 92
+  offset: 224, 92
   index: -1
 TileSets/Modern/Units/Carrier-2
   rotate: false
   xy: 314, 480
   size: 145, 177
   orig: 384, 336
-  offset: 206, 83
+  offset: 222, 83
   index: -1
 TileSets/Modern/Units/Cataphract
   rotate: false
@@ -939,7 +939,7 @@ TileSets/Modern/Units/Chariot Archer-2
   xy: 1925, 1512
   size: 116, 169
   orig: 384, 336
-  offset: 254, 88
+  offset: 261, 88
   index: -1
 TileSets/Modern/Units/Chu-Ko-Nu-1
   rotate: false
@@ -1037,7 +1037,7 @@ TileSets/Modern/Units/EmbarkedUnit-Civilian-1
   xy: 157, 141
   size: 140, 171
   orig: 384, 336
-  offset: 8, 105
+  offset: 7, 105
   index: -1
 TileSets/Modern/Units/EmbarkedUnit-Civilian-2
   rotate: false
@@ -1093,7 +1093,7 @@ TileSets/Modern/Units/Great Admiral-1
   xy: 459, 259
   size: 134, 169
   orig: 384, 336
-  offset: 8, 107
+  offset: 13, 107
   index: -1
 TileSets/Modern/Units/Great Admiral-2
   rotate: false
@@ -1247,7 +1247,7 @@ TileSets/Modern/Units/Hwach'a-1
   xy: 1379, 839
   size: 117, 119
   orig: 384, 336
-  offset: 254, 130
+  offset: 229, 130
   index: -1
 TileSets/Modern/Units/Hwach'a-2
   rotate: false
@@ -1366,7 +1366,7 @@ TileSets/Modern/Units/Machine Gun-1
   xy: 1648, 483
   size: 118, 72
   orig: 384, 336
-  offset: 244, 113
+  offset: 233, 113
   index: -1
 TileSets/Modern/Units/Marauder
   rotate: false
@@ -1443,21 +1443,21 @@ TileSets/Modern/Units/Mobile SAM-1
   xy: 649, 1515
   size: 137, 94
   orig: 384, 336
-  offset: 238, 92
+  offset: 233, 92
   index: -1
 TileSets/Modern/Units/Mobile SAM-2
   rotate: false
   xy: 310, 302
   size: 141, 170
   orig: 384, 336
-  offset: 236, 84
+  offset: 231, 84
   index: -1
 TileSets/Modern/Units/Modern Armor-1
   rotate: false
   xy: 727, 19
   size: 127, 102
   orig: 384, 336
-  offset: 241, 122
+  offset: 228, 122
   index: -1
 TileSets/Modern/Units/Mohawk Warrior
   rotate: false
@@ -1534,7 +1534,7 @@ TileSets/Modern/Units/SS Booster-1
   xy: 1094, 862
   size: 129, 144
   orig: 384, 336
-  offset: 48, 115
+  offset: 11, 115
   index: -1
 TileSets/Modern/Units/SS Cockpit
   rotate: false
@@ -1548,7 +1548,7 @@ TileSets/Modern/Units/SS Cockpit-2
   xy: 1254, 1340
   size: 136, 158
   orig: 384, 336
-  offset: 20, 101
+  offset: 11, 101
   index: -1
 TileSets/Modern/Units/SS Stasis Chamber-1
   rotate: false
@@ -1639,14 +1639,14 @@ TileSets/Modern/Units/Ship of the Line-1
   xy: 588, 62
   size: 131, 181
   orig: 384, 336
-  offset: 246, 96
+  offset: 245, 96
   index: -1
 TileSets/Modern/Units/Ship of the Line-2
   rotate: false
   xy: 881, 113
   size: 131, 193
   orig: 384, 336
-  offset: 246, 83
+  offset: 245, 83
   index: -1
 TileSets/Modern/Units/Skirmisher-2
   rotate: false
@@ -1695,7 +1695,7 @@ TileSets/Modern/Units/Tank-1
   xy: 742, 314
   size: 132, 104
   orig: 384, 336
-  offset: 208, 131
+  offset: 213, 131
   index: -1
 TileSets/Modern/Units/Trebuchet-1
   rotate: false
@@ -1716,14 +1716,14 @@ TileSets/Modern/Units/Trireme-1
   xy: 793, 843
   size: 143, 184
   orig: 384, 336
-  offset: 225, 84
+  offset: 233, 84
   index: -1
 TileSets/Modern/Units/Trireme-2
   rotate: false
   xy: 316, 850
   size: 148, 191
   orig: 384, 336
-  offset: 224, 86
+  offset: 229, 86
   index: -1
 TileSets/Modern/Units/War Chariot
   rotate: false
@@ -1827,7 +1827,7 @@ TileSets/Modern/Units/Artillery-1
   xy: 1324, 896
   size: 108, 124
   orig: 384, 336
-  offset: 236, 117
+  offset: 240, 117
   index: -1
 TileSets/Modern/Units/Atlatlist-1
   rotate: false
@@ -1939,7 +1939,7 @@ TileSets/Modern/Units/Chariot Archer-1
   xy: 126, 542
   size: 100, 135
   orig: 384, 336
-  offset: 266, 125
+  offset: 265, 125
   index: -1
 TileSets/Modern/Units/Companion Cavalry-1
   rotate: false
@@ -1981,7 +1981,7 @@ TileSets/Modern/Units/Gatling Gun-1
   xy: 965, 679
   size: 106, 156
   orig: 384, 336
-  offset: 261, 124
+  offset: 228, 124
   index: -1
 TileSets/Modern/Units/Great General-1
   rotate: false
@@ -2338,7 +2338,7 @@ TileSets/Modern/Units/Panzer-1
   xy: 4, 37
   size: 103, 50
   orig: 384, 336
-  offset: 240, 185
+  offset: 218, 185
   index: -1
 TileSets/Modern/Units/Persian Immortal
   rotate: false
@@ -2387,14 +2387,14 @@ TileSets/Modern/Units/SS Cockpit-1
   xy: 462, 4
   size: 66, 104
   orig: 384, 336
-  offset: 72, 119
+  offset: 29, 119
   index: -1
 TileSets/Modern/Units/SS Engine-1
   rotate: false
   xy: 1742, 142
   size: 87, 134
   orig: 384, 336
-  offset: 80, 117
+  offset: 11, 117
   index: -1
 TileSets/Modern/Units/Sipahi
   rotate: false
@@ -2471,14 +2471,14 @@ TileSets/Modern/Units/War Elephant-1
   xy: 125, 22
   size: 100, 91
   orig: 384, 336
-  offset: 265, 126
+  offset: 270, 126
   index: -1
 TileSets/Modern/Units/War Elephant-2
   rotate: false
   xy: 352, 116
   size: 104, 145
   orig: 384, 336
-  offset: 266, 96
+  offset: 265, 96
   index: -1
 TileSets/Modern/Units/Warrior-1
   rotate: false

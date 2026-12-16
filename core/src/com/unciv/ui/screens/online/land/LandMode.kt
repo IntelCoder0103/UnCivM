@@ -38,7 +38,9 @@ import kotlinx.coroutines.delay
  * attack on it ends the play (the land is frozen until the fight ends). [names]: usernames by player ID.
  */
 class LandMode(private val client: OnlineClient, private val play: OnlineLandPlay, land: OpenLand,
-               private val myId: Long, private val names: Map<Long, String>) {
+               private val myId: Long, private val names: Map<Long, String>,
+               /** Looking at my vassal's land: shown as a spectator, never sent, nothing counted or added */
+               val lookOnly: Boolean = false) {
     @Volatile var land: OpenLand = land
         private set
     private var screen: WorldScreen? = null
@@ -55,6 +57,8 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
 
     /** The land played: my own, or a taken land I hold */
     private val landId get() = play.landId
+    /** Looking at my vassal's land: their civ's ID, which the spectator's screen shows when nothing is selected */
+    val lookedAtCiv: String? get() = if (lookOnly) landId.toString() else null
     private val isHome get() = landId == myId
     /** The computer controllers of my taken lands play after my own land's Next turn, one run at a time */
     private val controllersRunning = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -64,7 +68,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     @Volatile private var myTribute = 0
 
     /** My calendar as the server last gave it: its year is the one shown, and its era gate is on the land's game */
-    val calendar: MyCalendar? get() = land.calendar
+    val calendar: MyCalendar? get() = if (lookOnly) null else land.calendar
 
     /** The username for a civ of this land ([civId] is the player's ID), as the top bar shows it */
     fun nameOf(civId: String) = nameOf(names, civId)
@@ -73,8 +77,13 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     fun attach(screen: WorldScreen) {
         this.screen = screen
         screen.land = this
-        // a Next turn's copy carries the gate it was made with: give it the newest
-        land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
+        if (lookOnly) {
+            screen.gameInfo.civilizations.firstOrNull { it.civID == landId.toString() }?.let { screen.setSelectedCiv(it) }
+            ToastPopup("You are looking at [${names[landId] ?: "?"}]'s land: nothing can be changed here", screen, 5000)
+            return
+        }
+        // a Next turn's copy carries the gate and pace it was made with: give it the newest, and count research to now
+        land.installOn(screen.gameInfo)
         if (unsent) ToastPopup(notSent, screen, 4000)
         startPolling(screen)
     }
@@ -84,11 +93,14 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
      * shown; no answer counts as true (it is sent again later). Otherwise this mode shows why and reloads or leaves.
      */
     suspend fun afterNextTurn(game: GameInfo): Boolean {
+        if (lookOnly) return false
         // a vassal pays their share of the turn's gold income, counted from the game shown before the turn
         val goldBefore = screen?.gameInfo?.getCivilization(landId.toString())?.gold
         if (isHome && myTribute > 0 && goldBefore != null) play.payTribute(land, game, goldBefore, myTribute)
         // the last camp destroyed: barbarian units left anywhere flee, so the land is clear
         if (isHome) OnlineBarbarians.fleeWithoutCamps(game)
+        // research counted by time up to now goes with the turn
+        land.countResearch(game)
         val answer = play.upload(land, game)
         // left meanwhile (attacked, or gone to a fight): the new turn is not shown here
         if (ended) return false
@@ -116,6 +128,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** Sends the land as it is and then leaves: to the online world, the main menu, or out of the app */
     fun leave(to: Leave) {
         val screen = screen ?: return
+        if (lookOnly) return exit(to)
         if (screen.isNextTurnUpdateRunning()) { ToastPopup("Wait until the turn is over", screen); return }
         val save = land.saveOf(screen.gameInfo)
         val waiting = WaitingPopup(screen, "Sending your land...").apply { open(force = true) }
@@ -161,13 +174,24 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** My calendar, with the time items to use */
     fun openCalendar() {
         val screen = screen ?: return
+        if (lookOnly) return
         CalendarPopup(screen, this).open()
     }
 
-    /** Uses a time machine ([machine]) or an accelerator; [then] gets the server's refusal, or null once the calendar moved */
-    fun useItem(machine: Boolean, then: (String?) -> Unit) {
+    /** The time items in my calendar */
+    enum class TimeItem { Machine, Accelerator, ResearchAccelerator }
+
+    /** Uses a time [item]; [then] gets the server's refusal, or null once the calendar moved. Call it on the GL thread. */
+    fun useItem(item: TimeItem, then: (String?) -> Unit) {
+        // research before now counts at the old pace: the research accelerator starts now
+        val screen = screen
+        if (item == TimeItem.ResearchAccelerator && screen != null && betweenTurns(screen)) land.countResearch(screen.gameInfo)
         Concurrency.run("UseTimeItem") {
-            val result = if (machine) play.useTimeMachine(land) else play.useAccelerator(land)
+            val result = when (item) {
+                TimeItem.Machine -> play.useTimeMachine(land)
+                TimeItem.Accelerator -> play.useAccelerator(land)
+                TimeItem.ResearchAccelerator -> play.useResearchAccelerator(land)
+            }
             launchOnGLThread {
                 when (result) {
                     is OnlineResult.Ok -> { calendarChanged(); then(null) }
@@ -181,7 +205,7 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
     /** The calendar moved: the screen's game gets the new gate, and the top bar the new year */
     private fun calendarChanged() {
         val screen = screen ?: return
-        land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
+        land.installOn(screen.gameInfo)
         screen.shouldUpdate = true
     }
 
@@ -228,8 +252,10 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
         val yearBefore = land.calendar?.year
         if (play.refreshCalendar(land) is OnlineResult.Ok) Concurrency.runOnGLThread {
             if (this@LandMode.screen !== screen || ended) return@runOnGLThread
-            land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }
-            if (land.calendar?.year != yearBefore) screen.shouldUpdate = true
+            // research counts by time: between turns only, as a Next turn plays on a copy that replaces this game
+            val science = if (betweenTurns(screen)) land.installOn(screen.gameInfo)
+                else { land.calendar?.let { TechGate.of(it).install(screen.gameInfo) }; 0 }
+            if (land.calendar?.year != yearBefore || science > 0) screen.shouldUpdate = true
         }
         val deliveries = play.newDeliveries(land)
         if (deliveries is OnlineResult.Ok && deliveries.value.isNotEmpty()) Concurrency.runOnGLThread {
@@ -354,6 +380,24 @@ class LandMode(private val client: OnlineClient, private val play: OnlineLandPla
 
         /** The username of the player whose ID is [civId], or [civId] itself */
         fun nameOf(names: Map<Long, String>, civId: String) = civId.toLongOrNull()?.let { names[it] } ?: civId
+
+        /**
+         * Shows my vassal's land ([landId]) as it is stored, to look at only: I am a spectator in it, and it is never
+         * sent back (owner 2026-12-15 "why can't i see my vassal's land?")
+         */
+        suspend fun look(client: OnlineClient, myId: Long, names: Map<Long, String>, landId: Long): OnlineResult<Unit> {
+            val stored = when (val result = client.land(landId)) {
+                is OnlineResult.Ok -> result.value
+                is OnlineResult.Refused -> return result
+                is OnlineResult.NoConnection -> return result
+            }
+            val game = OnlineLands.open(stored, withDeliveries = false)
+            val mode = LandMode(client, OnlineLandPlay(client, myId, landId), OpenLand(game, stored.version, emptyList()), myId, names,
+                lookOnly = true)
+            val spectator = game.getSpectator(myId.toString())
+            UncivGame.Current.loadGame(game, skipPlayerReadyScreen = true, viewAs = spectator.civID, land = mode)
+            return OnlineResult.Ok(Unit)
+        }
 
         /** Opens my land, or a taken land I hold ([landId]), on the world screen */
         suspend fun enter(client: OnlineClient, myId: Long, names: Map<Long, String>, landId: Long = myId): OnlineResult<Unit> {

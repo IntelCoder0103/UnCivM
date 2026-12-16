@@ -23,6 +23,7 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.objectdescriptions.TechnologyDescriptions
 import com.unciv.ui.components.YearTextUtil
 import com.unciv.ui.screens.online.land.CalendarText
+import com.unciv.ui.screens.online.land.ResearchTimeText
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.components.extensions.setFontSize
@@ -117,7 +118,10 @@ class TechPickerScreen(
         scrollPane.updateVisualScroll()
     }
 
-    private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { civTech.turnsToTech(it.name) })
+    /** Each tech's turns, or in an online land the time it takes (research in real time), with its symbol */
+    private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { tech ->
+        ResearchTimeText.forTech(civInfo, tech.name) ?: (civTech.turnsToTech(tech.name) + "${Fonts.turn}".tr())
+    })
 
     init {
         setDefaultCloseAction()
@@ -293,7 +297,7 @@ class TechPickerScreen(
             }
 
             if (!isResearched || techName == Constants.futureTech) {
-                techButton.turns.setText(turnsToTech[techName] + "${Fonts.turn}".tr())
+                techButton.turns.setText(turnsToTech[techName])
             }
 
             techButton.text.setText(techName.tr(true))

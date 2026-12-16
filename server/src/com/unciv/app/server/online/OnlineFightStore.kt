@@ -42,7 +42,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         val me = store.player(attacker.id) ?: return@transaction FightAnswer.Refused(400, "Choose a country first")
         if (defender.id == me.id) return@transaction FightAnswer.Refused(400, "You cannot attack yourself")
         if (!isSide(request.side)) return@transaction FightAnswer.Refused(400, "A side is a clock position: 2, 4, 6, 8, 10 or 12")
-        if (!touching(me, defender)) return@transaction FightAnswer.Refused(400, "You can only attack a neighbour")
+        if (!reaches(me, defender)) return@transaction FightAnswer.Refused(400, "You can only attack a neighbour")
         clearProblem(me)?.let { return@transaction it }
         if (defender.clearing) return@transaction FightAnswer.Refused(403, "${defender.username} is still clearing their land of barbarians")
         if (store.isImmune(defender.id, now))
@@ -92,7 +92,7 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
         val defender = store.player(info.defenderId)!!
         // a master helps their vassal from afar
         val fromAfar = request.role == "Helper" && vassals.isMasterOf(me.id, defender.id)
-        if (!touching(me, defender) && !fromAfar) return@transaction FightAnswer.Refused(400, "You can only join a neighbour's fight")
+        if (!reaches(me, defender) && !fromAfar) return@transaction FightAnswer.Refused(400, "You can only join a neighbour's fight")
         vassals.waitingFor(me.id, now)?.let { return@transaction FightAnswer.Refused(423, "Wait for ${nameOf(it.takerId)} to choose") }
         unitProblem(me.id, request.unitIds)?.let { return@transaction it }
         vassals.fightProblem(me, defender.id, request.role)?.let { return@transaction it }
@@ -445,6 +445,10 @@ class OnlineFightStore(private val store: OnlineStore, private val world: Online
     }
 
     private fun touching(a: Player, b: Player) = world.distance(Slot(a.x, a.y), Slot(b.x, b.y)) == 1
+
+    /** [me]'s home touches [defender], or a land [me] took does (its army attacks from that side, owner 2026-12-15) */
+    private fun reaches(me: Player, defender: Player) = touching(me, defender) ||
+        vassals.heldLandIds(me.id).any { id -> id != defender.id && store.player(id)?.let { touching(it, defender) } == true }
 
     private fun dateOf(millis: Long) = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC).format(Instant.ofEpochMilli(millis))
 

@@ -77,7 +77,7 @@ open class RulesetValidator protected constructor(
     companion object {
         /** Tilesets shipped with the game (android/assets/jsons/TileSets); kept explicit so that changing
          *  [Constants.defaultTileset] does not drop one of them from the #13537 workaround. */
-        val builtInTilesets = setOf("FantasyHex", "HexaRealm", "Minimal", "Modern")
+        val builtInTilesets = setOf("FantasyHex", "HexaRealm", "Minimal", "Modern", "Realistic")
 
         fun create(ruleset: Ruleset, tryFixUnknownUniques: Boolean = false): RulesetValidator {
             return if (ruleset.modOptions.isBaseRuleset)
@@ -844,7 +844,8 @@ open class RulesetValidator protected constructor(
 
     private fun getTilesetNamesFromAtlases() =
         textureNamesCache
-            .filter { it.startsWith("TileSets/") && !it.contains("/Units/") }
+            // unit sets (Units, and a set's own UnitPortraits) need no tileset configuration
+            .filter { it.startsWith("TileSets/") && !it.contains("/Units/") && !it.contains("/UnitPortraits/") }
             .map { it.split("/")[1] }
             .toSet()
 

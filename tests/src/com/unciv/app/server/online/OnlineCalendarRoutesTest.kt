@@ -195,4 +195,78 @@ class OnlineCalendarRoutesTest {
             assertEquals(HttpStatusCode.Unauthorized, client.get("/online/calendar").status)
         }
     }
+
+    // Research in real time (owner 2026-12-15): a research accelerator, kept and used like the calendar's
+    @Test
+    fun aResearchAcceleratorRunsForItsHours() = testApplication {
+        with(CalendarKit) {
+            server()
+            val ana = player("Ana")
+            give(Gift(ana.id, researchAccelerators = 1))
+            val t = clock.now
+            val after = json.decodeFromString(MyCalendar.serializer(), use(ana, "research-accelerator").bodyAsText())
+            assertEquals(0, after.researchAccelerators)
+            assertEquals(t + 24 * 3_600_000L, after.researchAcceleratorUntil)
+            assertEquals(t, after.researchAcceleratorFrom)   // review: time before its use is never sped up
+            assertEquals(0L, after.acceleratorUntil)   // the calendar's own accelerator is not started
+        }
+    }
+
+    @Test
+    fun aSecondResearchAcceleratorExtends() = testApplication {
+        with(CalendarKit) {
+            server()
+            val ana = player("Ana")
+            give(Gift(ana.id, researchAccelerators = 2))
+            val t = clock.now
+            use(ana, "research-accelerator")
+            clock.now += 3_600_000L
+            val after = json.decodeFromString(MyCalendar.serializer(), use(ana, "research-accelerator").bodyAsText())
+            assertEquals(t + 48 * 3_600_000L, after.researchAcceleratorUntil)
+            assertEquals(t, after.researchAcceleratorFrom)   // extending keeps the start
+        }
+    }
+
+    @Test
+    fun noResearchAcceleratorIsRefused() = testApplication {
+        with(CalendarKit) {
+            server()
+            val ana = player("Ana")
+            val response = use(ana, "research-accelerator")
+            assertEquals(HttpStatusCode.Conflict, response.status)
+            assertEquals("You have no research accelerators", problem(response))
+        }
+    }
+
+    @Test
+    fun aResearchAcceleratorWaitsWhileUnderAttack() = testApplication {
+        with(CalendarKit) {
+            server()
+            val ana = player("Ana")
+            val bob = player("Bob")
+            give(Gift(ana.id, researchAccelerators = 1))
+            clock.now += 8 * day
+            val started = client.postJson("/online/fights", json.encodeToString(StartFight.serializer(),
+                StartFight(ana.id, listOf(1), 2, "fight save", bob.id, 1)), bob.token)
+            assertEquals(HttpStatusCode.OK, started.status)
+            val response = use(ana, "research-accelerator")
+            assertEquals(HttpStatusCode.Locked, response.status)
+            assertEquals("Not while your land is under attack", problem(response))
+            assertEquals(1, calendarOf(ana).researchAccelerators)
+        }
+    }
+
+    @Test
+    fun theCalendarCarriesTheResearchSettings() = testApplication {
+        with(CalendarKit) {
+            server()
+            val calendar = calendarOf(player("Ana"))
+            assertEquals(60, calendar.researchMinutes["Ancient era"])
+            assertEquals(60, calendar.researchMinutes["Future era"])
+            assertEquals(1440, calendar.catchUpMarginMinutes)
+            assertEquals(30, calendar.lastEraDays)
+            assertEquals(2, calendar.researchAcceleratorSpeed)
+            assertEquals(24, calendar.researchAcceleratorHours)
+        }
+    }
 }

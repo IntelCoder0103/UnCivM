@@ -40,22 +40,27 @@ def cmd_overlays(args):
     print(f"{n} overlay images -> {args.out}")
 
 
-ATLAS_ROOT = ANDROID / "Images.ModernTerrain"
-CONFIG = ANDROID / "assets/jsons/TileSets/Modern.json"
-MODERN_UNITS = ANDROID / "Images.ModernUnits/TileSets/Modern/Units"
+def _set():
+    from terrainart import sets
+    return sets.active()
 
 
 def cmd_build(args):
     from terrainart.edges import edge_files, river_files
     from terrainart.ground import ground_files
     from terrainart.overlays import overlay_files
-    from terrainart.tileset import install, write_config
+    from terrainart.tileset import install as _install, write_config
+    ts = _set()
+    ATLAS_ROOT, CONFIG = ts.atlas, ts.config
+
+    def install(files, subdir, root):
+        return _install(files, subdir, root, name=ts.name)
     n = 0
     if args.phase >= 1:
         for t in TERRAINS:
             n += len(install(ground_files(t), "Tiles", ATLAS_ROOT))
         edges = edge_files()
-        for stale in (ATLAS_ROOT / "TileSets/Modern/Edges").glob("*.png"):  # retired pieces would still be drawn
+        for stale in (ATLAS_ROOT / f"TileSets/{ts.name}/Edges").glob("*.png"):  # retired pieces would still be drawn
             if stale.stem not in edges:
                 stale.unlink()
         n += len(install(edges, "Edges", ATLAS_ROOT))
@@ -65,7 +70,7 @@ def cmd_build(args):
         n += len(install(light_files(), "", ATLAS_ROOT))  # LandscapeLight/<column>-<row>
         n += len(install(ground_files("Mountain", name="MountainGround"), "Tiles", ATLAS_ROOT))
         for stale in ("Mountain", "Mountain2"):  # the old combined ground+peak images, now MountainGround + MountainPeak
-            (ATLAS_ROOT / f"TileSets/Modern/Tiles/{stale}.png").unlink(missing_ok=True)
+            (ATLAS_ROOT / f"TileSets/{ts.name}/Tiles/{stale}.png").unlink(missing_ok=True)
     if args.phase >= 2:
         from terrainart.objects import approved_object_files
         from terrainart.tileset import alias_files
@@ -74,7 +79,7 @@ def cmd_build(args):
         objects.update(relief_files())  # look 1: soft hills and dense forests replace the single objects
         n += len(install(objects, "Tiles", ATLAS_ROOT))
         n += len(install(alias_files(objects), "Tiles", ATLAS_ROOT))
-    write_config(CONFIG)
+    write_config(CONFIG, fallback=ts.fallback)
     print(f"{n} images -> {ATLAS_ROOT}; config -> {CONFIG}")
 
 
@@ -82,11 +87,10 @@ def cmd_mock(args):
     from terrainart.mockmap import render_mock
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    render_mock(ATLAS_ROOT / "TileSets/Modern", MODERN_UNITS).save(out)
+    render_mock(_set().atlas / f"TileSets/{_set().name}", _set().units).save(out)
     print(out)
 
 
-REFERENCE_D = REPO / "tools/unit-art/reference/tabletop-mini.png"
 GROUND_FOR = {"MountainPeak": "Mountain", "MountainPeak2": "Mountain", "ForestG": "Grassland", "ForestT": "Tundra", "Jungle": "Grassland", "Marsh": "Grassland",
               "HillG": "Grassland", "HillP": "Plains", "HillD": "Desert", "HillT": "Tundra", "HillS": "Snow",
               "Oasis": "Desert", "Flood plains": "Desert", "Ice": "Ocean", "Atoll": "Coast", "Fallout": "Plains"}
@@ -96,25 +100,25 @@ SEA_RESOURCES = {"Fish", "Whales", "Pearls", "Crab", "Fishing Boats", "Offshore 
 
 
 def cmd_objects_generate(args):
-    from terrainart.objects import WORK, build_object_prompt, padded, sheets
+    from terrainart.objects import WORK, build_object_prompt, look_for, padded, sheets_for
     from unitart.generate import run_codex
-    for i, group in enumerate(sheets(args.phase), start=1):
-        name = f"sheet-{args.phase}-{i}.png"
+    for i, (name, group) in enumerate(sheets_for(args.phase, args.images), start=1):
         if args.only and i not in args.only:
             continue
-        prompt = build_object_prompt([(o["label"], o["look"]) for o in padded(group)], name)
-        print("->", run_codex(prompt, REFERENCE_D, WORK, name), flush=True)
+        prompt = build_object_prompt([(o["label"], look_for(o)) for o in padded(group)], name)
+        print("->", run_codex(prompt, _set().reference, WORK, name), flush=True)
 
 
 def cmd_objects_process(args):
     from PIL import Image
     from terrainart.geometry import TILE
     from terrainart.ground import paint_ground
-    from terrainart.objects import WORK, place_object, sheets
+    from terrainart.objects import WORK, place_for, place_object, sheets_for, status_key
+    from terrainart.relief import dissolve_edges
     from unitart.imageops import key_magenta, split_units
     done = []
-    for i, group in enumerate(sheets(args.phase), start=1):
-        sheet = WORK / f"sheet-{args.phase}-{i}.png"
+    for i, (name, group) in enumerate(sheets_for(args.phase, args.images), start=1):
+        sheet = WORK / name
         if not sheet.exists():
             print("missing", sheet)
             continue
@@ -124,8 +128,14 @@ def cmd_objects_process(args):
             print(f"sheet {i} ({', '.join(o['image'] for o in group)}): {e}")
             continue
         for o, cut in zip(group, cuts):
+            if _set().textures:  # Realistic: no magenta left in cracks and gaps (ice, reeds)
+                import numpy as np
+                from terrainart.trees import unpink
+                cut = Image.fromarray(unpink(np.asarray(cut.convert("RGBA")), clear=None), "RGBA")
             cut.save(WORK / f"cut-{o['image']}.png")
-            placed = place_object(cut, o["kind"])
+            placed = place_object(cut, o["kind"], place_for(o))
+            if o.get(f"edge-{_set().name}") == "dissolve":  # fades into the ground around it in patches
+                placed = dissolve_edges(placed, seed=len(o["image"]))
             placed.save(WORK / f"{o['image']}.png")
             done.append((o, placed))
     cell = (TILE[0] + 16, 192 + 40)
@@ -141,26 +151,68 @@ def cmd_objects_process(args):
             tile.alpha_composite(paint_ground(ground, 7), (0, 24))
         tile.alpha_composite(placed, (0, 192 - placed.height))
         review.alpha_composite(tile, (x, y))
-        d.text((x, y + 196), f"{o['image']} ({o['status']})", fill=(31, 29, 26, 255))
-    out = WORK / f"review-phase{args.phase}.png"
+        d.text((x, y + 196), f"{o['image']} ({o.get(status_key(), 'new')})", fill=(31, 29, 26, 255))
+    out = WORK / f"review-phase{args.phase}{'-redo' if args.images else ''}.png"
     review.save(out)
     print(len(done), "objects ->", out)
 
 
+def cmd_textures_generate(args):
+    from terrainart.textures import PROMPT, REFERENCE
+    from unitart.generate import run_codex
+    out = _set().work / "textures"
+    reference = out / REFERENCE if (out / REFERENCE).exists() else _set().reference
+    print("->", run_codex(PROMPT, reference, out, "ground.png"), flush=True)
+
+
+def cmd_textures_process(args):
+    from terrainart.textures import process_sheet
+    out = _set().work / "textures"
+    for path in process_sheet(out / "ground.png", out):
+        print(path)
+
+
+def cmd_trees_generate(args):
+    from terrainart.trees import PROMPT, SHEET
+    from unitart.generate import run_codex
+    print("->", run_codex(PROMPT, _set().reference, _set().work / "trees", SHEET), flush=True)
+
+
+def cmd_trees_process(args):
+    from terrainart.trees import SHEET, process_sheet
+    out = _set().work / "trees"
+    for path in process_sheet(out / SHEET, out):
+        print(path)
+
+
+def cmd_scatter_generate(args):
+    from terrainart.scatter import PROMPT, SHEET
+    from unitart.generate import run_codex
+    print("->", run_codex(PROMPT, _set().reference, _set().work / "scatter", SHEET), flush=True)
+
+
+def cmd_scatter_process(args):
+    from terrainart.scatter import SHEET, process_sheet
+    out = _set().work / "scatter"
+    for path in process_sheet(out / SHEET, out):
+        print(path)
+
+
 def cmd_objects_approve(args):
-    from terrainart.objects import load_objects, save_objects
+    from terrainart.objects import load_objects, save_objects, status_key
     objs = load_objects()
     names = [o["image"] for o in objs if o["phase"] == args.phase] if args.images == "all" \
         else [n.strip() for n in args.images.split(",")]
     for o in objs:
         if o["image"] in names:
-            o["status"] = "approved"
+            o[status_key()] = "approved"
     save_objects(objs)
     print("approved:", ", ".join(names))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--set", default="Modern", choices=["Modern", "Realistic"], help="tileset to build")
     sub = parser.add_subparsers(dest="command", required=True)
     g = sub.add_parser("ground", help="render painted ground tiles")
     g.add_argument("--out", default=str(HERE / "work/ground"))
@@ -179,16 +231,34 @@ def main(argv=None):
     m.set_defaults(func=cmd_mock)
     og = sub.add_parser("objects-generate", help="generate the Codex object sheets of one phase")
     og.add_argument("--phase", type=int, required=True)
+    og.add_argument("--images", type=lambda s: [x.strip() for x in s.split(",")], default=None,
+                    help="repaint only these objects on one redo sheet, e.g. 'Oasis,Ice'")
     og.add_argument("--only", type=lambda s: [int(x) for x in s.split(",")], default=None, help="sheet numbers, e.g. 2,4")
     og.set_defaults(func=cmd_objects_generate)
     op = sub.add_parser("objects-process", help="cut out and place a phase's objects, write the review sheet")
     op.add_argument("--phase", type=int, required=True)
+    op.add_argument("--images", type=lambda s: [x.strip() for x in s.split(",")], default=None,
+                    help="process only the redo sheet of these objects")
     op.set_defaults(func=cmd_objects_process)
     oa = sub.add_parser("objects-approve", help="mark objects approved in objects.json")
     oa.add_argument("--phase", type=int, required=True)
     oa.add_argument("--images", required=True, help='comma-separated image names, or "all"')
     oa.set_defaults(func=cmd_objects_approve)
+    tx = sub.add_parser("textures-generate", help="Codex: the 3x3 sheet of ground textures (textured sets)")
+    tx.set_defaults(func=cmd_textures_generate)
+    tp = sub.add_parser("textures-process", help="cut the texture sheet into flattened <Terrain>.png swatches")
+    tp.set_defaults(func=cmd_textures_process)
+    tg = sub.add_parser("trees-generate", help="Codex: the sheet of single trees (textured sets)")
+    tg.set_defaults(func=cmd_trees_generate)
+    tp = sub.add_parser("trees-process", help="cut the tree sheet into tree-<kind>-<n>.png")
+    tp.set_defaults(func=cmd_trees_process)
+    sg = sub.add_parser("scatter-generate", help="Codex: the sheet of small shrubs, rocks and flowers (textured sets)")
+    sg.set_defaults(func=cmd_scatter_generate)
+    sp = sub.add_parser("scatter-process", help="cut the scatter sheet into scatter-<kind>-<n>.png")
+    sp.set_defaults(func=cmd_scatter_process)
     args = parser.parse_args(argv)
+    from terrainart import sets
+    sets.use(args.set)
     args.func(args)
 
 

@@ -43,6 +43,8 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
     /** Everyone else's country emblem, alone on its hex */
     private val others = Group()
     private val names = Group()
+    /** Each name ribbon's rise above its hex centre (userObject belongs to the input code: a Float there broke key presses) */
+    private val ribbonRises = HashMap<Actor, Float>()
     private val tapped = Group()
     private var tappedCentre: Vector2? = null
     private val kingdom = kingdomPieces()
@@ -74,6 +76,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         badges.clearChildren()
         others.clearChildren()
         names.clearChildren()
+        ribbonRises.clear()
         ribbonsAtZoom = 0f   // the new ribbons get sized at the next act
         val colours = view.colours()
         val usernames = view.players.associate { it.id to it.username }
@@ -102,7 +105,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
             badges.addActor(placeInside(badge, centre, h * (if (isMe) myEmblemRise else emblemRise)))
             val name = ribbon(badgeName(VassalTexts.badgeText(player, usernames)), isMe)
             val rise = h * (if (isMe) myRibbonRise else ribbonRise)
-            names.addActor(placeInside(name, centre, rise).apply { userObject = rise; isTransform = true })
+            names.addActor(placeInside(name, centre, rise).apply { ribbonRises[this] = rise; isTransform = true })
         }
         lands = newLands
         // owner 2026-12-15: everyone else's hex shows their country, so it never looks empty; no village, border or name
@@ -129,7 +132,7 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         if (names.isVisible && zoom() != ribbonsAtZoom) {
             ribbonsAtZoom = zoom()
             for (ribbon in names.children) {
-                val rise = ribbon.userObject as? Float ?: continue
+                val rise = ribbonRises[ribbon] ?: continue
                 ribbon.setOrigin(ribbon.width / 2, ribbon.height / 2)
                 ribbon.setScale(KingdomLayout.ribbonScale(ribbonsAtZoom, ribbon.width, ribbon.height, rise, insideMargin))
             }

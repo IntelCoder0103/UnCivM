@@ -14,6 +14,7 @@ import com.unciv.models.tilesets.TileSetConfig
 import com.unciv.ui.components.tilegroups.layers.EdgeTileImage
 import com.unciv.ui.images.ImageAttempter
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.images.UnitSetImages
 
 @Suppress("MemberVisibilityCanBePrivate") // No advandage hiding them
 
@@ -128,6 +129,11 @@ class TileSetStrings(
 
     fun getBorder(borderShapeString: String, innerOrOuter: String) = getString(bordersLocation, borderShapeString, innerOrOuter)
 
+    /** The default unit set, for units a second unit set has no picture of ([UnitSetImages]) */
+    private val defaultUnitSet by lazy {
+        UnitSetImages.setsToTry(unitSetName).getOrNull(1)?.let { TileSetStrings(tileSetName, it, 0) }
+    }
+
     /** Fallback [TileSetStrings] to use when the currently chosen tileset is missing an image. */
     val fallback by lazy {
         if (fallbackDepth <= 0 || tileSetConfig.fallbackTileSet == null)
@@ -227,6 +233,7 @@ class TileSetStrings(
         if (currentImageMapping != null) return currentImageMapping
 
         val imageLocation = tryGetUnitImageLocation(unit)
+            ?: defaultUnitSet?.tryGetUnitImageLocation(unit)
             ?: fallback?.tryGetUnitImageLocation(unit)
             ?: ""
         imageParamsToImageLocation[imageKey] = imageLocation

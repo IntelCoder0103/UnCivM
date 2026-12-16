@@ -81,8 +81,23 @@ def _palette(t, colours):
     return np.where(t < 0.5, c0 + (c1 - c0) * (t * 2), c1 + (c2 - c1) * (t * 2 - 1))
 
 
+def colour(terrain: str) -> tuple:
+    """The terrain's typical colour (e.g. water at the shore): its texture's mean in a textured set."""
+    from terrainart import textures
+    return textures.mean_colour(terrain) if textures.has(terrain) else COLORS[terrain]
+
+
 def paint_ground(terrain: str, seed: int, size=TILE, grid: bool = True) -> Image.Image:
     import numpy as np
+    from terrainart import textures
+    if textures.has(terrain):  # Realistic: a window of the Codex texture, no script paint or details
+        rgb = textures.calm_edges(textures.crop_from(textures.swatch(terrain), seed, size), textures.mean_colour(terrain), size)
+        tile = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.full(rgb.shape[:2], 255, np.float32)]).astype(np.uint8), "RGBA")
+        tile.putalpha(hex_mask(size))
+        if grid:
+            from terrainart.painted import grid_layer
+            tile.alpha_composite(grid_layer(terrain in WATER, size))
+        return tile
     inner = np.asarray(hex_mask(size, inset=EDGE_CALM).filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
     # medium patches calmed near the edge (so variants join), fine grain everywhere (it hides where tiles meet)
     t = 0.5 + MEDIUM_AMP * _vnoise(size, seed, 22 * SCALE) * inner + FINE_AMP * _vnoise(size, seed + 7, 5 * SCALE)
@@ -158,6 +173,11 @@ def details_layer(terrain: str, seed: int, inner: Image.Image, size=TILE) -> Ima
     return big.resize(size, Image.LANCZOS)
 
 
+def _textured_set() -> bool:
+    from terrainart import sets
+    return sets.active().textures
+
+
 def ground_files(terrain: str, name: str = None) -> dict:
     """{"Grassland": img, "Grassland2": img, ...}: the engine picks one variant per tile from <name>2, <name>3, ...
     Every terrain gets 6 variants: class index % 3 is lighter / middle / darker (2 textures each)."""
@@ -169,6 +189,11 @@ def ground_files(terrain: str, name: str = None) -> dict:
         alpha = img.getchannel("A")
         img = ImageEnhance.Brightness(img.convert("RGB")).enhance(steps[i % 3]).convert("RGBA")
         img.putalpha(alpha)
+        if name is None and _textured_set():  # Realistic: a few shrubs, rocks and flowers on open ground
+            from terrainart import scatter
+            layer = scatter.scatter_layer(terrain, base * 100 + i + 1)
+            if layer is not None:
+                img.alpha_composite(layer)
         out = name or terrain
         files[out if i == 0 else f"{out}{i + 1}"] = img
     return files

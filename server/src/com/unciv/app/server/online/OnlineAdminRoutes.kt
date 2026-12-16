@@ -23,6 +23,10 @@ fun Route.onlineCalendarRoutes(store: OnlineStore, clocks: OnlineClockStore, clo
         val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
         call.answer(clocks.useAccelerator(account.id, clock()))
     }
+    post("/calendar/research-accelerator") {
+        val account = call.account(store) ?: return@post call.respond(HttpStatusCode.Unauthorized, Problem("Please log in"))
+        call.answer(clocks.useResearchAccelerator(account.id, clock()))
+    }
 }
 
 /** The admin's calls, under /online/admin; each needs the header `X-Admin-Key`. Without a key set they are all off. */
@@ -45,7 +49,7 @@ fun Route.onlineAdminRoutes(store: OnlineStore, clocks: OnlineClockStore, adminK
     post("/admin/give") {
         if (!call.isAdmin(adminKey)) return@post
         val gift = call.receiveSmall(Gift.serializer()) ?: return@post
-        if (gift.machines !in 0..1000 || gift.accelerators !in 0..1000 || gift.gems !in 0..1000)
+        if (gift.machines !in 0..1000 || gift.accelerators !in 0..1000 || gift.gems !in 0..1000 || gift.researchAccelerators !in 0..1000)
             return@post call.respond(HttpStatusCode.BadRequest, Problem("Give 0 to 1000 of each"))
         val given = clocks.give(gift) ?: return@post call.respond(HttpStatusCode.NotFound, Problem("Unknown player"))
         call.respond(mapOf("given" to given))
@@ -103,6 +107,11 @@ internal fun problemWith(settings: WorldSettings): String? {
         settings.supportMinutes !in 1..10_000 -> "Time to send support: 1 to 10000 minutes"
         settings.techGemCost !in 0..100_000 -> "A tech's cost: 0 to 100000 gems"
         settings.countryChangeGems !in 0..100_000 -> "Changing country: 0 to 100000 gems"
+        settings.researchMinutes.values.any { it !in 1..1440 } -> "Minutes per research turn: 1 to 1440"
+        settings.researchAcceleratorSpeed !in 2..10 -> "Research accelerator: 2 to 10 times faster"
+        settings.researchAcceleratorHours !in 1..168 -> "Research accelerator: 1 to 168 hours"
+        settings.catchUpMarginMinutes !in 0..10_080 -> "Catch-up margin: 0 to 10080 minutes"
+        settings.lastEraDays !in 1..365 -> "Last era: 1 to 365 days"
         else -> null
     }
 }

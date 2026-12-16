@@ -104,6 +104,7 @@ class OnlineClient(val serverUrl: String, var token: String = "", private val ht
     suspend fun useTimeMachine() = send(MyCalendar.serializer()) { post(url("calendar/machine")) { auth() } }
 
     suspend fun useAccelerator() = send(MyCalendar.serializer()) { post(url("calendar/accelerator")) { auth() } }
+    suspend fun useResearchAccelerator() = send(MyCalendar.serializer()) { post(url("calendar/research-accelerator")) { auth() } }
 
     /** My choices, master, vassals, taken lands and requests */
     suspend fun ties() = send(Ties.serializer()) { get(url("ties")) { auth() } }

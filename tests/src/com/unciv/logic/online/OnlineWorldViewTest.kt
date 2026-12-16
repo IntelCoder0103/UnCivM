@@ -117,4 +117,22 @@ class OnlineWorldViewTest {
         // not in the world yet: nobody is named, so everyone shows their country
         assertEquals(listOf(5L), OnlineWorldView(listOf(stranger), "Ana").unnamed().map { it.id })
     }
+
+    /** Owner 2026-12-15 "even i conquered and take it, i can't attack its neighbors": a taken land's neighbours are
+     *  reached from its side (with my home army), and named on the map like mine */
+    @Test
+    fun aTakenLandsNeighboursAreReachedFromIt() {
+        val me = Player("Ana", "Rome", 0, 0, id = 1)
+        val taken = Player("Tia", "China", 1, 1, id = 4, heldBy = 1)
+        val beyond = Player("Bea", "Greece", 2, 2, id = 2)        // two hexes from me, next to my taken land
+        val touching = Player("Bob", "Egypt", -1, 0, id = 3)
+        val stranger = Player("Sam", "Korea", 9, 0, id = 5)
+        val view = OnlineWorldView(listOf(me, taken, beyond, touching, stranger), "Ana")
+        assertEquals(taken, view.attackFrom(beyond))
+        assertEquals(me, view.attackFrom(touching))
+        assertNull(view.attackFrom(stranger))
+        assertNull(view.attackFrom(me))
+        assertTrue(beyond in view.named())
+        assertTrue(stranger !in view.named())
+    }
 }

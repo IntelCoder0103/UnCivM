@@ -92,7 +92,7 @@ class TechButton(
         }
 
         rightSide.add(text).width(140f).top().left().padRight(15f)
-        rightSide.add(turns).width(40f).top().left().padRight(10f).row()
+        rightSide.add(turns).minWidth(40f).top().left().padRight(10f).row()
 
         addTechEnabledIcons(techName, rightSide)
 
@@ -152,8 +152,9 @@ class TechButton(
         val left = medallionSize + 14f
         pad(10f, left, 12f, 50f)
         top().left()
-        add(text).width(cardWidth - left - 50f - turnsWidth).left()
-        add(turns).width(turnsWidth).right().row()
+        // the name gives way (ellipsis) to a longer time: an online land shows "4 h 52 min" where offline shows turns
+        add(text).expandX().fillX().minWidth(0f).left()
+        add(turns).minWidth(turnsWidth).right().padLeft(8f).row()
 
         val unlocks = Table().apply { left(); defaults().padRight(6f) }
         val civ = techManager.civInfo

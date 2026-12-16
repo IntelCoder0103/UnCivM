@@ -258,6 +258,7 @@ class OnlineWorldScreen : BaseScreen() {
         override fun answer(requestId: Long, approve: Boolean) = tiesCall("Sending your answer...") { it.answerRequest(requestId, approve) }
         override fun setController(landId: Long, on: Boolean) = tiesCall("Sending...") { it.setController(landId, on) }
         override fun openHeld(landId: Long) = openLand(landId)
+        override fun lookAt(vassalId: Long) = this@OnlineWorldScreen.lookAt(vassalId)
         override fun choose(choice: Choice) = offerChoice(choice)
         override fun setTribute(vassalId: Long, percent: Int) = tiesCall("Setting the tribute...", then = { openVassals() }) { it.setTribute(vassalId, percent) }
         override fun askSupport(fightId: Long, vassalId: Long) =
@@ -356,6 +357,20 @@ class OnlineWorldScreen : BaseScreen() {
         }
     }
 
+    /** Shows my vassal's land ([landId]) to look at, changing nothing */
+    private fun lookAt(landId: Long) {
+        val view = view ?: return
+        val me = view.myPlayer ?: return
+        val waiting = waiting("Opening the land...")
+        Concurrency.run("LookAtLand") {
+            val result = LandMode.look(OnlineEntry.client(online), me.id, view.players.associate { it.id to it.username }, landId)
+            launchOnGLThread {
+                waiting.close()
+                if (result !is OnlineResult.Ok) say(result)
+            }
+        }
+    }
+
     private fun openFight(fight: FightInfo) {
         val view = view ?: return
         val me = view.myPlayer ?: return
@@ -384,13 +399,15 @@ class OnlineWorldScreen : BaseScreen() {
                 val play = OnlineFightPlay(OnlineEntry.client(online), me.id)
                 val names = view.players.associate { it.id.toString() to it.username }
                 val fight = running.firstOrNull { it.defenderId == target.id }
+                // my army enters from my hex, or from a land I took next to the target
+                val from = view.attackFrom(target) ?: me
                 val result: OnlineResult<*> = when {
-                    action == FightAction.Attack -> when (val started = play.attack(target, me, unitIds)) {
+                    action == FightAction.Attack -> when (val started = play.attack(target, me, unitIds, from)) {
                         is OnlineResult.Ok -> FightMode.enter(play, me.id, started.value.id, names)
                         else -> started
                     }
                     fight == null -> OnlineResult.Refused(409, "The fight is over")
-                    else -> play.join(fight, target, me, if (action == FightAction.Help) FightRole.Helper else FightRole.Attacker, unitIds)
+                    else -> play.join(fight, target, me, if (action == FightAction.Help) FightRole.Helper else FightRole.Attacker, unitIds, from)
                 }
                 launchOnGLThread {
                     waiting.close()
@@ -512,7 +529,14 @@ class OnlineWorldScreen : BaseScreen() {
                     ties.waitingFor != null)
                 // while my own land has barbarians, the popup says why there is nothing to do
                 val note = if (me.clearing) BarbarianText.mine(Me(me.username, clearing = true)) else null
-                PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }, note = note).open()
+                // a land I took opens to play; my vassal's to look at
+                val onLand: Pair<String, () -> Unit>? = when (LandAccess.of(player, me)) {
+                    LandAccess.Open -> "Open the land" to { openLand(player.id) }
+                    LandAccess.Look -> "Look at their land" to { lookAt(player.id) }
+                    LandAccess.None -> null
+                }
+                PlayerPopup(this@OnlineWorldScreen, player, view, actions, onAction = { action -> act(action, player, game!!) }, note = note,
+                    onLand = onLand).open()
             }
         }
     }
@@ -528,7 +552,9 @@ class OnlineWorldScreen : BaseScreen() {
     private class PlayerPopup(screen: BaseScreen, player: Player, view: OnlineWorldView,
                               actions: List<FightAction> = emptyList(), onAction: (FightAction) -> Unit = {},
                               onMyLand: (() -> Unit)? = null, note: String? = null,
-                              onChangeCountry: (() -> Unit)? = null) : Popup(screen) {
+                              onChangeCountry: (() -> Unit)? = null,
+                              /** A button for another player's land I may open or look at: its text and what it does */
+                              onLand: Pair<String, () -> Unit>? = null) : Popup(screen) {
         init {
             val nation = RulesetCache.getVanillaRuleset().nations[player.nation]
             if (nation != null) add(ImageGetter.getNationPortrait(nation, 60f)).padBottom(8f).row()
@@ -552,6 +578,8 @@ class OnlineWorldScreen : BaseScreen() {
             if (note != null) add(note.toLabel(fontSize = 16).apply { wrap = true; setAlignment(com.badlogic.gdx.utils.Align.center) }).width(360f).padTop(6f).row()
             if (onMyLand != null)
                 add("Open my land".toTextButton().apply { onActivation { close(); onMyLand() } }).growX().padTop(6f).row()
+            if (onLand != null)
+                add(onLand.first.toTextButton().apply { onActivation { close(); onLand.second() } }).growX().padTop(6f).row()
             if (onChangeCountry != null)
                 add("Change country".toTextButton().apply { onActivation { close(); onChangeCountry() } }).growX().padTop(6f).row()
             for (action in actions) {

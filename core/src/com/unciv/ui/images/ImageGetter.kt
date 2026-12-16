@@ -54,8 +54,9 @@ object ImageGetter {
     private val ninePatchDrawables = HashMap<String, NinePatchDrawable>()
 
     /** The base game's rarely shown atlases: at start only their image names are read, their pages load when one of
-     *  their images is first wanted (owner 2026-12-14, "reduce CPU or RAM on legacy phones": about 22 MB) */
-    private val onDemandAtlases = setOf("AbsoluteUnits", "EasterEggs")
+     *  their images is first wanted (owner 2026-12-14, "reduce CPU or RAM on legacy phones": about 22 MB).
+     *  RealisticUnits and RealisticTerrain are the optional realistic unit set and tileset (owner 2026-12-15) */
+    private val onDemandAtlases = setOf("AbsoluteUnits", "EasterEggs", "RealisticUnits", "RealisticTerrain")
     /** Image name -> the not yet loaded atlas holding it: its name in [atlases] and its file */
     private val waiting = HashMap<String, Pair<String, FileHandle>>()
     /** The thread the atlases are loaded on: only it can load a waiting one */

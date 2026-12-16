@@ -19,6 +19,7 @@ import com.unciv.logic.civilization.managers.TechManager
 import com.unciv.logic.civilization.managers.TurnManager
 import com.unciv.logic.civilization.managers.VictoryManager
 import com.unciv.logic.github.Github.repoNameToFolderName
+import com.unciv.logic.online.time.ResearchPace
 import com.unciv.logic.online.time.TechGate
 import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.TileMap
@@ -199,6 +200,20 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     @Transient
     var spaceResources = HashSet<String>()
 
+    /** Online research in real time: the server time research was counted to (0: not yet), saved with the land */
+    var researchClock = 0L
+
+    /** Online research in real time: when research was first counted with every era open (the last era's days run from
+     *  then: the server says an open era opens "now"); 0 while an era is still closed */
+    var researchLastEraSince = 0L
+
+    /** Online research in real time: the fraction of a science point counted but not yet added (saved with the land) */
+    var researchCarry = 0.0
+
+    /** Online research in real time: my calendar's pace, or null (offline, fights): End turn adds no science with one */
+    @Transient
+    var researchPace: ResearchPace? = null
+
     /** The era gate of an online land (its player's calendar), or null: offline and in fights nothing is gated */
     @Transient
     var techGate: TechGate? = null
@@ -230,6 +245,10 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.contentVersion = contentVersion
         toReturn.techGate = techGate
+        toReturn.researchCarry = researchCarry
+        toReturn.researchClock = researchClock
+        toReturn.researchLastEraSince = researchLastEraSince
+        toReturn.researchPace = researchPace
 
         return toReturn
     }

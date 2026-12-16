@@ -39,8 +39,11 @@ class OpenFight(val info: FightInfo, val state: FightState, val pendingJoins: Li
  */
 class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long) {
 
-    /** Starts a fight on [defender]'s land with [unitIds] of [me]'s land; units that cannot fight there stay home */
-    suspend fun attack(defender: Player, me: Player, unitIds: List<Int>): OnlineResult<FightInfo> {
+    /**
+     * Starts a fight on [defender]'s land with [unitIds] of [me]'s land; units that cannot fight there stay home. They
+     * enter from the side of [from]: my hex, or a land I took that touches [defender].
+     */
+    suspend fun attack(defender: Player, me: Player, unitIds: List<Int>, from: Player = me): OnlineResult<FightInfo> {
         val settings = when (val result = client.settings()) {
             is OnlineResult.Ok -> result.value
             is OnlineResult.Refused -> return result
@@ -59,21 +62,21 @@ class OnlineFightPlay(internal val client: OnlineClient, private val myId: Long)
         }
         val state = FightSetup.start(defenderLand, defender.id.toString(),
             FightSettings(settings.rounds, settings.turnSeconds, settings.wakeDistance, settings.entryDistance))
-        val side = entrySide(defender, me)
+        val side = entrySide(defender, from)
         val joined = FightSetup.join(state, myLand, me.id.toString(), unitIds, side, FightRole.Attacker)
         if (joined.entered.isEmpty()) return OnlineResult.Refused(400, "None of these units can fight there")
         return client.startFight(StartFight(defender.id, joined.entered, side, state.toSaveString(),
             state.currentPlayerId().toLong(), state.round))
     }
 
-    /** [me] joins a running fight on [defender]'s land; the next player to end a turn brings the units in */
-    suspend fun join(info: FightInfo, defender: Player, me: Player, role: FightRole, unitIds: List<Int>): OnlineResult<FightInfo> {
+    /** [me] joins a running fight on [defender]'s land, from the side of [from]; the next player to end a turn brings the units in */
+    suspend fun join(info: FightInfo, defender: Player, me: Player, role: FightRole, unitIds: List<Int>, from: Player = me): OnlineResult<FightInfo> {
         when (val settled = OnlineLands.settle(client, me.id)) {
             is OnlineResult.Ok -> Unit
             is OnlineResult.Refused -> return settled
             is OnlineResult.NoConnection -> return settled
         }
-        return client.joinFight(info.id, JoinFight(role.name, entrySide(defender, me), unitIds))
+        return client.joinFight(info.id, JoinFight(role.name, entrySide(defender, from), unitIds))
     }
 
     /** The fight as the server has it; when it is my turn, the turn begins here (units get their moves) */

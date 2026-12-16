@@ -1,6 +1,7 @@
 """The 21 map overlays HexaRealm borrows from FantasyHex, redrawn smooth at 2x with the originals' shapes."""
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from terrainart.geometry import hex_mask
@@ -26,9 +27,22 @@ def _restyle(original: Path, size, white: bool = False) -> Image.Image:
     return out
 
 
+OVERLAY_CENTRE = 0.35  # textured sets: tile overlays (reachable tiles, ranges) keep this share in the middle...
+OVERLAY_RIM = 0.16     # ...and are solid within this share of the hex height from the edge, so the ground shows
+
+
 def _hexagon(size) -> Image.Image:
+    from terrainart import sets
     out = Image.new("RGBA", size, (255, 255, 255, 0))
-    out.putalpha(hex_mask(size))
+    mask = hex_mask(size)
+    if sets.active().textures:
+        from scipy import ndimage
+        m = np.asarray(mask, np.float32) / 255
+        depth = ndimage.distance_transform_edt(m > 0.5)
+        rim = np.clip(1 - (depth - size[1] * OVERLAY_RIM * 0.4) / (size[1] * OVERLAY_RIM), 0, 1)
+        a = m * (OVERLAY_CENTRE + (1 - OVERLAY_CENTRE) * rim)
+        mask = Image.fromarray((a * 255).round().astype(np.uint8))
+    out.putalpha(mask)
     return out
 
 

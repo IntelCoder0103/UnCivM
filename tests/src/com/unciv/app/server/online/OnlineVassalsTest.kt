@@ -717,4 +717,19 @@ class OnlineVassalsTest {
         assertEquals(HttpStatusCode.OK, startOn(bob, ana.id, listOf(2)).status)
         assertEquals(HttpStatusCode.Conflict, client.postJson("/online/revolt", "", ana.token).status)
     }
+
+    /** Owner 2026-12-15: Bob took Ana's land; Eve, next to it and two hexes from Bob, can then be attacked from its side */
+    @Test
+    fun aTakenLandsNeighbourCanBeAttacked() = testApplication {
+        val (ana, bob) = world()
+        val eve = player("Eve")
+        clock.now += 8 * day
+        suspend fun attackEve() = client.postJson("/online/fights", json.encodeToString(StartFight.serializer(),
+            StartFight(eve.id, listOf(2), 2, "fight save", bob.id, 1)), bob.token)
+        val before = attackEve()
+        assertEquals(before.bodyAsText(), HttpStatusCode.BadRequest, before.status)
+        assertEquals(HttpStatusCode.OK, deport(bob, takeCapital(bob, ana.id), ana.id).status)
+        val after = attackEve()
+        assertEquals(after.bodyAsText(), HttpStatusCode.OK, after.status)
+    }
 }

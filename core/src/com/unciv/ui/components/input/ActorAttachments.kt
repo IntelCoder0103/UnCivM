@@ -7,7 +7,7 @@ import com.unciv.models.UncivSound
 internal class ActorAttachments private constructor(actor: Actor) {
     companion object {
         fun getOrNull(actor: Actor): ActorAttachments? {
-            return actor.userObject as ActorAttachments?
+            return actor.userObject as? ActorAttachments
         }
 
         fun get(actor: Actor): ActorAttachments {

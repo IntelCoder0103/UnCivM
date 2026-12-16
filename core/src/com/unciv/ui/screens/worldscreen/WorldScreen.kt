@@ -590,7 +590,8 @@ class WorldScreen(
         setSelectedCiv(when {
             bottomUnitTable.selectedUnit != null -> bottomUnitTable.selectedUnit!!.civ().getCiv()
             bottomUnitTable.selectedCity != null -> bottomUnitTable.selectedCity!!.owningCiv().getCiv()
-            else -> viewingCiv
+            // looking at my vassal's online land: their country, with their gold and science in the top bar
+            else -> land?.lookedAtCiv?.let { id -> gameInfo.civilizations.firstOrNull { it.civID == id } } ?: viewingCiv
         })
     }
 
@@ -888,6 +889,9 @@ class WorldScreen(
             shouldUpdate = true
             return
         }
+
+        // looking at my vassal's online land: Back goes back to the online world
+        land?.takeIf { it.lookOnly }?.let { return it.leave(LandMode.Leave.World) }
 
         game.popScreen()
     }

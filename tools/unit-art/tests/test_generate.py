@@ -27,6 +27,26 @@ class BuildPromptTest(unittest.TestCase):
                        "not pixel art", "match the attached reference image's style", "C.png"):
             self.assertIn(needle, p)
 
+    def test_every_style_has_every_unit_face_right(self):
+        # owner 2026-12-15: "draw all unit facing in one direction, so we can correctly guess it's facing left or right"
+        for style in ("C", "D", "N", "R"):
+            p = build_prompt(style, UNITS, f"{style}.png")
+            self.assertIn("Every unit faces RIGHT", p)
+            self.assertIn("never toward the left or straight at the viewer", p)
+
+    def test_realistic_machines_and_ships_look_full_size_not_like_models(self):
+        # owner 2026-12-15 on the realistic Catapult and Trireme: "doesn't look realistic enough compared to ... people"
+        p = build_prompt("R", UNITS, "R.png")
+        for needle in ("full-size", "weathered", "not a scale model", "no 3D-render"):
+            self.assertIn(needle, p)
+
+    def test_realistic_light_is_natural_not_boosted(self):
+        # owner 2026-12-15: "brighter made it less realistic, i think original brightness was better"
+        p = build_prompt("R", UNITS, "R.png")
+        self.assertIn("true-to-life exposure", p)
+        for needle in ("BRIGHT", "vivid", "lit faces", "bright steel"):
+            self.assertNotIn(needle, p)
+
     def test_build_prompt_requires_four_units(self):
         with self.assertRaises(ValueError):
             build_prompt("C", UNITS[:3], "C.png")

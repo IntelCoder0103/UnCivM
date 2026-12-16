@@ -5,6 +5,9 @@ import com.unciv.logic.online.fight.FightResultApplier
 import com.unciv.logic.online.fight.PlayerFightResult
 import com.unciv.logic.online.vassal.TechTransfer
 import com.unciv.logic.online.vassal.Tribute
+import com.unciv.logic.online.time.ResearchClock
+import com.unciv.logic.online.time.ResearchPace
+import com.unciv.logic.online.time.ServerTime
 import com.unciv.logic.online.time.TechGate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -39,11 +42,31 @@ class OpenLand(val game: GameInfo, version: Int, settled: List<Long>) {
     @Volatile var calendar: MyCalendar? = null
         private set
 
-    /** Takes [calendar] as mine now: [game] gets its era gate */
+    /** The server's time, as of [calendar]'s answer */
+    @Volatile var serverTime: ServerTime? = null
+        private set
+
+    /** Takes [calendar] as mine now: [game] gets its era gate and research pace */
     fun setCalendar(calendar: MyCalendar) {
         this.calendar = calendar
+        serverTime = ServerTime(calendar.now)
         game.techGate = TechGate.of(calendar)
+        game.researchPace = ResearchPace.of(calendar)
     }
+
+    /**
+     * Puts my calendar's era gate and research pace on [game] (this land's game as shown, maybe a later copy), and counts
+     * its research to now. Call it on the GL thread between turns. The science added.
+     */
+    fun installOn(game: GameInfo): Int {
+        val calendar = calendar ?: return 0
+        TechGate.of(calendar).install(game)
+        game.researchPace = ResearchPace.of(calendar)
+        return countResearch(game)
+    }
+
+    /** Counts [game]'s research to now, with the pace it has; the science added */
+    fun countResearch(game: GameInfo): Int = serverTime?.let { ResearchClock.countTo(game, it.now()) } ?: 0
 
     /**
      * [game] (this land's game, or its copy with the next turn played) saved for sending, with the deliveries it holds.
@@ -106,7 +129,7 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, v
         val open = OpenLand(OnlineLands.open(land), land.version, OnlineLands.settled(land))
         open.setCalendar(calendar)
         // no screen plays it yet
-        TechGate.of(calendar).install(open.game)
+        open.installOn(open.game)
         return OnlineResult.Ok(open)
     }
 
@@ -122,6 +145,9 @@ class OnlineLandPlay(private val client: OnlineClient, private val myId: Long, v
     suspend fun useTimeMachine(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.useTimeMachine())
 
     suspend fun useAccelerator(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.useAccelerator())
+
+    /** Research runs faster for a while; count the land's research to now first (GL thread), then [OpenLand.installOn] */
+    suspend fun useResearchAccelerator(land: OpenLand): OnlineResult<MyCalendar> = taken(land, client.useResearchAccelerator())
 
     private fun taken(land: OpenLand, result: OnlineResult<MyCalendar>): OnlineResult<MyCalendar> {
         if (result is OnlineResult.Ok) land.setCalendar(result.value)

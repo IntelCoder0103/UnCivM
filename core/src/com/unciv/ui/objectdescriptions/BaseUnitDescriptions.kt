@@ -17,6 +17,7 @@ import com.unciv.ui.components.extensions.getConsumesAmountString
 import com.unciv.ui.components.extensions.getCostsAmountString
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.images.UnitSetImages
 import com.unciv.ui.objectdescriptions.FormattedLineListBuilder.Companion.buildCivilopediaText
 import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import com.unciv.ui.screens.civilopediascreen.MarkupRenderer
@@ -197,8 +198,10 @@ object BaseUnitDescriptions {
         if (baseUnit.civilopediaText.any { it.extraImage.matches(pixelUnitTexturePattern) }) return
         val settings = GUI.getSettings()
         if (settings.unitSet.isNullOrEmpty() || settings.pediaUnitArtSize < 1f) return
-        val imageName = "TileSets/${settings.unitSet}/Units/${baseUnit.name}"
-        if (!ImageGetter.imageExists(imageName)) return  // Some units don't have Unit art (e.g. nukes)
+        // a second unit set may lack this unit: then the default set's picture (UnitSetImages)
+        val imageName = UnitSetImages.setsToTry(settings.unitSet).map { "TileSets/$it/Units/${baseUnit.name}" }
+            .firstOrNull { ImageGetter.imageExists(it) }
+            ?: return  // Some units don't have Unit art (e.g. nukes)
         add(extraImage = imageName, imageSize = settings.pediaUnitArtSize, centered = true)
         separator(color = "GRAY")
     }

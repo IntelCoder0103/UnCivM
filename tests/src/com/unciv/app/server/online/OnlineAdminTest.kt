@@ -109,6 +109,18 @@ class OnlineAdminTest {
     }
 
     @Test
+    fun theAdminGivesResearchAccelerators() = testApplication {
+        with(CalendarKit) {
+            server()
+            val ana = player("Ana")
+            player("Bob")
+            give(Gift(ana.id, researchAccelerators = 3))
+            assertEquals(listOf(3, 0), players().sortedBy { it.username }.map { it.researchAccelerators })
+            assertEquals(HttpStatusCode.BadRequest, give(Gift(ana.id, researchAccelerators = -1)).status)
+        }
+    }
+
+    @Test
     fun giftsGoToOneOrEveryone() = testApplication {
         with(CalendarKit) {
             server()
@@ -190,10 +202,12 @@ class OnlineAdminTest {
     fun everySettingHasAnInput() = testApplication {
         server()
         val page = client.get("/admin").bodyAsText()
-        val lists = setOf("calendar", "eraYears", "techEras")
+        val lists = setOf("calendar", "eraYears", "techEras", "researchMinutes")
         val descriptor = WorldSettings.serializer().descriptor
         for (field in (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }.filter { it !in lists })
             assertTrue(field, "id=\"$field\"" in page)
         assertTrue("allGems" in page && "gems:" in page)
+        // minutes per research turn sit in the era table, one input per era
+        assertTrue("s.researchMinutes[tr.dataset.era]" in page && "allResearch" in page && "researchAccelerators:" in page)
     }
 }

@@ -54,6 +54,60 @@ class KeyMagentaTest(unittest.TestCase):
         self.assertEqual(out.getpixel((33, 33))[3], 0)
         self.assertEqual(out.getpixel((48, 48)), (128, 0, 128, 255))
 
+    def test_key_magenta_clears_shaded_enclosed_holes(self):
+        # realistic sheets shade the background in a gap (catapult frame, ship rigging, 2026-12-15): still background
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(110, 110, 110, 255))
+        d.rectangle((30, 30, 37, 37), fill=(190, 10, 165, 255))   # enclosed, shaded magenta hole
+        d.rectangle((45, 45, 52, 52), fill=(128, 0, 128, 255))    # enclosed purple paint: must stay
+        out = key_magenta(img)
+        self.assertEqual(out.getpixel((33, 33))[3], 0)
+        self.assertEqual(out.getpixel((48, 48)), (128, 0, 128, 255))
+
+    def test_key_magenta_despills_pink_glow_next_to_a_gap(self):
+        # realistic Catapult 2026-12-15: blurred magenta glow (~211,106,151) on a rope beside a gap, never pure enough
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(140, 100, 60, 255))     # wood
+        d.rectangle((30, 30, 37, 37), fill=(252, 4, 250, 255))      # the gap
+        d.rectangle((38, 30, 40, 37), fill=(211, 106, 151, 255))    # pink glow just right of it
+        d.rectangle((50, 50, 57, 57), fill=(128, 0, 128, 255))      # purple paint far from any gap: stays
+        out = key_magenta(img)
+        r, g, b, a = out.getpixel((39, 33))
+        self.assertGreaterEqual(a, 128)  # kept as rope, only edge-softened
+        self.assertLessEqual(min(r, b) - g, 15)
+        self.assertEqual(out.getpixel((53, 53)), (128, 0, 128, 255))
+
+    def test_key_magenta_despills_faint_rose_on_a_soft_outer_edge(self):
+        # realistic hills 2026-12-15: an edge fading into the magenta leaves a dusty rose rim (~112,64,80)
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(118, 112, 70, 255))   # earth
+        d.rectangle((10, 10, 13, 69), fill=(112, 64, 80, 255))    # rose rim along the outer edge
+        d.rectangle((66, 10, 69, 69), fill=(240, 96, 144, 255))   # sand blended with magenta: red far above blue
+        d.rectangle((40, 40, 47, 47), fill=(150, 60, 40, 255))    # red-brown rock inside (blue below green): stays
+        out = key_magenta(img)
+        r, g, b, a = out.getpixel((12, 40))
+        self.assertGreaterEqual(a, 128)
+        self.assertLessEqual(min(r, b) - g, 4)
+        r, g, b, a = out.getpixel((68, 40))
+        self.assertLessEqual(min(r, b) - g, 4)
+        self.assertEqual(out.getpixel((43, 43)), (150, 60, 40, 255))
+
+    def test_key_magenta_clears_the_dark_edge_of_an_enclosed_hole(self):
+        # the gap's own shadowed edge (~120,20,80) is background too when it touches the gap's pure magenta
+        img = Image.new("RGBA", (80, 80), MAGENTA)
+        d = ImageDraw.Draw(img)
+        d.rectangle((10, 10, 69, 69), fill=(110, 110, 110, 255))
+        d.rectangle((26, 26, 41, 41), fill=(120, 20, 80, 255))    # shaded edge of the hole, 4 px wide
+        d.rectangle((30, 30, 37, 37), fill=(252, 4, 250, 255))    # the hole's pure magenta
+        d.rectangle((50, 50, 57, 57), fill=(120, 20, 80, 255))    # same colour as paint, touching no hole: stays
+        out = key_magenta(img)
+        self.assertEqual(out.getpixel((27, 27))[3], 0)
+        self.assertEqual(out.getpixel((33, 33))[3], 0)
+        self.assertEqual(out.getpixel((53, 53)), (120, 20, 80, 255))
+
 
 class SplitUnitsTest(unittest.TestCase):
     def _sheet(self, boxes):

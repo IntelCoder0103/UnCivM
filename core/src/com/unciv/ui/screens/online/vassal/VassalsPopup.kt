@@ -19,6 +19,8 @@ interface VassalActions {
     fun answer(requestId: Long, approve: Boolean)
     fun setController(landId: Long, on: Boolean)
     fun openHeld(landId: Long)
+    /** Shows my vassal's land to look at, changing nothing */
+    fun lookAt(vassalId: Long)
     fun choose(choice: Choice)
     fun setTribute(vassalId: Long, percent: Int)
     fun askSupport(fightId: Long, vassalId: Long)
@@ -73,6 +75,7 @@ class VassalsPopup(screen: BaseScreen, ties: Ties, names: Map<Long, String>, now
                         else onActivation { this@VassalsPopup.close(); actions.setTribute(vassal, (tribute + 5).coerceAtMost(extras.maxTribute)) }
                     }).padRight(12f)
                     add("Give a tech".toTextButton().apply { onActivation { this@VassalsPopup.close(); actions.giveTech(vassal) } }).padRight(6f)
+                    add("Look at their land".toTextButton().apply { onActivation { this@VassalsPopup.close(); actions.lookAt(vassal) } }).padRight(6f)
                     val fight = extras.myAttack
                     if (fight != null && ties.supportAsking.none { it.fightId == fight && it.vassalId == vassal })
                         add("Ask for support".toTextButton().apply { onActivation { this@VassalsPopup.close(); actions.askSupport(fight, vassal) } })

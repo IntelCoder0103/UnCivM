@@ -25,8 +25,10 @@ def process_batch(batch_dir: Path, units: list) -> dict:
     batch_dir = Path(batch_dir)
     warnings = {u.name: [] for u in units}
     (batch_dir / "cutout").mkdir(exist_ok=True)
+    # R = realistic, N = painted figure; both have no bases
+    base_less = next((batch_dir / n for n in ("R.png", "N.png") if (batch_dir / n).exists()), None)
     if any(u.map_sprite for u in units):
-        map_sheet = batch_dir / "N.png" if (batch_dir / "N.png").exists() else batch_dir / "C.png"
+        map_sheet = base_less or batch_dir / "C.png"
         for u, cut in zip(units, _cutouts(map_sheet)):
             cut.save(batch_dir / "cutout" / f"C-{u.name}.png")
             if not u.map_sprite:
@@ -39,17 +41,22 @@ def process_batch(batch_dir: Path, units: list) -> dict:
             elif share == 0:
                 warnings[u.name].append("no team blue found")
     (batch_dir / "portrait").mkdir(exist_ok=True)
-    portrait_sheet = batch_dir / "N.png" if (batch_dir / "N.png").exists() else batch_dir / "D.png"
+    portrait_sheet = base_less or batch_dir / "D.png"
     for u, cut in zip(units, _cutouts(portrait_sheet)):
-        cut.save(batch_dir / "cutout" / f"{'C' if portrait_sheet.name == 'N.png' else 'D'}-{u.name}.png")
+        cut.save(batch_dir / "cutout" / f"{'D' if portrait_sheet.name == 'D.png' else 'C'}-{u.name}.png")
         make_portrait(cut).save(batch_dir / "portrait" / f"{u.name}.png")
     return warnings
 
 
-def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path) -> None:
-    """Install approved units' files over their placeholders and mark them approved in the manifest."""
+def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path, unit_set: str = "Modern") -> None:
+    """Install approved units' files over their placeholders and mark them approved in the manifest. Into a second
+    unit set (e.g. "Realistic"), the files go to its own folder and the manifest, which tracks Modern, is untouched."""
     batch_dir, android_dir = Path(batch_dir), Path(android_dir)
-    modern, portraits = android_dir / MODERN_SUBDIR, android_dir / PORTRAIT_SUBDIR
+    if unit_set == "Modern":
+        modern, portraits = android_dir / MODERN_SUBDIR, android_dir / PORTRAIT_SUBDIR
+    else:
+        own = android_dir / f"Images.{unit_set}Units/TileSets/{unit_set}"
+        modern, portraits = own / "Units", own / "UnitPortraits"
     manifest = load_manifest(manifest_path)
     by_name = {m.name: m for m in manifest}
     for name in names:
@@ -66,7 +73,8 @@ def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path
         portraits.mkdir(parents=True, exist_ok=True)
         shutil.copy2(batch_dir / "portrait" / f"{name}.png", portraits / f"{name}.png")
         unit.status_d = "approved"
-    save_manifest(manifest, manifest_path)
+    if unit_set == "Modern":
+        save_manifest(manifest, manifest_path)
 
 
 def _sprite_alpha(modern: Path, name: str):

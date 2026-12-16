@@ -6,11 +6,18 @@ import com.unciv.view.CivView
 import com.unciv.view.ForeignMapUnitView
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.images.TrimmedRegionDrawable
+import com.unciv.ui.images.UnitSetImages
+import kotlin.math.abs
 
 class UnitSpriteSlot {
     val spriteGroup = NonTransformGroup()
     var currentImageLocation = ""
+    /** The unit picture shown, `TileSets/<set>/Units/<name>` */
+    var location = ""
 }
 
 class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
@@ -33,7 +40,9 @@ class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
         }
 
         if (currentSlot == null && location == "") return null // No-op - had none, has none
-        if (currentSlot?.currentImageLocation == "$nationName$location") return currentSlot // No-op - had, has
+        val facingLeft = unitView?.facingLeft == true
+        val key = "$nationName$location" + if (UnitSetImages.mirrored(location, facingLeft)) "|mirrored" else ""
+        if (currentSlot?.currentImageLocation == key) return currentSlot // No-op - had, has
 
         if (location == "" || !ImageGetter.imageExists(location)){
             currentSlot?.spriteGroup?.let { removeOwnedActor(it) }
@@ -48,7 +57,8 @@ class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
             spriteGroup.setSize(size, size)
             addOwnedActor(spriteGroup)
         }
-        slot.currentImageLocation = "$nationName$location"
+        slot.currentImageLocation = key
+        slot.location = location
         slot.spriteGroup.clear()
 
         val civView = unitView!!.civ()
@@ -64,7 +74,23 @@ class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
             // the hex-local offset (hexagonImagePosition), not the full absolute position.
             pixelUnitImage.setHexagonSize(tileLocal = true)
         }
+        face(pixelUnitImages, location, facingLeft)
         return slot
+    }
+
+    /** Shows a unit's layered pictures facing the way it moved (owner 2026-12-15): mirrored about the base picture's
+     *  visible centre, so the unit keeps its place on the hex. Sets the state outright, so it may be called again,
+     *  e.g. on the pictures [com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder] slides to the next tile. */
+    fun face(images: List<Actor>, location: String, facingLeft: Boolean) {
+        val mirrored = UnitSetImages.mirrored(location, facingLeft)
+        val base = images.firstOrNull() as? Image ?: return
+        val axis = (base.drawable as? TrimmedRegionDrawable)?.contentCentreX ?: 0.5f
+        for (image in images) {
+            val scale = abs(image.scaleX)
+            image.scaleX = if (mirrored) -scale else scale
+            image.x = tileGroup.hexagonImagePosition.first +
+                if (mirrored) UnitSetImages.mirrorShift(axis * image.width, image.originX, scale) else 0f
+        }
     }
 
     fun dim() {

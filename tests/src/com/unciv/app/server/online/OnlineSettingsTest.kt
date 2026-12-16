@@ -55,6 +55,19 @@ class OnlineSettingsTest {
     }
 
     @Test
+    fun researchSettingsAreChecked() = testApplication {
+        onlineServer(db, adminKey = "k3y")
+        for (broken in listOf(WorldSettings(researchMinutes = mapOf("Ancient era" to 0)), WorldSettings(researchMinutes = mapOf("Ancient era" to 1441)),
+            WorldSettings(researchAcceleratorSpeed = 1), WorldSettings(researchAcceleratorSpeed = 11),
+            WorldSettings(researchAcceleratorHours = 0), WorldSettings(researchAcceleratorHours = 169),
+            WorldSettings(catchUpMarginMinutes = -1), WorldSettings(catchUpMarginMinutes = 10_081),
+            WorldSettings(lastEraDays = 0), WorldSettings(lastEraDays = 366)))
+            assertEquals(broken.toString(), HttpStatusCode.BadRequest, admin("k3y", broken).status)
+        assertEquals(HttpStatusCode.OK, admin("k3y", WorldSettings(researchMinutes = mapOf("Ancient era" to 240))).status)
+        assertEquals(240, settings().researchMinutes["Ancient era"])
+    }
+
+    @Test
     fun adminOffWithoutAKey() = testApplication {
         onlineServer(db)
         assertEquals(HttpStatusCode.NotFound, admin("anything", WorldSettings(rounds = 5)).status)

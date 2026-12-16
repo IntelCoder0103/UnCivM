@@ -349,6 +349,9 @@ class OnlineVassalStore(private val store: OnlineStore, private val world: Onlin
             it.executeQuery().use { row -> if (row.next()) row.getLong(1) to row.getLong(2) else null }
         }
 
+    /** The IDs of the lands [holderId] took */
+    fun heldLandIds(holderId: Long): List<Long> = held(holderId).map { it.id }
+
     private fun held(holderId: Long): List<HeldLand> =
         connection.prepareStatement("SELECT land_id, controller FROM held_lands WHERE holder_id = ? ORDER BY land_id").use {
             it.setLong(1, holderId)

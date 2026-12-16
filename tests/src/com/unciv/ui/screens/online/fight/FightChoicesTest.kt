@@ -130,4 +130,15 @@ class FightChoicesTest {
         val others = (10L..15L).map { Player("P$it", "Rome", 9, 9, id = it) }
         assertEquals(emptyList<FightAction>(), actions(bob, listOf(fightOn(bob, *others.toTypedArray()))))
     }
+
+    /** Owner 2026-12-15: a neighbour of my taken land can be attacked from its side, the taken land itself never */
+    @Test
+    fun attackFromATakenLandsSide() {
+        val takenBob = bob.copy(heldBy = ana.id)
+        val dan = Player("Dan", "China", 2, 2, id = 6)   // next to Bob, two hexes from Ana
+        val players = listOf(ana, takenBob, dan, eve)
+        assertEquals(emptyList<FightAction>(), actions(dan))
+        assertEquals(listOf(FightAction.Attack), actions(dan, players = players))
+        assertEquals(emptyList<FightAction>(), actions(takenBob, players = players))
+    }
 }

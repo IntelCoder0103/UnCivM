@@ -379,6 +379,8 @@ class WorldMapHolder(
 
         for (spriteImage in unitSpriteSlot.spriteGroup.children.toList()) // toList because actors added remove themselves from previous parent
             unitSpriteAndIcon.addActor(spriteImage)
+        // The unit has already moved: it slides facing its new way (owner 2026-12-15)
+        tileGroup.layerUnitArt.face(unitSpriteAndIcon.children.toList(), unitSpriteSlot.location, selectedUnit.facingLeft)
         tileGroupMap.addActor(unitSpriteAndIcon)
 
 
