@@ -80,6 +80,21 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
 
     private var backgroundMapGenerationJob: Job? = null
     private var backgroundMapExists = false
+    /** Waits for the first background map: the game's start keeps its start screen up until the menu is complete */
+    private var onFirstBackground: (() -> Unit)? = null
+
+    /** Runs [action] on the drawing thread once the first background map is in place (at once when there is or will
+     *  be none); that map then shows without fading in, as the start screen covered the wait */
+    fun whenBackgroundReady(action: () -> Unit) {
+        if (backgroundMapExists || backgroundMapGenerationJob == null) action()
+        else onFirstBackground = action
+    }
+
+    private fun firstBackgroundDone() {
+        val action = onFirstBackground ?: return
+        onFirstBackground = null
+        action()
+    }
 
     /** Holds the buttons; "Play offline" swaps the main menu's for the offline ones over the same background map */
     private val menuScroll = AutoScrollPane(Table())
@@ -279,11 +294,15 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
                     ))
                 } else {
                     backgroundMapExists = true
-                    mapHolder.addAction(Actions.fadeIn(mapFirstFadeTime))
+                    if (onFirstBackground != null) mapHolder.color.a = 1f
+                    else mapHolder.addAction(Actions.fadeIn(mapFirstFadeTime))
+                    firstBackgroundDone()
                 }
             }
         }.apply {
             invokeOnCompletion {
+                // a failed or stopped first map must not keep the start screen up
+                Concurrency.runOnGLThread { firstBackgroundDone() }
                 backgroundMapGenerationJob = null
                 backgroundStack.addAction(Actions.sequence(
                     Actions.delay(mapReplaceDelay),

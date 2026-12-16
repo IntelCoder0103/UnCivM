@@ -25,6 +25,7 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.GameStartScreen
+import com.unciv.ui.screens.LoadingProgress
 import com.unciv.ui.screens.LanguagePickerScreen
 import com.unciv.ui.screens.LoadingScreen
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -37,6 +38,7 @@ import com.unciv.ui.screens.online.land.LandMode
 import com.unciv.ui.screens.worldscreen.unit.AutoPlay
 import com.unciv.utils.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import yairm210.purity.annotations.Readonly
 import java.io.PrintWriter
 import java.lang.management.ManagementFactory
@@ -115,7 +117,8 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         settings = files.getGeneralSettings() // needed for the screen
         Display.setScreenMode(settings.screenMode, settings)
         BaseScreen.recreateBatch() // old one belonged to a lost GL context
-        setAsRootScreen(GameStartScreen())  // NOT dependent on any atlas or skin
+        startProgress = LoadingProgress()
+        setAsRootScreen(GameStartScreen(startProgress))  // NOT dependent on any atlas or skin
         InputDisabling.disableInput() // We just set the game start screen, avoid ANRs until we actually load the main menu
 
         Gdx.graphics.isContinuousRendering = settings.continuousRendering
@@ -147,12 +150,32 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         Concurrency.runOnGLThread { Concurrency.runOnGLThread { initialize() } }
     }
     
+    /** What the start screen's bar shows: images, fonts and skin, rules, then the main menu with its map */
+    private var startProgress = LoadingProgress()
+
+    /** Runs [steps] on the drawing thread one per frame, so the start screen draws (its bar fills) between them */
+    private fun runStepsOneAFrame(steps: List<() -> Unit>, then: () -> Unit) {
+        if (steps.isEmpty()) return then()
+        steps.first()()
+        Concurrency.runOnGLThread { runStepsOneAFrame(steps.drop(1), then) }
+    }
+
     private fun initialize() {
         FontRulesetIcons.reset()  // Recreate GL resources
         ImageGetter.resetAtlases()
-        ImageGetter.reloadImages()  // This needs to come after the settings, since we may have default visual mods
+        val atlases = ImageGetter.startupAtlasNames()
+        startProgress.expect("atlases", 6f, atlases.size)
+        startProgress.expect("images", 1f, 1)
+        startProgress.expect("rules", 1f, 1)
+        startProgress.expect("menu", 2f, 2)
+        runStepsOneAFrame(atlases.map { name -> { ImageGetter.preloadAtlas(name); startProgress.advance("atlases") } }) {
+            ImageGetter.reloadImages()  // This needs to come after the settings, since we may have default visual mods
+            startProgress.finish("images")
+            loadRulesAndShowMenu()
+        }
+    }
 
-
+    private fun loadRulesAndShowMenu() {
         Concurrency.run("LoadJSON") {
             RulesetCache.loadRulesets()
             Concurrency.parallelize(listOf(
@@ -164,6 +187,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
 
 
             val vanillaRuleset = RulesetCache.getVanillaRuleset()
+            startProgress.finish("rules")
 
             if (settings.multiplayer.getUserId().isEmpty()) { // assign permanent user id
                 settings.multiplayer.setUserId(UUID.randomUUID().toString())
@@ -181,12 +205,34 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
 
                 when {
                     settings.isFreshlyCreated -> setAsRootScreen(LanguagePickerScreen())
-                    deepLinkedMultiplayerGame == null -> setAsRootScreen(MainMenuScreen())
+                    deepLinkedMultiplayerGame == null -> showMenuWhenComplete()
                     else -> tryLoadDeepLinkedGame()
                 }
 
                 isInitialized = true
             }
+        }
+    }
+
+    /** Builds the main menu behind the start screen and shows it once its background map is in place, so the
+     *  start screen does not give way to an empty menu (at the latest after [menuWaitSeconds]) */
+    private fun showMenuWhenComplete() {
+        val menu = MainMenuScreen()
+        startProgress.advance("menu")
+        var shown = false
+        val show = {
+            if (!shown) {
+                shown = true
+                if (screenStack.firstOrNull() is GameStartScreen) {
+                    startProgress.finish("menu")
+                    setAsRootScreen(menu)
+                } else menu.dispose()  // something else took over meanwhile
+            }
+        }
+        menu.whenBackgroundReady(show)
+        Concurrency.run("MenuWait") {
+            delay((menuWaitSeconds * 1000).toLong())
+            launchOnGLThread { show() }
         }
     }
 
@@ -541,6 +587,8 @@ private fun logRunningThreads() {
         /** Global reference to the one Gdx.Game instance created by the platform launchers - do not use without checking [isCurrentInitialized] first. */
         // Set by Gdx Game.create callback, or the special cases ConsoleLauncher and unit tests make do with out Gdx and set this themselves.
         lateinit var Current: UncivGame
+        /** The longest the start screen waits for the main menu's background map */
+        const val menuWaitSeconds = 20f
         /** @return `true` if [Current] has been set yet and can be accessed */
         @Readonly fun isCurrentInitialized() = this::Current.isInitialized
         /** Get the game currently in progress safely - null either if [Current] has not yet been set or if its gameInfo field has no game */

@@ -111,6 +111,36 @@ object ImageGetter {
         FontRulesetIcons.addRulesetImages(ruleset)
     }
 
+    /** The base atlases to load at start, one per frame so the start screen can draw between them: every [listed]
+     *  one except the waiting ones ([onDemand]), but those of the chosen [tileSet] and [unitSet] are wanted at once */
+    fun startupAtlasNames(listed: List<String>, onDemand: Set<String>, tileSet: String, unitSet: String?) =
+        listed.filter { it !in onDemand || it.startsWith(tileSet) || (unitSet != null && it.startsWith(unitSet)) }
+
+    /** [startupAtlasNames] for the base game's Atlases.json and the current settings */
+    fun startupAtlasNames(): List<String> {
+        val controlFile = Gdx.files.internal("Atlases.json")
+        if (!controlFile.exists()) return emptyList()
+        val listed = json().fromJson(Array<String>::class.java, controlFile).toList()
+        val settings = UncivGame.Current.settings
+        return startupAtlasNames(listed, onDemandAtlases, settings.tileSet, settings.unitSet)
+    }
+
+    /** Loads the base atlas [name] now, so the next [reloadImages] finds it ready; must run on the drawing thread */
+    fun preloadAtlas(name: String) {
+        if (atlases[name] != null) return
+        val file = Gdx.files.internal("$name.atlas")
+        if (!file.exists()) return
+        try {
+            debug("Preloading %s = %s", name, file.path())
+            val atlas = TextureAtlas(file)
+            if (Gdx.app.type == ApplicationType.WebGL)
+                atlas.textures.forEach { it.setFilter(it.minFilter, TextureFilter.Linear) }
+            atlases[name] = atlas
+        } catch (_: Exception) {
+            debug("Could not load file $file")
+        }
+    }
+
     /** Loads all atlas/texture files from a folder, as controlled by an Atlases.json */
     private fun loadModAtlases(mod: String, folder: FileHandle) {
         // See #4993 - you can't .list() on a jar file, so the ImagePacker leaves us the list of actual atlases.

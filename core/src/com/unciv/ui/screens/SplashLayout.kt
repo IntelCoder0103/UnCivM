@@ -28,6 +28,9 @@ object SplashLayout {
         return Boxes(scene, title, bar)
     }
 
+    /** How much of a bar [barWidth] wide is gold when loading is [fraction] (0 to 1) done */
+    fun filledWidth(barWidth: Float, fraction: Float) = barWidth * fraction.coerceIn(0f, 1f)
+
     fun bandWidth(barWidth: Float) = barWidth * 0.2f
 
     /** Left edge of the light band, relative to the bar, [seconds] after the screen appeared */
