@@ -13,12 +13,37 @@ import com.unciv.ui.components.tilegroups.TileGroup
 import com.unciv.ui.components.widgets.UnitIconGroup
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
+import kotlin.math.pow
 
 /** The unit flag is the symbol that appears behind the map unit - circle regularly, shield when defending, etc */
 class TileLayerUnitFlag(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
 
     private var civilianUnitIcon: UnitIconGroup? = null
     private var militaryUnitIcon: UnitIconGroup? = null
+
+    /** Counter-scale against the map zoom, so badges keep their screen size when zoomed in (see [flagScaleForZoom]) */
+    private var flagScale = 1f
+
+    companion object {
+        /** Owner 2026-12-18: badges grew too much when zooming in, then a fixed size "looks too small on zoom in" - so
+         *  zoomed in they grow only a bit (on screen zoom^0.4: 1.3x at 2x zoom, 1.7x at 4x); zoomed out they shrink
+         *  with the map as before */
+        private const val ZOOMED_IN_GROWTH = 0.4f
+        fun flagScaleForZoom(mapZoom: Float) = if (mapZoom > 1f) mapZoom.pow(ZOOMED_IN_GROWTH - 1f) else 1f
+    }
+
+    fun setFlagScale(scale: Float) {
+        if (scale == flagScale) return
+        flagScale = scale
+        civilianUnitIcon?.let { applyFlagScale(it) }
+        militaryUnitIcon?.let { applyFlagScale(it) }
+    }
+
+    private fun applyFlagScale(icon: UnitIconGroup) {
+        icon.isTransform = flagScale != 1f // transform only when needed - saves drawing time at normal zoom
+        icon.setOrigin(icon.width / 2, icon.height / 2)
+        icon.setScale(flagScale)
+    }
 
     private fun clearSlots() {
         civilianUnitIcon?.let { removeOwnedActor(it) }
@@ -38,6 +63,7 @@ class TileLayerUnitFlag(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
         if (unit != null && isViewable) {
             newIcon = UnitIconGroup(unit, 30f)
             setIconPosition(slot, newIcon)
+            applyFlagScale(newIcon)
             addOwnedActor(newIcon)
 
             // Display air unit table for carriers/transports
@@ -51,7 +77,7 @@ class TileLayerUnitFlag(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
             }
 
             // Fade out action indicator for own non-idle units
-            if (unit.civ() == viewingCiv && !unit.isIdle() && UncivGame.Current.settings.unitIconOpacity == 1f)
+            if (unit.civ() == viewingCiv && !unit.isIdle() && UncivGame.Current.settings.fadesUsedUnitIcons())
                 newIcon.actionGroup?.color?.a = 0.5f
 
             // Fade out flag for own out-of-moves units

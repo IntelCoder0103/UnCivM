@@ -17,7 +17,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.GUI
 import com.unciv.UncivGame
-import com.unciv.ui.components.NonTransformGroup
 import com.unciv.view.ForeignMapUnitView
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.centerX
@@ -86,7 +85,9 @@ private class FlagBackground(drawable: TextureRegionDrawable, size: Float) : Ima
 }
 
 /** Displays the unit's icon and action */
-class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTransformGroup() {
+/** A plain [Group] with transform off (not a NonTransformGroup, whose draw ignores transform): on the map the badge is
+ *  switched to transform and scaled to keep its screen size when zoomed in (TileLayerUnitFlag.setFlagScale). */
+class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : Group() {
     var actionGroup: Group? = null
 
     private val flagIcon = ImageGetter.getUnitIcon(unitView.getBaseUnit(), unitView.civ().getInnerColor())
@@ -95,6 +96,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     private var flagMask: Image? = getBackgroundMaskForUnit()
 
     init {
+        isTransform = false
         color.a *= UncivGame.Current.settings.unitIconOpacity
 
         val sizeSelectionX = size * 1.6f
@@ -221,7 +223,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
         // Unit base icon is faded out only if out of moves
         // Foreign unit icons are never faded!
         val shouldBeFaded = (unitView.civ().civID == GUI.getSelectedPlayer().civID
-                && !unitView.hasMovement() && GUI.getSettings().unitIconOpacity == 1f)
+                && !unitView.hasMovement() && GUI.getSettings().fadesUsedUnitIcons())
         val alpha = if (shouldBeFaded) opacity * 0.5f else opacity
         flagIcon.color.a = alpha
         flagBg.color.a = alpha

@@ -2,6 +2,7 @@ package com.unciv.ui.components.tilegroups.layers
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.utils.Align
@@ -20,6 +21,7 @@ import com.unciv.ui.components.tilegroups.WorldTileGroup
 import com.unciv.ui.components.tilegroups.YieldGroup
 import com.unciv.ui.components.widgets.ShadowedLabel
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.images.Portrait
 import com.unciv.utils.DebugUtils
 import kotlin.math.atan2
 import kotlin.math.min
@@ -118,6 +120,40 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
     private var resourceIcon: Actor? = null
     private var resourceProvidedIcon: Actor? = null
 
+    /** Owner 2026-12-18: "update resource badges resize relatively when zoom in out" - the same counter-scale as the
+     *  unit badges ([TileLayerUnitFlag.flagScaleForZoom]), set by WorldMapHolder on every zoom */
+    private var iconScale = 1f
+
+    companion object {
+        /** Owner 2026-12-18: "make it bit bigger, hard to see when zoom out" - zoomed out the icons shrink only half as
+         *  fast as the map (on screen zoom^0.5: 0.71 at half zoom); zoomed in they follow the unit badges */
+        private const val ZOOMED_OUT_SHRINK = 0.5f
+        fun iconScaleForZoom(mapZoom: Float) =
+            if (mapZoom < 1f) mapZoom.pow(ZOOMED_OUT_SHRINK - 1f) else TileLayerUnitFlag.flagScaleForZoom(mapZoom)
+
+        /** Scales [actor] by [scale] about the point ([x], [y]) of its parent; transforms only when needed */
+        fun scaleAbout(actor: Actor, x: Float, y: Float, scale: Float) {
+            if (actor is Group) actor.isTransform = scale != 1f // transform only when needed - saves drawing time
+            actor.setOrigin(x - actor.x, y - actor.y)
+            actor.setScale(scale)
+        }
+    }
+
+    fun setIconScale(scale: Float) {
+        if (scale == iconScale) return
+        iconScale = scale
+        applyIconScale()
+    }
+
+    /** The icon shrinks about its middle; the "provided" star is scaled about the same point so it stays on the corner */
+    private fun applyIconScale() {
+        val icon = resourceIcon ?: return
+        val middleX = icon.x + icon.width / 2
+        val middleY = icon.y + icon.height / 2
+        scaleAbout(icon, middleX, middleY, iconScale)
+        resourceProvidedIcon?.let { scaleAbout(it, middleX, middleY, iconScale) }
+    }
+
     private fun updateResourceIcon(viewingCiv: CivView?, showResourceIcon: Boolean) {
         val tileView = tileGroup.tileView
         // This could change on any turn, since resources need certain techs to reveal them
@@ -133,12 +169,15 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
 
         // Get a fresh Icon if and only if necessary
         if (resourceName != null && effectiveVisible && resourceIcon == null) {
-            val icon = ImageGetter.getResourcePortrait(resourceName!!, 20f, resourceAmount)
+            val config = strings.tileSetConfig
+            val icon = ImageGetter.getResourcePortrait(resourceName!!, 20f * config.resourceIconScale, resourceAmount)
+            if (config.plainResourceIcons) (icon as? Portrait)?.setInnerTint(Color.WHITE)
             // Centre on tile, offset left and up
             icon.x = tileX + (tileGroup.width - icon.width) / 2 - 22f
             icon.y = tileY + (tileGroup.height - icon.height) / 2 + 10f
             addOwnedActor(icon)
             resourceIcon = icon
+            applyIconScale()
         }
 
         resourceIcon?.isVisible = effectiveVisible
@@ -152,7 +191,7 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
                 viewingCiv != null && tileView.getOwner()?.civName == viewingCiv.civName
                         && tileView.providesResources(viewingCiv)
             if (shouldResourceProvidedBeDisplayed && resourceProvidedIcon == null){
-                val group = NonTransformGroup()
+                val group = Group().apply { isTransform = false } // transformed only when zoomed (applyIconScale)
                 group.setSize(12f,12f)
 
                 val blackStar = ImageGetter.getImage("OtherIcons/Star")
@@ -172,6 +211,7 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
                 addOwnedActor(group)
 
                 resourceProvidedIcon = group
+                applyIconScale()
             }
 
             if (!shouldResourceProvidedBeDisplayed && resourceProvidedIcon != null){
@@ -182,6 +222,8 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
             resourceProvidedIcon?.isVisible = effectiveVisible
         }
     }
+
+    fun getResourceIcon(): Actor? = resourceIcon
 
     fun reset() {
         updateResourceIcon(null, false)

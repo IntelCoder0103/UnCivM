@@ -146,6 +146,10 @@ MATERIALS: dict[str, Material] = {
                                        FANTASY_HEIGHT / FANTASY_PIECE[1])
        for name, (end, band) in FANTASY_PLATES.items() for state in CAST_STATES
        for at in ((f"@{state}",) if state != "normal" else ("", "@normal"))},
+    # The Realistic skin's main menu button, white gold (owner 2026-12-18 picked mock-up H; ~/Documents/unciv-ui-design/
+    # realistic-skin/whitegold.py): one whole painted picture the game scales to the button, nothing fixed ("we don't
+    # need stretch - as all buttons have same ratio")
+    "whole_whitegold": Material("buttons/fantasy/whitegold_whole.png", (0, 0, 0, 0), "none"),
     "slider_track": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_fill": Material(None, (16, 8, 16, 8), scale=0.8),
     "slider_knob": Material(None, (18, 21, 18, 21), "none"),

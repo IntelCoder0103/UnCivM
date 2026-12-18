@@ -9,7 +9,6 @@ import com.unciv.logic.online.WorldTerrain.Kind
  *  hexes, chosen by what the land is at the hex's middle: woods in forests, peaks on mountains, dunes in the desert,
  *  now and then a hill on the grass; nothing on the sea or the beaches. The same hex always gets the same one. */
 object WorldFeatures {
-    const val folder = "OnlineScreen/Feature/"
     val names = listOf("Peaks", "SnowPeaks", "Crags", "Grove", "Woods", "Pines", "SnowPines", "Hills", "Dunes", "Mesa", "Oasis", "Rocks")
 
     /** Of land this much snow or more, the trees and peaks are snowy */

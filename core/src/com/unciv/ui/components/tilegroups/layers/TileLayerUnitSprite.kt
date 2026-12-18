@@ -6,6 +6,8 @@ import com.unciv.view.CivView
 import com.unciv.view.ForeignMapUnitView
 import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.badlogic.gdx.graphics.Color
+import com.unciv.models.tilesets.TileSetConfig
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.unciv.ui.images.ImageGetter
@@ -21,6 +23,24 @@ class UnitSpriteSlot {
 }
 
 class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
+
+    companion object {
+        /** Opacity of the dark ground shadow under units whose unit set paints one (`<unit>-shadow`, white, tinted
+         *  black here). Owner 2026-12-18 picked look 2: units stand out from the trees and resources behind them. */
+        const val SHADOW_ALPHA = 0.6f
+        private const val SHADOW_SUFFIX = "-shadow"
+        fun isShadow(actor: Actor) = actor.name?.endsWith(SHADOW_SUFFIX) == true
+
+        /** [color] with its brightness (the largest channel) lifted [lift] of the way to full, every channel scaled
+         *  alike so hue and colour strength stay; black becomes a grey of [lift] (see [TileSetConfig.unitColourLift]) */
+        fun lifted(color: Color, lift: Float): Color {
+            if (lift <= 0f) return Color(color)
+            val value = maxOf(color.r, color.g, color.b)
+            if (value <= 0f) return Color(lift, lift, lift, color.a)
+            val scale = (value + (1f - value) * lift) / value
+            return Color(color.r * scale, color.g * scale, color.b * scale, color.a)
+        }
+    }
 
     // Slots are only filled if units exist, and images for those units exist
     private var civilianSlot: UnitSpriteSlot? = null
@@ -62,19 +82,29 @@ class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
         slot.spriteGroup.clear()
 
         val civView = unitView!!.civ()
+        val lift = strings.unitSetConfig.unitColourLift
         val pixelUnitImages = ImageGetter.getLayeredImageColored(
             location,
             null,
-            civView.getInnerColor(),
-            civView.getOuterColor()
+            lifted(civView.getInnerColor(), lift),
+            lifted(civView.getOuterColor(), lift)
         )
+        val shadowLocation = location + SHADOW_SUFFIX
+        val shadow = if (!ImageGetter.imageExists(shadowLocation)) null else ImageGetter.getImage(shadowLocation).apply {
+            name = shadowLocation
+            color = Color(0f, 0f, 0f, SHADOW_ALPHA)
+        }
+        if (shadow != null) { // first, so it lies under the unit
+            slot.spriteGroup.addActor(shadow)
+            shadow.setHexagonSize(tileLocal = true)
+        }
         for (pixelUnitImage in pixelUnitImages) {
             slot.spriteGroup.addActor(pixelUnitImage)
             // tileLocal=true: spriteGroup is already at (tileX,tileY) so children only need
             // the hex-local offset (hexagonImagePosition), not the full absolute position.
             pixelUnitImage.setHexagonSize(tileLocal = true)
         }
-        face(pixelUnitImages, location, facingLeft)
+        face(pixelUnitImages + listOfNotNull(shadow), location, facingLeft)
         return slot
     }
 
@@ -83,7 +113,7 @@ class TileLayerUnitSprite(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
      *  e.g. on the pictures [com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder] slides to the next tile. */
     fun face(images: List<Actor>, location: String, facingLeft: Boolean) {
         val mirrored = UnitSetImages.mirrored(location, facingLeft)
-        val base = images.firstOrNull() as? Image ?: return
+        val base = images.firstOrNull { !isShadow(it) } as? Image ?: return
         val axis = (base.drawable as? TrimmedRegionDrawable)?.contentCentreX ?: 0.5f
         for (image in images) {
             val scale = abs(image.scaleX)

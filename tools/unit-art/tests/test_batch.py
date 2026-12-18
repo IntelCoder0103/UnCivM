@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from unitart.batch import approve, process_batch, rebuild_map_sprites, rebuild_portraits
+from unitart.batch import approve, process_batch, rebuild_map_sprites, rebuild_portraits, recut_realistic, regrow_realistic
 from unitart.manifest import ManifestUnit, load_manifest, save_manifest
 
 MAGENTA = (255, 0, 255, 255)
@@ -79,6 +79,100 @@ class BatchTest(unittest.TestCase):
         sheet([0.0] * 4).save(self.batch / "R.png")  # no team blue: map sprites must come from R
         warnings = process_batch(self.batch, UNITS)
         self.assertEqual(warnings["Alpha"], ["no team blue found"])
+
+    def test_process_batch_places_realistic_units_bigger(self):
+        sheet([0.3] * 4).save(self.batch / "N.png")
+        process_batch(self.batch, UNITS)
+        painted = Image.open(self.batch / "map" / "Alpha.png").getchannel("A").getbbox()
+        sheet([0.3] * 4).save(self.batch / "R.png")
+        process_batch(self.batch, UNITS)
+        real = Image.open(self.batch / "map" / "Alpha.png").getchannel("A").getbbox()
+        self.assertAlmostEqual((real[3] - real[1]) / (painted[3] - painted[1]), 1.3 * 0.85, delta=0.02)  # people on foot 85%
+
+    def test_process_batch_grows_realistic_riders_and_machines(self):
+        units = [unit("Alpha", "mounted"), unit("Beta", "vehicle"), unit("Gamma", "ship", "civilian"), unit("Delta")]
+        sheet([0.3] * 4).save(self.batch / "N.png")
+        process_batch(self.batch, units)
+        painted = {n: Image.open(self.batch / "map" / f"{n}.png").getchannel("A").getbbox() for n in ("Alpha", "Beta", "Delta")}
+        sheet([0.3] * 4).save(self.batch / "R.png")
+        process_batch(self.batch, units)
+        for name, grow in (("Alpha", 1.37), ("Beta", 1.37), ("Delta", 0.85)):  # Delta is on foot: 85% (owner 2026-12-18)
+            real = Image.open(self.batch / "map" / f"{name}.png").getchannel("A").getbbox()
+            p = painted[name]
+            self.assertAlmostEqual((real[3] - real[1]) / (p[3] - p[1]), 1.3 * grow, delta=0.03, msg=name)
+
+    def test_process_batch_calms_realistic_colour(self):
+        from unitart.imageops import colour_strength
+        img = sheet([0.3] * 4)
+        d = ImageDraw.Draw(img)
+        for i in range(4):  # vivid orange bodies below the team blue
+            d.rectangle((30 + 100 * i, 50, 69 + 100 * i, 99), fill=(230, 120, 20, 255))
+        img.save(self.batch / "R.png")
+        warnings = process_batch(self.batch, UNITS)
+        self.assertLessEqual(colour_strength(Image.open(self.batch / "cutout" / "C-Alpha.png")), 0.46)
+        self.assertEqual(warnings["Alpha"], [])  # team blue still found
+
+    def test_process_batch_cleans_pink_left_inside_realistic_units(self):
+        img = sheet([0.3] * 4)
+        d = ImageDraw.Draw(img)
+        for i in range(4):  # a blurred pink line across each body, like the Chu-Ko-Nu's crossbow
+            d.line((32 + 100 * i, 80, 67 + 100 * i, 80), fill=(240, 74, 190, 255))
+        img.save(self.batch / "R.png")
+        process_batch(self.batch, UNITS)
+        cut = Image.open(self.batch / "cutout" / "C-Alpha.png").convert("RGBA")
+        hot = [px for px in cut.getdata() if px[3] and min(px[0], px[2]) - px[1] > 60]
+        self.assertEqual(hot, [])
+
+    def test_process_batch_deepens_hazy_shadows_of_realistic_units(self):
+        import numpy as np
+        img = sheet([0.3] * 4)
+        d = ImageDraw.Draw(img)
+        for i in range(4):  # a hazy grey body: no shadow darker than 70
+            d.rectangle((30 + 100 * i, 50, 69 + 100 * i, 99), fill=(150, 145, 140, 255))
+            d.rectangle((30 + 100 * i, 50, 69 + 100 * i, 57), fill=(72, 70, 68, 255))
+        img.save(self.batch / "R.png")
+        process_batch(self.batch, UNITS)
+        rgba = np.asarray(Image.open(self.batch / "cutout" / "C-Alpha.png").convert("RGBA"), dtype=float)
+        lum = 0.2126 * rgba[..., 0] + 0.7152 * rgba[..., 1] + 0.0722 * rgba[..., 2]
+        self.assertLessEqual(np.percentile(lum[rgba[..., 3] > 200], 2), 26)
+
+    def test_process_batch_gives_realistic_units_a_shadow(self):
+        sheet([0.3] * 4).save(self.batch / "R.png")
+        process_batch(self.batch, UNITS)
+        self.assertTrue((self.batch / "map" / "Alpha-shadow.png").exists())
+
+    def test_painted_units_get_no_shadow(self):
+        sheet([0.3] * 4).save(self.batch / "C.png")
+        sheet([0.3] * 4).save(self.batch / "D.png")
+        process_batch(self.batch, UNITS)
+        self.assertFalse((self.batch / "map" / "Alpha-shadow.png").exists())
+
+    def test_approve_installs_the_shadow_with_the_unit(self):
+        sheet([0.3] * 4).save(self.batch / "R.png")
+        process_batch(self.batch, UNITS)
+        manifest = self.root / "units.json"
+        save_manifest(UNITS, manifest)
+        approve(self.batch, ["Alpha"], manifest, self.android, unit_set="Realistic")
+        own = self.android / "Images.RealisticUnits/TileSets/Realistic/Units"
+        self.assertTrue((own / "Alpha-shadow.png").exists())
+
+    def test_installed_units_get_their_shadows_made(self):
+        from unitart.batch import make_shadows
+        units = self.root / "Units"
+        units.mkdir()
+        figure = Image.new("RGBA", (384, 355), (0, 0, 0, 0))
+        ImageDraw.Draw(figure).rectangle((250, 120, 310, 270), fill=(90, 90, 90, 255))
+        figure.save(units / "Alpha.png")
+        team = Image.new("RGBA", (384, 355), (0, 0, 0, 0))
+        ImageDraw.Draw(team).rectangle((200, 150, 249, 280), fill=(255, 255, 255, 255))  # team cloth reaches lower
+        team.save(units / "Alpha-1.png")
+        made = make_shadows(units)
+        self.assertEqual(made, ["Alpha"])
+        shadow = Image.open(units / "Alpha-shadow.png").getchannel("A")
+        l, t, r, b = shadow.point(lambda v: 255 if v > 40 else 0).getbbox()
+        self.assertLess(l, 215)  # the team layer is part of the figure
+        self.assertEqual(sorted(p.name for p in units.iterdir()), ["Alpha-1.png", "Alpha-shadow.png", "Alpha.png"])
+        self.assertEqual(make_shadows(units), ["Alpha"])  # running again remakes, never shadows a shadow
 
     def test_process_batch_takes_portraits_from_n_sheet_without_bases(self):
         wide_sheet().save(self.batch / "N.png")
@@ -203,6 +297,98 @@ class RebuildMapSpritesTest(unittest.TestCase):
             self.assertGreater(aspect(alpha), 2)
             self.assertEqual(Image.open(modern / "Alpha-2.png").size, (384, 336))  # team colour re-cut too
             self.assertEqual(Image.open(modern / "Lonely.png").size, (192, 168))  # untouched
+
+
+class RegrowRealisticTest(unittest.TestCase):
+    """Owner 2026-12-18 picked +37% for riders and machines: installed Realistic ones are re-cut from their cutout."""
+
+    def test_installed_riders_are_recut_taller_with_their_shadow_and_others_kept(self):
+        from unitart.place import REALISTIC_SIZE, place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work, units_dir = root / "work", root / "Units"
+            cut = Image.new("RGBA", (40, 80), GREY)
+            for batch in ("batch-real-01", "batch-real-02"):
+                (work / batch / "cutout").mkdir(parents=True)
+            Image.new("RGBA", (80, 40), GREY).save(work / "batch-real-01" / "cutout" / "C-Horse.png")  # an older try
+            cut.save(work / "batch-real-02" / "cutout" / "C-Horse.png")
+            cut.save(work / "batch-real-02" / "cutout" / "C-Man.png")
+            horse, man = unit("Horse", "mounted"), unit("Man")
+            for u in (horse, man):
+                write_sprite_layers(place_sprite(cut, u.kind, u.side, REALISTIC_SIZE), units_dir, u.name, shadow=True)
+            man_before = Image.open(units_dir / "Man.png").getchannel("A").getbbox()
+            before = Image.open(units_dir / "Horse.png").getchannel("A").getbbox()
+
+            grown = regrow_realistic(work, [horse, man], units_dir)
+
+            self.assertEqual(grown, ["Horse", "Man"])
+            after = Image.open(units_dir / "Horse.png").getchannel("A").getbbox()
+            self.assertAlmostEqual((after[3] - after[1]) / (before[3] - before[1]), 1.37, delta=0.02)
+            shadow = Image.open(units_dir / "Horse-shadow.png")
+            self.assertEqual(shadow.size, Image.open(units_dir / "Horse.png").size)
+            man_after = Image.open(units_dir / "Man.png").getchannel("A").getbbox()
+            self.assertAlmostEqual((man_after[3] - man_after[1]) / (man_before[3] - man_before[1]), 0.85, delta=0.02)
+            self.assertEqual(Image.open(units_dir / "Man-shadow.png").size, Image.open(units_dir / "Man.png").size)
+
+    def test_a_ship_is_left_alone(self):
+        from unitart.place import REALISTIC_SIZE, place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work, units_dir = root / "work", root / "Units"
+            (work / "batch-real-01" / "cutout").mkdir(parents=True)
+            cut = Image.new("RGBA", (80, 40), GREY)
+            cut.save(work / "batch-real-01" / "cutout" / "C-Boat.png")
+            write_sprite_layers(place_sprite(cut, "ship", "military", REALISTIC_SIZE), units_dir, "Boat", shadow=True)
+            before = (units_dir / "Boat.png").read_bytes()
+            self.assertEqual(regrow_realistic(work, [unit("Boat", "ship")], units_dir), [])
+            self.assertEqual(before, (units_dir / "Boat.png").read_bytes())
+
+    def test_regrowing_twice_does_not_grow_twice(self):
+        from unitart.place import REALISTIC_SIZE, place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work, units_dir = root / "work", root / "Units"
+            (work / "batch-real-01" / "cutout").mkdir(parents=True)
+            cut = Image.new("RGBA", (40, 80), GREY)
+            cut.save(work / "batch-real-01" / "cutout" / "C-Horse.png")
+            horse = unit("Horse", "mounted")
+            write_sprite_layers(place_sprite(cut, "mounted", "military", REALISTIC_SIZE), units_dir, "Horse", shadow=True)
+            cut.save(work / "batch-real-01" / "cutout" / "C-Man.png")
+            write_sprite_layers(place_sprite(cut, "person", "military", REALISTIC_SIZE), units_dir, "Man", shadow=True)
+            regrow_realistic(work, [horse, unit("Man")], units_dir)
+            once = [(units_dir / f"{n}.png").read_bytes() for n in ("Horse", "Man")]
+            regrow_realistic(work, [horse, unit("Man")], units_dir)
+            self.assertEqual(once, [(units_dir / f"{n}.png").read_bytes() for n in ("Horse", "Man")])
+
+
+class RecutRealisticTest(unittest.TestCase):
+    """Owner 2026-12-18 circled blotchy team colours: every installed Realistic unit gets its layers cut again."""
+
+    def test_every_installed_unit_is_recut_from_its_own_cutout_at_its_size(self):
+        from unitart.place import REALISTIC_SIZE, place_sprite, write_sprite_layers
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work, units_dir = root / "work", root / "Units"
+            (work / "batch-real-01" / "cutout").mkdir(parents=True)
+            cut = Image.new("RGBA", (40, 80), GREY)
+            ImageDraw.Draw(cut).rectangle((0, 0, 39, 30), fill=BLUE)
+            ImageDraw.Draw(cut).rectangle((0, 31, 39, 40), fill=(0x55, 0x60, 0x78, 255))  # a fold of the cloth
+            for n in ("Horse", "Man"):
+                cut.save(work / "batch-real-01" / "cutout" / f"C-{n}.png")
+            horse, man = unit("Horse", "mounted"), unit("Man")
+            write_sprite_layers(place_sprite(cut, "mounted", "military", REALISTIC_SIZE, grow=1.37), units_dir, "Horse",
+                                shadow=True)
+            write_sprite_layers(place_sprite(cut, "person", "military", REALISTIC_SIZE), units_dir, "Man", shadow=True)
+            size = Image.open(units_dir / "Man.png").size
+            Image.new("RGBA", size).save(units_dir / "Man-2.png")  # an old, worse cut
+
+            names = recut_realistic(work, [horse, man], units_dir)
+
+            self.assertEqual(sorted(names), ["Horse", "Man"])
+            self.assertIsNotNone(Image.open(units_dir / "Man-2.png").getchannel("A").getbbox())
+            from unitart.batch import _sprite_alpha
+            self.assertEqual(_sprite_alpha(units_dir, "Horse").getbbox(),
+                             place_sprite(cut, "mounted", "military", REALISTIC_SIZE, grow=1.37).getchannel("A").getbbox())
 
 
 class ContactSheetTest(unittest.TestCase):

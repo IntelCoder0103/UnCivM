@@ -1,0 +1,26 @@
+{
+    "baseSkin": "Modern",
+    "skinVariants": {
+        "MainMenuScreen/MenuButton": {
+            "tint": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+            },
+            "foregroundColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "iconColor": {
+                "r": 0.2039,
+                "g": 0.1412,
+                "b": 0.0941,
+                "a": 1.0
+            },
+            "frame": true
+        }
+    }
+}

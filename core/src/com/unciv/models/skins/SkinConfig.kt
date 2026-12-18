@@ -8,6 +8,10 @@ class SkinConfig(initialCapacity: Int) {
     var clearColor: Color = Color(0x000033ff)
     var defaultVariantTint: Color? = null
     var fallbackSkin: String? = Constants.defaultFallbackSkin
+    /** The skin this one is built on: every setting and picture of it that this skin does not set or ship itself
+     *  (see [inheritFrom], [com.unciv.ui.images.ImageGetter.borrowedSkinImages]). The Realistic skin is Modern with
+     *  its own main menu (owner 2026-12-18) */
+    var baseSkin: String? = null
     var skinVariants: HashMap<String, SkinElement> = HashMap(initialCapacity)
     /** Scale at which this skin's nine-patch images are drawn (corners, minimum size and padding). null = 1 */
     var ninePatchScale: Float? = null
@@ -59,6 +63,20 @@ class SkinConfig(initialCapacity: Int) {
 
     fun clone() = SkinConfig(skinVariants.size).also { it.updateConfig(this) }
 
+    /** This skin as built on [base]: a copy of [base] with this skin's own [skinVariants] and [skinColors] and every
+     *  optional setting it gives ([ninePatchScale], [font], [titleFont], [paperColor], [defaultVariantTint]) on top.
+     *  The colours every config has ([baseColor], [clearColor]) and [fallbackSkin] stay [base]'s. Neither is changed */
+    fun inheritFrom(base: SkinConfig): SkinConfig = base.clone().also { skin ->
+        ninePatchScale?.let { skin.ninePatchScale = it }
+        font?.let { skin.font = it }
+        titleFont?.let { skin.titleFont = it }
+        paperColor?.let { skin.paperColor = it.cpy() }
+        defaultVariantTint?.let { skin.defaultVariantTint = it.cpy() }
+        skin.skinVariants.putAll(skinVariants)
+        for ((name, colour) in skinColors) skin.skinColors[name] = colour.cpy()
+        skin.baseSkin = baseSkin
+    }
+
     /** 'Merges' [other] into **`this`**
      *
      *  [baseColor], [clearColor], and [defaultVariantTint] are overwritten with clones from [other].
@@ -71,6 +89,7 @@ class SkinConfig(initialCapacity: Int) {
         clearColor = other.clearColor.cpy()
         defaultVariantTint = other.defaultVariantTint?.cpy()
         fallbackSkin = other.fallbackSkin
+        baseSkin = other.baseSkin
         other.ninePatchScale?.let { ninePatchScale = it }
         other.font?.let { font = it }
         other.titleFont?.let { titleFont = it }

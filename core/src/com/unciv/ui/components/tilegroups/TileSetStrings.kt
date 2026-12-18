@@ -54,6 +54,8 @@ class TileSetStrings(
     val tileSetLocation = "TileSets/$tileSet/"
     val unitSetLocation = "TileSets/$unitSet/"
     val tileSetConfig = TileSetCache[tileSet]?.config ?: TileSetConfig()
+    /** The unit set's own settings (a unit set is a tileset folder with Units/), e.g. [TileSetConfig.unitColourLift] */
+    val unitSetConfig = unitSet?.let { TileSetCache[it]?.config } ?: TileSetConfig()
 
     // These need to be by lazy since the orFallback expects a tileset, which it may not get.
     val hexagon: String by lazy { orFallback { tileSetLocation + "Hexagon"} }

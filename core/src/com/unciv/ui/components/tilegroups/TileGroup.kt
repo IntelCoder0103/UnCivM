@@ -49,6 +49,7 @@ open class TileGroup(
     @Suppress("LeakingThis") val layerTerrain = TileLayerTerrain(this, groupSize)
     @Suppress("LeakingThis") val layerLight = TileLayerLight(this, groupSize)
     @Suppress("LeakingThis") val layerFeatures = TileLayerFeatures(this, groupSize)
+    @Suppress("LeakingThis") val layerAboveTerrain = TileLayerAboveTerrain(this, groupSize)
     @Suppress("LeakingThis") val layerBorders = TileLayerBorders(this, groupSize)
     @Suppress("LeakingThis") val layerMisc = TileLayerMisc(this, groupSize)
     @Suppress("LeakingThis") val layerResource = TileLayerResource(this, groupSize)
@@ -63,6 +64,7 @@ open class TileGroup(
         layerTerrain,
         layerLight, // the tileset's landscape light, multiplied over the terrain
         layerFeatures, // includes roads
+        layerAboveTerrain, // images the tileset draws over all ground (cities), filled by layerTerrain
         layerBorders,
         layerResource,
         layerImprovement,
@@ -88,6 +90,7 @@ open class TileGroup(
 
     private fun reset() {
         layerTerrain.reset()
+        layerAboveTerrain.reset()
         layerBorders.reset()
         layerMisc.reset()
         layerResource.reset()

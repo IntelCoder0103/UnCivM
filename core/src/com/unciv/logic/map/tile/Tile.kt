@@ -139,6 +139,11 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
     @Transient
     var isWater = false
 
+    /** Main menu background only: the full image location of a town picture drawn on this tile as if a city stood
+     *  there ([com.unciv.ui.screens.mainmenuscreen.MenuTowns]); never saved */
+    @Transient
+    var decorativeTownImage: String? = null
+
     @Transient
     var isOcean = false
 

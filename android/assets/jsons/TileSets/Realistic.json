@@ -3,6 +3,18 @@
     "fallbackTileSet": "Modern",
     "variantColoring": true,
     "landscapeLight": 16,
+    "drawnAboveTerrain": [
+        "City center"
+    ],
+    "tileScales": {
+        "City center": 1.5
+    },
+    "fadeBehindUnits": 0.35,
+    "borderOverhang": 0.07407407407407407,
+    "plainResourceIcons": true,
+    "resourceIconScale": 0.75,
+    "unitColourLift": 0.3,
+    "realisticWorldMap": true,
     "ruleVariants": {
         "Grassland+Hill": [
             "Grassland",

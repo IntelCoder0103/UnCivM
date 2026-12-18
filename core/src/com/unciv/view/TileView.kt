@@ -192,6 +192,8 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
     val resource: String? get() = tile.resource
     val resourceAmount: Int get() = tile.resourceAmount
     val naturalWonder: String? get() = tile.naturalWonder
+    /** See [Tile.decorativeTownImage] */
+    val decorativeTownImage: String? get() = tile.decorativeTownImage
     val roadStatus: RoadStatus get() = tile.roadStatus
     val roadIsPillaged: Boolean get() = tile.roadIsPillaged
     val improvementIsPillaged: Boolean get() = tile.improvementIsPillaged

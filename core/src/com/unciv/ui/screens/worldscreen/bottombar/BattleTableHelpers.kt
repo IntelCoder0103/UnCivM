@@ -1,5 +1,7 @@
 package com.unciv.ui.screens.worldscreen.bottombar
 
+import com.unciv.ui.components.tilegroups.layers.TileLayerUnitSprite
+
 import com.unciv.view.isAirUnit
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Interpolation
@@ -166,7 +168,7 @@ object BattleTableHelpers {
                     if (icon != null) yield (icon)
                 } else if (combatant is MapUnitCombatantView && !combatant.getUnitView().isAirUnit()) {
                     val slot = tileGroup.layerUnitArt.getSpriteSlot(combatant.getUnitView())
-                    if (slot != null) yieldAll(slot.spriteGroup.children)
+                    if (slot != null) yieldAll(slot.spriteGroup.children.filterNot { TileLayerUnitSprite.isShadow(it) })
                 }
             }
 

@@ -109,6 +109,26 @@ def cmd_mapsprites(args):
     print(f"map sprites re-cut at today's size; unchanged: {', '.join(kept) or 'none'}")
 
 
+def cmd_regrow(args):
+    from unitart.batch import regrow_realistic
+    from unitart.manifest import load_manifest
+    names = regrow_realistic(WORK, load_manifest(MANIFEST), ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units")
+    print(f"riders, machines and people on foot re-cut at their size: {len(names)} ({', '.join(names)})")
+
+
+def cmd_recut(args):
+    from unitart.batch import recut_realistic
+    from unitart.manifest import load_manifest
+    names = recut_realistic(WORK, load_manifest(MANIFEST), ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units")
+    print(f"Realistic units re-cut (layers, size, shadow): {len(names)}")
+
+
+def cmd_shadows(args):
+    from unitart.batch import make_shadows
+    names = make_shadows(ANDROID / f"Images.{args.set}Units/TileSets/{args.set}/Units")
+    print(f"shadows made for {len(names)} units")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -135,6 +155,13 @@ def main(argv=None):
     m = sub.add_parser("mapsprites", help="re-cut installed map sprites at today's canvas size from their cutouts")
     m.add_argument("--work", help="the work folder holding the batches (default: ./work)")
     m.set_defaults(func=cmd_mapsprites)
+    s = sub.add_parser("shadows", help="(re)make the ground shadow under every unit installed in a unit set")
+    s.add_argument("--set", default="Realistic")
+    s.set_defaults(func=cmd_shadows)
+    s = sub.add_parser("recut", help="re-cut every installed Realistic unit from its cutout (after cut_layers changes)")
+    s.set_defaults(func=cmd_recut)
+    s = sub.add_parser("regrow", help="re-cut installed Realistic riders, machines and people on foot at their size")
+    s.set_defaults(func=cmd_regrow)
     args = parser.parse_args(argv)
     args.func(args)
 

@@ -74,6 +74,12 @@ class FeaturesMapLayer(initialCapacity: Int, actable: Boolean = false, touchable
     override fun draw(batch: Batch, parentAlpha: Float) = super.draw(batch, parentAlpha)
 }
 
+class AboveTerrainMapLayer(initialCapacity: Int, actable: Boolean = false, touchable: Boolean = false):
+    TileMapLayer<TileLayerAboveTerrain>(initialCapacity, actable, touchable) {
+    override fun act(delta: Float) = super.act(delta)
+    override fun draw(batch: Batch, parentAlpha: Float) = super.draw(batch, parentAlpha)
+}
+
 class BordersMapLayer(initialCapacity: Int, actable: Boolean = false, touchable: Boolean = false):
     TileMapLayer<TileLayerBorders>(initialCapacity, actable, touchable) {
     override fun act(delta: Float) = super.act(delta)

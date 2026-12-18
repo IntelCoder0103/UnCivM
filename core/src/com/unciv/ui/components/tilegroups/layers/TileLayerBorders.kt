@@ -18,6 +18,17 @@ class TileLayerBorders(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         var isRightConcave: Boolean = false,
     )
 
+    companion object {
+        /** The piece's bottom [overhang] share of its width lies below the hex's edge: move it down by that much and keep
+         *  turning it about the hex's centre */
+        fun reachPastEdge(image: Image, overhang: Float) {
+            if (overhang == 0f) return
+            val extra = image.width * overhang
+            image.setOrigin(image.originX, image.originY + extra)
+            image.y -= extra
+        }
+    }
+
     private var previousTileOwner: ForeignCivView? = null
     private val borderSegments = HashMap<TileView, BorderSegment>()
 
@@ -117,6 +128,7 @@ class TileLayerBorders(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 val innerBorderImage = ImageGetter.getImage(
                     strings.orFallback { getBorder(borderShapeString,"Inner") }
                 ).setHexagonSize()
+                reachPastEdge(innerBorderImage, strings.tileSetConfig.borderOverhang)
 
                 addOwnedActor(innerBorderImage)
                 images.add(innerBorderImage)
@@ -126,6 +138,7 @@ class TileLayerBorders(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 val outerBorderImage = ImageGetter.getImage(
                     strings.orFallback { getBorder(borderShapeString, "Outer") }
                 ).setHexagonSize()
+                reachPastEdge(outerBorderImage, strings.tileSetConfig.borderOverhang)
 
                 addOwnedActor(outerBorderImage)
                 images.add(outerBorderImage)

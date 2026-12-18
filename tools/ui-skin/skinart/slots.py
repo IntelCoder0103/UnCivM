@@ -311,7 +311,7 @@ SKIN_KEYS = {
 # Plain images (not nine-patches) the engine tiles, stretches or places: {skin path: maker}
 from .paper import corner, glyph_band, paper_texture, seal, vignette  # noqa: E402
 from .frames import MATERIALS_DIR, close_plate, icon_disc, icon_ring, nation_shield, nation_shield_field  # noqa: E402
-from . import kingdom_pieces, minimap_tiles, staticons, waiting, world_features, world_ground  # noqa: E402
+from . import kingdom_pieces, minimap_tiles, staticons, waiting, world_features, world_ground, world_rim  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PAPER_IMAGE = "General/Paper"   # also the prefix of the ornament images
@@ -335,9 +335,13 @@ PLAIN_IMAGES = {
     # owner 2026-12-11, world map look 1 ("living kingdom"): the pieces on the players' hexes
     **{f"{kingdom_pieces.FOLDER}/{name}": (lambda n=name: kingdom_pieces.piece(n)) for name in kingdom_pieces.BOXES},
     f"{kingdom_pieces.FOLDER}/Frame": kingdom_pieces.frame,
+    # owner 2026-12-18: the realistic world map's lit rim with round corners, tinted by the game
+    f"{kingdom_pieces.FOLDER}/RimBand": world_rim.band,
+    f"{kingdom_pieces.FOLDER}/RimLine": world_rim.line,
     world_ground.NAME: world_ground.tile,   # the world map's endless meadow under the players' hexes
     # owner 2026-12-11 "it looks very repeating": the peaks, forests and dunes the world scatters over its land
-    **{f"{world_features.FOLDER}/{name}": (lambda n=name: world_features.piece(n)) for name in world_features.NAMES},
+    **{f"{folder}/{name}": (lambda n=name, look=look: world_features.piece(n, look))
+       for look, (_, folder) in world_features.LOOKS.items() for name in world_features.NAMES},
     # owner 2026-12-11, top bar option 2 "matching design": the silver book and mask in the mock-up's gold
     **{f"{staticons.FOLDER}/{stat}": (lambda st=stat: staticons.gold(st)) for stat in staticons.SILVER},
 }

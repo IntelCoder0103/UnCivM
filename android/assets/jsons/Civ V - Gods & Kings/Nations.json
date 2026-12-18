@@ -10,6 +10,7 @@
 	{
 		//nations
 		"name": "Babylon",
+		"style": "Middle East",
 		"leaderName": "Nebuchadnezzar II",
 		"adjective": ["Babylonian"],
 		"startBias": ["Avoid [Tundra]"],
@@ -42,6 +43,7 @@
 	},
     {
 		"name": "Greece",
+		"style": "Mediterranean",
 		"leaderName": "Alexander",
 		"adjective": ["Greek"],
 		"startBias": ["Coast"],
@@ -76,6 +78,7 @@
     },
 	{
 		"name": "China",
+		"style": "East Asia",
 		"leaderName": "Wu Zetian",
 		"adjective": ["Chinese"],
 		"preferredVictoryType": "Scientific",
@@ -107,6 +110,7 @@
     },
 	{
 		"name": "Egypt",
+		"style": "Middle East",
 		"leaderName": "Ramesses II",
 		"adjective": ["Egyptian"],
 		"startBias": ["Avoid [Jungle]","Avoid [Forest]"],
@@ -140,6 +144,7 @@
     },
 	{
 		"name": "England",
+		"style": "Northern Europe",
 		"leaderName": "Elizabeth",
 		"adjective": ["English"],
 		"startBias": ["Coast"],
@@ -170,6 +175,7 @@
     },
 	{
 		"name": "France",
+		"style": "Northern Europe",
 		"leaderName": "Napoleon",
 		"adjective": ["French"],
 		"preferredVictoryType": "Cultural",
@@ -200,6 +206,7 @@
     },
 	{
 		"name": "Russia",
+		"style": "Northern Europe",
 		"leaderName": "Catherine",
 		"adjective": ["Russian"],
 		"startBias": ["Tundra"],
@@ -232,6 +239,7 @@
     },
 	{
 		"name": "Rome",
+		"style": "Mediterranean",
 		"leaderName": "Augustus Caesar",
 		"adjective": ["Roman"],
 		"startBias":["Avoid [Tundra]","Avoid [Desert]"],
@@ -263,6 +271,7 @@
     },
 	{
 		"name": "Arabia",
+		"style": "Middle East",
 		"leaderName": "Harun al-Rashid",
 		"adjective": ["Arabian"],
 		"startBias": ["Desert"],
@@ -293,6 +302,7 @@
     },
 	{
 		"name": "America",
+		"style": "Northern Europe",
 		"leaderName": "George Washington",
 		"adjective": ["American"],
 		"preferredVictoryType": "Scientific",
@@ -325,6 +335,7 @@
 	},
 	{
 		"name": "Japan",
+		"style": "East Asia",
 		"leaderName": "Oda Nobunaga",
 		"adjective": ["Japanese"],
 		"startBias": ["Coast"],
@@ -355,6 +366,7 @@
     },
 	{
 		"name": "India",
+		"style": "South Asia",
 		"leaderName": "Gandhi",
 		"adjective": ["Indian"],
 		"startBias": ["Grassland"],
@@ -386,6 +398,7 @@
     },
 	{
 		"name": "Germany",
+		"style": "Northern Europe",
 		"leaderName": "Otto von Bismarck",
 		"adjective": ["German"],
 		"preferredVictoryType": "Scientific",
@@ -419,6 +432,7 @@
 
 	{
 		"name": "The Ottomans",
+		"style": "Middle East",
 		"leaderName": "Suleiman I",
 		"adjective": ["Ottoman"],
 		"startBias": ["Coast"],
@@ -451,6 +465,7 @@
     },
 	{
 		"name": "Korea",
+		"style": "East Asia",
 		"leaderName": "Sejong",
 		"adjective": ["Korean"],
 		"startBias": ["Coast"],
@@ -482,6 +497,7 @@
 
 	{
 		"name": "Iroquois",
+		"style": "Steppe and Woodland",
 		"leaderName": "Hiawatha",
 		"adjective": ["Iroquoise"],
 		"startBias": ["Forest"],
@@ -514,6 +530,7 @@
     },
 	{
 		"name": "Persia",
+		"style": "Middle East",
 		"leaderName": "Darius I",
 		"adjective": ["Persian"],
 		"preferredVictoryType": "Scientific",
@@ -547,6 +564,7 @@
     },
 	{
 		"name": "Polynesia",
+		"style": "Pacific",
 		"leaderName": "Kamehameha I",
 		"adjective": ["Polynesia"],
 		"startBias": ["Coast"],
@@ -579,6 +597,7 @@
     },
 	{
 		"name": "Siam",
+		"style": "South Asia",
 		"leaderName": "Ramkhamhaeng",
 		"adjective": ["Siamese"],
 		"startBias": ["Avoid [Forest]"],
@@ -608,6 +627,7 @@
     },
 	{
 		"name": "Spain",
+		"style": "Mediterranean",
 		"leaderName": "Isabella",
 		"adjective": ["Spanish"],
 		"startBias": ["Coast"],
@@ -638,6 +658,7 @@
     },
 	{
 		"name": "Songhai",
+		"style": "Africa",
 		"leaderName": "Askia",
 		"adjective": ["Songhai"],
 		"startBias": ["Avoid [Tundra]"],
@@ -668,6 +689,7 @@
     },
 	{
 		"name": "Mongolia",
+		"style": "Steppe and Woodland",
 		"leaderName": "Genghis Khan",
 		"adjective": ["Mongolian"],
 		"startBias": ["Plains"],
@@ -698,6 +720,7 @@
     },
 	{
 		"name": "Aztecs",
+		"style": "Americas",
 		"leaderName": "Montezuma I",
 		"adjective": ["Aztec"],
 		"startBias": ["Jungle"],
@@ -732,6 +755,7 @@
     },
 	{
 		"name": "Inca",
+		"style": "Americas",
 		"leaderName": "Pachacuti",
 		"adjective": ["Incan"],
 		"startBias": ["Hill"],
@@ -766,6 +790,7 @@
     },
 	{
 		"name": "Denmark",
+		"style": "Northern Europe",
 		"leaderName": "Harald Bluetooth",
 		"adjective": ["Danish"],
 		"startBias": ["Coast"],
@@ -800,6 +825,7 @@
     },
 	{
 		"name": "The Huns",
+		"style": "Steppe and Woodland",
 		"leaderName": "Attila the Hun",
 		"adjective": ["Hunnic"],
 		"startBias": ["Avoid [Jungle]", "Avoid [Forest]"],
@@ -829,6 +855,7 @@
     },
 	{
 		"name": "The Netherlands",
+		"style": "Northern Europe",
 		"leaderName": "William of Orange",
 		"adjective": ["Dutch"],
 		"startBias": ["Grassland"],
@@ -856,6 +883,7 @@
 
 	{
 	    "name": "Sweden",
+	    "style": "Northern Europe",
 		"leaderName": "Gustavus Adolphus",
 		"adjective": ["Swedish"],
 		"startBias": ["Tundra"],
@@ -889,6 +917,7 @@
     },
 	{
 		"name": "Austria",
+		"style": "Northern Europe",
 		"leaderName": "Maria Theresa",
 		"adjective": ["Austrian"],
 		"startBias": ["Hill"],
@@ -922,6 +951,7 @@
     },
 	{
 		"name": "Carthage",
+		"style": "Mediterranean",
 		"leaderName": "Dido",
 		"adjective": ["Carthaginian"],
 		"startBias": ["Coast"],
@@ -952,6 +982,7 @@
     },
 	{
 		"name": "Byzantium",
+		"style": "Mediterranean",
 		"leaderName": "Theodora",
 		"adjective": ["Byzantine"],
 		"startBias": ["Coast"],
@@ -981,6 +1012,7 @@
     },
 	{
 		"name": "Celts",
+		"style": "Northern Europe",
 		"leaderName": "Boudicca",
 		"adjective": ["celtic"],
 		"startBias": ["Forest"],
@@ -1016,6 +1048,7 @@
     },
 	{
 		"name": "Ethiopia",
+		"style": "Africa",
 		"leaderName": "Haile Selassie",
 		"adjective": ["ethiopian"],
 		"startBias": ["Jungle"],
@@ -1050,6 +1083,7 @@
     },
 	{
 		"name": "The Maya",
+		"style": "Americas",
 		"leaderName": "Pacal",
 		"adjective": ["mayan"],
 		"startBias": ["Jungle"],
@@ -1084,6 +1118,7 @@
 	// City-States sorted by cityStateType, name
 	{
 		"name": "Brussels",
+		"style": "Northern Europe",
 		"adjective": ["Bruxellois"],
 		"cityStateType": "Cultured",
 
@@ -1096,6 +1131,7 @@
 	},
 	{
 		"name": "Bucharest",
+		"style": "Northern Europe",
 		"adjective": ["Bucuresti"],
 		"cityStateType": "Cultured",
 
@@ -1108,6 +1144,7 @@
 	},
 	{
 		"name": "Florence",
+		"style": "Mediterranean",
 		"adjective": ["Florentine"],
 		"cityStateType": "Cultured",
 
@@ -1120,6 +1157,7 @@
 	},
 	{
 		"name": "Kabul",
+		"style": "Middle East",
 		"adjective": ["Kabuli"],
 		"cityStateType": "Cultured",
 
@@ -1132,6 +1170,7 @@
 	},
 	{
 		"name": "Kathmandu",
+		"style": "South Asia",
 		"adjective": ["Kathmanduites"],
 		"cityStateType": "Cultured", // Changed from Cultured to Religious in BNW
 
@@ -1144,6 +1183,7 @@
 	},
 	{
 		"name": "Kuala Lumpur",
+		"style": "South Asia",
 		"adjective": ["KLite"],
 		"cityStateType": "Cultured",
 
@@ -1156,6 +1196,7 @@
 	},
 	{
 		"name": "Milan",
+		"style": "Mediterranean",
 		"adjective": ["Milanese"],
 		"cityStateType": "Cultured",
 
@@ -1168,6 +1209,7 @@
 	},
 	{
 		"name": "Monaco",
+		"style": "Mediterranean",
 		"adjective": ["Monegasque"],
 		"cityStateType": "Cultured",
 
@@ -1180,6 +1222,7 @@
 	},
 	{
 		"name": "Prague",
+		"style": "Northern Europe",
 		"adjective": ["Praguer", "Pragueite"],
 		"cityStateType": "Cultured",
 
@@ -1192,6 +1235,7 @@
 	},
 	{
 		"name": "Yerevan",
+		"style": "Middle East",
 		"adjective": ["Yerevantsi"],
 		"cityStateType": "Cultured",
 
@@ -1205,6 +1249,7 @@
 
 	{
 		"name": "Cape Town",
+		"style": "Africa",
 		"adjective": ["Capetonian"],
 		"cityStateType": "Maritime",
 
@@ -1217,6 +1262,7 @@
 	},
 	{
 		"name": "Helsinki", // In GK, Helsinki becomes a Swedish city.
+		"style": "Northern Europe",
 		"adjective": ["Helsinkian"],
 		"cityStateType": "Maritime",
 
@@ -1230,6 +1276,7 @@
 	},
 	{
 		"name": "Manila",
+		"style": "South Asia",
 		"adjective": ["Manilan"],
 		"cityStateType": "Maritime",
 
@@ -1242,6 +1289,7 @@
 	},
 	{
 		"name": "Mogadishu", // Introduced in BNW
+		"style": "Africa",
 		"adjective": ["Maqdishawi"],
 		"cityStateType": "Maritime",
 
@@ -1255,6 +1303,7 @@
 	},
 	{
 		"name": "Mombasa",
+		"style": "Africa",
 		"adjective": ["Mombasaan"],
 		"cityStateType": "Maritime",
 
@@ -1267,6 +1316,7 @@
 	},
 	{
 		"name": "Quebec City",
+		"style": "Northern Europe",
 		"adjective": ["Québécois"],
 		"cityStateType": "Maritime",
 
@@ -1279,6 +1329,7 @@
 	},
 	{
 		"name": "Ragusa",
+		"style": "Mediterranean",
 		"adjective": ["Ragusan"],
 		"cityStateType": "Maritime",
 		"startBias": ["Coast"],
@@ -1292,6 +1343,7 @@
 	},
 	{
 		"name": "Rio de Janeiro",
+		"style": "Mediterranean",
 		"adjective": ["Carioca"],
 		"cityStateType": "Maritime",
 		"startBias": ["Coast"],
@@ -1305,6 +1357,7 @@
 	},
 	{
 		"name": "Sydney",
+		"style": "Northern Europe",
 		"adjective": ["Sydneysider"],
 		"cityStateType": "Maritime",
 
@@ -1317,6 +1370,7 @@
 	},
 	{
 		"name": "Ur", // Introduced in BNW
+		"style": "Middle East",
 		"adjective": ["Urian"],
 		"cityStateType": "Maritime",
 		"startBias": ["Coast"],
@@ -1331,6 +1385,7 @@
 	},
 	{
 		"name": "Vancouver", // Introduced in BNW
+		"style": "Northern Europe",
 		"adjective": ["Vancouverite"],
 		"cityStateType": "Maritime",
 
@@ -1344,6 +1399,7 @@
 	},
 	{
 		"name": "Venice",
+		"style": "Mediterranean",
 		"adjective": ["Venetian"],
 		"cityStateType": "Maritime",
 		"startBias": ["Coast"],
@@ -1358,6 +1414,7 @@
 
 	{
 		"name": "Antwerp",
+		"style": "Northern Europe",
 		"adjective": ["Antwerpenaar", "Antwerpian"],
 		"cityStateType": "Mercantile",
 		"startBias": ["Coast"],
@@ -1371,6 +1428,7 @@
 	},
 	{
 		"name": "Cahokia",
+		"style": "Steppe and Woodland",
 		"adjective": ["Cahokian"],
 		"cityStateType": "Mercantile",
 
@@ -1383,6 +1441,7 @@
 	},
 	{
 		"name": "Colombo",
+		"style": "South Asia",
 		"adjective": ["Colomboan"],
 		"cityStateType": "Mercantile",
 
@@ -1395,6 +1454,7 @@
 	},
 	{
 		"name": "Genoa",
+		"style": "Mediterranean",
 		"adjective": ["Genoese"],
 		"cityStateType": "Mercantile", // Changed from Maritime to Mercantile in GK
 		"startBias": ["Coast"],
@@ -1408,6 +1468,7 @@
 	},
 	{
 		"name": "Hong Kong",
+		"style": "East Asia",
 		"adjective": ["Hongkonger", "Hongkongese"],
 		"cityStateType": "Mercantile",
 
@@ -1420,6 +1481,7 @@
 	},
 	{
 		"name": "Singapore",
+		"style": "South Asia",
 		"adjective": ["Singaporean"],
 		"cityStateType": "Mercantile",
 
@@ -1432,6 +1494,7 @@
 	},
 	{
 		"name": "Tyre",
+		"style": "Middle East",
 		"adjective": ["Tyrian"],
 		"cityStateType": "Mercantile", // Changed from Militaristic to Mercantile in GK
 		"startBias": ["Coast"],
@@ -1445,6 +1508,7 @@
 	},
 	{
 		"name": "Zanzibar",
+		"style": "Africa",
 		"adjective": ["Zanzibari"],
 		"cityStateType": "Mercantile",
 
@@ -1457,6 +1521,7 @@
 	},
 	{
 		"name": "Zurich",
+		"style": "Northern Europe",
 		"adjective": ["Zuricher"],
 		"cityStateType": "Mercantile",
 
@@ -1470,6 +1535,7 @@
 
 	{
 		"name": "Almaty",
+		"style": "Steppe and Woodland",
 		"adjective": ["Almatinian"],
 		"cityStateType": "Militaristic",
 
@@ -1482,6 +1548,7 @@
 	},
 	{
 		"name": "Belgrade",
+		"style": "Northern Europe",
 		"adjective": ["Belgradian"],
 		"cityStateType": "Militaristic",
 
@@ -1494,6 +1561,7 @@
 	},
 	{
 		"name": "Budapest",
+		"style": "Northern Europe",
 		"adjective": ["Budapester", "Budapesti"],
 		"cityStateType": "Militaristic",
 
@@ -1506,6 +1574,7 @@
 	},
 	{
 		"name": "Dublin",
+		"style": "Northern Europe",
 		"adjective": ["Dubliner"],
 		"cityStateType": "Militaristic",
 
@@ -1519,6 +1588,7 @@
 	},
 	{
 		"name": "Edinburgh",
+		"style": "Northern Europe",
 		"adjective": ["Edinburghensian"],
 		"cityStateType": "Militaristic",
 
@@ -1532,6 +1602,7 @@
 	},
 	{
 		"name": "Hanoi",
+		"style": "South Asia",
 		"adjective": ["Hanoian"],
 		"cityStateType": "Militaristic",
 
@@ -1544,6 +1615,7 @@
 	},
 	{
 		"name": "M'Banza-Kongo", // Introduced in BNW
+		"style": "Africa",
 		"adjective": ["Angolan"],
 		"cityStateType": "Militaristic",
 
@@ -1557,6 +1629,7 @@
 	},
 	{
 		"name": "Sidon",
+		"style": "Middle East",
 		"adjective": ["Sidonian"],
 		"cityStateType": "Militaristic",
 
@@ -1569,6 +1642,7 @@
 	},
 	{
 		"name": "Valletta",
+		"style": "Mediterranean",
 		"adjective": ["Beltin"],
 		"cityStateType": "Militaristic",
 		"startBias": ["Coast"],
@@ -1583,6 +1657,7 @@
 
 	{
 		"name": "Bratislava",
+		"style": "Northern Europe",
 		"adjective": ["Bratislavan"],
 		"cityStateType": "Religious",
 
@@ -1595,6 +1670,7 @@
 	},
 	{
 		"name": "Geneva",
+		"style": "Northern Europe",
 		"adjective": ["Genevan", "Genevese"],
 		"cityStateType": "Religious", // Changed from Cultured to Religious in GK
 
@@ -1607,6 +1683,7 @@
 	},
 	{
 		"name": "Jerusalem",
+		"style": "Middle East",
 		"adjective": ["Jerusalemite"],
 		"cityStateType": "Religious",
 
@@ -1619,6 +1696,7 @@
 	},
 	{
 		"name": "La Venta",
+		"style": "Americas",
 		"adjective": ["La Venta"],
 		"cityStateType": "Religious",
 
@@ -1631,6 +1709,7 @@
 	},
 	{
 		"name": "Lhasa",
+		"style": "East Asia",
 		"adjective": ["Tibetano"],
 		"cityStateType": "Religious", // Changed from Cultured to Religious in GK
 
@@ -1643,6 +1722,7 @@
 	},
 	{
 		"name": "Vatican City",
+		"style": "Mediterranean",
 		"adjective": ["Vaticano"],
 		"cityStateType": "Religious",
 
@@ -1655,6 +1735,7 @@
 	},
 	{
 		"name": "Wittenberg",
+		"style": "Northern Europe",
 		"adjective": ["Wittenberger"],
 		"cityStateType": "Religious",
 

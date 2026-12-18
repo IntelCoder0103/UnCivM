@@ -48,7 +48,8 @@ def save_objects(objects: list, path: Path = MANIFEST) -> None:
     Path(path).write_text("[\n" + lines + "\n]\n", encoding="utf-8")
 
 
-def build_object_prompt(items: list, out_name: str) -> str:
+def build_object_prompt(items: list, out_name: str, style: str = None, reference_line: str = None) -> str:
+    """style / reference_line: a sheet's own (e.g. Realistic towns follow the realistic units), else the set's"""
     if len(items) != 4:
         raise ValueError(f"a sheet holds exactly 4 objects, got {len(items)}")
     from terrainart import sets
@@ -63,7 +64,7 @@ Do not create or modify any other files.
 - Background: perfectly flat solid magenta #FF00FF everywhere; no ground plane except what the object itself is,
   no hex tiles, no shadows on the background, no text. Avoid magenta or pink in the objects.
 - No team or flag colours. Natural materials and colours only.
-- Style: {sets.active().style}. {_reference_line()}
+- Style: {style or sets.active().style}. {reference_line or _reference_line()}
 - Readable when shrunk to about 64 px wide. This is not pixel art. Original designs.
 """
 
@@ -128,6 +129,68 @@ def place_for(o: dict) -> tuple:
     return o.get(f"width-{sets.active().name}", width), bottom, cx
 
 
+TOWN_FADE = 3  # px (1x) of a town's lower outline that breaks up into the ground (12 ate edge houses)
+TOWN_ROSE = (12, 50)  # towns: blue above green by more than this and red by more: a rose key mix, no roof or brick
+TOWN_PINK_CLEAR = 25  # towns: min(r, b) - g above this is the key seen through an arch or between leaves -> clear
+
+
+def clean_cut(cut: Image.Image, o: dict) -> Image.Image:
+    """The cut-out with the magenta key's leftovers removed: textured sets pull magenta out of mixed edges (unpink);
+    towns first give hot pink gaps and pink edge casts the colour next to them (the units' clean_leftovers), and
+    their colour is capped like the realistic units' (calm_colour). Resources are capped too, but keep their
+    purple and red goods (grapes, dyes, crabs): no see-through rose."""
+    from terrainart import sets
+    if not sets.active().textures:
+        return cut
+    import numpy as np
+    from terrainart.trees import unpink
+    town = o.get("kind") == "city"
+    if town:
+        from unitart.imageops import clean_leftovers
+        arr = np.asarray(cut.convert("RGBA")).copy()
+        rgb = arr[..., :3].astype(np.int32)
+        rose = (rgb[..., 2] - rgb[..., 1] > TOWN_ROSE[0]) & (rgb[..., 0] - rgb[..., 1] > TOWN_ROSE[1])
+        arr[..., 3] = np.where(rose, 0, arr[..., 3])  # key seen through sunlit arches and leaves: see-through
+        cut = clean_leftovers(Image.fromarray(arr, "RGBA"))
+    cut = Image.fromarray(unpink(np.asarray(cut.convert("RGBA")), clear=TOWN_PINK_CLEAR if town else None), "RGBA")
+    if town or o.get("kind") in ("resource", "improvement", "wonder"):  # as calm as the realistic units (owner
+        # 2026-12-16; resources 12-17; improvements and wonders 12-18)
+        from unitart.imageops import REALISTIC_COLOUR, calm_colour
+        cut = calm_colour(cut, cap=o.get(f"colour-cap-{sets.active().name}", REALISTIC_COLOUR))
+    if o.get("kind") == "wonder":
+        cut = Image.fromarray(unviolet(np.asarray(cut.convert("RGBA"))), "RGBA")
+    return cut
+
+
+VIOLET_KEEP = 0.3  # share of a violet pixel's blue lead that stays
+
+
+def unviolet(arr):
+    """Natural wonders have no violet: the key left a blue-violet fringe in Krakatoa's water and Mount Fuji's foot
+    (owner 2026-12-18). Where blue leads and red is about as strong as green, the blue's lead shrinks to grey; sea and
+    sky blue (red well under green) stay."""
+    import numpy as np
+    rgb = arr[..., :3].astype(np.int32)
+    top = np.maximum(rgb[..., 0], rgb[..., 1])
+    violet = (rgb[..., 2] > top) & (rgb[..., 0] > rgb[..., 1] - 10)
+    out = arr.copy()
+    out[..., 2] = np.where(violet, top + (rgb[..., 2] - top) * VIOLET_KEEP, rgb[..., 2]).astype(arr.dtype)
+    return out
+
+
+def finish_edge(placed: Image.Image, o: dict, k: int = 1) -> Image.Image:
+    """The placed object with its "edge-<set>" finish: "dissolve" breaks the whole outline up into the ground,
+    "dissolve-foot" only its lower part (towns: towers and trees on the back edge stay whole)."""
+    from terrainart import sets
+    edge = o.get(f"edge-{sets.active().name}")
+    if edge not in ("dissolve", "dissolve-foot"):
+        return placed
+    from terrainart.relief import dissolve_edges
+    if edge == "dissolve-foot":  # towns: only soften the outline, houses at the edge keep their walls
+        return dissolve_edges(placed, width=TOWN_FADE, seed=len(o["image"]), k=k, foot_only=True)
+    return dissolve_edges(placed, seed=len(o["image"]), k=k)
+
+
 def padded(group: list) -> list:
     """A sheet always holds 4 objects; repeat the first ones to fill a short last sheet (extras are ignored)."""
     return (group + group * 4)[:4]
@@ -145,10 +208,7 @@ def approved_object_files(k: int = 1) -> dict:
         placed = Image.open(path).convert("RGBA")
         cut = work_dir() / f"cut-{o['image']}.png"
         if k != 1 and cut.exists():
-            placed = place_object(Image.open(cut), o["kind"], place_for(o), k)
-            if o.get(f"edge-{sets.active().name}") == "dissolve":
-                from terrainart.relief import dissolve_edges
-                placed = dissolve_edges(placed, seed=len(o["image"]), k=k)
+            placed = finish_edge(place_object(Image.open(cut), o["kind"], place_for(o), k), o, k)
         elif k != 1:
             placed = placed.resize((placed.width * k, placed.height * k), Image.LANCZOS)
         files[o["image"]] = placed

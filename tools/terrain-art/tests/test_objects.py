@@ -91,7 +91,8 @@ class ObjectsTest(unittest.TestCase):
 
     def test_objects_manifest_phase5_wonders(self):
         phase5 = [o for o in load_objects() if o["phase"] == 5]
-        self.assertEqual(len(phase5), 14)
+        # 14, and since 2026-12-18 the G&K wonders King Solomon's Mines, Lake Victoria and Mount Kilimanjaro
+        self.assertEqual(len(phase5), 17)
         self.assertTrue(all(o["kind"] == "wonder" and o["look"] for o in phase5))
         self.assertIn("Mount Fuji", [o["image"] for o in phase5])
 

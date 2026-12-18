@@ -10,9 +10,11 @@ import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
+import com.unciv.UncivGame
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.online.OnlineWorldView
+import com.unciv.logic.online.Player
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.toLabel
@@ -30,9 +32,15 @@ import com.unciv.ui.screens.online.vassal.VassalTexts
  * straight for the hexes on screen only, and badges off screen are skipped, so a world of thousands draws about as
  * cheaply as a few. How much each hex shows follows the zoom ([KingdomLayout.detail]).
  */
-class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
-    /** One land as drawn: its middle, colour, village */
-    private class Land(val centre: Vector2, val colour: Color, val settlement: Drawable?, val isMe: Boolean)
+class OnlineWorldOverlay(private val look: WorldLook = WorldLook.Painted, private val zoom: () -> Float) : Group() {
+    /** One land as drawn: its middle, colour, village (realistic: the player's capital picture), and in the realistic
+     *  look the border of my lands and my vassals ([tieBorder]) */
+    private class Land(val centre: Vector2, val colour: Color, val settlement: Drawable?, val isMe: Boolean, val tie: Color? = null)
+
+    private val realistic = look == WorldLook.Realistic
+    /** The realistic look's lit rim with round corners (tools/ui-skin/skinart/world_rim.py), tinted per land */
+    private val rimBand: Drawable? = if (realistic && BaseScreen.hasSkin) drawable("RimBand") else null
+    private val rimLine: Drawable? = if (realistic && BaseScreen.hasSkin) drawable("RimLine") else null
 
     private var lands = emptyList<Land>()
     /** What is on screen, in these coordinates (the map sets it before drawing) */
@@ -84,22 +92,21 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         // owner 2026-12-11 "showing my land and neighbors and vessals only": the rest show when tapped ([TapLabel])
         val named = view.named()
         val newLands = ArrayList<Land>(named.size)
+        val myId = view.myPlayer?.id
         for (player in named) {
             val isMe = player == view.myPlayer
             val centre = KingdomLayout.centre(player.x, player.y)
             val colour = if (isMe) myColor else borderColours[(colours[player.id] ?: 0) % borderColours.size]
+            if (realistic) {
+                newLands += Land(centre, colour, capitalPicture(player, ruleset), isMe, tieBorder(player, myId))
+                showRealisticBadges(player, ruleset, centre, underAttack, now, usernames, mine = isMe || player.heldBy == myId)
+                continue
+            }
             newLands += Land(centre, colour, if (kingdom) drawable(settlement(isMe, player.id)) else null, isMe)
 
             val badge = Table()
             ruleset.nations[player.nation]?.let { badge.add(ImageGetter.getNationPortrait(it, if (isMe) myEmblemSize else emblemSize)) }
-            // the game's war mark (black) on a bright red disc for a land under attack; a white shield on dark blue for a protected one
-            when {
-                player.id in underAttack -> badge.add(mark(NotificationIcon.War, Color.BLACK, underAttackColor)).padLeft(2f)
-                player.immuneUntil > now || player.clearing -> badge.add(mark("OtherIcons/Shield", Color.WHITE, protectedColor)).padLeft(2f)
-            }
-            // a vassal's chain; a taken land's puppet mark (its badge names the holder)
-            if (player.masterId != 0L) badge.add(mark("OtherIcons/Link", Color.WHITE, tieColor)).padLeft(2f)
-            if (player.heldBy != 0L) badge.add(mark("OtherIcons/Puppet", Color.WHITE, tieColor)).padLeft(2f)
+            for (m in marks(player, underAttack, now)) badge.add(m).padLeft(2f)
             badge.touchable = Touchable.disabled
             // mine as in the design: the emblem in the middle of the frame, the castle behind it, the ribbon below
             badges.addActor(placeInside(badge, centre, h * (if (isMe) myEmblemRise else emblemRise)))
@@ -119,6 +126,61 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         }
     }
 
+    /** The game's war mark (black) on a bright red disc for a land under attack; a white shield on dark blue for a
+     *  protected one; a vassal's chain; a taken land's puppet mark (its badge names the holder) */
+    private fun marks(player: Player, underAttack: Set<Long>, now: Long, size: Float = markSize): List<Actor> = buildList {
+        when {
+            player.id in underAttack -> add(mark(NotificationIcon.War, Color.BLACK, underAttackColor, size))
+            player.immuneUntil > now || player.clearing -> add(mark("OtherIcons/Shield", Color.WHITE, protectedColor, size))
+        }
+        if (player.masterId != 0L) add(mark("OtherIcons/Link", Color.WHITE, tieColor, size))
+        if (player.heldBy != 0L) add(mark("OtherIcons/Puppet", Color.WHITE, tieColor, size))
+    }
+
+    /** The realistic look's capital picture of [player] ([WorldTowns]), in their nation's style and the era their land
+     *  last told; none when the tileset paints no towns */
+    private fun capitalPicture(player: Player, ruleset: Ruleset): Drawable? {
+        val style = ruleset.nations[player.nation]?.getStyleOrCivName() ?: ""
+        val tiles = "TileSets/${UncivGame.Current.settings.tileSet}/Tiles/"
+        return WorldTowns.capitalPicture(tiles, style, player.era, ruleset.eras.keys.toList(), ImageGetter::imageExists)
+            ?.let { ImageGetter.getDrawable(it) }
+    }
+
+    /** Owner 2026-12-18 "move badges to bottom": in the realistic look the emblem sits on the left end of the name tag
+     *  at the bottom of the hex, the marks on its shoulder, nothing over the town. Further out only the emblem shows,
+     *  in the same place */
+    private fun showRealisticBadges(player: Player, ruleset: Ruleset, centre: Vector2, underAttack: Set<Long>, now: Long,
+                                    usernames: Map<Long, String>, mine: Boolean) {
+        val nation = ruleset.nations[player.nation]
+        val rise = -KingdomLayout.hexHeight * realisticBadgeDrop
+        fun emblem(): Actor {
+            val group = Group()
+            val size = realisticEmblemSize
+            group.setSize(size, size)
+            nation?.let { group.addActor(ImageGetter.getNationPortrait(it, size)) }
+            var x = size - realisticMarkSize * 0.7f
+            for (m in marks(player, underAttack, now, realisticMarkSize)) {
+                m.setPosition(x, size - realisticMarkSize * 0.6f)
+                group.addActor(m)
+                x += realisticMarkSize * 0.8f
+            }
+            return group
+        }
+        val alone = Table().apply { touchable = Touchable.disabled; add(emblem()) }
+        badges.addActor(placeInside(alone, centre, rise))
+        // my lands' name on my gold tag, as my own hex's
+        val name = ribbon(badgeName(VassalTexts.badgeText(player, usernames)), mine)
+        val row = Table().apply {
+            touchable = Touchable.disabled
+            add(emblem())
+            add(name).padLeft(-realisticTagOverlap)
+            pack()
+            // the emblem over the tag's left end
+            children.first().toFront()
+        }
+        names.addActor(placeInside(row, centre, rise).apply { ribbonRises[this] = rise; isTransform = true })
+    }
+
     /** The zoom the ribbons were last sized for */
     private var ribbonsAtZoom = 0f
 
@@ -128,6 +190,8 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         badges.isVisible = detail != KingdomLayout.Detail.Colours
         others.isVisible = badges.isVisible
         names.isVisible = detail == KingdomLayout.Detail.Names
+        // realistic: the emblem alone further out, on its name tag closer in
+        if (realistic && names.isVisible) badges.isVisible = false
         // owner 2026-12-11 "add user name ribbon": further out the ribbons grow, as far as their hex allows, to stay readable
         if (names.isVisible && zoom() != ribbonsAtZoom) {
             ribbonsAtZoom = zoom()
@@ -186,8 +250,8 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         }
     }
 
-    private fun mark(icon: String, symbol: Color, disc: Color) =
-        ImageGetter.getImage(icon).apply { color = symbol }.surroundWithCircle(markSize, color = disc)
+    private fun mark(icon: String, symbol: Color, disc: Color, size: Float = markSize) =
+        ImageGetter.getImage(icon).apply { color = symbol }.surroundWithCircle(size, color = disc)
 
     /** Borders, villages and frames of the lands on screen; far out (or without the skin's pieces), each land a
      *  hexagon in its colour */
@@ -212,6 +276,11 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
                 batch.color = old
                 if (far || !kingdom) return
             }
+            if (realistic) {
+                drawRealistic(batch, parentAlpha)
+                batch.color = old
+                return
+            }
             // a thin line with a soft glow, as the design's borders; mine is the gold frame instead
             for ((width, alpha) in listOf(borderGlowWidth to borderGlowAlpha, borderWidth to 1f))
                 for (land in lands) {
@@ -235,6 +304,40 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
                 frame.draw(batch, land.centre.x - fw / 2, land.centre.y - fh / 2, fw, fh)
             }
             batch.color = old
+        }
+
+        /** Owner 2026-12-18: only my lands' and my vassals' borders, behind the towns: the lit rim with round corners
+         *  (a soft band of the colour fading into the hex, a lighter line on its edge; a plain line without the skin);
+         *  each town (the player's capital picture) standing on its hex's bottom edge so it stays clear of the hex above */
+        private fun drawRealistic(batch: Batch, parentAlpha: Float) {
+            val w = KingdomLayout.hexWidth
+            val h = KingdomLayout.hexHeight
+            for (land in lands) {
+                val tie = land.tie ?: continue
+                if (!onScreen(land)) continue
+                val left = land.centre.x - w / 2
+                val bottom = land.centre.y - h / 2
+                if (rimBand != null && rimLine != null) {
+                    batch.setColor(tie.r, tie.g, tie.b, parentAlpha)
+                    rimBand.draw(batch, left, bottom, w, h)
+                    val light = rimHighlight(tie)
+                    batch.setColor(light.r, light.g, light.b, parentAlpha)
+                    rimLine.draw(batch, left, bottom, w, h)
+                    continue
+                }
+                batch.setColor(tie.r, tie.g, tie.b, parentAlpha)
+                val corners = hexCorners(land.centre.x, land.centre.y, w, h, borderInset)
+                for (i in corners.indices) line(batch, corners[i], corners[(i + 1) % corners.size], realisticBorderWidth)
+            }
+            batch.setColor(1f, 1f, 1f, parentAlpha)
+            // the higher ones first, so a town lower down stands in front
+            for (land in lands.sortedByDescending { it.centre.y }) {
+                val town = land.settlement ?: continue
+                if (!onScreen(land)) continue
+                val tw = w * realisticTownWidth
+                val th = tw * town.minHeight / town.minWidth
+                town.draw(batch, land.centre.x - tw / 2, land.centre.y - h / 2, tw, th)
+            }
         }
 
         /** Owner 2026-12-11 "show the hex grid on the entire world (in opacity)": every hex on screen, faint; each
@@ -276,6 +379,22 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         fun badgeName(username: String) =
             if (username.length <= badgeNameLength) username else username.take(badgeNameLength - 2) + "..."
         val myColor: Color = Color.GOLD
+        /** Realistic look's borders (owner 2026-12-18, mock-up world-real.png): my taken lands rose gold, my vassals purple */
+        val takenColor = Color(0.94f, 0.59f, 0.45f, 1f)
+        val vassalColor = Color(0.71f, 0.39f, 0.94f, 1f)
+
+        /** The lit rim's line: [colour] a third of the way to white, so the edge catches the light */
+        fun rimHighlight(colour: Color): Color = Color(colour).lerp(1f, 1f, 1f, colour.a, rimLightening)
+
+        /** The realistic look's border of [player]'s land for me ([myId]): owner 2026-12-18 "only apply border to my land
+         *  and vassels, remove borders from neighbors" */
+        fun tieBorder(player: Player, myId: Long?): Color? = when {
+            myId == null -> null
+            player.id == myId -> myColor
+            player.heldBy == myId -> takenColor
+            player.masterId == myId -> vassalColor
+            else -> null
+        }
         private val nameTagColor = Color(0f, 0f, 0f, 0.65f)
         private val underAttackColor = Color(0.95f, 0.3f, 0.25f, 1f)
         private val protectedColor = Color(0.08f, 0.2f, 0.45f, 1f)
@@ -333,5 +452,13 @@ class OnlineWorldOverlay(private val zoom: () -> Float) : Group() {
         private const val myEmblemRise = 0.08f
         private const val myRibbonRise = -0.18f
         private const val insideMargin = 5f    // map units between a ribbon or emblem and the hex's edge
+        // the realistic look (owner 2026-12-18, mock-up world-real.png)
+        private const val rimLightening = 0.35f
+        private const val realisticBorderWidth = 2.2f   // map units: 3 px on the mock-up's 200 px hex
+        private const val realisticTownWidth = 0.95f    // in hex widths, standing on the hex's bottom edge
+        private const val realisticBadgeDrop = 0.36f    // the emblem and name tag's middle below the hex's, in hex heights
+        private const val realisticEmblemSize = 28f
+        private const val realisticMarkSize = 16f
+        private const val realisticTagOverlap = 9f
     }
 }

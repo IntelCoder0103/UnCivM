@@ -35,6 +35,17 @@ object SkinCache : HashMap<String, SkinConfig>() {
                 else this[skin] = config.clone()
             }
         }
+        // A skin built on another takes what it does not set itself from it (one level: a base has no base)
+        for ((skin, config) in toList()) {
+            val base = config.baseSkin?.let { this[it] } ?: continue
+            this[skin] = config.inheritFrom(base)
+        }
+    }
+
+    /** Gives each skin built on another the base skin's pictures it has none of ([ImageGetter.borrowSkinImages]).
+     *  On the drawing thread only (BaseScreen.setSkin): it adds to the image lists the screens read */
+    fun borrowBaseSkinImages() {
+        for ((skin, config) in this) config.baseSkin?.let { ImageGetter.borrowSkinImages(skin, it) }
     }
 
     fun loadSkinConfigs(consoleMode: Boolean = false) {

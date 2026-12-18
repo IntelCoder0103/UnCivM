@@ -24,6 +24,7 @@ import com.unciv.ui.screens.GameStartScreen
 import com.unciv.UncivGame
 import com.unciv.models.TutorialTrigger
 import com.unciv.models.ruleset.Ruleset
+import com.unciv.models.skins.SkinCache
 import com.unciv.models.skins.SkinStrings
 import com.unciv.ui.components.extensions.isNarrowerThan4to3
 import com.unciv.ui.components.extensions.toLabel
@@ -193,6 +194,7 @@ abstract class BaseScreen : Screen {
         val hasSkin get() = ::skinStrings.isInitialized
 
         fun setSkin() {
+            SkinCache.borrowBaseSkinImages()
             skinStrings = SkinStrings()
             Fonts.resetFont(skinStrings.skinConfig)
             skin = Skin().apply {

@@ -38,6 +38,9 @@ abstract class TileLayer(val tileGroup: TileGroup, val size: Float) {
         _ownedActors?.forEach(action)
     }
 
+    /** The first actor this tile-slot owns, without creating the list for tiles that own none */
+    internal fun firstOwnedActor(): Actor? = _ownedActors?.firstOrNull()
+
     protected fun addOwnedActor(actor: Actor) {
         ownedActors.add(actor)
         // If the layer is already registered in a TileMapLayer, forward there.

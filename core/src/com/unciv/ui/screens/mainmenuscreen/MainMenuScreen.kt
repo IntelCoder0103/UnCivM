@@ -6,6 +6,10 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.actions.Actions
 import com.badlogic.gdx.scenes.scene2d.ui.Stack
+import com.badlogic.gdx.math.Rectangle
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
@@ -15,10 +19,8 @@ import com.unciv.logic.GameInfo
 import com.unciv.logic.GameStarter
 import com.unciv.logic.HolidayDates
 import com.unciv.logic.UncivShowableException
-import com.unciv.logic.map.MapParameters
-import com.unciv.logic.map.MapShape
 import com.unciv.logic.map.MapSize
-import com.unciv.logic.map.MapType
+import com.unciv.logic.map.TileMap
 import com.unciv.logic.map.mapgenerator.MapGenerator
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameSetupInfo
@@ -40,6 +42,7 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onLongPress
 import com.unciv.ui.components.tilegroups.TileGroupMap
+import com.unciv.ui.components.tilegroups.TileSetStrings
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ButtonIcons
 import com.unciv.ui.images.ImageGetter
@@ -67,7 +70,10 @@ import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
 import yairm210.purity.annotations.Pure
+import kotlin.random.Random
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.min
 
 
 /** @param startOffline open on the offline items ("Play offline"), e.g. when recreated on resize while they showed */
@@ -101,15 +107,24 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
     /** Shown with the offline items: back arrow and title */
     private var offlineBar: Table? = null
     private val offlineShown get() = offlineBar != null
+    /** The Civilopedia button, version label and community links: menu towns keep clear of them too */
+    private val cornerActors = ArrayList<Actor>()
 
     companion object {
         /** Top, left, bottom, right around a menu button's icon and label: a skin's framed plate (its ornaments,
          *  its height) brings its own (null), other skins today's */
         fun menuButtonPadding(framed: Boolean): FloatArray? = if (framed) null else floatArrayOf(15f, 30f, 15f, 30f)
 
+        /** A skin's framed button art that is one whole picture (no `band`) is scaled to the button, ornaments and all
+         *  (owner 2026-12-18: "all buttons have same ratio"): its padding (top, left, bottom, right) grows with the
+         *  button by [scale], so the content keeps clear of the ornaments on the larger "Play online" */
+        fun wholePicturePadding(pad: FloatArray, scale: Float): FloatArray = FloatArray(pad.size) { pad[it] * scale }
+
         const val mapFadeTime = 1.3f
         const val mapFirstFadeTime = 0.3f
         const val mapReplaceDelay = 20f
+        /** How far a menu town picture reaches, in tiles: drawn 1.5x, and taller than wide */
+        const val MENU_TOWN_REACH = 2f
         /** Inner size of the Civilopedia+Discord+Github buttons (effective size adds 2f for the thin circle) */
         const val buttonsSize = 60f
         /** Distance of the Civilopedia and Discord+Github buttons from the stage edges */
@@ -139,6 +154,12 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
             skinStrings.roundedEdgeRectangleShape,
             skinStrings.skinConfig.baseColor
         )
+        val wholePicture = skinStrings.hasFramedArt("MainMenuScreen/MenuButton") &&
+            skinStrings.skinConfig.skinVariants["MainMenuScreen/MenuButton"]?.band == null
+        if (wholePicture && scale != 1f) table.background.run {
+            val (top, left, bottom, right) = wholePicturePadding(floatArrayOf(topHeight, leftWidth, bottomHeight, rightWidth), scale)
+            table.pad(top, left, bottom, right)
+        }
         // Owner 2026-12-09: a skin that gives these buttons an icon colour gets the plain symbol in it, no disc
         val plainColour = ButtonIcons.plainColour(skinStrings.skinConfig.skinVariants["MainMenuScreen/MenuButton"])
         val iconActor = if (plainColour == null) ButtonIcons.forButton(ImageGetter.getImage(icon))
@@ -215,6 +236,7 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
         civilopediaButton.addTooltip(KeyboardBinding.Civilopedia, 30f)
         civilopediaButton.setPosition(buttonsPosFromEdge, buttonsPosFromEdge)
         stage.addActor(civilopediaButton)
+        cornerActors.add(civilopediaButton)
 
         if (MainMenuLayout.showCommunityLinks) addCommunityLinks()
 
@@ -235,6 +257,7 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
             popup.open()
         }
         stage.addActor(versionTable)
+        cornerActors.add(versionTable)
     }
 
     /** The original project's Discord and GitHub, kept for skins of that project ([MainMenuLayout.showCommunityLinks]) */
@@ -255,6 +278,7 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
         rightSideButtons.pack()
         rightSideButtons.setPosition(stage.width - buttonsPosFromEdge, buttonsPosFromEdge, Align.bottomRight)
         stage.addActor(rightSideButtons)
+        cornerActors.add(rightSideButtons)
     }
 
     private fun startBackgroundMapGeneration() {
@@ -268,12 +292,7 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
             val backgroundMapSize = MapSize(mapWidth.scaleCoord(.77f), mapHeight.scaleCoord(1f))
 
             val newMap = MapGenerator(backgroundMapRuleset, this)
-                .generateMap(MapParameters().apply {
-                    shape = MapShape.rectangular
-                    mapSize = backgroundMapSize
-                    type = MapType.pangaea
-                    temperatureintensity = .7f
-                    waterThreshold = -0.1f // mainly land, gets about 30% water
+                .generateMap(MenuTowns.backgroundMapParameters(backgroundMapSize).apply {
                     modifyForEasterEgg()
                 })
 
@@ -283,6 +302,8 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
                     this@MainMenuScreen,
                     newMap
                 ) {}
+                // the scroll pane moves the map into place when it first draws: measure the tiles after that
+                Concurrency.runOnGLThread("MenuTowns") { placeMenuTowns(newMap, mapHolder) }
                 mapHolder.color = mapHolder.color.cpy()
                 mapHolder.color.a = 0f
                 backgroundStack.add(mapHolder)
@@ -310,6 +331,40 @@ class MainMenuScreen(startOffline: Boolean = false): BaseScreen(), RecreateOnRes
                 ))
             }
         }
+    }
+
+    /** Towns of random regions and eras on the menu map ([MenuTowns]), none under the buttons (owner 2026-12-17) */
+    private fun placeMenuTowns(map: TileMap, mapHolder: EditorMapHolder) {
+        val cityCenter = TileSetStrings().getTile(Constants.cityCenter)
+        val covered = coveredAreas()
+        val towns = MenuTowns.placeTowns(map, MenuTowns.townImages(ImageGetter.getAllImageNames(), cityCenter),
+            ImageGetter::imageExists, Random.Default,
+            allowed = { tile -> mapHolder.tileGroups[tile]?.let { MenuTowns.isClear(it.areaIn(mapHolder), covered, MENU_TOWN_REACH) } == true })
+        if (towns.isNotEmpty()) mapHolder.updateTileGroups()
+    }
+
+    /** This actor's bounds in [ancestor]'s coordinates (the menu map fills the stage, so its own are the stage's) */
+    private fun Actor.areaIn(ancestor: Actor): Rectangle {
+        val a = localToActorCoordinates(ancestor, Vector2(0f, 0f))
+        val b = localToActorCoordinates(ancestor, Vector2(width, height))
+        return Rectangle(min(a.x, b.x), min(a.y, b.y), abs(b.x - a.x), abs(b.y - a.y))
+    }
+
+    /** Stage areas covered by the menu's buttons, its offline bar and the corner buttons */
+    private fun coveredAreas(): List<Rectangle> {
+        val actors = ArrayList<Actor>(cornerActors)
+        offlineBar?.let { actors.add(it) }
+        val areas = actors.filter { it.stage != null }.mapTo(ArrayList()) { it.areaIn(stage.root) }
+        // One block around all menu buttons (towns peeking out of the gaps between them looked cut); the table
+        // holding them is stretched over the whole screen, so the buttons themselves are measured
+        val buttons = ArrayList<Rectangle>()
+        fun addButtons(actor: Actor) {
+            if (actor is Table && actor.background != null) buttons.add(actor.areaIn(stage.root))
+            else if (actor is Group) for (child in actor.children) addButtons(child)
+        }
+        menuScroll.actor?.let { addButtons(it) }
+        if (buttons.isNotEmpty()) areas.add(buttons.reduce { all, next -> Rectangle(all).merge(next) })
+        return areas
     }
 
     private fun stopBackgroundMapGeneration() {

@@ -54,6 +54,23 @@ class OnlineBarbarianGateTest {
         client.postJson("/online/fights", json.encodeToString(StartFight.serializer(),
             StartFight(defender.id, listOf(1), 2, "fight save", attacker.id, 1)), attacker.token)
 
+    /** Owner 2026-12-18 "for towns, use capital image of each user": the world map shows each player's capital in the
+     *  era their land last told (TechTransfer.eraIndex), -1 until it told one */
+    @Test
+    fun theWorldListsTheEraEachLandLastTold() = testApplication {
+        onlineServer(db, world, clock = clock)
+        val ana = player("Ana", 0, 0)
+        val bob = player("Bob", 0, 0)
+        val told = client.put("/online/land") {
+            header("Authorization", "Bearer ${ana.token}")
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(LandUpload.serializer(), LandUpload("Ana in the Medieval era", version(ana), era = 2)))
+        }
+        assertEquals(HttpStatusCode.OK, told.status)
+        val players = json.decodeFromString(Players.serializer(), client.get("/online/world/players").bodyAsText()).players
+        assertEquals(mapOf("Ana" to 2, "Bob" to -1), players.associate { it.username to it.era })
+    }
+
     @Test
     fun aLandWithBarbariansCannotBeAttacked() = testApplication {
         onlineServer(db, world, clock = clock, clearBarbariansFirst = true)

@@ -1,6 +1,6 @@
 """The tilesets this tool builds. Modern is script-painted ground with tabletop objects; Realistic (owner 2026-12-15)
 is Codex-painted aerial ground textures with realistic objects, and falls back to Modern for every image it lacks."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -20,6 +20,12 @@ class TileSet:
     textures: bool     # ground from Codex textures (work/textures/<Terrain>.png) instead of script paint
     units: Path        # unit images for the review map
     detail: int = 1    # ground, hill, forest and object tiles are drawn at this many times the 1x tile pixels
+    city_scale: float = 1.0  # towns drawn this much bigger, above all ground (engine drawnAboveTerrain + tileScales)
+    fade_behind_units: float = 1.0  # trees and resource pictures fade to this on a tile with a unit (engine fadeBehindUnits)
+    rounded_borders: bool = False   # country borders from terrainart.borders (round corners, see-through) instead of
+                                    # the restyled FantasyHex pieces (owner 2026-12-18, Realistic)
+    # engine settings written into the config as they are (no art step makes them): see test_engine_settings
+    engine_settings: dict = field(default_factory=dict)
 
 
 STYLE_D_TERRAIN = ("painted tabletop wargame terrain piece: soft 3D render, gentle ambient occlusion, satin painted "
@@ -37,7 +43,13 @@ SETS = {
     "Realistic": TileSet("Realistic", ANDROID / "Images.RealisticTerrain",
                          ANDROID / "assets/jsons/TileSets/Realistic.json", HERE / "work/realistic", "Modern",
                          STYLE_R_TERRAIN, HERE / "work/realistic/textures/reference.png", True,
-                         ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units", detail=2),
+                         ANDROID / "Images.RealisticUnits/TileSets/Realistic/Units", detail=2, city_scale=1.5,
+                         fade_behind_units=0.35, rounded_borders=True,
+                         # owner 2026-12-18: resource icons small plain white circles, unit colours lifted on the
+                         # realistic figures, the online world map in the realistic look; later the same day
+                         # "resource icon too small": 0.5 -> 0.75 (15 px instead of 10)
+                         engine_settings={"plainResourceIcons": True, "resourceIconScale": 0.75,
+                                          "unitColourLift": 0.3, "realisticWorldMap": True}),
 }
 
 _active = SETS["Modern"]

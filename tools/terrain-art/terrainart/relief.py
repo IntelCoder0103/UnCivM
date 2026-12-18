@@ -317,12 +317,23 @@ def dissolve(fade, seed: int, scale: float = 9.0, k: int = 1):
     return np.clip((fade - threshold) / 0.08 + 0.5, 0, 1)
 
 
-def dissolve_edges(img: Image.Image, width: float = 12.0, seed: int = 0, k: int = 1) -> Image.Image:
+FOOT_FROM = (0.5, 0.65)  # foot_only: solid above this share of the object's height, fully dissolving below the second
+
+
+def dissolve_edges(img: Image.Image, width: float = 12.0, seed: int = 0, k: int = 1,
+                   foot_only: bool = False) -> Image.Image:
     """The object's outer `width` px break up in patches (realistic features that fade into the ground around them);
-    the inside stays solid and nothing grows outside the original outline (k: `img` is k x the 1x tile pixels)."""
+    the inside stays solid and nothing grows outside the original outline (k: `img` is k x the 1x tile pixels).
+    foot_only: only the lower part breaks up; roofs, towers and tree crowns standing against the sky stay whole."""
     a = np.asarray(img.getchannel("A"), np.float32)
     depth = ndimage.distance_transform_edt(a > 24) / k
     mask = dissolve(np.clip(depth / width, 0, 1), seed=seed, scale=6.0, k=k)
+    box = img.getchannel("A").getbbox()
+    if foot_only and box:
+        top, bottom = box[1], box[3]
+        start, end = (top + (bottom - top) * f for f in FOOT_FROM)
+        yy = np.arange(a.shape[0], dtype=np.float32)[:, None]
+        mask = np.maximum(mask, np.clip((end - yy) / (end - start), 0, 1))
     out = img.copy()
     out.putalpha(Image.fromarray(np.clip(a * mask, 0, 255).astype(np.uint8)))
     return out

@@ -34,7 +34,7 @@ import kotlin.math.sqrt
  * in two small textures, and each kind is painted over the ones before it with a small shader that takes its opacity
  * from there. Only kinds on screen are painted. The grid is worked out again when the view leaves it or zooms far.
  */
-class WorldTerrainLayer {
+class WorldTerrainLayer(private val look: WorldLook = WorldLook.Painted) {
     private var terrain: WorldTerrain? = null
     /** What the opacity textures hold: their area, cell size, the kinds in them */
     private val covered = Rectangle()
@@ -93,7 +93,7 @@ class WorldTerrainLayer {
             current = this
         }
         val terrain = terrain ?: return false
-        val textures = textures() ?: return false
+        val textures = textures(look) ?: return false
         val shader = shader() ?: return false
         if (view.width <= 0f || view.height <= 0f) return true
         val wantedCell = view.width / cellsAcross
@@ -203,7 +203,7 @@ class WorldTerrainLayer {
             val dhdy = (heights[min(row + 1, rows - 1) * cols + col] - heights[max(row - 1, 0) * cols + col]) / step
             val x = (area.x + (col + 0.5f) * cell) / r
             val y = (area.y + (row + 0.5f) * cell) / r
-            var light = tone * lightOn(dhdx * reliefStrength, dhdy * reliefStrength)
+            var light = look.tone * lightOn(dhdx * reliefStrength, dhdy * reliefStrength)
             light *= if (h >= 0f) 1f + patchStrength * WorldTerrain.fractal(x / 7f, y / 7f, 31)
                      else 1f - 0.3f * WorldTerrain.smooth(-h, 0.1f, 0.5f)
             val turned = WorldTerrain.smooth(0.5f + 0.5f * WorldTerrain.fractal(x / 2.2f, y / 2.2f, 41), 0.35f, 0.65f)
@@ -244,15 +244,12 @@ class WorldTerrainLayer {
         /** Grid cells across one screen width */
         const val cellsAcross = 144f
         private const val maxCells = 400
-        const val folder = "OnlineTerrain"
         /** How strongly slopes catch light or shadow, and how much broad patches of land differ */
         private const val reliefStrength = 0.8f
         private const val patchStrength = 0.1f
-        /** The whole world a little darker than the paintings (owner 2026-12-11 "in dark light"); the features too */
-        const val tone = 0.86f
 
-        /** The file of each [Kind]'s texture, as the skin build writes it */
-        fun file(kind: Kind): String = "$folder/" + kind.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), "_").lowercase() + ".jpg"
+        /** The file of each [Kind]'s texture in [look], as the skin build writes it */
+        fun file(kind: Kind, look: WorldLook = WorldLook.Painted): String = "${look.terrainFolder}/" + kind.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), "_").lowercase() + ".jpg"
 
         /** Each pass's opacity so that painting the kinds in order, each over the result so far, leaves each kind at its
          *  share of [shares]: a kind's share over the shares painted so far, itself included */
@@ -288,6 +285,8 @@ class WorldTerrainLayer {
         /** The app the shared textures, shader and batch below were made for */
         private var madeFor: Any? = null
         private var loaded: Array<Texture>? = null
+        /** The look [loaded] (or [loading]) is for: another one lets them go */
+        private var loadedLook = WorldLook.Painted
         /** Reading the paintings, off the drawing thread */
         private var loading: Job? = null
         /** Goes up each time the textures are let go: paintings read for an earlier one are dropped */
@@ -338,13 +337,13 @@ class WorldTerrainLayer {
         /** On the drawing thread: makes the paintings [pixmaps] (one per [Kind], in order) into textures, unless they
          *  were let go since they were asked for in generation [asked]. The textures read their files again if the
          *  phone drops the app's graphics */
-        fun installTextures(pixmaps: List<Pixmap>, asked: Int): Boolean {
+        fun installTextures(pixmaps: List<Pixmap>, asked: Int, look: WorldLook = WorldLook.Painted): Boolean {
             if (asked != generation) {
                 pixmaps.forEach { it.dispose() }
                 return false
             }
             loaded = Kind.entries.mapIndexed { i, kind ->
-                Texture(FileTextureData(Gdx.files.internal(file(kind)), pixmaps[i], null, true)).apply {
+                Texture(FileTextureData(Gdx.files.internal(file(kind, look)), pixmaps[i], null, true)).apply {
                     setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear)
                     setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat)
                 }
@@ -354,7 +353,17 @@ class WorldTerrainLayer {
         }
 
         /** The paintings, or null while they are read off the drawing thread (a few hundred ms on an old phone) */
-        private fun textures(): Array<Texture>? {
+        private fun textures(look: WorldLook): Array<Texture>? {
+            if (look != loadedLook) {
+                // the tileset changed: the other look's paintings go, this one's are read
+                generation++
+                loading?.cancel()
+                loading = null
+                loaded?.forEach { it.dispose() }
+                loaded = null
+                failed = false
+                loadedLook = look
+            }
             if (loaded != null || failed || loading != null) return loaded
             val asked = generation
             loading = Concurrency.run("WorldTerrainTextures") {
@@ -362,7 +371,7 @@ class WorldTerrainLayer {
                 try {
                     for (kind in Kind.entries) {
                         if (!isActive) break
-                        pixmaps += Pixmap(Gdx.files.internal(file(kind)))
+                        pixmaps += Pixmap(Gdx.files.internal(file(kind, look)))
                     }
                 } catch (e: Exception) {
                     Log.error("World terrain textures missing", e)
@@ -375,7 +384,7 @@ class WorldTerrainLayer {
                     return@run
                 }
                 // not tied to this job, so the pixmaps are let go even if it is cancelled meanwhile
-                Gdx.app.postRunnable { if (installTextures(pixmaps, asked)) Gdx.graphics.requestRendering() }
+                Gdx.app.postRunnable { if (installTextures(pixmaps, asked, look)) Gdx.graphics.requestRendering() }
             }
             return null
         }

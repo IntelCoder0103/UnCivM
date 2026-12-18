@@ -116,6 +116,7 @@ class TileGroupMap<T: TileGroup>(
         val terrainMapLayer     = TerrainMapLayer(numberOfTilegroups)
         lightMapLayer           = LightMapLayer(numberOfTilegroups)
         val featureMapLayer     = FeaturesMapLayer(numberOfTilegroups)
+        val aboveTerrainMapLayer = AboveTerrainMapLayer(numberOfTilegroups)
         val borderMapLayer      = BordersMapLayer(numberOfTilegroups)
         val resourceMapLayer    = ResourceMapLayer(numberOfTilegroups)
         val improvementMapLayer = ImprovementMapLayer(numberOfTilegroups)
@@ -154,6 +155,7 @@ class TileGroupMap<T: TileGroup>(
             terrainMapLayer.add(group.layerTerrain, group.x, group.y)
             lightMapLayer.add(group.layerLight, group.x, group.y)
             featureMapLayer.add(group.layerFeatures, group.x, group.y)
+            aboveTerrainMapLayer.add(group.layerAboveTerrain, group.x, group.y)
             borderMapLayer.add(group.layerBorders, group.x, group.y)
             resourceMapLayer.add(group.layerResource, group.x, group.y)
             improvementMapLayer.add(group.layerImprovement, group.x, group.y)
@@ -173,6 +175,7 @@ class TileGroupMap<T: TileGroup>(
             terrainMapLayer,
             lightMapLayer,        // over the ground, hills and forests; under roads, borders and units
             featureMapLayer,
+            aboveTerrainMapLayer, // cities scaled past their hex: over all ground and roads, under borders and units
             borderMapLayer,
             resourceMapLayer,
             improvementMapLayer,
@@ -247,7 +250,9 @@ class TileGroupMap<T: TileGroup>(
             // city-button wrappers have size 0×0 — both need an expanded culling area so they
             // aren't incorrectly culled when a tile center is just south of the viewport.
             val firstLayer = (mapLayer as? TileMapLayer<*>)?.tileLayers?.firstOrNull()
-            val culling = if (firstLayer is TileLayerBorders || firstLayer is TileLayerCityButton) expandedCullingArea else ca
+            // Images drawn above the terrain (cities) may be scaled past their hex, so they need it too.
+            val culling = if (firstLayer is TileLayerBorders || firstLayer is TileLayerCityButton
+                || firstLayer is TileLayerAboveTerrain) expandedCullingArea else ca
             mapLayer.cullingArea = culling
         }
 

@@ -4,6 +4,7 @@ import com.unciv.logic.map.HexCoord
 import com.unciv.view.getBaseTerrain
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.view.CivView
 import com.unciv.view.TileView
@@ -38,6 +39,26 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             return Math.floorMod(h, count)
         }
 
+        /** Whether the tile image at [location] is one the tileset draws above all terrain (see
+         *  [com.unciv.models.tilesets.TileSetConfig.drawnAboveTerrain]), going by its name without the folder */
+        /** Whether a tile picture fades while a unit stands on the tile ([com.unciv.models.tilesets.TileSetConfig.fadeBehindUnits]):
+         *  its features' pictures (`ForestGH` included) and its resource's, but not hills, which matter for defence. */
+        fun fadesBehindUnit(imageLocation: String, features: Collection<String>, resource: String?): Boolean {
+            val name = imageLocation.substringAfterLast('/')
+            return features.any { it != Constants.hill && name.startsWith(it) } || (resource != null && name == resource)
+        }
+
+        fun isDrawnAboveTerrain(location: String, names: Collection<String>): Boolean =
+            names.isNotEmpty() && location.substringAfterLast('/') in names
+
+        /** The town image a capital shows: [location] + "-Capital" when it is a city image (City center...) and
+         *  the tileset paints one ([exists]), else [location] (Realistic paints capitals for later eras only) */
+        fun capitalOrTown(location: String, isCapital: Boolean, exists: (String) -> Boolean): String {
+            if (!isCapital || !location.substringAfterLast('/').startsWith(Constants.cityCenter)) return location
+            val capital = "$location-Capital"
+            return if (exists(capital)) capital else location
+        }
+
         fun pickVariantIndex(count: Int, x: Int, y: Int, seed: Int, coloring: Boolean): Int {
             val random = Random(seed)
             if (!coloring || count < 3 || count % 3 != 0) return (0 until count).toList().random(random)
@@ -47,6 +68,10 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
     }
 
     val tileBaseImages: ArrayList<Image> = ArrayList()
+    /** This tile's images that [TileLayerAboveTerrain] draws over all ground (cities), sized and coloured here */
+    val raisedImages: ArrayList<Image> = ArrayList()
+    /** The [tileBaseImages] that fade while a unit stands here, see [fadesBehindUnit] */
+    private val imagesBehindUnits = ArrayList<Image>()
     private var tileImageIdentifiers = listOf<String>()
     private var bottomRightRiverImage: Image? = null
     private var bottomRiverImage: Image? = null
@@ -83,6 +108,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         val tileView = tileGroup.tileView
 
         val shownImprovement = if (!UncivGame.Current.settings.showPixelImprovements) null
+            else if (tileView.decorativeTownImage != null) Constants.cityCenter // a menu town, drawn as a city
             else tileView.getShownImprovement()
 
         val viewableResource = if (!UncivGame.Current.settings.showPixelImprovements) null
@@ -219,6 +245,9 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
 
         for (image in tileBaseImages) removeOwnedActor(image)
         tileBaseImages.clear()
+        imagesBehindUnits.clear()
+        raisedImages.clear()
+        val drawnAbove = strings.tileSetConfig.drawnAboveTerrain
 
         var nextMapIdx = mapInsertIdx
         var nextOwnedIdx = ownedInsertIdx
@@ -228,10 +257,17 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             // so it stays consistent throughout the game
             if (!ImageGetter.imageExists(baseLocation)) continue
 
-            val locationToCheck =
-                    if (tileGroup.tileView.owningCity() != null)
-                        strings.getOwnedTileImageLocation(baseLocation, tileGroup.tileView.getOwner()!!)
-                    else baseLocation
+            val ownedLocation = when {
+                tileGroup.tileView.owningCity() != null ->
+                    strings.getOwnedTileImageLocation(baseLocation, tileGroup.tileView.getOwner()!!)
+                tileGroup.tileView.decorativeTownImage != null
+                        && baseLocation.substringAfterLast('/') == Constants.cityCenter
+                        && ImageGetter.imageExists(tileGroup.tileView.decorativeTownImage!!) ->
+                    tileGroup.tileView.decorativeTownImage!!
+                else -> baseLocation
+            }
+            val locationToCheck = capitalOrTown(ownedLocation, tileGroup.tileView.getCity()?.isCapital() == true,
+                ImageGetter::imageExists)
 
             val existingImages = ArrayList<String>()
             existingImages.add(locationToCheck)
@@ -251,7 +287,15 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             val image = ImageGetter.getImage(finalLocation)
             image.name = finalLocation // for debug mode reveal
 
+            if (isDrawnAboveTerrain(baseLocation, drawnAbove)) {
+                image.setHexagonSize(strings.tileSetConfig.tileScales[baseLocation.takeLastWhile { it != '/' }])
+                raisedImages.add(image)
+                continue
+            }
             tileBaseImages.add(image)
+            val tileView = tileGroup.tileView
+            if (fadesBehindUnit(baseLocation, tileView.terrainFeatures, tileView.getViewableResource(viewingCiv)?.name))
+                imagesBehindUnits.add(image)
             if (nextMapIdx >= 0) {
                 // Insert at the recorded position to keep isometric Z-order intact.
                 ownedActors.add(nextOwnedIdx++, image)
@@ -267,6 +311,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
                 image.setHexagonSize()
             }
         }
+        tileGroup.layerAboveTerrain.show(raisedImages)
     }
 
     private fun updateTileColor(viewingCiv: CivView?) {
@@ -295,7 +340,12 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
 
         for ((index, image) in tileBaseImages.withIndex())
             image.color = if (index == 0) baseTerrainColor else color
+        for (image in raisedImages) image.color = color
+        if (hasFadingUnit()) for (image in imagesBehindUnits) image.color.a = strings.tileSetConfig.fadeBehindUnits
     }
+
+    private fun hasFadingUnit() = strings.tileSetConfig.fadeBehindUnits < 1f &&
+        (tileGroup.tileView.militaryUnit != null || tileGroup.tileView.civilianUnit != null)
 
     private fun updateRivers(displayBottomRight: Boolean, displayBottom: Boolean, displayBottomLeft: Boolean) {
         bottomRightRiverImage = updateRiver(bottomRightRiverImage,displayBottomRight, strings.bottomRightRiver)
@@ -326,7 +376,7 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
         //
         // Reapplying the colour with every update is fine, and doesn't cause the tiles to get darker with every click, because the colours are always reset in either TileGroup.updateTileColor() or the early exit by super.update()/TileGroup.update().
         // Mutating the Color() in-place seems dangerous, but GDX source already mutates even when Kotlin notation suggests it's replacing.
-        for (image in tileBaseImages) {
+        for (image in tileBaseImages + raisedImages) {
             image.color.lerp(BaseScreen.clearColor, 1-brightness)
         }
     }
@@ -345,12 +395,15 @@ class TileLayerTerrain(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup,
             .mix(tileView.naturalWonder)
             .mix(tileView.terrainFeatures)
             .mix(tileView.getShownImprovement())
+            .mix(tileView.decorativeTownImage)
             .mix(tileView.getViewableResource(if (tileView.isForceVisible()) null else viewingCiv)?.name)
             .mix(tileView.improvementIsPillaged)
             .mix(tileView.roadIsPillaged)
             .mix(tileView.getOwner()?.civName)
             .mix(tileView.owningCity() != null)
+            .mix(tileView.getCity()?.isCapital() == true) // capitals have their own town image (capitalOrTown)
             .mix(tileView.hasBottomRightRiver).mix(tileView.hasBottomRiver).mix(tileView.hasBottomLeftRiver)
+            .mix(hasFadingUnit()) // trees and resource fade behind a unit
         for (neighbor in tileGroup.neighbors) key = key.mix(neighbor.getCachedTerrainNameSet().hashCode())
         return key
     }

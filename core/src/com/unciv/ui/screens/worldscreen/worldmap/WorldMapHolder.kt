@@ -34,6 +34,8 @@ import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.input.*
 import com.unciv.ui.components.tilegroups.TileGroup
 import com.unciv.ui.components.tilegroups.TileGroupMap
+import com.unciv.ui.components.tilegroups.layers.TileLayerResource
+import com.unciv.ui.components.tilegroups.layers.TileLayerUnitFlag
 import com.unciv.ui.components.tilegroups.TileSetStrings
 import com.unciv.ui.components.tilegroups.WorldTileGroup
 import com.unciv.ui.components.tilegroups.citybutton.CityButton
@@ -58,6 +60,16 @@ class WorldMapHolder(
 
     /** Holds buttons created by [OverlayButtonData] implementations */
     internal val unitActionOverlays: ArrayList<Actor> = ArrayList()
+
+    companion object {
+        /** Owner 2026-12-18: "this move icon still big when zoom in" - buttons over a tile grow with the zoom only as
+         *  much as the unit badges ([TileLayerUnitFlag.flagScaleForZoom]); scaled about the origin they were given */
+        fun fitOverlayToZoom(overlay: Actor, mapZoom: Float) {
+            val scale = TileLayerUnitFlag.flagScaleForZoom(mapZoom)
+            if (overlay is Group) overlay.isTransform = scale != 1f // transform only when needed - saves drawing time
+            overlay.setScale(scale)
+        }
+    }
 
     internal val unitMovementPaths: HashMap<MapUnitView, ArrayList<TileView>> = HashMap()
 
@@ -577,6 +589,7 @@ class WorldMapHolder(
 
         actor.y += actor.height
         actor.setOrigin(Align.bottom)
+        fitOverlayToZoom(actor, scaleX)
         unitActionOverlays.add(actor)
     }
 
@@ -669,6 +682,19 @@ class WorldMapHolder(
     override fun zoom(zoomScale: Float) {
         super.zoom(zoomScale)
         clampCityButtonSize()
+        clampUnitFlagSize()
+    }
+
+    /** Owner 2026-12-18: the unit badges and resource icons grow only a bit when zooming in */
+    private fun clampUnitFlagSize() {
+        val flagScale = TileLayerUnitFlag.flagScaleForZoom(scaleX)
+        val resourceScale = TileLayerResource.iconScaleForZoom(scaleX)
+        for (tileGroup in tileGroups.values) {
+            tileGroup.layerUnitFlag.setFlagScale(flagScale)
+            tileGroup.layerResource.setIconScale(resourceScale)
+        }
+        for (overlay in unitActionOverlays)
+            fitOverlayToZoom(overlay, scaleX)
     }
 
     /** We don't want the city buttons becoming too large when zooming out */

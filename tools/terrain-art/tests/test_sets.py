@@ -333,6 +333,42 @@ class RealisticLookTest(unittest.TestCase):
         self.assertGreater((rim < 0.2).mean(), 0.15)        # the rim has clear gaps...
         self.assertGreater((rim > 0.8).mean(), 0.15)        # ...and solid patches
 
+    def test_dissolve_foot_keeps_what_stands_against_the_sky(self):
+        # owner 2026-12-16: towns lost their watchtower, cypresses and oaks - thin things at the top are all edge
+        from terrainart.relief import dissolve_edges
+        yy, xx = np.mgrid[0:200, 0:160]
+        alpha = (np.hypot(xx - 80, (yy - 120) * 1.3) < 60).astype(np.uint8) * 255
+        alpha[20:80, 76:82] = 255                                       # a tower on the back edge
+        img = Image.fromarray(np.dstack([np.full((200, 160, 3), 120, np.uint8), alpha]), "RGBA")
+        plain = np.asarray(dissolve_edges(img, width=12, seed=3).getchannel("A"), np.float32) / 255
+        foot = np.asarray(dissolve_edges(img, width=12, seed=3, foot_only=True).getchannel("A"), np.float32) / 255
+        self.assertLess(plain[20:60, 76:82].mean(), 0.6)               # the old edge eats the tower
+        self.assertGreater(foot[20:60, 76:82].min(), 0.99)             # the foot-only edge keeps it whole
+        r = np.hypot(xx - 80, (yy - 120) * 1.3)
+        low = foot[(r > 50) & (r < 58) & (yy > 150)]                    # the front ground edge still breaks up
+        self.assertGreater((low < 0.2).mean(), 0.15)
+        self.assertLess(foot[alpha == 0].max(), 0.01)                   # nothing grows outside
+
+    def test_finish_edge_follows_the_object(self):
+        from terrainart.objects import finish_edge
+        sets.use("Realistic")
+        img = Image.new("RGBA", (80, 80), (0, 0, 0, 0))
+        img.paste((120, 120, 120, 255), (10, 10, 70, 70))
+        self.assertIs(finish_edge(img, {"image": "Hill"}), img)
+        for edge in ("dissolve", "dissolve-foot"):
+            out = finish_edge(img, {"image": "X", "edge-Realistic": edge})
+            self.assertLess(np.asarray(out.getchannel("A")).min(), 255, edge)
+
+    def test_town_fade_keeps_walls_at_the_edge(self):
+        # owner 2026-12-16 circled a house at a town's edge losing its wall to the 12 px fade
+        from terrainart.objects import finish_edge
+        sets.use("Realistic")
+        img = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+        img.paste((150, 130, 100, 255), (20, 20, 172, 172))
+        a = np.asarray(finish_edge(img, {"image": "City center-X", "edge-Realistic": "dissolve-foot"}).getchannel("A"))
+        self.assertGreaterEqual(a[100:170, 25:30].min(), 250)       # 5 px inside the lower edge: still solid wall
+        self.assertLess(a[100:170, 20:22].mean(), 230)               # the outline itself still softens
+
     def test_cut_tree_keeps_the_tree_and_drops_strays(self):
         from terrainart.trees import cut_tree, cells
         cell = np.zeros((120, 100, 3), np.uint8)

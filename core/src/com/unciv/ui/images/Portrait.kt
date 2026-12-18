@@ -63,6 +63,12 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
     /** False for a redrawn full-colour icon, which stands on its own at full size (see [wantsDisc]) */
     private var hasDisc = true
 
+    /** The coloured disc behind the symbol, when there is one */
+    private var innerCircle: Image? = null
+    /** The disc's colour: [getDefaultInnerBackgroundTint] unless changed with [setInnerTint] */
+    val innerTint: Color? get() = innerCircle?.color
+    fun setInnerTint(color: Color) { innerCircle?.color = color.cpy() }
+
     val pathPortrait = unitSetPortrait() ?: "${type.directory}Portraits/$imageName"
     val pathPortraitFallback by lazy { "${type.directory}Portraits/Fallback" }
     val pathIcon = "${type.directory}Icons/$imageName"
@@ -217,6 +223,7 @@ open class Portrait(val type: Type, val imageName: String, val size: Float, val 
             circleOuter.align = Align.center
 
             circleInner.color = getDefaultInnerBackgroundTint()
+            innerCircle = circleInner
             circleOuter.color = getDefaultOuterBackgroundTint()
 
             circleOuter.center(bg)

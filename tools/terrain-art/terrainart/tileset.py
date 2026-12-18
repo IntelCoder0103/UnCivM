@@ -45,11 +45,23 @@ def alias_files(objects: dict) -> dict:
     return out
 
 
-def write_config(path: Path, fallback: str = "HexaRealm") -> None:
+def write_config(path: Path, fallback: str = "HexaRealm", city_scale: float = 1.0, fade_behind_units: float = 1.0,
+                 border_overhang: float = 0.0, engine_settings: dict | None = None) -> None:
+    """city_scale above 1: towns are drawn that much bigger and in the engine's layer above all ground, so they reach
+    into the tiles around them (owner 2026-12-16, Realistic 1.5). fade_behind_units below 1: a tile's trees and
+    resource picture fade to it while a unit stands there (owner 2026-12-18, Realistic 0.35)"""
     from terrainart.light import period
     config = {"useColorAsBaseTerrain": "false", "fallbackTileSet": fallback, "variantColoring": True,
-              "landscapeLight": period(),  # the engine's light layer: LandscapeLight/<column>-<row> pieces
-              "ruleVariants": rule_variants()}
+              "landscapeLight": period()}  # the engine's light layer: LandscapeLight/<column>-<row> pieces
+    if city_scale != 1.0:
+        config["drawnAboveTerrain"] = ["City center"]  # the era and region towns are looked up from this name
+        config["tileScales"] = {"City center": city_scale}
+    if fade_behind_units != 1.0:
+        config["fadeBehindUnits"] = fade_behind_units
+    if border_overhang:
+        config["borderOverhang"] = border_overhang  # the border pieces reach this share of their width past the edge
+    config.update(engine_settings or {})  # the set's own engine settings (TileSet.engine_settings)
+    config["ruleVariants"] = rule_variants()
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(config, indent=4) + "\n", encoding="utf-8")

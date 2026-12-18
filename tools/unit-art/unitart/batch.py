@@ -4,9 +4,11 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-from unitart.imageops import cut_layers, key_magenta, mask_fraction, split_units
+from unitart.imageops import (calm_colour, clean_leftovers, cut_layers, key_magenta, mask_fraction, match_tone,
+                              split_units)
 from unitart.manifest import load_manifest, save_manifest
-from unitart.place import CANVAS, place_sprite, write_sprite_layers
+from unitart.place import (CANVAS, REALISTIC_GROW, REALISTIC_KIND_SIZE, REALISTIC_SIZE, contact_shadow, place_sprite,
+                           realistic_size, write_sprite_layers)
 from unitart.portrait import make_background, make_portrait
 
 MODERN_SUBDIR = Path("Images.ModernUnits/TileSets/Modern/Units")
@@ -30,11 +32,15 @@ def process_batch(batch_dir: Path, units: list) -> dict:
     if any(u.map_sprite for u in units):
         map_sheet = base_less or batch_dir / "C.png"
         for u, cut in zip(units, _cutouts(map_sheet)):
+            if map_sheet.name == "R.png":
+                cut = match_tone(calm_colour(clean_leftovers(cut)))
             cut.save(batch_dir / "cutout" / f"C-{u.name}.png")
             if not u.map_sprite:
                 continue
-            placed = place_sprite(cut, u.kind, u.side)
-            write_sprite_layers(placed, batch_dir / "map", u.name)
+            realistic = map_sheet.name == "R.png"
+            placed = place_sprite(cut, u.kind, u.side, realistic_size(u.kind) if realistic else 1.0,
+                                  REALISTIC_GROW.get(u.kind, 1.0) if realistic else 1.0)
+            write_sprite_layers(placed, batch_dir / "map", u.name, shadow=map_sheet.name == "R.png")
             share = mask_fraction(cut_layers(placed)[2], placed)
             if share > OUTER_WARN:
                 warnings[u.name].append(f"outer mask covers {share:.0%} of the unit")
@@ -43,6 +49,8 @@ def process_batch(batch_dir: Path, units: list) -> dict:
     (batch_dir / "portrait").mkdir(exist_ok=True)
     portrait_sheet = base_less or batch_dir / "D.png"
     for u, cut in zip(units, _cutouts(portrait_sheet)):
+        if portrait_sheet.name == "R.png":
+            cut = match_tone(calm_colour(clean_leftovers(cut)))
         cut.save(batch_dir / "cutout" / f"{'D' if portrait_sheet.name == 'D.png' else 'C'}-{u.name}.png")
         make_portrait(cut).save(batch_dir / "portrait" / f"{u.name}.png")
     return warnings
@@ -63,9 +71,10 @@ def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path
         unit = by_name[name]
         if unit.map_sprite:
             modern.mkdir(parents=True, exist_ok=True)
-            for stem in (name, f"{name}-1", f"{name}-2"):  # drop the placeholder's layers first
+            stems = (name, f"{name}-1", f"{name}-2", f"{name}-shadow")
+            for stem in stems:  # drop the placeholder's layers first
                 (modern / f"{stem}.png").unlink(missing_ok=True)
-            for stem in (name, f"{name}-1", f"{name}-2"):
+            for stem in stems:
                 src = batch_dir / "map" / f"{stem}.png"
                 if src.exists():
                     shutil.copy2(src, modern / src.name)
@@ -75,6 +84,18 @@ def approve(batch_dir: Path, names: list, manifest_path: Path, android_dir: Path
         unit.status_d = "approved"
     if unit_set == "Modern":
         save_manifest(manifest, manifest_path)
+
+
+def make_shadows(units_dir: Path) -> list:
+    """(Re)make name-shadow.png for every unit installed in [units_dir] from its own layers. Returns the unit names."""
+    import re
+    units_dir = Path(units_dir)
+    names = sorted({p.stem for p in units_dir.glob("*.png") if not re.search(r"-(\d+|shadow)$", p.stem)})
+    for name in names:
+        figure = Image.new("RGBA", Image.open(units_dir / f"{name}.png").size, (0, 0, 0, 0))
+        figure.putalpha(_sprite_alpha(units_dir, name))
+        contact_shadow(figure).save(units_dir / f"{name}-shadow.png")
+    return names
 
 
 def _sprite_alpha(modern: Path, name: str):
@@ -123,6 +144,47 @@ def rebuild_map_sprites(work_dir: Path, units: list, android_dir: Path) -> list:
             (modern / f"{stem}.png").unlink(missing_ok=True)
         write_sprite_layers(place_sprite(Image.open(best), u.kind, u.side), modern, u.name)
     return kept
+
+
+def regrow_realistic(work_dir: Path, units: list, units_dir: Path) -> list:
+    """Re-cut the installed Realistic units of the kinds in REALISTIC_GROW or REALISTIC_KIND_SIZE at their size, with
+    their shadow, from the realistic cutout that reproduces the installed sprite (resized or not, so running it again
+    changes nothing). Returns the names re-cut."""
+    return _recut(work_dir, [u for u in units if u.kind in REALISTIC_GROW or u.kind in REALISTIC_KIND_SIZE], units_dir)
+
+
+def recut_realistic(work_dir: Path, units: list, units_dir: Path) -> list:
+    """Re-cut every installed Realistic unit (layers, size, shadow) from the cutout that reproduces it, e.g. after
+    cut_layers improved. Returns the names re-cut."""
+    return _recut(work_dir, units, units_dir)
+
+
+def _recut(work_dir: Path, units: list, units_dir: Path) -> list:
+    units_dir = Path(units_dir)
+    cutouts = {}
+    for batch in sorted(Path(work_dir).glob("batch-real-*")):
+        for path in (batch / "cutout").glob("C-*.png"):
+            cutouts.setdefault(path.stem[2:], []).append(path)
+    grown = []
+    for u in units:
+        grow = REALISTIC_GROW.get(u.kind, 1.0)
+        installed = _sprite_alpha(units_dir, u.name) if u.map_sprite else None
+        if installed is None or u.name not in cutouts:
+            continue
+
+        size = realistic_size(u.kind)
+
+        def mismatch(path):
+            cut = Image.open(path)
+            return min(_mismatch(place_sprite(cut, u.kind, u.side, s, g).getchannel("A"), installed)
+                       for s in {REALISTIC_SIZE, size} for g in {1.0, grow})
+        best = min(cutouts[u.name], key=mismatch)
+        for stem in (u.name, f"{u.name}-1", f"{u.name}-2", f"{u.name}-shadow"):
+            (units_dir / f"{stem}.png").unlink(missing_ok=True)
+        write_sprite_layers(place_sprite(Image.open(best), u.kind, u.side, size, grow), units_dir, u.name,
+                            shadow=True)
+        grown.append(u.name)
+    return grown
 
 
 def rebuild_portraits(work_dir: Path, units: list, android_dir: Path) -> list:

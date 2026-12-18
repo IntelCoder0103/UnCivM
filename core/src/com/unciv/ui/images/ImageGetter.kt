@@ -588,6 +588,22 @@ object ImageGetter {
     
     fun getAllImageNames(): Set<String> = if (waiting.isEmpty()) textureRegionDrawables.keys else textureRegionDrawables.keys + waiting.keys
 
+    /** Gives skin [skin] every picture of skin [base] it has none of, under its own name (see [SkinConfig.baseSkin]) */
+    fun borrowSkinImages(skin: String, base: String) {
+        for ((name, source) in borrowedSkinImages(ninePatchDrawables.keys, skin, base))
+            ninePatchDrawables[name] = ninePatchDrawables[source]!!
+        for ((name, source) in borrowedSkinImages(textureRegionDrawables.keys, skin, base))
+            textureRegionDrawables[name] = textureRegionDrawables[source]!!
+    }
+
+    /** {name under [skin]: name under [base]} for each of [base]'s pictures among [names] that [skin] has none of */
+    fun borrowedSkinImages(names: Collection<String>, skin: String, base: String): Map<String, String> {
+        val own = "Skins/$skin/"
+        val from = "Skins/$base/"
+        val have = names.toSet()
+        return names.filter { it.startsWith(from) }.associateBy { own + it.removePrefix(from) }.filterKeys { it !in have }
+    }
+
     fun getAvailableSkins() = ninePatchDrawables.keys.asSequence().map { it.split("/")[1] }.distinct()
 
     /** Determines available TileSets from the currently loaded Texture paths.

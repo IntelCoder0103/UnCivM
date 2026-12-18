@@ -30,9 +30,11 @@ import kotlin.math.floor
  * Pan, pinch or wheel to zoom, tap a land.
  */
 class OnlineKingdomMap(private val onTap: (HexCoord) -> Unit) : ZoomableScrollPane(minZoom = KingdomLayout.minZoom, maxZoom = KingdomLayout.maxZoom) {
+    /** Owner 2026-12-18: the Realistic tileset's world is painted realistic ([WorldLook]); first, the rest read it */
+    private val look = WorldLook.current()
     private val content = Content()
-    val overlay = OnlineWorldOverlay { scaleX }
-    private val terrain = WorldTerrainLayer()
+    val overlay = OnlineWorldOverlay(look) { scaleX }
+    private val terrain = WorldTerrainLayer(look)
     private var world = WorldTerrain(emptyList())
 
     init {
@@ -79,7 +81,7 @@ class OnlineKingdomMap(private val onTap: (HexCoord) -> Unit) : ZoomableScrollPa
         /** Codex's painted peaks, woods and dunes by name (tools/ui-skin/skinart/world_features.py) */
         private val featureImages: Map<String, Drawable> = if (!BaseScreen.hasSkin) emptyMap() else
             WorldFeatures.names.mapNotNull { name ->
-                BaseScreen.skinStrings.getUiImageLocation(WorldFeatures.folder + name)?.let { name to ImageGetter.getDrawable(it) }
+                BaseScreen.skinStrings.getUiImageLocation(look.featureFolder + name)?.let { name to ImageGetter.getDrawable(it) }
             }.toMap()
         /** Each hex's feature, worked out once: an index into [WorldFeatures.names], -1 for none */
         private val featureOf = HashMap<Long, Int>()
@@ -141,7 +143,7 @@ class OnlineKingdomMap(private val onTap: (HexCoord) -> Unit) : ZoomableScrollPa
             onScreen.sortByDescending { WorldTerrain.centreY(it.x, it.y) }
             if (featureOf.size > 50_000) featureOf.clear()
             val old = batch.color.cpy()
-            val tone = WorldTerrainLayer.tone
+            val tone = look.tone
             batch.setColor(tone, tone, tone, parentAlpha * fade)
             for (hex in onScreen) {
                 val k = key(hex.x, hex.y)

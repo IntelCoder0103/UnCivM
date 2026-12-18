@@ -168,10 +168,6 @@ These shapes are used all over Unciv and can be replaced to make a lot of UI ele
 | WorldScreen/NextTurn/ | ProgressBar | null | |
 | WorldScreen/NextTurn/ | ProgressColor | FOREST | |
 | WorldScreen/Notification/ | CategoryLine | WHITE | |
-| WorldScreen/TopBar/ | LeftAttachment | roundedEdgeRectangle | |
-| WorldScreen/TopBar/ | ResourceTable | null | |
-| WorldScreen/TopBar/ | RightAttachment | roundedEdgeRectangle | |
-| WorldScreen/TopBar/ | StatsTable | null | |
 | WorldScreen/TopBar/ | StatsTableOnly | null | |
 | WorldScreenMusicPopup/TrackList/ | Down | null | |
 | WorldScreenMusicPopup/TrackList/ | Over | null | |

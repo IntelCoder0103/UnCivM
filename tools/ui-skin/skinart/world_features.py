@@ -12,6 +12,10 @@ from .techtree import _keyed
 
 SHEET = MATERIALS_DIR / "terrain/features.png"
 FOLDER = "OnlineScreen/Feature"
+# each look: Codex's sheet, the skin folder the game reads (WorldLook.kt); owner 2026-12-18: the Realistic tileset's own,
+# painted natural and realistic
+LOOKS = {"": (SHEET, FOLDER),
+         "realistic": (MATERIALS_DIR / "terrain-realistic/features-realistic.png", "OnlineScreen/FeatureRealistic")}
 # in the sheet's order, row by row
 NAMES = ["Peaks", "SnowPeaks", "Crags", "Grove",
          "Woods", "Pines", "SnowPines", "Hills",
@@ -21,14 +25,44 @@ INSET = 8           # _keyed reads this much around its box: kept inside the cel
 WIDTH = 200         # px: a hex is 277 wide
 
 
+def despill(rgb: np.ndarray) -> np.ndarray:
+    """The key's magenta that shows through a painting (Codex, realistic sheet 2026-12-18: between the pines' branches)
+    taken out: where red and blue both rise above green, both come down by that much. Reds, browns, blues and greys
+    keep their colour (one of red or blue stays at or below green)."""
+    a = rgb.astype(np.int16)
+    cast = np.clip(np.minimum(a[..., 0], a[..., 2]) - a[..., 1], 0, None)
+    a[..., 0] -= cast
+    a[..., 2] -= cast
+    return a.astype(np.uint8)
+
+
 @lru_cache(maxsize=None)
-def _piece(name: str) -> Image.Image:
+def calm_factor() -> float:
+    """How much colour strength the realistic grass loses to take its tile's tone (world_terrain): the realistic
+    pieces lose as much, so they sit on it as before (owner 2026-12-18 "tone is not fit")"""
+    from . import world_terrain as t
+    raw = np.clip(t.seamless(t.LOOKS["realistic"][0] / "grass.png"), 0, 255)
+    return t._saturation(t.tile_pixels("Grassland")) / t._saturation(raw)
+
+
+def _calmed(rgb: np.ndarray, factor: float) -> np.ndarray:
+    a = rgb.astype(float)
+    lum = (a @ np.array([0.299, 0.587, 0.114]))[..., None]
+    return np.clip(lum + (a - lum) * factor + 0.5, 0, 255).astype(np.uint8)
+
+
+@lru_cache(maxsize=None)
+def _piece(name: str, look: str = "", calm: bool = True) -> Image.Image:
     i = NAMES.index(name)
     cw, ch = CELL
     box = ((i % 4) * cw + INSET, (i // 4) * ch + INSET, cw - 2 * INSET, ch - 2 * INSET)
-    cut = _keyed(box, SHEET)
+    cut = _keyed(box, LOOKS[look][0])
     clean = np.asarray(defringe(cut)).copy()
     clean[..., 3] = np.asarray(cut)[..., 3]
+    if look:
+        clean[..., :3] = despill(clean[..., :3])
+        if calm:
+            clean[..., :3] = _calmed(clean[..., :3], calm_factor())
     small = np.asarray(Image.fromarray(clean, "RGBA").resize((WIDTH, round(cut.height * WIDTH / cut.width)), Image.LANCZOS)).copy()
     # the few edge pixels the shrink blends from the key's purple: dropped (no feature is purple)
     rgb = small[..., :3].astype(int)
@@ -41,5 +75,5 @@ def _piece(name: str) -> Image.Image:
     return Image.fromarray(out, "RGBA")
 
 
-def piece(name: str) -> Image.Image:
-    return _piece(name).copy()
+def piece(name: str, look: str = "", calm: bool = True) -> Image.Image:
+    return _piece(name, look, calm).copy()

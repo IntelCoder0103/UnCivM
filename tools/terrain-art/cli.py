@@ -66,6 +66,9 @@ def cmd_build(args):
         n += len(install(edges, "Edges", ATLAS_ROOT))
         n += len(install(river_files(), "Tiles", ATLAS_ROOT))
         n += len(install(overlay_files(FANTASYHEX), "", ATLAS_ROOT))
+        if ts.rounded_borders:
+            from terrainart.borders import rounded_border_files
+            n += len(install(rounded_border_files(), "", ATLAS_ROOT))  # replaces the restyled border pieces
         from terrainart.light import light_files
         n += len(install(light_files(), "", ATLAS_ROOT))  # LandscapeLight/<column>-<row>
         n += len(install(ground_files("Mountain", name="MountainGround"), "Tiles", ATLAS_ROOT))
@@ -79,8 +82,22 @@ def cmd_build(args):
         objects.update(relief_files(k=ts.detail))  # look 1: soft hills and dense forests replace the single objects
         n += len(install(objects, "Tiles", ATLAS_ROOT))
         n += len(install(alias_files(objects), "Tiles", ATLAS_ROOT))
-    write_config(CONFIG, fallback=ts.fallback)
+        from terrainart.towns import town_copies
+        n += len(install(town_copies(objects), "Tiles", ATLAS_ROOT))  # each region's later-era and the plain towns
+    from terrainart.borders import OVERHANG_SHARE
+    write_config(CONFIG, fallback=ts.fallback, city_scale=ts.city_scale, fade_behind_units=ts.fade_behind_units,
+                 border_overhang=OVERHANG_SHARE if ts.rounded_borders else 0.0, engine_settings=ts.engine_settings)
     print(f"{n} images -> {ATLAS_ROOT}; config -> {CONFIG}")
+
+
+def cmd_borders(args):
+    from terrainart.borders import rounded_border_files
+    from terrainart.tileset import install
+    ts = _set()
+    if not ts.rounded_borders:
+        raise SystemExit(f"{ts.name} keeps the restyled border pieces")
+    n = len(install(rounded_border_files(), "", ts.atlas, name=ts.name))
+    print(f"{n} rounded border pieces -> {ts.atlas}/TileSets/{ts.name}/Borders (config: borderOverhang)")
 
 
 def cmd_mock(args):
@@ -105,19 +122,25 @@ def cmd_objects_generate(args):
     for i, (name, group) in enumerate(sheets_for(args.phase, args.images), start=1):
         if args.only and i not in args.only:
             continue
-        prompt = build_object_prompt([(o["label"], look_for(o)) for o in padded(group)], name)
-        print("->", run_codex(prompt, _set().reference, WORK, name), flush=True)
+        own = group[0]  # a sheet may follow its own look (Realistic towns: the realistic units' reference and words)
+        key = _set().name
+        prompt = build_object_prompt([(o["label"], look_for(o)) for o in padded(group)], name,
+                                     style=own.get(f"style-{key}"), reference_line=own.get(f"reference-line-{key}"))
+        from terrainart.sets import REPO
+        reference = REPO / own[f"reference-{key}"] if f"reference-{key}" in own else _set().reference
+        print("->", run_codex(prompt, reference, WORK, name), flush=True)
 
 
 def cmd_objects_process(args):
     from PIL import Image
     from terrainart.geometry import TILE
     from terrainart.ground import paint_ground
-    from terrainart.objects import WORK, place_for, place_object, sheets_for, status_key
-    from terrainart.relief import dissolve_edges
+    from terrainart.objects import WORK, clean_cut, finish_edge, place_for, place_object, sheets_for, status_key
     from unitart.imageops import key_magenta, split_units
     done = []
     for i, (name, group) in enumerate(sheets_for(args.phase, args.images), start=1):
+        if getattr(args, "only", None) and i not in args.only:  # re-cutting every sheet would undo --images redos
+            continue
         sheet = WORK / name
         if not sheet.exists():
             print("missing", sheet)
@@ -128,14 +151,9 @@ def cmd_objects_process(args):
             print(f"sheet {i} ({', '.join(o['image'] for o in group)}): {e}")
             continue
         for o, cut in zip(group, cuts):
-            if _set().textures:  # Realistic: no magenta left in cracks and gaps (ice, reeds)
-                import numpy as np
-                from terrainart.trees import unpink
-                cut = Image.fromarray(unpink(np.asarray(cut.convert("RGBA")), clear=None), "RGBA")
+            cut = clean_cut(cut, o)  # Realistic: no magenta left in cracks and gaps (ice, reeds, town trees)
             cut.save(WORK / f"cut-{o['image']}.png")
-            placed = place_object(cut, o["kind"], place_for(o))
-            if o.get(f"edge-{_set().name}") == "dissolve":  # fades into the ground around it in patches
-                placed = dissolve_edges(placed, seed=len(o["image"]))
+            placed = finish_edge(place_object(cut, o["kind"], place_for(o)), o)  # fades into the ground in patches
             placed.save(WORK / f"{o['image']}.png")
             done.append((o, placed))
     cell = (TILE[0] + 16, 192 + 40)
@@ -254,6 +272,8 @@ def main(argv=None):
     b = sub.add_parser("build", help="write the Modern tileset images and config for phases up to --phase")
     b.add_argument("--phase", type=int, default=1)
     b.set_defaults(func=cmd_build)
+    bo = sub.add_parser("borders", help="write only the rounded country border pieces (--set Realistic)")
+    bo.set_defaults(func=cmd_borders)
     m = sub.add_parser("mock", help="render a review map from the installed Modern tileset")
     m.add_argument("--out", default=str(HERE / "work/mock.png"))
     m.set_defaults(func=cmd_mock)
@@ -265,6 +285,7 @@ def main(argv=None):
     og.set_defaults(func=cmd_objects_generate)
     op = sub.add_parser("objects-process", help="cut out and place a phase's objects, write the review sheet")
     op.add_argument("--phase", type=int, required=True)
+    op.add_argument("--only", type=lambda s: [int(x) for x in s.split(",")], default=None, help="sheet numbers, e.g. 2,4")
     op.add_argument("--images", type=lambda s: [x.strip() for x in s.split(",")], default=None,
                     help="process only the redo sheet of these objects")
     op.set_defaults(func=cmd_objects_process)

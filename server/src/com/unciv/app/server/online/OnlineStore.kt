@@ -104,7 +104,7 @@ class OnlineStore(dbFile: File, val clearBarbariansFirst: Boolean = true) {
         val immuneMillis = settings().immuneHours * 3_600_000L
         val where = if (onlyAccount == null) "" else "WHERE a.id = ?"
         return connection.prepareStatement("SELECT a.username, c.nation, c.x, c.y, a.id, c.chosen_at, c.immune_ended, " +
-            "t.master_id, h.holder_id, t.lock_until, c.cleared FROM countries c JOIN accounts a ON a.id = c.account_id " +
+            "t.master_id, h.holder_id, t.lock_until, c.cleared, c.era FROM countries c JOIN accounts a ON a.id = c.account_id " +
             "LEFT JOIN ties t ON t.vassal_id = a.id LEFT JOIN held_lands h ON h.land_id = a.id $where ORDER BY a.id").use {
             if (onlyAccount != null) it.setLong(1, onlyAccount)
             it.executeQuery().use { row ->
@@ -112,7 +112,7 @@ class OnlineStore(dbFile: File, val clearBarbariansFirst: Boolean = true) {
                 while (row.next()) {
                     val immuneUntil = if (row.getInt(7) != 0) 0L else row.getLong(6) + immuneMillis
                     players += Player(row.getString(1), row.getString(2), row.getInt(3), row.getInt(4), row.getLong(5), immuneUntil,
-                        row.getLong(8), row.getLong(9), row.getLong(10), clearBarbariansFirst && row.getInt(11) == 0)
+                        row.getLong(8), row.getLong(9), row.getLong(10), clearBarbariansFirst && row.getInt(11) == 0, row.getInt(12))
                 }
                 players
             }

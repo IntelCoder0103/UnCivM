@@ -93,7 +93,7 @@ internal class DisplayTab(
 
     private fun addUnitIconAlphaSlider() {
         val getTipText: (Float) -> String = { "%.0f".format(it * 100) + "%" }
-        addSlider("Unit icon opacity", settings::unitIconOpacity, 0f, 1f, 0.1f, getTipText) {
+        addSlider("Unit icon opacity", settings::unitIconOpacity, 0f, 1f, 0.05f, getTipText) {
             GUI.setUpdateWorldOnNextRender()
         }
     }

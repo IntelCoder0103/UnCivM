@@ -25,6 +25,9 @@ import java.time.Duration
 import java.util.Locale
 import kotlin.math.abs
 
+/** See [GameSettings.unitIconOpacity] */
+private const val DEFAULT_UNIT_ICON_OPACITY = 0.85f
+
 /** Settings that apply across all games, stored in GameSettings.json */
 class GameSettings {
     // This should group and order fields into regions by their Tab in OptionsPopup
@@ -90,7 +93,11 @@ class GameSettings {
     var showPixelImprovements = true
     /** The online world map on its plain meadow, without the painted terrain: less memory and drawing on old phones */
     var plainWorldMap = false
-    var unitIconOpacity = 1f // default corresponds to fully opaque
+    /** The round unit badges' opacity: slightly see-through by default so the units show through (owner 2026-12-16) */
+    var unitIconOpacity = DEFAULT_UNIT_ICON_OPACITY
+
+    /** Used-up units' badges fade further, unless the player chose badges fainter than the default */
+    fun fadesUsedUnitIcons() = unitIconOpacity >= DEFAULT_UNIT_ICON_OPACITY - 0.001f
 
     //// Performance
     var continuousRendering = false

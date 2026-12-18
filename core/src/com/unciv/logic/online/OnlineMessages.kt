@@ -28,7 +28,10 @@ import kotlinx.serialization.Serializable
                                 /** A vassal cannot revolt before this time (epoch ms) */
                                 val vassalLockUntil: Long = 0,
                                 /** Their home land still has barbarians: they cannot be attacked yet */
-                                val clearing: Boolean = false)
+                                val clearing: Boolean = false,
+                                /** The era their home land last told, by index in the ruleset's eras (-1: not told);
+                                 *  the realistic world map shows their capital in it (owner 2026-12-18) */
+                                val era: Int = -1)
 /** The world's settings, changed by the admin; a fight keeps the values it started with */
 @Serializable data class WorldSettings(val rounds: Int = 10, val turnSeconds: Int = 120, val wakeDistance: Int = 3,
                                        val immuneHours: Int = 0, val immuneEndsOnAttack: Boolean = true,

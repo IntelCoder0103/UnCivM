@@ -1,6 +1,7 @@
 """Modern UI skin tool.
 
     python3 cli.py build            writes the skin images and its config
+    python3 cli.py build-realistic  writes the Realistic skin's own pieces and its config (built on Modern)
     python3 cli.py concept <style>  Codex paints a concept style sheet into work/concept/<style>/<style>.png
     python3 cli.py cut <style>      cuts that sheet into work/concept/<style>/pieces/<piece>.png
     python3 cli.py buttons          Codex paints the button kinds (gold, silver, ...) into work/concept/buttons/
@@ -177,6 +178,14 @@ def main(args):
         return cut(args[1])
     if args[:1] == ["concept"] and len(args) == 2:
         return concept(args[1])
+    if args[:1] == ["build-realistic"]:
+        from skinart import realistic
+        out = realistic.skin_dir(REPO)
+        if out.exists():
+            shutil.rmtree(out)  # pieces it no longer redraws must not linger
+        files = realistic.build(out, realistic.config_path(REPO))
+        print(f"{len(files)} files: {out.relative_to(REPO)}, {realistic.config_path(REPO).relative_to(REPO)}")
+        return 0
     if args[:1] != ["build"]:
         print(__doc__)
         return 1
@@ -186,6 +195,7 @@ def main(args):
     write_config(CONFIG)
     from skinart import world_terrain   # outside the atlas: the online world's terrain textures, repeated by the game
     files += world_terrain.write_all()
+    files += world_terrain.write_all(look="realistic")   # the Realistic tileset's (owner 2026-12-18)
     print(f"{len(files)} slot images in {SKIN_DIR.relative_to(REPO)}, config {CONFIG.relative_to(REPO)}")
     return 0
 
